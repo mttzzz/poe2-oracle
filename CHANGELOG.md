@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [0.2.5] - 2026-11-29
+
+### Fixed
+
+- **Inscribed Ultimatums and Djinn Baryas.** PoE2 Oracle searched them by their name alone, so
+  the Item Level row it offered went into no search, and an area level 80 ultimatum was priced
+  among ultimatums from area level 66 up (player report #23). They are now searched by their Area
+  Level, from the item's own up: that is the level of the trial, which the game stops at 80 while
+  the item level goes on, and their price follows it. The Area Level row is ticked from the start,
+  and the profile select, which had nothing to set for them, is gone. An item searched by its
+  exact name no longer lists rows its search wouldn't use.
+
 ## [0.2.4] - 2026-11-23
 
 ### Fixed
@@ -422,6 +434,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[0.2.5]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.5
 [0.2.4]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.4
 [0.2.3]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.3
 [0.2.2]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.2
