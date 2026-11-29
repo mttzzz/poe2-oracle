@@ -145,9 +145,17 @@ fn gem_rows(item: &ParsedItem, rows: &mut Vec<SearchFilter>) {
     }
 }
 
-/// `create-item-filters.ts:162-172`: an Expedition Logbook's area level, a searched minimum.
+/// `create-item-filters.ts:162-172` and `createTrialsFilters`: an Expedition Logbook's or a trial
+/// item's (`item.trials`: an Inscribed Ultimatum's, a Djinn Barya's) area level, a searched
+/// minimum. A trial item's area level is its trial's, which the trade site prices it by: the game
+/// stops it at 80 while the item level goes on (an item level 82 barya reads Area Level: 80), and
+/// an area level 80 ultimatum sells alike at item level 80, 81 or 82 (live, 2026-11-29). EE2
+/// searches a trial item's from the bottom of its ascendancy points' bracket up to its own; here
+/// it goes from its own up, as for the item in hand (player report #23).
 fn area_level_row(item: &ParsedItem, category: &str) -> Option<SearchFilter> {
-    let area_level = item.area_level.filter(|_| category == "map.logbook")?;
+    let area_level = item
+        .area_level
+        .filter(|_| category == "map.logbook" || item.trials.is_some())?;
     Some(property_row(
         "Area Level: #",
         "misc_filters.area_level",
@@ -581,14 +589,19 @@ fn max_useful_item_level(category: &str) -> u32 {
 
 /// `create-item-filters.ts:379-405`: a minimum item level for every non-unique whose item level
 /// matters -- enabled in the exact preset except on flasks and charms, and on any veiled item
-/// (`create-item-filters.ts:468-472`). EE2 caps its value at the useful maximum; here the row keeps
-/// the item's own level, which its label shows, and only the search's minimum stops at the cap
+/// (`create-item-filters.ts:468-472`); none for a logbook or a trial item, searched by area level
+/// (`area_level_row`). EE2 caps its value at the useful maximum; here the row keeps the item's own
+/// level, which its label shows, and only the search's minimum stops at the cap
 /// (`RollBound::AtLeastCapped`): an item level 83 sceptre read "Item Level: 82" (owner,
 /// 2026-10-11).
 fn item_level_row(item: &ParsedItem, category: &str, exact: bool) -> Option<SearchFilter> {
     let item_level = item.item_level?;
     let max_useful = max_useful_item_level(category);
-    if max_useful == 1 || item.rarity == Some(ItemRarity::Unique) || category == "map.logbook" {
+    if max_useful == 1
+        || item.rarity == Some(ItemRarity::Unique)
+        || category == "map.logbook"
+        || item.trials.is_some()
+    {
         return None;
     }
     let enabled = (exact && !is_flask(category) && category != "flask.charm") || item.is_veiled;

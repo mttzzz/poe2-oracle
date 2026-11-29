@@ -1,0 +1,37 @@
+{
+  "order": "a Deadly Inscribed Ultimatum of area level 80",
+  "query": {
+    "status": {
+      "option": "any"
+    },
+    "type": "Inscribed Ultimatum",
+    "filters": {
+      "misc_filters": {
+        "filters": {
+          "area_level": {
+            "min": 80
+          }
+        }
+      },
+      "map_filters": {
+        "filters": {
+          "ultimatum_hint": {
+            "option": "Deadly"
+          }
+        }
+      }
+    }
+  },
+  "league": "Forbidden Rites",
+  "fetched": "2026-11-29T07:17:28Z",
+  "class": "Inscribed Ultimatum",
+  "note": false,
+  "guesses": {
+    "en": [],
+    "ru": []
+  },
+  "finds_itself": {
+    "en": "found",
+    "ru": "found"
+  }
+}

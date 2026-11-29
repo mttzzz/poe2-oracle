@@ -1,0 +1,37 @@
+{
+  "order": "a Djinn Barya of item level 82, area level 80",
+  "query": {
+    "status": {
+      "option": "any"
+    },
+    "type": "Djinn Barya",
+    "filters": {
+      "type_filters": {
+        "filters": {
+          "ilvl": {
+            "min": 82
+          }
+        }
+      },
+      "misc_filters": {
+        "filters": {
+          "area_level": {
+            "min": 80
+          }
+        }
+      }
+    }
+  },
+  "league": "Forbidden Rites",
+  "fetched": "2026-11-29T07:16:06Z",
+  "class": "Trial Coins",
+  "note": false,
+  "guesses": {
+    "en": [],
+    "ru": []
+  },
+  "finds_itself": {
+    "en": "found",
+    "ru": "found"
+  }
+}

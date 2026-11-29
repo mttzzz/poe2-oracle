@@ -129,11 +129,12 @@ and searches nothing until you answer. The chip's list picks another unique at a
 
 ## Filters
 
-Below the chips, the item's properties and modifiers are listed in sections:
+Below the chips, the item's properties and modifiers are listed in sections. An item searched by its
+exact name has none: its name is the whole search.
 
 | Section | Contents |
 |---|---|
-| **Item properties** | Item level, sockets, quality, defences, weapon DPS, attack speed, critical hit chance, waystone tier and the like |
+| **Item properties** | Item level, area level, sockets, quality, defences, weapon DPS, attack speed, critical hit chance, waystone tier and the like |
 | **Implicit modifiers** | Implicit modifiers |
 | **Prefixes · N** | Prefix modifiers |
 | **Suffixes · N** | Suffix modifiers |
@@ -164,6 +165,10 @@ An item property left out of the search, such as item level, sockets or quality,
 a small chip with an empty checkbox under its section's rows. Click it to add it to the search: its
 row appears, with bounds from the item's value. Untick the row and it folds back into a chip.
 
+An Inscribed Ultimatum or a Djinn Barya is searched by its **Area Level** row, ticked from the
+start, from its own level up: that is the level of its trial, which the game stops at 80 while the
+item level goes on, and its price follows it. Its item level is only a chip in the chip row.
+
 On a magic or rare item that can still take modifiers, rows **Empty prefix** / **Empty prefixes: N**
 and **Empty suffix** / **Empty suffixes: N** (open prefix/suffix slots) can be searched too.
 
@@ -186,7 +191,8 @@ the four profiles, each with a note on what it searches:
 
 Picking a profile, the current one included, sets the rows up and searches once. A click outside
 the menu or <kbd>Esc</kbd> closes it without searching. The select is there only for items searched
-by their filter rows, not for Currency Exchange items or items searched by their exact name.
+by their filter rows, not for Currency Exchange items or items searched by their exact name, nor
+for an Inscribed Ultimatum or a Djinn Barya, which have nothing for a profile to set.
 
 An item opens with **Exact match** if it is a unique, a relic, a flask or a charm, or if it can no
 longer be modified (corrupted, mirrored, sanctified or unmodifiable) and is not a waystone. Every

@@ -79,7 +79,10 @@ pub fn render(
     );
     out.section(requirements(item, texts));
     out.section(sockets(item, texts)?);
-    if is_gear(frame) && item.ilvl > 0 {
+    // Every item with an item level copies it: gear, and currency that has one -- an Inscribed
+    // Ultimatum's, a Djinn Barya's (player report #23's copy, `ru_live_nachertannyy_ultimatum`).
+    // Stackable currency has none, and its listings say 0.
+    if item.ilvl > 0 {
         out.section(vec![format!("{}{}", texts.item_level, item.ilvl)]);
     }
     out.section(item.granted_skills.iter().map(property_line).collect());
@@ -199,13 +202,6 @@ impl Writer {
             self.sections.push(lines);
         }
     }
-}
-
-fn is_gear(frame: Frame) -> bool {
-    matches!(
-        frame,
-        Frame::Normal | Frame::Magic | Frame::Rare | Frame::Unique
-    )
 }
 
 fn nameplate(item: &Item, frame: Frame, class: &str, texts: &Texts) -> Result<Vec<String>> {

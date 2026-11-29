@@ -665,11 +665,14 @@ pub struct PriceCheckApp {
     /// What went wrong with the last check -- an item the parser rejected, a copy combo another
     /// program holds -- shown in place of an item.
     pub problem: Option<Problem>,
+    /// The rows of the item's filtered search; none for an item priced or searched otherwise
+    /// (`SearchRoute::Market`, `SearchRoute::Exact`), which no row would change.
     pub filters: Vec<stat_filters::SearchFilter>,
     pub filter_ui: Vec<FilterRowUi>,
     /// How the rows were set up (`choose_profile`): the item's own default profile
     /// (`SearchProfile::default_for`) when it opens. `None` for an item its search doesn't price
-    /// by the rows: an exchange item, or one searched by its exact type.
+    /// by the rows -- an exchange item, or one searched by its exact type -- and for a trial item,
+    /// whose one row no profile but Crafting Base changes, which only drops it.
     pub profile: Option<stat_filters::SearchProfile>,
     /// The row whose roll slider handle the player is dragging (`begin_roll_drag`).
     pub roll_drag: Option<usize>,
@@ -2952,21 +2955,19 @@ async fn run_price_check(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
         };
         match parsed {
             Ok(item) => {
-                let profile = stat_filters::SearchProfile::default_for(&item);
-                state.filters = stat_filters::build_filters(
-                    &item,
-                    profile,
-                    &state.catalog(state.site).stats,
-                    search_session(cx),
-                );
-                state.filter_ui = state
-                    .filters
-                    .iter()
-                    .map(|filter| FilterRowUi::new(cx, filter))
-                    .collect();
                 let catalog = state.catalog(state.site);
                 let route =
                     trade_client::route_search(&item, &catalog.currencies, &catalog.item_types);
+                let filtered = matches!(route, SearchRoute::Filtered { .. });
+                let profile = stat_filters::SearchProfile::default_for(&item);
+                // Rows only where the search sends them: an exact search goes by the item's type
+                // alone and a market price by none, so a row there would search nothing -- as
+                // report #23's item level row did on an Inscribed Ultimatum.
+                let filters = if filtered {
+                    stat_filters::build_filters(&item, profile, &catalog.stats, search_session(cx))
+                } else {
+                    Vec::new()
+                };
                 let scope = match &route {
                     SearchRoute::Filtered { scope } => {
                         trade_client::switched_scope(scope, &item, &catalog.item_types).map(
@@ -2998,9 +2999,16 @@ async fn run_price_check(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
                     }
                     _ => None,
                 };
+                state.filter_ui = filters
+                    .iter()
+                    .map(|filter| FilterRowUi::new(cx, filter))
+                    .collect();
+                state.filters = filters;
                 state.priced_by_market = matches!(route, SearchRoute::Market { .. });
-                // Only a filtered search goes by the rows a profile sets up.
-                state.profile = matches!(route, SearchRoute::Filtered { .. }).then_some(profile);
+                // Only a filtered search goes by the rows a profile sets up, and a trial item's
+                // one row, its area level, is searched alike in every profile but Crafting Base,
+                // which drops it: no profile to pick for it.
+                state.profile = (filtered && item.trials.is_none()).then_some(profile);
                 let misc = match &route {
                     SearchRoute::Filtered { scope } => Some(scope.misc),
                     _ => None,

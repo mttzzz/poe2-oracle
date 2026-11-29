@@ -1,0 +1,106 @@
+{
+  "realm": "poe2",
+  "verified": true,
+  "w": 1,
+  "h": 1,
+  "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VbHRpbWF0dW1UcmlhbEl0ZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ca16daf7d4/UltimatumTrialItem.png",
+  "league": "Forbidden Rites",
+  "id": "c860b0879fd907463a901d86552c4c30ffdefb686bb7b5793cd6a9e8e7040826",
+  "frameTypeId": "Currency",
+  "extended": {
+    "hashes": {}
+  },
+  "note": null,
+  "iconTierText": null,
+  "gemBackground": null,
+  "gemSkill": null,
+  "name": "",
+  "typeLine": "Inscribed Ultimatum",
+  "baseType": "Inscribed Ultimatum",
+  "rarity": null,
+  "frameType": 5,
+  "ilvl": 80,
+  "identified": true,
+  "unidentifiedTier": null,
+  "corrupted": false,
+  "doubleCorrupted": false,
+  "duplicated": false,
+  "sanctified": false,
+  "fractured": false,
+  "desecrated": false,
+  "mutated": false,
+  "stackSize": null,
+  "maxStackSize": null,
+  "support": null,
+  "properties": [
+    {
+      "name": "Area Level",
+      "values": [
+        [
+          "80",
+          0
+        ]
+      ],
+      "displayMode": 0,
+      "type": 34,
+      "progress": null,
+      "suffix": null,
+      "icon": null,
+      "domain": null,
+      "hash": null
+    },
+    {
+      "name": "Number of Trials",
+      "values": [
+        [
+          "10",
+          0
+        ]
+      ],
+      "displayMode": 0,
+      "type": 27,
+      "progress": null,
+      "suffix": null,
+      "icon": null,
+      "domain": null,
+      "hash": null
+    },
+    {
+      "name": "",
+      "values": [
+        [
+          "Deadly",
+          0
+        ]
+      ],
+      "displayMode": 0,
+      "type": null,
+      "progress": null,
+      "suffix": null,
+      "icon": null,
+      "domain": null,
+      "hash": null
+    }
+  ],
+  "requirements": [],
+  "weaponRequirements": [],
+  "supportGemRequirements": [],
+  "grantedSkills": [],
+  "sockets": [],
+  "notableProperties": [],
+  "gemSockets": [],
+  "socketedItems": [],
+  "enchantMods": [],
+  "runeMods": [],
+  "bondedMods": [],
+  "implicitMods": [],
+  "explicitMods": [],
+  "gemTabs": [],
+  "flavourText": [
+    "Mortals spend their lives wondering which\r",
+    "fate shall be theirs. Chaos takes amusement\r",
+    "in knowing the answer: all of them."
+  ],
+  "descrText": "Take this item to The Temple of Chaos to participate in a Trial of Chaos.",
+  "secDescrText": null
+}

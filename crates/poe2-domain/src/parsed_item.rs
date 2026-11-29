@@ -272,8 +272,7 @@ pub struct HeistInfo {
     pub target: Option<HeistTarget>,
 }
 
-/// Trial/Ultimatum-only info -- `ParsedItem.ts`'s `trials?: { numberOfTrials?, ultimatumHint? }`.
-/// Same status as `HeistInfo`: no populating parser yet, kept for interface parity.
+/// An Inscribed Ultimatum's hint line: the word it prints under its trial count.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum UltimatumHint {
     Victorious,
@@ -281,6 +280,10 @@ pub enum UltimatumHint {
     Deadly,
 }
 
+/// The trial lines an Inscribed Ultimatum or a Djinn Barya prints beside its area level --
+/// `ParsedItem.ts`'s `trials?: { numberOfTrials?, ultimatumHint? }`, read by `item-parser`'s
+/// `parse_area_level`. They mark a trial item, which is searched by its area level (EE2's
+/// `createTrialsFilters`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 pub struct TrialsInfo {
     pub number_of_trials: Option<u32>,

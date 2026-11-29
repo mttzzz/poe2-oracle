@@ -130,8 +130,9 @@ fn parse_fixture(name: &str) -> ParsedItem {
 
 /// The route an item should get, by the rules `route_search` documents: exchange names to the
 /// market (logbooks and magic, rare and unique items excepted), gems to a filtered search by
-/// type, other currency, fragments and cards to an exact type search, gear and everything else --
-/// an unidentified unique too, by its base among unidentified uniques -- to a filtered search.
+/// type, other currency but trial items, fragments and cards to an exact type search, gear and
+/// everything else -- an unidentified unique too, by its base among unidentified uniques, and a
+/// trial item by its base type -- to a filtered search.
 fn expected_kind(item: &ParsedItem, catalog: &[StaticCurrency]) -> &'static str {
     let category = item.category.as_ref().map(|c| c.id.as_str()).unwrap_or("");
     let tradable_as_commodity = category != "map.logbook"
@@ -139,11 +140,12 @@ fn expected_kind(item: &ParsedItem, catalog: &[StaticCurrency]) -> &'static str 
             item.rarity,
             Some(ItemRarity::Magic | ItemRarity::Rare | ItemRarity::Unique)
         );
+    let other_currency = category.starts_with("currency") && item.trials.is_none();
     if tradable_as_commodity && catalog.iter().any(|c| c.display_name == item.name) {
         "market"
     } else if category.starts_with("gem") {
         "filtered"
-    } else if category.starts_with("currency") || category == "map.fragment" || category == "card" {
+    } else if other_currency || category == "map.fragment" || category == "card" {
         "exact"
     } else {
         "filtered"
@@ -198,18 +200,23 @@ fn every_fixture_gets_filters_and_a_route() {
         assert_eq!(kind, expected_kind(&item, &catalog), "{name}");
         *routed.entry(kind).or_default() += 1;
     }
-    // All three routes come up: the live RU Inscribed Ultimatum is priced by its type.
-    assert!(routed.len() == 3, "{routed:?}");
+    // No fixture is searched by its type alone since trial items are searched by their area level
+    // (report #23): the exact route is trade-client's own tests' (an idol).
+    assert_eq!(
+        routed.keys().copied().collect::<Vec<_>>(),
+        ["filtered", "market"],
+        "{routed:?}"
+    );
 }
 
 /// How a live RU item must be priced.
 enum Want {
     Market(&'static str),
-    Exact,
     /// A filtered search of the trade category, with the rarity filter.
     Category(&'static str, Option<RarityFilter>),
-    /// A filtered search of the item's own base type (its name, for a Normal item).
-    BaseType(RarityFilter),
+    /// A filtered search of the item's own base type (its name, for a Normal item or a trial
+    /// item), with the rarity filter.
+    BaseType(Option<RarityFilter>),
 }
 
 #[test]
@@ -274,7 +281,7 @@ fn ru_live_items_get_their_routes() {
             "ru_live_malaya_sfera_zlatokuznetsa.txt",
             Market("lesser-jewellers-orb"),
         ),
-        ("ru_live_nachertannyy_ultimatum.txt", Exact),
+        ("ru_live_nachertannyy_ultimatum.txt", BaseType(None)),
         (
             "ru_live_neogranennyy_kamen_duha_uroven_17.txt",
             Market("uncut-spirit-gem-17"),
@@ -284,7 +291,10 @@ fn ru_live_items_get_their_routes() {
             Market("uncut-skill-gem-17"),
         ),
         ("ru_live_oskolok_tsarey.txt", Market("regal-shard")),
-        ("ru_live_plitka_bezdny.txt", BaseType(RarityFilter::Normal)),
+        (
+            "ru_live_plitka_bezdny.txt",
+            BaseType(Some(RarityFilter::Normal)),
+        ),
         (
             "ru_live_predznamenovanie_chernokrovnyh.txt",
             Market("omen-of-the-blackblooded"),
@@ -322,7 +332,7 @@ fn ru_live_items_get_their_routes() {
         ("ru_live_tochilnyy_kamen.txt", Market("whetstone")),
         (
             "ru_live_tyazhelyy_remen.txt",
-            BaseType(RarityFilter::Normal),
+            BaseType(Some(RarityFilter::Normal)),
         ),
         // A quest-class item: no trade category, priced by its exchange name.
         (
@@ -335,7 +345,7 @@ fn ru_live_items_get_their_routes() {
         ),
         (
             "ru_live_zhemchuzhnoe_koltso.txt",
-            BaseType(RarityFilter::Normal),
+            BaseType(Some(RarityFilter::Normal)),
         ),
     ];
     let live = fixture_names()
@@ -352,9 +362,6 @@ fn ru_live_items_get_their_routes() {
         let route = route_search(&item, &catalog, &[]);
         match (want, route) {
             (Market(id), SearchRoute::Market { trade_id }) => assert_eq!(trade_id, id, "{fixture}"),
-            (Exact, SearchRoute::Exact { exact_type }) => {
-                assert_eq!(exact_type, item.name, "{fixture}")
-            }
             (Category(category, rarity), SearchRoute::Filtered { scope }) => {
                 assert_eq!(scope.category.as_deref(), Some(category), "{fixture}");
                 assert_eq!(scope.base_type, None, "{fixture}");
@@ -367,7 +374,7 @@ fn ru_live_items_get_their_routes() {
                     "{fixture}"
                 );
                 assert_eq!(scope.category, None, "{fixture}");
-                assert_eq!(scope.rarity, Some(rarity), "{fixture}");
+                assert_eq!(scope.rarity, rarity, "{fixture}");
             }
             _ => panic!("{fixture}: routed another way than wanted"),
         }
@@ -406,16 +413,69 @@ fn exchange_kinds_without_a_fixture_route_to_the_market() {
 }
 
 #[test]
-fn currency_missing_from_the_exchange_is_searched_by_its_type() {
-    // Live 2026-09-22 (trade-client's own note): an Inscribed Ultimatum is `Rarity: Currency` and
-    // no exchange entry.
-    let text = "Item Class: Inscribed Ultimatum\nRarity: Currency\nInscribed Ultimatum\n--------\nArea Level: 75\nNumber of Trials: 4\nVictorious\n";
-    let item =
-        parse_clipboard(text, ItemLanguage::English, &IndexedCatalog::default()).expect("parses");
-    assert_eq!(item.area_level, Some(75));
-    match route_search(&item, &exchange_catalog(), &[]) {
-        SearchRoute::Exact { exact_type } => assert_eq!(exact_type, "Inscribed Ultimatum"),
-        _ => panic!("expected an exact type search"),
+fn a_trial_item_is_searched_by_its_area_level_from_its_own_up() {
+    // Report #23, 2026-11-29 (0.2.4, EN client): an Inscribed Ultimatum of area level 80 was
+    // searched by its name alone -- the item level row the panel offered went unsent -- and
+    // listings from area level 66 came up. A trial item is searched by its base type with its area
+    // level as its one row, a minimum (EE2's `createTrialsFilters`, but from its own level up): the
+    // trial's level, which the game stops at 80 while the item level goes on, as on the item level
+    // 82 Djinn Barya below.
+    let stats = StatCatalog::default();
+    for (fixture, name, area_level) in [
+        (
+            "report_inscribed_ultimatum_en.txt",
+            "Inscribed Ultimatum",
+            80.0,
+        ),
+        (
+            "ru_live_nachertannyy_ultimatum.txt",
+            "Начертанный Ультиматум",
+            78.0,
+        ),
+        ("listing_djinn_barya_en.txt", "Djinn Barya", 80.0),
+    ] {
+        let item = parse_fixture(fixture);
+        let SearchRoute::Filtered { scope } =
+            route_search(&item, &exchange_catalog_for(fixture), &[])
+        else {
+            panic!("{fixture}: a trial item is searched by its filters");
+        };
+        assert_eq!(scope.base_type.as_deref(), Some(name), "{fixture}");
+        assert_eq!(scope.name, None, "{fixture}");
+        assert_eq!(scope.category, None, "{fixture}");
+        assert_eq!(scope.rarity, None, "{fixture}");
+
+        let filters = built(fixture, &stats);
+        let rows: Vec<_> = filters
+            .iter()
+            .map(|filter| {
+                (
+                    filter.trade_ids.join(","),
+                    filter.enabled,
+                    filter.roll.as_ref().and_then(|roll| roll.min),
+                )
+            })
+            .collect();
+        assert_eq!(
+            rows,
+            [("misc_filters.area_level".to_owned(), true, Some(area_level))],
+            "{fixture}"
+        );
+
+        let body = trade_client::filtered_search_request(
+            &scope,
+            &filters,
+            trade_client::ListingStatus::Any,
+        );
+        let query = &body["query"];
+        assert_eq!(query["type"], name, "{fixture}");
+        assert_eq!(query.get("name"), None, "{fixture}");
+        assert_eq!(
+            query["filters"]["misc_filters"]["filters"],
+            serde_json::json!({ "area_level": { "min": area_level } }),
+            "{fixture}"
+        );
+        assert_eq!(query["filters"].get("type_filters"), None, "{fixture}");
     }
 }
 

@@ -67,7 +67,7 @@ pub fn round_trip(
         format!("{base:?}"),
         format!("{:?}", parsed.base_type.as_deref()),
     );
-    let item_level = (rarity.is_some() && item.ilvl > 0).then_some(item.ilvl);
+    let item_level = (item.ilvl > 0).then_some(item.ilvl);
     expect(
         "item level",
         format!("{item_level:?}"),

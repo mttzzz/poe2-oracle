@@ -972,10 +972,14 @@ pub enum SearchRoute {
 ///   magic/rare/unique items (a random rare name never means an exchange entry, a rare waystone's
 ///   value is in its mods) and not Expedition Logbooks, which EE2 prices by area level although
 ///   the exchange lists them;
-/// - any other `Rarity: Currency` item (e.g. an Inscribed Ultimatum, verified live 2026-09-22 to
-///   be missing from the catalog), a map fragment missing from the exchange and Divination Cards
-///   route to `Exact` by `item.name` -- a fragment category search would list every other
-///   fragment;
+/// - a trial item -- currency with a trial count or an Ultimatum hint (`item.trials`): an
+///   Inscribed Ultimatum, a Djinn Barya, neither on the exchange -- routes to `Filtered` by its base
+///   type, with its area level as a row (EE2's `createTrialsFilters`). Player report #23
+///   (2026-11-29): searched by its name alone, an area level 80 ultimatum was priced among every
+///   ultimatum from area level 66 up, its item level row never sent;
+/// - any other `Rarity: Currency` item missing from the catalog (an idol, its modifiers its
+///   type's), a map fragment missing from the exchange and Divination Cards route to `Exact` by
+///   `item.name` -- a fragment category search would list every other fragment;
 /// - gems route to `Filtered` by their type, which `stat_filters` gives level, quality and socket
 ///   rows (EE2's `createGemFilters`);
 /// - everything else routes to `Filtered`, scoped the way EE2 scopes it (see `filtered_scope`).
@@ -1010,9 +1014,10 @@ pub fn route_search(
         };
     }
     let is_currency = category_id.is_some_and(|id| id == "currency" || id.starts_with("currency."));
+    let is_trial_item = item.trials.is_some();
     let is_fragment = category_id == Some("map.fragment");
     let is_divination_card = category_id == Some("card");
-    if is_currency || is_fragment || is_divination_card {
+    if (is_currency && !is_trial_item) || is_fragment || is_divination_card {
         return SearchRoute::Exact {
             exact_type: item.name.clone(),
         };
@@ -2649,15 +2654,16 @@ mod route_search_tests {
 
     #[test]
     fn currency_missing_from_the_exchange_catalog_is_searched_by_type() {
-        // Live 2026-09-22: an Inscribed Ultimatum is `Rarity: Currency` but no exchange entry --
-        // it used to end in "the item is not in the exchange catalog" instead of a search.
+        // An idol is `Rarity: Currency` and on no exchange list the trade site gives (live
+        // 2026-11-29: Hawk, Panther and Stoat Idols), its modifiers its type's: its type alone
+        // finds its like.
         let item = ParsedItem {
-            name: "Начертанный Ультиматум".to_string(),
+            name: "Hawk Idol".to_string(),
             category: category("currency"),
             ..Default::default()
         };
         match route_search(&item, &catalog(), &[]) {
-            SearchRoute::Exact { exact_type } => assert_eq!(exact_type, "Начертанный Ультиматум"),
+            SearchRoute::Exact { exact_type } => assert_eq!(exact_type, "Hawk Idol"),
             other => panic!("expected Exact, got {}", route_debug(&other)),
         }
     }

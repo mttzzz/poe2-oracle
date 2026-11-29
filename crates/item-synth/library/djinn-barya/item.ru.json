@@ -1,0 +1,100 @@
+{
+  "realm": "poe2",
+  "verified": true,
+  "w": 1,
+  "h": 1,
+  "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2FuY3R1bS9CYWxiYWxhQ29pbjEiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/4fe253f6e7/BalbalaCoin1.png",
+  "league": "Forbidden Rites",
+  "id": "c8c99fff7b9242bfffc8200c1e949a03770c3fa7f6871bd4f7c95d8bea0b0b65",
+  "frameTypeId": "Currency",
+  "extended": {
+    "hashes": {}
+  },
+  "note": "~b/o 1 alch",
+  "iconTierText": null,
+  "gemBackground": null,
+  "gemSkill": null,
+  "name": "",
+  "typeLine": "Бария Джинна",
+  "baseType": "Бария Джинна",
+  "rarity": null,
+  "frameType": 5,
+  "ilvl": 82,
+  "identified": true,
+  "unidentifiedTier": null,
+  "corrupted": false,
+  "doubleCorrupted": false,
+  "duplicated": false,
+  "sanctified": false,
+  "fractured": false,
+  "desecrated": false,
+  "mutated": false,
+  "stackSize": null,
+  "maxStackSize": null,
+  "support": null,
+  "properties": [
+    {
+      "name": "Предмет карты",
+      "values": [],
+      "displayMode": 0,
+      "type": 109,
+      "progress": null,
+      "suffix": null,
+      "icon": null,
+      "domain": null,
+      "hash": null
+    },
+    {
+      "name": "Уровень области",
+      "values": [
+        [
+          "80",
+          0
+        ]
+      ],
+      "displayMode": 0,
+      "type": 34,
+      "progress": null,
+      "suffix": null,
+      "icon": null,
+      "domain": null,
+      "hash": null
+    },
+    {
+      "name": "Число испытаний",
+      "values": [
+        [
+          "4",
+          0
+        ]
+      ],
+      "displayMode": 0,
+      "type": 26,
+      "progress": null,
+      "suffix": null,
+      "icon": null,
+      "domain": null,
+      "hash": null
+    }
+  ],
+  "requirements": [],
+  "weaponRequirements": [],
+  "supportGemRequirements": [],
+  "grantedSkills": [],
+  "sockets": [],
+  "notableProperties": [],
+  "gemSockets": [],
+  "socketedItems": [],
+  "enchantMods": [],
+  "runeMods": [],
+  "bondedMods": [],
+  "implicitMods": [],
+  "explicitMods": [],
+  "gemTabs": [],
+  "flavourText": [
+    "«Отнеси меня к Испытанию Сехем.\r",
+    "Я послужу»."
+  ],
+  "descrText": "Отнесите этот предмет к алтарю реликвий в Испытании Сехем.",
+  "secDescrText": null
+}
