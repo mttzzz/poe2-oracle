@@ -8,6 +8,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [0.2.6] - 2026-11-29
+
+### Added
+
+- **Sorting the listings.** The headers **Price**, **iLvl** and **Listed** sort the table: a first
+  click sorts from the cheapest, the highest item level or the newest listing, and a second click
+  reverses it. Every price check starts sorted by price, cheapest first.
+
+### Fixed
+
+- **Listings out of price order.** The table kept the trade site's order, and the site compares
+  currencies at rates of its own that disagree with the Currency Exchange's: it listed 3 Vaal Orbs,
+  then 5 Exalted Orbs, then 4 Vaal Orbs, while a Vaal Orb was worth about 7 Exalted Orbs. The rows
+  are now sorted by what each price is worth at the exchange's rates, the ones the **≈** next to a
+  price shows.
+- **Cheaper listings on later pages.** For the same reason a listing priced in Exalted or Divine
+  Orbs could be worth less than everything in the table and still sit on a later page that PoE2
+  Oracle doesn't fetch. When the first 10 listings suggest that, it makes one more search for
+  prices in Exalted or Divine Orbs, adds what it finds and says so under **Found**. That search
+  never makes the table wait and never takes from the trade site's request limits what your next
+  check needs.
+
 ## [0.2.5] - 2026-11-29
 
 ### Fixed
@@ -434,6 +456,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[0.2.6]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.6
 [0.2.5]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.5
 [0.2.4]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.4
 [0.2.3]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.3
