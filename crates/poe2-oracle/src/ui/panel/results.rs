@@ -22,9 +22,11 @@ use crate::item_refs::{self, RefKind};
 use crate::league_chip;
 use crate::listing_match::{self, Asked, WantedStat};
 use crate::price_check::{
-    ActionState, ListingRow, PriceCheckApp, Recognition, SearchFailure, SearchState, UniqueChoice,
+    ActionState, ExtraSearch, ListingRow, PriceCheckApp, Recognition, SearchFailure, SearchState,
+    UniqueChoice,
 };
 use crate::relative_time;
+use crate::results_sort::{ResultsSort, SortColumn};
 use crate::session::SessionStatus;
 use crate::tour::Stop;
 use crate::tr;
@@ -645,6 +647,7 @@ fn render_search_outcome(
             total,
             trade_url,
             relaxed,
+            extra,
             ..
         } => div()
             .flex()
@@ -667,8 +670,8 @@ fn render_search_outcome(
                         of = of
                     ))
             }))
-            .child(render_matched_line(*total, trade_url.clone()))
-            .child(render_table_head(state))
+            .child(render_matched_line(*total, trade_url.clone(), *extra))
+            .child(render_table_head(state, cx))
             .into_any_element(),
     }
 }
@@ -785,28 +788,58 @@ fn render_sums_refused(failure: &SearchFailure, cx: &Context<PriceCheckApp>) -> 
         )
 }
 
-/// The results' header: how many the search found, and the trade site link.
-fn render_matched_line(total: u64, trade_url: String) -> impl IntoElement {
+/// The results' header: how many the search found, and the trade site link -- and under them, in
+/// dim words, what the trade site's own order made the app do about cheaper listings further down:
+/// the rows its one more search added, or that the search couldn't be made (`ExtraSearch`).
+/// Nothing where it wasn't called for, or found nothing to add.
+fn render_matched_line(total: u64, trade_url: String, extra: ExtraSearch) -> impl IntoElement {
     let host = trade_url
         .split('/')
         .nth(2)
         .unwrap_or("pathofexile.com")
         .to_owned();
+    let note = match extra {
+        ExtraSearch::Unneeded | ExtraSearch::Added(0) => None,
+        ExtraSearch::Added(count) => Some(tr!(
+            "+ {count} priced in exalted or divine: the trade site compares currencies at its \
+             own rates",
+            count = count
+        )),
+        ExtraSearch::Skipped => Some(
+            tr!(
+                "Cheaper ones may be further down: the trade site compares currencies at its own \
+                 rates"
+            )
+            .to_owned(),
+        ),
+    };
     div()
         .flex()
-        .flex_wrap()
-        .items_center()
-        .justify_between()
-        .gap(rems_from_px(8.))
+        .flex_col()
+        .gap(rems_from_px(2.))
         .pb(rems_from_px(6.))
         .child(
             div()
                 .flex()
-                .gap(rems_from_px(4.))
-                .child(div().text_color(rgb(TEXT_DIM)).child(tr!("Found:")))
-                .child(i18n::integer(total)),
+                .flex_wrap()
+                .items_center()
+                .justify_between()
+                .gap(rems_from_px(8.))
+                .child(
+                    div()
+                        .flex()
+                        .gap(rems_from_px(4.))
+                        .child(div().text_color(rgb(TEXT_DIM)).child(tr!("Found:")))
+                        .child(i18n::integer(total)),
+                )
+                .child(render_link(format!("{host}/trade ↗"), trade_url)),
         )
-        .child(render_link(format!("{host}/trade ↗"), trade_url))
+        .children(note.map(|note| {
+            div()
+                .text_size(rems_from_px(12.))
+                .text_color(rgb(TEXT_DIM))
+                .child(note)
+        }))
 }
 
 /// A text link opened in the default browser via GPUI's own `App::open_url`.
@@ -822,38 +855,108 @@ pub(super) fn render_link(label: impl Into<SharedString>, url: String) -> impl I
 }
 
 /// The header of EE2's results table, plus the seller column -- which the player can turn off;
-/// the space then stays empty so the dates keep their place.
-fn render_table_head(state: &PriceCheckApp) -> impl IntoElement {
+/// the space then stays empty so the dates keep their place. Price, item level and listed time are
+/// buttons that sort the table (`sort_header`); the seller's names have no order to sort by.
+fn render_table_head(state: &PriceCheckApp, cx: &Context<PriceCheckApp>) -> impl IntoElement {
     let show_seller = state.settings.show_seller_column;
+    let sort = state.results_sort;
     table_row()
         .h(rems_from_px(22.))
         .border_b_1()
         .border_color(rgb(BORDER_GOLD))
         .text_size(rems_from_px(11.))
         .text_color(rgb(TEXT_MUTED))
-        .child(price_cell().child(tr!("Price")))
-        .child(level_cell().child(tr!("iLvl")))
+        .child(sort_header(
+            price_cell(),
+            SortColumn::Price,
+            tr!("Price"),
+            sort,
+            cx,
+        ))
+        .child(sort_header(
+            level_cell(),
+            SortColumn::ItemLevel,
+            tr!("iLvl"),
+            sort,
+            cx,
+        ))
         .child(seller_cell().when(show_seller, |this| this.child(tr!("Seller"))))
-        .child(listed_cell().child(tr!("Listed")))
+        .child(sort_header(
+            listed_cell(),
+            SortColumn::Listed,
+            tr!("Listed"),
+            sort,
+            cx,
+        ))
 }
 
-/// Row `index` of EE2's results table, with the seller and the currency icons PoE Overlay II
-/// shows; a row lights up under the pointer. A seller who sells in person gets a ✉: clicking the
-/// row copies the whisper for the game's chat. For a signed-in player a row whose fetch carried
-/// the trade site's token ends its seller cell with the site's own button -- travel to the
-/// seller's hideout, a whisper to the seller -- and once pressed says how far the press came
-/// (`listing_action_note`). Hovering a row shows the listed item as the game's tooltip draws it
-/// (`ListingTooltip`); after a relaxed search (at least so many of the checked stat rows) each
-/// row says how many it has. `None` for a row the listings shown now don't have.
+/// The header of a sortable column, in `cell` -- its width, and which edge its text sits at: a
+/// press sorts the table by the column (`PriceCheckApp::sort_results_by`), and while the table is
+/// sorted by it a gold arrow after the label shows the direction (`ResultsSort::arrow`). The label
+/// warms under the pointer, as a link does.
+fn sort_header(
+    cell: gpui::Div,
+    column: SortColumn,
+    label: &'static str,
+    sort: ResultsSort,
+    cx: &Context<PriceCheckApp>,
+) -> impl IntoElement {
+    let key = match column {
+        SortColumn::Price => "sort-price",
+        SortColumn::ItemLevel => "sort-level",
+        SortColumn::Listed => "sort-listed",
+    };
+    let header = cell
+        .id(key)
+        .flex()
+        .items_center()
+        // A number column's text sits at the cell's right edge, as the numbers under it do.
+        .when(column != SortColumn::Price, |this| this.justify_end())
+        .gap(rems_from_px(2.))
+        .cursor_pointer()
+        .on_mouse_down(
+            MouseButton::Left,
+            cx.listener(move |view, _event: &MouseDownEvent, _window, cx| {
+                view.sort_results_by(column, cx);
+            }),
+        )
+        .child(label)
+        .children(sort.arrow(column).map(|arrow| {
+            div()
+                .flex_none()
+                .text_size(rems_from_px(9.))
+                .text_color(rgb(GOLD))
+                .child(arrow)
+        }));
+    ease_hover(key, header, |header, hover| {
+        header.text_color(rgb(blend(TEXT_MUTED, GOLD_LIGHT, hover)))
+    })
+}
+
+/// The row at place `index` of EE2's results table (`SearchState::Matched::order`), with the
+/// seller and the currency icons PoE Overlay II shows; a row lights up under the pointer. A seller
+/// who sells in person gets a ✉: clicking the row copies the whisper for the game's chat. For a
+/// signed-in player a row whose fetch carried the trade site's token ends its seller cell with the
+/// site's own button -- travel to the seller's hideout, a whisper to the seller -- and once pressed
+/// says how far the press came (`listing_action_note`). Hovering a row shows the listed item as
+/// the game's tooltip draws it (`ListingTooltip`); after a relaxed search (at least so many of the
+/// checked stat rows) each row says how many it has. `None` for a place the listings shown now
+/// don't have.
 pub(super) fn render_listing(
     state: &PriceCheckApp,
     index: usize,
     cx: &Context<PriceCheckApp>,
 ) -> Option<AnyElement> {
-    let SearchState::Matched { rows, relaxed, .. } = &state.search else {
+    let SearchState::Matched {
+        rows,
+        order,
+        relaxed,
+        ..
+    } = &state.search
+    else {
         return None;
     };
-    let row = rows.get(index)?;
+    let row = rows.get(*order.get(index)?)?;
     let now_unix = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_secs() as i64);
@@ -871,11 +974,11 @@ pub(super) fn render_listing(
         .is_some_and(SessionStatus::signed_in);
     let listed = relative_time::listed_ago(&row.indexed, now_unix).unwrap_or_default();
     let action = row.action.as_ref().filter(|_| signed_in);
-    let pressed = action.and_then(|_| state.listing_action_state(index));
+    let pressed = action.and_then(|_| state.listing_action_state(&row.id));
     // A note in the seller's cell, over the listed-time column too, as neither fits the
     // seller's alone: for a few seconds after a click that the whisper is on the
     // clipboard, and after a press of the row's button how far it came.
-    let note = if state.whisper_copied(index) {
+    let note = if state.whisper_copied(&row.id) {
         Some(RowNote {
             text: tr!("✓ copied — paste it into the chat").into(),
             color: PRICE_RISE,
@@ -890,7 +993,7 @@ pub(super) fn render_listing(
         .filter(|_| pressed.is_none_or(ActionState::pressable))
         .map(|action| {
             let anyway = pressed == Some(&ActionState::Answered(Outcome::InDemand));
-            listing_action_button(index, action.kind, anyway, cx)
+            listing_action_button(index, &row.id, action.kind, anyway, cx)
         });
     let noted = note.is_some();
     let (seller, seller_color, seller_hint): (SharedString, u32, Option<SharedString>) = match note
@@ -919,10 +1022,11 @@ pub(super) fn render_listing(
         })
         .tooltip(tooltip)
         .when_some(row.whisper.clone(), |this, whisper| {
+            let id = row.id.clone();
             this.cursor_pointer().on_mouse_down(
                 MouseButton::Left,
                 cx.listener(move |view, _event: &MouseDownEvent, _window, cx| {
-                    view.copy_whisper(index, whisper.clone(), cx);
+                    view.copy_whisper(&id, whisper.clone(), cx);
                 }),
             )
         })
@@ -1051,6 +1155,7 @@ fn listing_action_note(kind: Action, pressed: &ActionState) -> RowNote {
 /// will do. Its press is its own: a whisper row's click beneath it copies the whisper.
 fn listing_action_button(
     index: usize,
+    id: &str,
     kind: Action,
     anyway: bool,
     cx: &Context<PriceCheckApp>,
@@ -1078,6 +1183,7 @@ fn listing_action_button(
             ),
         ),
     };
+    let id = id.to_owned();
     div()
         .id(("listing-action", index))
         .flex_none()
@@ -1090,7 +1196,7 @@ fn listing_action_button(
             cx.listener(move |view, _event: &MouseDownEvent, _window, cx| {
                 // The button's press only: a whisper row's own click copies the whisper.
                 cx.stop_propagation();
-                view.press_listing_action(index, cx);
+                view.press_listing_action(&id, cx);
             }),
         ))
 }

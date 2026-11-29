@@ -70,7 +70,7 @@
     },
     "found": { "label": "Found:", "count": "489" },
     "trade": "www.pathofexile.com/trade ↗",
-    "table": { "price": "Price", "level": "iLvl", "listed": "Listed" },
+    "table": { "price": "Price", "level": "iLvl", "listed": "Listed", "sorted": { "column": "price", "arrow": "▲" } },
     "listings": [
         { "amount": "1", "currency": "chaos", "about": "61.3", "unit": "exalted", "level": "82", "listed": "1 day ago" },
         { "amount": "1", "currency": "chaos", "about": "61.3", "unit": "exalted", "level": "82", "listed": "1 day ago" },

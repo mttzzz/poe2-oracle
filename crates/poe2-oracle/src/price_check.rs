@@ -38,8 +38,8 @@ use trade_client::rates::PriceUnit;
 use trade_client::scout::ScoutPrices;
 use trade_client::whisper::{self, Action, Answer, Outcome};
 use trade_client::{
-    AccountStatus, GroupedListing, League, ListedItem, ListingStatus, PriceCurrency, RarityFilter,
-    SearchOutcome, SearchRoute, SearchScope, StatMatch, TradeApiError, TradeSite,
+    AccountStatus, FetchedItem, GroupedListing, League, ListedItem, ListingStatus, PriceCurrency,
+    RarityFilter, SearchOutcome, SearchRoute, SearchScope, StatMatch, TradeApiError, TradeSite,
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetAsyncKeyState, VIRTUAL_KEY, VK_CONTROL, VK_MENU, VK_SHIFT,
@@ -59,6 +59,7 @@ use crate::platform::{
     synth_input,
 };
 use crate::report;
+use crate::results_sort::{self, ResultsSort, RowKeys, SortColumn};
 use crate::roll_slider::{self, Handle, Slider};
 use crate::session::SessionStatus;
 use crate::settings::{
@@ -93,7 +94,11 @@ const CLICK_AWAY_POLL: Duration = Duration::from_millis(10);
 /// request per search. EE2 fetches a second page (listings 10-20, `trade-api.ts`), but two
 /// fetches a check made fetches the tighter budget (50 per 5 minutes is 25 checks, against 30
 /// searches), shared with the player's browser on the same IP: a refused fetch locked the owner
-/// out for ten minutes on 2026-09-23. The ten cheapest listings already show the price.
+/// out for ten minutes on 2026-09-23. The ten cheapest listings already show the price. A check
+/// spends more than that one search and one fetch only on the one more search a page asks for
+/// when it gives reason to think cheaper listings in exalted or divine lie beyond it
+/// (`fetch_listings`), and that one never waits for the rate limits and never takes what the next
+/// check needs from the unpublished pace (`Pace`).
 const FETCH_PAGE_SIZE: usize = 10;
 const FETCH_PAGES: usize = 1;
 
@@ -128,6 +133,10 @@ const BOOTSTRAP_RETRY: [Duration; 4] = [
 /// `ui::panel` -- this is parsed data.
 #[derive(Debug, Clone)]
 pub struct ListingRow {
+    /// The id of the row's first listing, which the row's state in the panel -- its copied
+    /// whisper, its pressed button -- is kept by: the row's place in the table changes under a
+    /// click on a header (`SearchState::Matched::order`), and the state goes with the listing.
+    pub id: String,
     pub price_amount: f64,
     pub price_currency: String,
     pub account_name: String,
@@ -159,6 +168,7 @@ impl ListingRow {
         });
         let (price_amount, price_currency) = listing.price.unwrap_or((0.0, String::new()));
         ListingRow {
+            id: listing.id,
             price_amount,
             price_currency,
             account_name: listing.account_name,
@@ -169,6 +179,15 @@ impl ListingRow {
             whisper: listing.whisper,
             action,
             item: Arc::new(listing.item),
+        }
+    }
+
+    /// What the table sorts the row by (`results_sort`).
+    fn keys(&self) -> RowKeys<'_> {
+        RowKeys {
+            price: Some((self.price_amount, &self.price_currency)),
+            item_level: self.item.item_level,
+            indexed: &self.indexed,
         }
     }
 }
@@ -228,6 +247,31 @@ pub enum BootstrapState {
     Failed(String),
 }
 
+/// What became of the one more search for the prices in exalted or divine
+/// (`results_sort::extra_search_needed`), which the note under "Found:" says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExtraSearch {
+    /// Not called for: nothing to say.
+    Unneeded,
+    /// Done: how many rows it added to the first page's. None added: nothing to say either.
+    Added(usize),
+    /// Called for, but skipped: the trade site's request limits would have had it wait, the pace
+    /// had no room to spare for the next check's search and fetch, or it failed. The table is the
+    /// first page alone, and cheaper listings may be further down.
+    Skipped,
+}
+
+impl ExtraSearch {
+    /// What the log line of a search says of it.
+    fn log_note(self) -> String {
+        match self {
+            ExtraSearch::Unneeded => String::new(),
+            ExtraSearch::Added(count) => format!(", the exalted/divine search added {count}"),
+            ExtraSearch::Skipped => ", the exalted/divine search was skipped".to_owned(),
+        }
+    }
+}
+
 /// The current pricing outcome for whatever item is currently parsed.
 pub enum SearchState {
     NotSearched,
@@ -244,13 +288,24 @@ pub enum SearchState {
     Matched {
         /// The search's own match count, listings beyond the fetched page included.
         total: u64,
+        /// The listings in the order the trade site gave them: the first page's, then the rows
+        /// the one more search added (`extra`).
         rows: Vec<ListingRow>,
+        /// The rows' places in the table, from the top: indices into `rows`, sorted as the player
+        /// chose (`PriceCheckApp::results_sort`). A click on a header sorts again without touching
+        /// `rows`, which stay in the site's order for listings of equal value to keep.
+        order: Vec<usize>,
+        /// Whether `order` was worked out with the exchange market loaded. Where it wasn't -- the
+        /// listings came before the market -- the market's arrival sorts them again, once.
+        by_market: bool,
         /// The trade site's own results page for this exact search, for the "trade ↗" link.
         trade_url: String,
         /// Found by the relaxed search the player asked for after nothing matched
         /// (`PriceCheckApp::search_one_fewer`): listings with at least `.0` of the `.1` stat rows
         /// asked for.
         relaxed: Option<(u32, u32)>,
+        /// What became of the one more search for exalted or divine prices.
+        extra: ExtraSearch,
     },
     /// A Currency Exchange item, priced by GGG's record of the exchange: the exchange is an
     /// auction the trade site's listings don't reflect (`trade_client::SearchRoute::Market`).
@@ -712,6 +767,10 @@ pub struct PriceCheckApp {
     pub listing_status: ListingStatus,
     /// The currency listings' prices must be in; kept from check to check, like EE2's.
     pub price_currency: PriceCurrency,
+    /// How the results table is sorted: by price, cheapest first, for every new check; a click on
+    /// a header changes it (`sort_results_by`), and the searches that follow for the same item
+    /// keep it.
+    pub results_sort: ResultsSort,
     /// Whether the rows EE2 hides (`SearchFilter::hidden`) are listed -- its "Hidden" toggle,
     /// PoE Overlay II's "show hidden mods". Reset for every new item.
     pub show_hidden: bool,
@@ -749,11 +808,11 @@ pub struct PriceCheckApp {
     /// misread or mispriced item carries (`report_item`).
     item_text: Option<String>,
     /// The listing whose whisper was just copied -- the search generation that listed it and its
-    /// row -- which the row says for a few seconds.
-    copied_whisper: Option<(u64, usize)>,
+    /// id -- which the row says for a few seconds.
+    copied_whisper: Option<(u64, String)>,
     /// The trade site's actions pressed on the listings shown now (`press_listing_action`): each
-    /// row's index and how far its press has come. Emptied by every search.
-    listing_actions: Vec<(usize, ActionState)>,
+    /// listing's id and how far its press has come. Emptied by every search.
+    listing_actions: Vec<(String, ActionState)>,
     /// Bumped by every search: only the newest one may write `search` -- a slower, older search
     /// (an earlier item, or filters since edited) must not overwrite what the panel now shows.
     search_generation: u64,
@@ -790,6 +849,7 @@ impl PriceCheckApp {
             league_refresh: None,
             listing_status: settings.listing_status.into(),
             price_currency: PriceCurrency::Any,
+            results_sort: ResultsSort::default(),
             settings,
             save_failure: None,
             hotkeys: None,
@@ -2110,18 +2170,18 @@ impl PriceCheckApp {
         }
     }
 
-    /// Puts `row`'s whisper on the clipboard for the game's chat and marks the row for a moment:
-    /// copying, not sending -- the player sends it themselves, one action per keypress as the
-    /// game's rules ask of tools.
-    pub fn copy_whisper(&mut self, row: usize, whisper: String, cx: &mut Context<Self>) {
+    /// Puts the whisper of the listing `id` on the clipboard for the game's chat and marks its row
+    /// for a moment: copying, not sending -- the player sends it themselves, one action per
+    /// keypress as the game's rules ask of tools.
+    pub fn copy_whisper(&mut self, id: &str, whisper: String, cx: &mut Context<Self>) {
         cx.write_to_clipboard(ClipboardItem::new_string(whisper));
-        let copied = (self.search_generation, row);
-        self.copied_whisper = Some(copied);
+        let copied = (self.search_generation, id.to_owned());
+        self.copied_whisper = Some(copied.clone());
         cx.notify();
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(WHISPER_COPIED_SHOWN).await;
             this.update(cx, |state, cx| {
-                if state.copied_whisper == Some(copied) {
+                if state.copied_whisper.as_ref() == Some(&copied) {
                     state.copied_whisper = None;
                     cx.notify();
                 }
@@ -2131,46 +2191,55 @@ impl PriceCheckApp {
         .detach();
     }
 
-    /// Whether `row` of the listings shown now just had its whisper copied.
-    pub fn whisper_copied(&self, row: usize) -> bool {
-        self.copied_whisper == Some((self.search_generation, row))
+    /// Whether the listing `id` among those shown now just had its whisper copied.
+    pub fn whisper_copied(&self, id: &str) -> bool {
+        self.copied_whisper
+            .as_ref()
+            .is_some_and(|(generation, copied)| {
+                *generation == self.search_generation && copied == id
+            })
     }
 
-    /// How far the press of `row`'s action has come, among the listings shown now; `None` if it
-    /// wasn't pressed.
-    pub fn listing_action_state(&self, row: usize) -> Option<&ActionState> {
+    /// How far the press of the action of the listing `id` has come, among the listings shown now;
+    /// `None` if it wasn't pressed.
+    pub fn listing_action_state(&self, id: &str) -> Option<&ActionState> {
         self.listing_actions
             .iter()
-            .find(|(pressed, _)| *pressed == row)
+            .find(|(pressed, _)| pressed == id)
             .map(|(_, state)| state)
     }
 
-    fn set_listing_action_state(&mut self, row: usize, state: ActionState) {
+    fn set_listing_action_state(&mut self, id: &str, state: ActionState) {
         match self
             .listing_actions
             .iter_mut()
-            .find(|(pressed, _)| *pressed == row)
+            .find(|(pressed, _)| pressed == id)
         {
             Some((_, old)) => *old = state,
-            None => self.listing_actions.push((row, state)),
+            None => self.listing_actions.push((id.to_owned(), state)),
         }
     }
 
-    /// Presses the trade site's own button on `row` of the listings shown now (`ListingRow::action`)
-    /// for the signed-in player: "Travel to Hideout", which has the site take the character to the
-    /// seller's hideout, or "Direct Whisper", which has it send the seller the whisper. One request
-    /// per press, never repeated by itself; after a travel "in demand" the next press goes anyway,
-    /// as the site's own "Teleport anyway?" does. A missing session, a lapsed token or the whisper
-    /// family's rate limit stop a press before anything is sent. A refused session has the account
-    /// page asked again (`session::check`), which takes the buttons away if it's gone.
-    pub fn press_listing_action(&mut self, row: usize, cx: &mut Context<Self>) {
+    /// Presses the trade site's own button on the listing `id` among those shown now
+    /// (`ListingRow::action`) for the signed-in player: "Travel to Hideout", which has the site
+    /// take the character to the seller's hideout, or "Direct Whisper", which has it send the
+    /// seller the whisper. One request per press, never repeated by itself; after a travel "in
+    /// demand" the next press goes anyway, as the site's own "Teleport anyway?" does. A missing
+    /// session, a lapsed token or the whisper family's rate limit stop a press before anything is
+    /// sent. A refused session has the account page asked again (`session::check`), which takes
+    /// the buttons away if it's gone.
+    pub fn press_listing_action(&mut self, id: &str, cx: &mut Context<Self>) {
         let SearchState::Matched { rows, .. } = &self.search else {
             return;
         };
-        let Some(action) = rows.get(row).and_then(|row| row.action.clone()) else {
+        let Some(action) = rows
+            .iter()
+            .find(|row| row.id == id)
+            .and_then(|row| row.action.clone())
+        else {
             return;
         };
-        let previous = self.listing_action_state(row).cloned();
+        let previous = self.listing_action_state(id).cloned();
         if previous.as_ref().is_some_and(|state| !state.pressable()) {
             return;
         }
@@ -2189,16 +2258,17 @@ impl PriceCheckApp {
         };
         if let Some(state) = stopped {
             log::info!("trade site {:?} not sent: {state:?}", action.kind);
-            self.set_listing_action_state(row, state);
+            self.set_listing_action_state(id, state);
             cx.notify();
             return;
         }
-        self.set_listing_action_state(row, ActionState::Sending);
+        self.set_listing_action_state(id, ActionState::Sending);
         cx.notify();
         let generation = self.search_generation;
         let client = self.http_client.clone();
         let site = self.site;
         let mut limiter = self.limiters[Endpoint::Whisper as usize].clone();
+        let id = id.to_owned();
         cx.spawn(async move |this, cx| {
             let answer = whisper::send(
                 &client,
@@ -2229,13 +2299,65 @@ impl PriceCheckApp {
                     crate::session::check(cx);
                 }
                 if state.search_generation == generation {
-                    state.set_listing_action_state(row, ActionState::Answered(outcome));
+                    state.set_listing_action_state(&id, ActionState::Answered(outcome));
                     cx.notify();
                 }
             })
             .ok();
         })
         .detach();
+    }
+
+    /// Sorts the table by the header of `column` the player clicked (`ResultsSort::clicked`): the
+    /// column's own first direction, or the other way round for a click on the column it's sorted
+    /// by. The same listings in another order: no request goes out.
+    pub fn sort_results_by(&mut self, column: SortColumn, cx: &mut Context<Self>) {
+        self.results_sort = self.results_sort.clicked(column);
+        self.sort_shown();
+        cx.notify();
+    }
+
+    /// The order the table shows `rows` in, for the sort chosen (`results_sort`): by what each
+    /// price is worth at the exchange market's rates, which is the site's order wherever there is
+    /// no market yet (`results_sort::display_order`).
+    fn display_order(&self, rows: &[ListingRow]) -> Vec<usize> {
+        let keys: Vec<RowKeys<'_>> = rows.iter().map(ListingRow::keys).collect();
+        let market = self.market();
+        results_sort::display_order(&keys, self.results_sort, |currency| {
+            market?.value_in_divines(currency)
+        })
+    }
+
+    /// Puts the listings shown now in the order the sort chosen asks for, by the market as it is
+    /// now: after a click on a header.
+    fn sort_shown(&mut self) {
+        let SearchState::Matched { rows, .. } = &self.search else {
+            return;
+        };
+        let sorted = self.display_order(rows);
+        let with_market = self.market.is_some();
+        if let SearchState::Matched {
+            order, by_market, ..
+        } = &mut self.search
+        {
+            *order = sorted;
+            *by_market = with_market;
+        }
+    }
+
+    /// The exchange market arrived: listings that came before it, shown in an order worked out
+    /// without it -- the site's, for a sort by price -- are sorted by it now. Once: a later refresh
+    /// of the market leaves the rows where they are, under a pointer that may be on one.
+    fn sort_for_market(&mut self) {
+        if matches!(
+            self.search,
+            SearchState::Matched {
+                by_market: false,
+                ..
+            }
+        ) {
+            self.sort_shown();
+        }
     }
 
     /// Merges a request's limiter copy back: concurrent requests each work on their own copy, and
@@ -2378,6 +2500,7 @@ async fn current_market(
     view.update(cx, |state, cx| {
         if state.league == league {
             state.market = Some((Arc::clone(&market), Instant::now()));
+            state.sort_for_market();
             cx.notify();
         }
     });
@@ -3038,6 +3161,7 @@ async fn run_price_check(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
                 state.item = Some(item);
                 state.problem = None;
                 state.show_hidden = false;
+                state.results_sort = ResultsSort::default();
                 state.listings_wanted = false;
                 state.one_fewer_next = false;
                 state.roll_drag = None;
@@ -3354,13 +3478,14 @@ pub async fn run_search(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
             );
         }
         Ok(RouteOutcome::Listings(results)) => log::info!(
-            "  {} found, {} listed{}{}",
+            "  {} found, {} listed{}{}{}",
             results.total,
             results.rows.len(),
             results
                 .relaxed
                 .map(|(least, of)| format!(" matching {least} of {of} stats"))
                 .unwrap_or_default(),
+            results.extra.log_note(),
             if from_cache { " (cached)" } else { "" }
         ),
         Err(err) => log::warn!("search failed: {err:#}"),
@@ -3369,8 +3494,9 @@ pub async fn run_search(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
         if state.search_generation != generation {
             return;
         }
-        // Rows stay in the order they arrived in: the search sorts by price across currencies,
-        // which raw amounts ("1 divine" vs "40 exalted") can't.
+        // The listings are kept in the order the site gave them; the table shows them in the
+        // order of the sort chosen, by the market's values where it is loaded (`display_order`):
+        // the site compares currencies at rates of its own.
         state.search = match outcome {
             Ok(RouteOutcome::Market(price)) => SearchState::Market(price),
             Ok(RouteOutcome::Scouted { value, unit }) => SearchState::Scouted { value, unit },
@@ -3379,9 +3505,12 @@ pub async fn run_search(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
             },
             Ok(RouteOutcome::Listings(results)) => SearchState::Matched {
                 total: results.total,
+                order: state.display_order(&results.rows),
+                by_market: state.market.is_some(),
                 rows: results.rows,
                 trade_url: results.trade_url,
                 relaxed: results.relaxed,
+                extra: results.extra,
             },
             Err(err) => SearchState::Failed(SearchFailure::of(&err, summed)),
         };
@@ -3431,11 +3560,15 @@ fn trade_site_url(site: TradeSite, league: &str, query_id: &str) -> String {
 /// A trade search's listing rows, plus the search's own total and trade-site link.
 #[derive(Clone)]
 struct SearchResults {
+    /// In the order the site gave them, the one more search's last (`SearchState::Matched::rows`).
     rows: Vec<ListingRow>,
     total: u64,
     trade_url: String,
     /// See `SearchState::Matched::relaxed`.
     relaxed: Option<(u32, u32)>,
+    /// What became of the one more search for the prices in exalted or divine: kept with the
+    /// rows, so a repeated search answered from the cache says it too.
+    extra: ExtraSearch,
 }
 
 /// What pricing an item produced: trade listings, an exchange item's market price, or -- for one
@@ -3456,6 +3589,69 @@ struct SearchTarget<'a> {
     generation: u64,
     /// The item's own name: what an exchange item neither market source prices is searched by.
     item_name: &'a str,
+}
+
+/// The query of a search, which the one more search for the prices in exalted or divine asks
+/// again (`fetch_listings`): the filtered route's scope and stat rows, or the exact route's type.
+#[derive(Clone, Copy)]
+enum Query<'a> {
+    Filtered {
+        scope: &'a SearchScope,
+        filters: &'a [stat_filters::SearchFilter],
+    },
+    Exact {
+        exact_type: &'a str,
+    },
+}
+
+impl Query<'_> {
+    /// The currency the player limited the prices to: none for an exact search, which has no
+    /// price filter, and which the one more search therefore counts as the player's `Any`.
+    fn price(self) -> PriceCurrency {
+        match self {
+            Query::Filtered { scope, .. } => scope.price,
+            Query::Exact { .. } => PriceCurrency::Any,
+        }
+    }
+
+    /// The same search with `trade_filters.filters.price` set to exalted or divine: the query
+    /// and nothing else changed.
+    async fn search_exalted_divine(
+        self,
+        target: &SearchTarget<'_>,
+        limiter: &mut RateLimiter,
+    ) -> Result<SearchOutcome> {
+        match self {
+            Query::Filtered { scope, filters } => {
+                let scope = SearchScope {
+                    price: PriceCurrency::ExaltedOrDivine,
+                    ..scope.clone()
+                };
+                trade_client::search_with_filters(
+                    target.client,
+                    target.site,
+                    target.league,
+                    &scope,
+                    filters,
+                    target.status,
+                    limiter,
+                )
+                .await
+            }
+            Query::Exact { exact_type } => {
+                trade_client::search_exact(
+                    target.client,
+                    target.site,
+                    target.league,
+                    exact_type,
+                    target.status,
+                    PriceCurrency::ExaltedOrDivine,
+                    limiter,
+                )
+                .await
+            }
+        }
+    }
 }
 
 async fn execute_route(
@@ -3500,7 +3696,8 @@ async fn execute_route(
             // One search, as the player asked for it: when it finds nothing the panel offers the
             // broader ones (`choose_profile`, `search_one_fewer`) rather than spending the trade
             // site's limit on them unasked.
-            let mut limiter = limiter_for_request(view, cx, generation, Endpoint::Search).await?;
+            let mut limiter =
+                limiter_for_request(view, cx, generation, Endpoint::Search, Patience::Wait).await?;
             let asked = Instant::now();
             let result = trade_client::search_with_filters(
                 client,
@@ -3514,7 +3711,11 @@ async fn execute_route(
             .await;
             check_clock::with(|check| check.searched(asked.elapsed()));
             store_limiter(view, cx, Endpoint::Search, limiter);
-            let mut results = fetch_listings(view, cx, target, result?).await?;
+            let query = Query::Filtered {
+                scope: &scope,
+                filters,
+            };
+            let mut results = fetch_listings(view, cx, target, result?, query).await?;
             if let StatMatch::AtLeast(least) = scope.stat_match {
                 results.relaxed = Some((least, trade_client::enabled_stat_rows(filters)));
             }
@@ -3532,7 +3733,14 @@ async fn exact_listings(
     target: &SearchTarget<'_>,
     exact_type: &str,
 ) -> Result<RouteOutcome> {
-    let mut limiter = limiter_for_request(view, cx, target.generation, Endpoint::Search).await?;
+    let mut limiter = limiter_for_request(
+        view,
+        cx,
+        target.generation,
+        Endpoint::Search,
+        Patience::Wait,
+    )
+    .await?;
     let asked = Instant::now();
     let result = trade_client::search_exact(
         target.client,
@@ -3540,13 +3748,15 @@ async fn exact_listings(
         target.league,
         exact_type,
         target.status,
+        PriceCurrency::Any,
         &mut limiter,
     )
     .await;
     check_clock::with(|check| check.searched(asked.elapsed()));
     store_limiter(view, cx, Endpoint::Search, limiter);
+    let query = Query::Exact { exact_type };
     Ok(RouteOutcome::Listings(
-        fetch_listings(view, cx, target, result?).await?,
+        fetch_listings(view, cx, target, result?, query).await?,
     ))
 }
 
@@ -3574,23 +3784,145 @@ fn search_key(
 }
 
 /// The first listings of a search -- the `Filtered` and `Exact` routes' shared second step --
-/// with a seller's repeated listings folded into one row, as EE2 shows them.
+/// with a seller's repeated listings folded into one row, as EE2 shows them; and, where the page
+/// gives reason to think cheaper listings in exalted or divine lie beyond it, the listings of one
+/// more search for the prices in exalted or divine, merged into the rows
+/// (`results_sort::extra_search_needed`; `query` is what it asks again).
+///
+/// That search is the check's extra, never its failure and never its delay: it doesn't wait for
+/// the rate limits (`Patience::Never`), so where either of its two requests would have to wait at
+/// all it is skipped at once, the first page shown as it is. Nor does it take what the next check
+/// needs: it goes out only while, after its own two requests, the unpublished pace still holds
+/// that check's search and fetch (`Patience::spare`). A refusal or any other failure skips it too.
+/// The note under "Found:" then says cheaper listings may be further down
+/// (`ExtraSearch::Skipped`).
 async fn fetch_listings(
     view: &Entity<PriceCheckApp>,
     cx: &mut AsyncApp,
     target: &SearchTarget<'_>,
     outcome: SearchOutcome,
+    query: Query<'_>,
 ) -> Result<SearchResults> {
     let trade_url = trade_site_url(target.site, target.league, &outcome.query_id);
+    let (listings, first_fetched) = fetch_page(view, cx, target, &outcome, Patience::Wait).await?;
+    // Asked of the listings as the site gave them, not of the rows they fold into: a listing that
+    // joined a seller's other row still shows how far the page reaches.
+    let extra_wanted = extra_search_wanted(view, cx, query.price(), &listings);
     let mut groups = Vec::new();
-    // When the first fetch went out: the listings' tokens are timed from it (`ListingRow::new`).
+    trade_client::group_listings(&mut groups, listings);
+    let first_rows = groups.len();
+    // The ids the first page's listings were asked for by: those among the one more search's
+    // listings are the page's already.
+    let first_page =
+        &outcome.listing_ids[..outcome.listing_ids.len().min(FETCH_PAGE_SIZE * FETCH_PAGES)];
+    // When the one more search's fetch went out, for the tokens of the rows it added.
+    let mut second_fetched = first_fetched;
+    let extra = if extra_wanted {
+        match extra_listings(view, cx, target, query).await {
+            Ok((listings, fetched)) => {
+                second_fetched = fetched;
+                ExtraSearch::Added(trade_client::merge_listings(
+                    &mut groups,
+                    first_page,
+                    listings,
+                ))
+            }
+            Err(err) => {
+                log::warn!("the exalted/divine search was skipped: {err:#}");
+                ExtraSearch::Skipped
+            }
+        }
+    } else {
+        ExtraSearch::Unneeded
+    };
+    Ok(SearchResults {
+        rows: groups
+            .into_iter()
+            .enumerate()
+            .map(|(place, group)| {
+                let fetched = if place < first_rows {
+                    first_fetched
+                } else {
+                    second_fetched
+                };
+                ListingRow::new(group, fetched)
+            })
+            .collect(),
+        total: outcome.total,
+        trade_url,
+        relaxed: None,
+        extra,
+    })
+}
+
+/// Whether the first page's `listings` of a search call for the one more search for the prices in
+/// exalted or divine (`results_sort::extra_search_needed`), by the market as loaded now.
+fn extra_search_wanted(
+    view: &Entity<PriceCheckApp>,
+    cx: &mut AsyncApp,
+    price: PriceCurrency,
+    listings: &[FetchedItem],
+) -> bool {
+    let market = view.read_with(cx, |state, _| {
+        state.market.as_ref().map(|(market, _)| Arc::clone(market))
+    });
+    let page: Vec<RowKeys<'_>> = listings.iter().map(RowKeys::of).collect();
+    results_sort::extra_search_needed(price, &page, |currency| {
+        market.as_deref()?.value_in_divines(currency)
+    })
+}
+
+/// The one more search -- `query` limited to prices in exalted or divine -- and the listings of its
+/// first page, with when their fetch went out. It waits for nothing (`Patience::Never`) and leaves
+/// the next check its room in the pace: where either of its requests would have to wait, or would
+/// leave the pace short of that room, the `Err` is for `fetch_listings` to skip the search by.
+async fn extra_listings(
+    view: &Entity<PriceCheckApp>,
+    cx: &mut AsyncApp,
+    target: &SearchTarget<'_>,
+    query: Query<'_>,
+) -> Result<(Vec<FetchedItem>, Instant)> {
+    // The fetch's limits are looked at before the search goes out: a search whose listings then
+    // couldn't be fetched at once would be one request spent for nothing.
+    let fetch_waits = view.read_with(cx, |state, _| {
+        wait_before(state, Endpoint::Fetch, Patience::Never.spare())
+    });
+    if let Some((wait, refused)) = fetch_waits {
+        return Err(RateLimitedFor { wait, refused }.into());
+    }
+    let mut limiter = limiter_for_request(
+        view,
+        cx,
+        target.generation,
+        Endpoint::Search,
+        Patience::Never,
+    )
+    .await?;
+    let result = query.search_exalted_divine(target, &mut limiter).await;
+    store_limiter(view, cx, Endpoint::Search, limiter);
+    fetch_page(view, cx, target, &result?, Patience::Never).await
+}
+
+/// The listings of a search's first page -- `FETCH_PAGES` fetches of up to `FETCH_PAGE_SIZE` -- and
+/// when the first fetch went out: the listings' tokens are timed from it (`ListingRow::new`).
+/// Unpriced listings are left out: they are dropped before grouping, so they can't decide which
+/// rows count as a seller's "last two". Each fetch waits for the rate limits as `patience` says.
+async fn fetch_page(
+    view: &Entity<PriceCheckApp>,
+    cx: &mut AsyncApp,
+    target: &SearchTarget<'_>,
+    outcome: &SearchOutcome,
+    patience: Patience,
+) -> Result<(Vec<FetchedItem>, Instant)> {
+    let mut listings = Vec::new();
     let mut fetched = None;
     for ids in outcome
         .listing_ids
         .chunks(FETCH_PAGE_SIZE)
         .take(FETCH_PAGES)
     {
-        let mut limiter = limiter_for_request(view, cx, target.generation, Endpoint::Fetch).await?;
+        let mut limiter =
+            limiter_for_request(view, cx, target.generation, Endpoint::Fetch, patience).await?;
         fetched.get_or_insert_with(Instant::now);
         let asked = Instant::now();
         let result = trade_client::fetch(
@@ -3603,23 +3935,9 @@ async fn fetch_listings(
         .await;
         check_clock::with(|check| check.fetched(asked.elapsed()));
         store_limiter(view, cx, Endpoint::Fetch, limiter);
-        // Unpriced listings are dropped before grouping, so they can't decide which rows count
-        // as a seller's "last two".
-        trade_client::group_listings(
-            &mut groups,
-            result?.into_iter().filter(|item| item.price.is_some()),
-        );
+        listings.extend(result?.into_iter().filter(|item| item.price.is_some()));
     }
-    let fetched = fetched.unwrap_or_else(Instant::now);
-    Ok(SearchResults {
-        rows: groups
-            .into_iter()
-            .map(|group| ListingRow::new(group, fetched))
-            .collect(),
-        total: outcome.total,
-        trade_url,
-        relaxed: None,
-    })
+    Ok((listings, fetched.unwrap_or_else(Instant::now)))
 }
 
 /// The trade API's independently rate-limited endpoint families -- one `RateLimiter` each,
@@ -3633,10 +3951,24 @@ enum Endpoint {
     Whisper,
 }
 
+impl Endpoint {
+    /// How many requests of the unpublished pace (`PriceCheckApp::pace`) one to this family needs
+    /// room for: a search needs it for its fetch too, so that the two can go out together.
+    fn paced(self) -> u32 {
+        match self {
+            Endpoint::Search => 1 + FETCH_PAGES as u32,
+            Endpoint::Fetch => 1,
+            Endpoint::Whisper => 0,
+        }
+    }
+}
+
 /// A request refused locally: the wait the trade API's limits ask for outlasts
-/// `MAX_RATE_LIMIT_WAIT`. `refused`: the site itself restricted the IP (a `429`, on any endpoint);
-/// otherwise the app holds back, a window of the site's limit one request from full. Player report
-/// #18 (2026-10-20): the app said the site had limited searches when only it had paused them.
+/// `MAX_RATE_LIMIT_WAIT` -- or, for a request that never waits (`Patience::Never`), is any at all,
+/// the room it must leave the next check in the pace counted in.
+/// `refused`: the site itself restricted the IP (a `429`, on any endpoint); otherwise the app holds
+/// back, a window of the site's limit one request from full. Player report #18 (2026-10-20): the
+/// app said the site had limited searches when only it had paused them.
 #[derive(Debug)]
 struct RateLimitedFor {
     wait: Duration,
@@ -3656,37 +3988,68 @@ impl std::fmt::Display for RateLimitedFor {
 
 impl std::error::Error for RateLimitedFor {}
 
+/// What a request does when the trade API's limits ask it to wait before it goes
+/// (`limiter_for_request`).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Patience {
+    /// Sits the wait out, up to `MAX_RATE_LIMIT_WAIT`, saying so in the panel: a request the check
+    /// can't do without.
+    Wait,
+    /// Doesn't wait at all: the request is the check's extra -- the one more search
+    /// (`fetch_listings`) -- and is skipped instead, so that the listings the check has are never
+    /// held back for it. It leaves the next check its room in the pace, too (`Patience::spare`).
+    Never,
+}
+
+impl Patience {
+    /// How many requests of the unpublished pace (`PriceCheckApp::pace`) must still be in hand
+    /// beyond the ones the request itself needs (`Endpoint::paced`): none for a check's own, and
+    /// for the one more search the next check's search and fetch -- so that it never takes what
+    /// that check needs and never makes it wait.
+    fn spare(self) -> u32 {
+        match self {
+            Patience::Wait => 0,
+            Patience::Never => Endpoint::Search.paced(),
+        }
+    }
+}
+
+/// How long the trade API's limits make the next request to `endpoint` wait -- the published ones
+/// of its family (the limiter) and the unpublished one (`PriceCheckApp::pace`), by which a search
+/// waits until it and its fetch can both go out, and until `spare` more requests are in hand after
+/// them (`Patience::spare`) -- and whether the site itself restricted this IP
+/// (`RateLimitedFor::refused`). `None`: it may go now.
+fn wait_before(state: &PriceCheckApp, endpoint: Endpoint, spare: u32) -> Option<(Duration, bool)> {
+    let wait = state.limiters[endpoint as usize]
+        .required_wait()
+        .max(state.pace.wait_for_sparing(endpoint.paced(), spare))?;
+    let now = Instant::now();
+    let refused = state
+        .limiters
+        .iter()
+        .any(|limiter| limiter.refused_until().is_some_and(|until| until > now));
+    Some((wait, refused))
+}
+
 /// A copy of `endpoint`'s limiter for the next request, after sitting out whatever wait the trade
-/// API needs first (shown in the panel meanwhile, if this is still the current search): its
-/// published limits (the limiter) and the unpublished one (`PriceCheckApp::pace`), by which a
-/// search waits until it and its fetch can both go out. The request is counted in the pace here.
-/// The network calls need `&mut RateLimiter` outside any `state.update` borrow, so each request
-/// works on this copy and `store_limiter` merges it back -- on failure too: a 429 teaches the
-/// limiter the restriction.
+/// API needs first (`wait_before`, shown in the panel meanwhile, if this is still the current
+/// search) -- or, for `Patience::Never`, with no wait: where one is needed, the room the request
+/// leaves the next check in the pace included, it is refused at once. The request is counted in
+/// the pace here. The network calls need `&mut RateLimiter` outside any `state.update` borrow, so
+/// each request works on this copy and `store_limiter` merges it back -- on failure too: a 429
+/// teaches the limiter the restriction.
 async fn limiter_for_request(
     view: &Entity<PriceCheckApp>,
     cx: &mut AsyncApp,
     generation: u64,
     endpoint: Endpoint,
+    patience: Patience,
 ) -> Result<RateLimiter> {
-    let paced = match endpoint {
-        Endpoint::Search => 1 + FETCH_PAGES as u32,
-        Endpoint::Fetch => 1,
-        Endpoint::Whisper => 0,
-    };
-    let (wait, refused) = view.read_with(cx, |state, _| {
-        let now = Instant::now();
-        let refused = state
-            .limiters
-            .iter()
-            .any(|limiter| limiter.refused_until().is_some_and(|until| until > now));
-        let wait = state.limiters[endpoint as usize]
-            .required_wait()
-            .max(state.pace.wait_for(paced));
-        (wait, refused)
+    let waiting = view.read_with(cx, |state, _| {
+        wait_before(state, endpoint, patience.spare())
     });
-    if let Some(wait) = wait {
-        if wait > MAX_RATE_LIMIT_WAIT {
+    if let Some((wait, refused)) = waiting {
+        if patience == Patience::Never || wait > MAX_RATE_LIMIT_WAIT {
             return Err(RateLimitedFor { wait, refused }.into());
         }
         show_search_state(
@@ -3701,7 +4064,7 @@ async fn limiter_for_request(
         show_search_state(view, cx, generation, SearchState::Searching);
     }
     Ok(view.update(cx, |state, _| {
-        if paced > 0 {
+        if endpoint.paced() > 0 {
             state.pace.take();
         }
         state.limiters[endpoint as usize].clone()

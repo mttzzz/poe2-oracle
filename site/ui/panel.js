@@ -27,7 +27,8 @@
 //   search    { button, sellers, currency: a string, or strings and { icon: id } in a row }
 //   found     { label, count }
 //   trade     the trade site link
-//   table     the column headings { price, level, seller (none: the column hidden), listed }
+//   table     the column headings { price, level, seller (none: the column hidden), listed, sorted:
+//             { column: price|level|listed, arrow: ▲ or ▼ } the column the table is sorted by }
 //   listings  [{ amount, currency: an icon id or a name, about + unit: what it comes to (≈),
 //             marker: "× 3" or "?", level, seller, status: online|afk|offline (none for an
 //             instant buyout), listed }], or none before a search
@@ -326,14 +327,23 @@ function results(data) {
             h(
                 "div",
                 "oui-panel-table-row oui-panel-table-head",
-                h("div", "oui-panel-price", table.price),
-                h("div", "oui-panel-level", table.level),
+                sortHeading(table, "price", "oui-panel-price"),
+                sortHeading(table, "level", "oui-panel-level"),
                 h("div", "oui-panel-seller", table.seller),
-                h("div", "oui-panel-listed", table.listed),
+                sortHeading(table, "listed", "oui-panel-listed"),
             ),
             data.listings.map((listing) => listingRow(listing, data.icons)),
         ),
     );
+}
+
+/**
+ * A sortable column's heading (results.rs's `sort_header`): its label and, on the column the table
+ * is sorted by, the arrow of the direction in gold.
+ */
+function sortHeading(table, column, className) {
+    const arrow = table.sorted?.column === column && h("span", "oui-panel-sort", table.sorted.arrow);
+    return h("div", `${className} oui-panel-sortable`, table[column], arrow);
 }
 
 /** A listing: its price and what that is worth, the item level, the seller, how long ago. */

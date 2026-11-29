@@ -26,8 +26,10 @@ pub fn listed_ago(indexed: &str, now_unix: i64) -> Option<String> {
     })
 }
 
-/// Seconds since the Unix epoch for `YYYY-MM-DDTHH:MM:SSZ`.
-fn parse_utc(timestamp: &str) -> Option<i64> {
+/// Seconds since the Unix epoch for `YYYY-MM-DDTHH:MM:SSZ` -- what `listed_ago` ages a listing by,
+/// and what the results table sorts its "Listed" column by (`results_sort`); `None` for text not
+/// in the trade API's shape.
+pub fn parse_utc(timestamp: &str) -> Option<i64> {
     let (date, time) = timestamp.strip_suffix('Z')?.split_once('T')?;
     let [year, month, day] = fields(date, '-')?;
     let [hour, minute, second] = fields(time, ':')?;

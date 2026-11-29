@@ -699,6 +699,25 @@
     text-align: right;
 }
 
+/* A heading that sorts the table (results.rs's `sort_header`): its label and, on the column sorted
+   by, a small gold arrow after it. The number columns keep their text at the right edge. */
+.oui-panel-sortable {
+    display: flex;
+    align-items: center;
+    gap: var(--p2);
+}
+
+.oui-panel-level.oui-panel-sortable,
+.oui-panel-listed.oui-panel-sortable {
+    justify-content: flex-end;
+}
+
+.oui-panel-sort {
+    flex: none;
+    color: var(--gold);
+    font-size: calc(9 * var(--u));
+}
+
 .oui-panel-listing .oui-panel-price {
     display: flex;
     align-items: center;

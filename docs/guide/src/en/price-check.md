@@ -292,8 +292,9 @@ current value. Each click on them moves to the next value and searches again at 
 - **Found: N** is the number of listings on the trade site. The link next to it,
   **www.pathofexile.com/trade ↗** (**ru.pathofexile.com/trade ↗** for an item from a Russian
   client), opens the same search in your browser.
-- The table shows the 10 cheapest listings, cheapest first. Several listings of one seller at the
-  same price share a row.
+- The table shows the first 10 listings the trade site found, sorted by price, cheapest first (see
+  [Sorting the table](#sorting-the-table)). Several listings of one seller at the same price share
+  a row.
 - Columns: **Price**, **iLvl** (item level), **Seller** (can be hidden in the settings) and
   **Listed**: "just now", "5 min ago", "3 hr ago", "2 days ago", "1 mo ago".
 - A price is the amount and the currency's icon. Markers after it: **?** means the price comes
@@ -304,6 +305,67 @@ current value. Each click on them moves to the next value and searches again at 
   shows their status: pink online, orange away, red offline. Listings without the envelope are
   instant buyout: you buy those in the seller's hideout, which **To hideout** takes you to (see
   [The trade site's buttons](#the-trade-sites-buttons)).
+
+### Sorting the table
+
+A check starts with the table sorted by **Price**, cheapest first. The trade site sorts by price
+too, but it compares currencies at rates of its own, which often disagree with the Currency
+Exchange's. It has counted a Vaal Orb as 1.25–1.67 Exalted Orbs while the exchange had it near 7,
+and listed 3 Vaal Orbs, then 5 Exalted Orbs, then 4 Vaal Orbs. PoE2 Oracle sorts the rows by what
+each price is worth at the exchange's rates: the amount times the rate of its currency, the same
+rate the **≈** next to a price comes from. Rows worth the same stay in the trade site's order.
+
+The headers **Price**, **iLvl** and **Listed** are buttons; **Seller** is not. An arrow after a
+header shows which column the table is sorted by and which way: **▲** from the lowest value, **▼**
+from the highest.
+
+- The first click on a header sorts by that column in its own direction: **Price** from the
+  cheapest (▲), **iLvl** from the highest item level (▼), **Listed** from the newest (▼).
+- A click on the column the table is sorted by reverses it.
+- Rows with nothing to sort by always stay at the bottom, in the trade site's order, whichever way
+  you sort: a price in a currency the exchange has no rate for (that is every price until the
+  exchange's rates have loaded; the rows move into place when they do), an item level of 0 or none,
+  as gems and currency have, and a listing time the trade site did not write in its usual form.
+
+Sorting happens in the panel and sends nothing to the trade site. Each new price check starts at
+**Price ▲** again; searching the same item again, with **Search**, the sellers or price currency
+choices or a profile, keeps your sort. A button you pressed, or the "✓ copied" note, stays with its
+listing when the rows move.
+
+### Listings in Exalted or Divine Orbs
+
+The trade site's own rates can do more than shuffle the 10 rows: a listing worth less, priced in
+Exalted or Divine Orbs, can sit on a later page that the panel does not fetch. The site gives the
+10 listings only up to a price of its own, and a listing in Exalted or Divine Orbs priced above the
+dearest of those on the page lies beyond it, however little it is worth next to the page's rows in
+other currencies. A page can start with 5 Exalted Orbs and go on with nine listings of 4 Vaal Orbs,
+about 30 Exalted Orbs each, while listings of 20, 20, 25 and 28 Exalted Orbs wait beyond it. When
+the 10 listings give reason to think so, PoE2 Oracle makes one more search, the same search limited
+to prices in Exalted or Divine Orbs. It does when all of these hold:
+
+- the price currency choice beside **Search** is **Any currency**. An item searched by its type
+  alone, such as an idol, takes no price currency and counts as **Any currency**;
+- the 10 listings include a price in a currency other than the Exalted or the Divine Orb;
+- and either none of the 10 is priced in Exalted or Divine Orbs, so nothing shows how far the page
+  reaches for them, or the exchange's rates have loaded and the dearest of the 10 in another
+  currency is worth more than the dearest in Exalted or Divine Orbs, so that a listing priced
+  between the two would lie beyond the page. A price in a currency the exchange has no rate for
+  takes no part in that comparison.
+
+The extra search costs one search and one request for its first 10 listings. Those it found that
+the first search did not are added to the table, a seller's listings share a row as before, and
+the whole table is sorted. Under **Found: N** the panel then says "+ N priced in exalted or divine:
+the trade site compares currencies at its own rates", N being the number of rows the extra search
+added; if it added none, the panel says nothing. **Found: N** and the link to the trade site stay
+those of the first search.
+
+The extra search never makes the table wait, and it never takes what your next check needs. It
+goes out only while the request limits would not have it wait at all and the app's own pace (see
+[Request limits](#request-limits)) would still have room, after the extra search's two requests,
+for the search and the fetch of your next check. Otherwise, or if it fails, it is skipped: the
+table shows the first 10 listings at once and the panel says "Cheaper ones may be further down: the
+trade site compares currencies at its own rates". The check itself never fails because of the extra
+search.
 
 ### Copying the whisper
 
@@ -484,6 +546,8 @@ trade site."
 | "The trade site searches the “sum” rows only for a signed-in account, and it isn't accepting this app's sign-in now…" | The search had a ticked **sum** row, and the trade site did not accept PoE2 Oracle's sign-in. **Search without sums** builds the rows again without sums, as a signed-out search does, and searches once; **Sign in** opens the pathofexile.com sign-in page. |
 | "The trade site finds this search too complex: uncheck some rows and search again. Signed in, the site allows more." | The search has more rows than the trade site takes. Untick some rows and search again, or sign in to pathofexile.com in the [settings](settings.md#account). |
 | "Search failed: …" | Any other search error. |
+| "+ N priced in exalted or divine: the trade site compares currencies at its own rates" | Under **Found**: one more search for prices in Exalted or Divine Orbs went out and added N rows to the table. See [Listings in Exalted or Divine Orbs](#listings-in-exalted-or-divine-orbs). |
+| "Cheaper ones may be further down: the trade site compares currencies at its own rates" | Under **Found**: that one more search was called for but was skipped: the request limits would have had it wait, the app's request pace had no room to spare for your next check's search and fetch, or it failed. The table is the first 10 listings alone, and cheaper ones may be further down on the trade site. See [Listings in Exalted or Divine Orbs](#listings-in-exalted-or-divine-orbs). |
 | "Nothing found" | No listings match. Buttons under it offer broader searches, one trade search each: **Broad −10%** and **Match N of M**. "Nothing found — not even with N of M selected stats" means that **Match N of M** found nothing either. See [When nothing matches exactly](#when-nothing-matches-exactly). |
 | "Nobody traded this item on the Currency Exchange in … in the last hours." | This exchange item has not been traded in your league in the last hours; poe2scout's price or the trade site's listings are shown instead. See [When the exchange has no recent trades](#when-the-exchange-has-no-recent-trades). |
 | "GGG's Currency Exchange data is unavailable right now." | GGG's exchange data could not be reached; poe2scout's price or the trade site's listings are shown instead. |
@@ -496,8 +560,12 @@ trade site."
 
 The trade site limits how many requests one IP address may make in a given time, and it counts
 every request from it: PoE2 Oracle's, the trade site open in your browser and any other trade tool
-on the same connection. A price check costs one search and one request for the 10 cheapest
-listings. PoE2 Oracle reads the limits from the site's answers:
+on the same connection. A price check costs one search and one request for the first 10 listings,
+and now and then one more of each (see
+[Listings in Exalted or Divine Orbs](#listings-in-exalted-or-divine-orbs)). That extra search never
+waits for the limits and never takes what your next check needs: it goes out only while, after its
+own two requests, the pace described below still has room for the next check's search and fetch,
+and is skipped otherwise. PoE2 Oracle reads the limits from the site's answers:
 
 - when the next search would break a limit and the wait is 15 seconds or less, the app waits,
   saying "Trade API request limit — waiting Ns…", and then searches by itself. It does not sit out

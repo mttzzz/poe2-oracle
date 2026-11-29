@@ -70,7 +70,7 @@
     },
     "found": { "label": "Найдено:", "count": "489" },
     "trade": "ru.pathofexile.com/trade ↗",
-    "table": { "price": "Цена", "level": "Ур.", "listed": "Выставлен" },
+    "table": { "price": "Цена", "level": "Ур.", "listed": "Выставлен", "sorted": { "column": "price", "arrow": "▲" } },
     "listings": [
         { "amount": "1", "currency": "chaos", "about": "61,3", "unit": "exalted", "level": "82", "listed": "1 дн. назад" },
         { "amount": "1", "currency": "chaos", "about": "61,3", "unit": "exalted", "level": "82", "listed": "1 дн. назад" },

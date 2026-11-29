@@ -645,9 +645,9 @@ pub fn filtered_search_request(
         .expect("a search body is plain JSON")
 }
 
-/// The body [`search_exact`] sends, as JSON (see [`filtered_search_request`]).
+/// The body [`search_exact`] sends with no price filter, as JSON (see [`filtered_search_request`]).
 pub fn exact_search_request(exact_type: &str, status: ListingStatus) -> serde_json::Value {
-    serde_json::to_value(exact_search_body(exact_type, status))
+    serde_json::to_value(exact_search_body(exact_type, status, PriceCurrency::Any))
         .expect("a search body is plain JSON")
 }
 
@@ -904,16 +904,20 @@ const COLLAPSE: QueryFilter<'static> = QueryFilter::Option(OptionField { option:
 /// base-type text, the only line the game prints pre-identification -- see `item-parser`'s
 /// nameplate handling) -- the trade API's `type` field is overloaded to accept either a unique
 /// name or a plain base type. No category constraint is sent; exact-type matching alone is
-/// precise enough for this item class.
+/// precise enough for this item class. `price` limits the listings' prices to one currency
+/// (`trade_filters.filters.price`), as a filtered search's [`SearchScope::price`] does: the
+/// app's own exact search asks for none ([`PriceCurrency::Any`]), only its one more search for
+/// the prices in exalted or divine does.
 pub async fn search_exact(
     client: &Arc<dyn HttpClient>,
     site: TradeSite,
     league: &str,
     exact_type: &str,
     status: ListingStatus,
+    price: PriceCurrency,
     limiter: &mut RateLimiter,
 ) -> Result<SearchOutcome> {
-    let body = exact_search_body(exact_type, status);
+    let body = exact_search_body(exact_type, status, price);
     let url = format!("{}/search/{}", site.api_base(), encode_league(league));
     let request = client.post_json(&url, AsyncBody::from(Json(body)));
     let response_body = checked_body(request, "POST", &url, Some(limiter), "exact-search").await?;
@@ -926,7 +930,15 @@ pub async fn search_exact(
     })
 }
 
-fn exact_search_body(exact_type: &str, status: ListingStatus) -> ExactSearchRequestBody<'_> {
+fn exact_search_body(
+    exact_type: &str,
+    status: ListingStatus,
+    price: PriceCurrency,
+) -> ExactSearchRequestBody<'_> {
+    let mut trade_filters = BTreeMap::from([("collapse", COLLAPSE)]);
+    if let Some(option) = price.option() {
+        trade_filters.insert("price", QueryFilter::Option(OptionField { option }));
+    }
     ExactSearchRequestBody {
         query: ExactSearchQuery {
             status: OptionField {
@@ -936,7 +948,7 @@ fn exact_search_body(exact_type: &str, status: ListingStatus) -> ExactSearchRequ
             filters: BTreeMap::from([(
                 "trade_filters",
                 QueryFilterGroup {
-                    filters: BTreeMap::from([("collapse", COLLAPSE)]),
+                    filters: trade_filters,
                 },
             )]),
         },
@@ -1214,6 +1226,8 @@ struct FetchResponse {
 /// into its results table; [`FetchedItem`] documents what each one means.
 #[derive(Deserialize)]
 struct FetchResultItem {
+    /// `result[].id`: [`FetchedItem::id`].
+    id: String,
     item: FetchItem,
     listing: FetchListing,
     gone: Option<bool>,
@@ -1914,6 +1928,10 @@ fn filled_sockets(count: usize, socketed: Vec<RawSocketed>) -> Vec<Option<String
 /// UI-ready row.
 #[derive(Debug)]
 pub struct FetchedItem {
+    /// `result[].id`: the listing's id, the one [`SearchOutcome::listing_ids`] lists it by in
+    /// every search that finds it -- two searches of one item that both find a listing agree on
+    /// it ([`merge_listings`]).
+    pub id: String,
     pub item: ListedItem,
     /// `(amount, currency)`, e.g. `(1.0, "transmute")`; `None` if the listing has no set price.
     pub price: Option<(f64, String)>,
@@ -1989,6 +2007,7 @@ fn parse_fetch_response(body: &str) -> Result<Vec<FetchedItem>> {
         .into_iter()
         .flatten()
         .map(|entry| FetchedItem {
+            id: entry.id,
             item: ListedItem::from_fetched(entry.item),
             price: entry.listing.price.map(|p| (p.amount, p.currency)),
             account_name: entry.listing.account.name,
@@ -2060,6 +2079,31 @@ pub fn group_listings(
             None => group.listed_times += 1,
         }
     }
+}
+
+/// Folds the listings a second search found into `groups`, the rows [`group_listings`] made of a
+/// first search's page, and returns how many rows they added: the app's one more search, for the
+/// prices in exalted or divine ([`SearchScope::price`]), which the site's own order -- it
+/// compares currencies at rates of its own -- can leave on a later page than the first.
+///
+/// `first_page` are the ids the first search listed that page's listings by
+/// ([`SearchOutcome::listing_ids`]): a listing both searches found is one listing, and counts in
+/// the first page's row alone -- also when `group_listings` folded it into a seller's other row
+/// there, where it has no row of its own to be found by. The rest are grouped on after the first
+/// page, the rows one pass over both lists makes: a listing of a seller who has a row at its price,
+/// or among the last two rows, joins that row and adds none.
+pub fn merge_listings(
+    groups: &mut Vec<GroupedListing>,
+    first_page: &[String],
+    more: impl IntoIterator<Item = FetchedItem>,
+) -> usize {
+    let rows = groups.len();
+    group_listings(
+        groups,
+        more.into_iter()
+            .filter(|listing| !first_page.contains(&listing.id)),
+    );
+    groups.len() - rows
 }
 
 /// A league id as one URL path segment or query value, encoded the way the trade site's own
@@ -2522,6 +2566,7 @@ mod fetch_tests {
     /// A priced, unflagged listing: only what grouping reads varies.
     fn listing(account: &str, amount: f64, stack_size: Option<u32>) -> FetchedItem {
         FetchedItem {
+            id: format!("{account}-{amount}"),
             item: ListedItem {
                 type_line: "Alloy Crossbow".to_owned(),
                 stack_size,
@@ -2597,6 +2642,102 @@ mod fetch_tests {
         );
         assert_eq!(rows(&groups), [("s", 3.0, 1)]);
         assert_eq!(groups[0].listing.item.stack_size, Some(55));
+    }
+
+    /// `listing`, as the listing the trade site calls `id`.
+    fn with_id(id: &str, listing: FetchedItem) -> FetchedItem {
+        FetchedItem {
+            id: id.to_owned(),
+            ..listing
+        }
+    }
+
+    /// The id of each row's first listing.
+    fn ids(groups: &[GroupedListing]) -> Vec<&str> {
+        groups.iter().map(|row| row.listing.id.as_str()).collect()
+    }
+
+    #[test]
+    fn a_listing_keeps_the_id_the_search_listed_it_by() {
+        let items = parse_fetch_response(PAGE).expect("the page parses");
+        let listed: Vec<_> = items.iter().map(|item| item.id.as_str()).collect();
+        assert_eq!(listed, ["a1", "b2", "c3", "d4"]);
+    }
+
+    #[test]
+    fn a_second_search_adds_the_rows_the_first_page_lacks_and_counts_a_listing_once() {
+        // The first page: seller f's second listing (a2) folded into f's row (a), and so has no
+        // row to be found by.
+        let first_page = ["a", "a2", "b", "c"].map(String::from);
+        let mut groups = Vec::new();
+        group_listings(
+            &mut groups,
+            [
+                with_id("a", listing("f", 1.0, None)),
+                with_id("a2", listing("f", 1.0, None)),
+                with_id("b", listing("g", 2.0, None)),
+                with_id("c", listing("h", 3.0, None)),
+            ],
+        );
+        assert_eq!(rows(&groups), [("f", 1.0, 2), ("g", 2.0, 1), ("h", 3.0, 1)]);
+
+        let added = merge_listings(
+            &mut groups,
+            &first_page,
+            [
+                // Both searches found these: the first page has them, counted already.
+                with_id("a2", listing("f", 1.0, None)),
+                with_id("b", listing("g", 2.0, None)),
+                // A new seller: a row of its own.
+                with_id("d", listing("i", 1.0, None)),
+                // Seller f at the price of its row: joins it, adds none.
+                with_id("e", listing("f", 1.0, None)),
+                // Sellers g and h at other prices, whose rows are no longer among the last two:
+                // a row each.
+                with_id("g2", listing("g", 5.0, None)),
+                with_id("h2", listing("h", 6.0, None)),
+            ],
+        );
+
+        assert_eq!(added, 3);
+        assert_eq!(ids(&groups), ["a", "b", "c", "d", "g2", "h2"]);
+        assert_eq!(
+            rows(&groups),
+            [
+                // a2 once (page one's fold), e once (the second search's): three listings.
+                ("f", 1.0, 3),
+                ("g", 2.0, 1),
+                ("h", 3.0, 1),
+                ("i", 1.0, 1),
+                ("g", 5.0, 1),
+                ("h", 6.0, 1),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_second_search_that_finds_only_the_first_pages_listings_adds_nothing() {
+        let first_page = ["a", "b"].map(String::from);
+        let mut groups = Vec::new();
+        group_listings(
+            &mut groups,
+            [
+                with_id("a", listing("f", 1.0, None)),
+                with_id("b", listing("g", 2.0, None)),
+            ],
+        );
+
+        let added = merge_listings(
+            &mut groups,
+            &first_page,
+            [
+                with_id("b", listing("g", 2.0, None)),
+                with_id("a", listing("f", 1.0, None)),
+            ],
+        );
+
+        assert_eq!(added, 0);
+        assert_eq!(rows(&groups), [("f", 1.0, 1), ("g", 2.0, 1)]);
     }
 }
 
@@ -3153,6 +3294,7 @@ mod trade_api_error_tests {
             "Forbidden Rites",
             "Divine Orb",
             ListingStatus::Online,
+            PriceCurrency::Any,
             &mut limiter,
         ))
         .err()
@@ -3366,6 +3508,47 @@ mod search_request_tests {
         // No category, rarity or property: a seller's listings collapsed, nothing more.
         assert_eq!(
             query["filters"],
+            serde_json::json!({ "trade_filters": { "filters": { "collapse": { "option": "true" } } } })
+        );
+    }
+
+    #[test]
+    fn a_price_currency_is_a_trade_filter_of_both_searches() {
+        let scope = SearchScope {
+            category: Some("accessory.ring".to_owned()),
+            price: PriceCurrency::ExaltedOrDivine,
+            ..SearchScope::default()
+        };
+        let filtered =
+            serde_json::to_value(filtered_search_body(&scope, &[], ListingStatus::Online))
+                .expect("the body serializes");
+        let exact = serde_json::to_value(exact_search_body(
+            "Divine Orb",
+            ListingStatus::Online,
+            PriceCurrency::ExaltedOrDivine,
+        ))
+        .expect("the body serializes");
+        // The collapse stays: the same query, with the one filter added.
+        let both = serde_json::json!({ "trade_filters": { "filters": {
+            "collapse": { "option": "true" },
+            "price": { "option": "exalted_divine" },
+        } } });
+        assert_eq!(exact["query"]["filters"], both);
+        assert_eq!(
+            filtered["query"]["filters"]["trade_filters"],
+            both["trade_filters"]
+        );
+        assert_eq!(exact["query"]["type"], "Divine Orb");
+
+        // Any currency sends no price at all.
+        let any = serde_json::to_value(exact_search_body(
+            "Divine Orb",
+            ListingStatus::Online,
+            PriceCurrency::Any,
+        ))
+        .expect("the body serializes");
+        assert_eq!(
+            any["query"]["filters"],
             serde_json::json!({ "trade_filters": { "filters": { "collapse": { "option": "true" } } } })
         );
     }

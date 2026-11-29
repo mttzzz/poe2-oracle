@@ -20,6 +20,7 @@ pub mod platform;
 pub mod presence;
 pub mod quick_action;
 pub mod relative_time;
+pub mod results_sort;
 pub mod roll_slider;
 pub mod session;
 pub mod settings;

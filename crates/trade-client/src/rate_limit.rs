@@ -149,6 +149,14 @@ impl Pace {
         self.wait_for_at(requests, Instant::now())
     }
 
+    /// How long from now until `requests` may go out and `spare` more still be in hand after
+    /// them; `None` if that is so now. A request a check can do without asks with the next
+    /// check's requests as `spare`: it goes out only while it leaves that check its room, so it
+    /// never makes it wait.
+    pub fn wait_for_sparing(&self, requests: u32, spare: u32) -> Option<Duration> {
+        self.wait_for(requests + spare)
+    }
+
     fn wait_for_at(&self, requests: u32, now: Instant) -> Option<Duration> {
         let short = f64::from(requests) - self.tokens_at(now);
         (short > 0.0).then(|| Duration::from_secs_f64(short / Self::PER_SEC))
@@ -479,6 +487,53 @@ mod tests {
         // An hour idle fills it again, and no more than full.
         assert_eq!(pace.wait_for_at(20, start + secs(3600)), None);
         assert!(pace.wait_for_at(21, start + secs(3600)).is_some());
+    }
+
+    #[test]
+    fn the_pace_spares_the_next_check_its_room_for_a_search_a_check_can_do_without() {
+        // The one more search of a price check takes a search and a fetch, and goes out only if
+        // a following check's search and fetch are still in hand after them: four requests.
+        let mut pace = Pace::default();
+        assert_eq!(pace.wait_for_sparing(2, 2), None);
+        for _ in 0..16 {
+            pace.take();
+        }
+        // Four left: the one more search may go, and the next check still has its two.
+        assert_eq!(pace.wait_for_sparing(2, 2), None);
+        pace.take();
+        // Three left: the next check would still go out, the one more search no longer -- it
+        // would take the fourth, which the pace refills in 33 s.
+        assert_eq!(pace.wait_for(2), None);
+        let wait = pace
+            .wait_for_sparing(2, 2)
+            .expect("the one more search gives way");
+        assert!((32..=33).contains(&wait.as_secs()), "{wait:?}");
+        // A request that spares nothing asks no more than its own.
+        assert_eq!(pace.wait_for_sparing(2, 0), None);
+    }
+
+    #[test]
+    fn the_one_more_search_never_leaves_the_next_check_waiting() {
+        // Checks in quick succession from a full pace: a search and a fetch each, then the one
+        // more search where the pace spares it. Four of them go out -- eight of the twenty
+        // requests -- and none leaves the check after it short.
+        let mut pace = Pace::default();
+        let mut extras = 0;
+        for check in 1..=5 {
+            pace.take();
+            pace.take();
+            if pace.wait_for_sparing(2, 2).is_none() {
+                pace.take();
+                pace.take();
+                extras += 1;
+                assert_eq!(
+                    pace.wait_for(2),
+                    None,
+                    "the one more search of check {check} left the next check waiting"
+                );
+            }
+        }
+        assert_eq!(extras, 4);
     }
 
     #[test]
