@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [0.2.7] - 2026-11-29
+
+### Fixed
+
+- **The item class chip.** On currency, runes, uncut gems, gems, Inscribed Ultimatums and Baryas
+  it showed the item's rarity, "Currency" or "Gem", instead of its class, and an item whose class
+  the trade site has no category for, such as a quest item, had no class chip at all. It now shows
+  the class as the item's copy names it: **Stackable Currency**, **Augment**, **Inscribed
+  Ultimatum**, **Quest Items** and so on.
+
 ## [0.2.6] - 2026-11-29
 
 ### Added
@@ -456,6 +466,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[0.2.7]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.7
 [0.2.6]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.6
 [0.2.5]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.5
 [0.2.4]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.4
