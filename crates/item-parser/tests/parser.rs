@@ -595,7 +595,7 @@ fn uncut_gem_currency_items_have_no_gem_level() {
         assert_eq!(
             item.category.as_ref().map(|c| c.id.as_str()),
             Some("currency"),
-            "Rarity: Currency routes category directly, Item Class: text never consulted -- fixture {fixture}"
+            "Rarity: Currency routes category directly, Item Class: text doesn't decide it -- fixture {fixture}"
         );
         assert_eq!(item.rarity, None);
         assert_eq!(
@@ -628,6 +628,55 @@ fn meta_skill_gem_missing_item_class_line() {
         item.requirements.is_none(),
         "gem-category items short-circuit Requires: parsing entirely (2 differently-shaped lines)"
     );
+}
+
+#[test]
+fn an_items_class_is_kept_as_its_copy_names_it() {
+    // The panel's class chip shows `item_class`. A currency, a rune or an uncut gem showed its
+    // rarity word there ("Currency", «Валюта») and a quest item nothing; each has a class line of
+    // its own, kept whatever category the item routes to -- relabeled boots as printed -- and a
+    // Meta Skill Gem, whose copy prints none, has none.
+    for (fixture, language, class) in [
+        (
+            "sidekick_alloy_en.txt",
+            ItemLanguage::English,
+            Some("Stackable Currency"),
+        ),
+        (
+            "uncut_skill_gem_en.txt",
+            ItemLanguage::English,
+            Some("Uncut Skill Gems"),
+        ),
+        (
+            "report_inscribed_ultimatum_en.txt",
+            ItemLanguage::English,
+            Some("Inscribed Ultimatum"),
+        ),
+        ("meta_skill_gem_en.txt", ItemLanguage::English, None),
+        (
+            "ru_live_bolshaya_runa_zheleza.txt",
+            ItemLanguage::Russian,
+            Some("Усилители"),
+        ),
+        (
+            "ru_live_nachertannyy_ultimatum.txt",
+            ItemLanguage::Russian,
+            Some("Начертанные Ультиматумы"),
+        ),
+        (
+            "ru_live_vstrecha_s_hozyainom.txt",
+            ItemLanguage::Russian,
+            Some("Вещи для заданий"),
+        ),
+        (
+            "ru_unique_boots_report21.txt",
+            ItemLanguage::Russian,
+            Some("Сапоги"),
+        ),
+    ] {
+        let item = parse(fixture, language);
+        assert_eq!(item.item_class.as_deref(), class, "{fixture}");
+    }
 }
 
 #[test]

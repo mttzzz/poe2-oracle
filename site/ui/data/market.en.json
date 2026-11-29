@@ -15,7 +15,7 @@
         "name": "Orb of Transmutation",
         "site": "en",
         "rarity": "currency",
-        "class": "Currency",
+        "class": "Stackable Currency",
         "stack": 40,
         "links": ["poe2db", "wiki", "report"]
     },

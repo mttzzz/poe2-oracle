@@ -92,6 +92,7 @@ pub fn parse_nameplate(
     let mut item = ParsedItem {
         name: name.to_string(),
         base_type,
+        item_class: item_class_text.map(str::to_string),
         ..Default::default()
     };
 
@@ -99,17 +100,14 @@ pub fn parse_nameplate(
         if t == cs.rarity_currency {
             item.category = Some(ItemCategory {
                 id: "currency".to_string(),
-                display_name: t.to_string(),
             });
         } else if t == cs.rarity_divcard {
             item.category = Some(ItemCategory {
                 id: "card".to_string(),
-                display_name: t.to_string(),
             });
         } else if t == cs.rarity_gem {
             item.category = Some(ItemCategory {
                 id: "gem".to_string(),
-                display_name: t.to_string(),
             });
         } else if t == cs.rarity_normal || t == cs.rarity_quest {
             item.rarity = Some(ItemRarity::Normal);
@@ -127,7 +125,6 @@ pub fn parse_nameplate(
     if missing_item_class {
         item.category = Some(ItemCategory {
             id: "gem".to_string(),
-            display_name: "Gem".to_string(),
         });
     }
 
@@ -137,6 +134,7 @@ pub fn parse_nameplate(
     // Class:` text, even when present, is never looked up here, matching the Uncut-Gem fixtures'
     // `Item Class: Uncut Skill Gems` / `Rarity: Currency` -> `category = Currency`). A class the
     // trade site has no category for (a quest item, a Wombgift) parses with no category at all.
+    // The class's own text is the item's `item_class` either way.
     if item.rarity.is_some()
         && let Some(class_text) = item_class_text
     {
@@ -144,7 +142,6 @@ pub fn parse_nameplate(
             .ok_or_else(|| ParseError::UnrecognizedItemClass(class_text.to_string()))?;
         item.category = class.trade_id.map(|trade_id| ItemCategory {
             id: trade_id.to_string(),
-            display_name: class_text.to_string(),
         });
     }
 

@@ -2748,10 +2748,7 @@ mod route_search_tests {
     use super::*;
 
     fn category(id: &str) -> Option<ItemCategory> {
-        Some(ItemCategory {
-            id: id.to_string(),
-            display_name: id.to_string(),
-        })
+        Some(ItemCategory { id: id.to_string() })
     }
 
     fn catalog() -> Vec<StaticCurrency> {

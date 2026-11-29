@@ -171,6 +171,12 @@ first line of `summary.txt` in the report has it.
 **Does it work in exclusive Fullscreen?**
 No. Windows does not show other programs over exclusive fullscreen. Use Windowed Fullscreen.
 
+**Does it work with GeForce NOW or another cloud gaming service?**
+No. In the cloud the game runs on another computer, and the item text it copies stays in that
+computer's clipboard: GeForce NOW and the like pass the clipboard only from your PC into the
+stream, not back. PoE2 Oracle also reads the game's own files on your PC (its settings and
+`Client.txt`), which a game in the cloud doesn't have there.
+
 **Which game languages are supported?**
 The English and the Russian client. Other client languages are not read.
 

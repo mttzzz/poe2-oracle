@@ -1148,7 +1148,6 @@ mod tests {
             rarity: Some(rarity),
             category: Some(ItemCategory {
                 id: category.to_owned(),
-                display_name: String::new(),
             }),
             mods,
             ..Default::default()

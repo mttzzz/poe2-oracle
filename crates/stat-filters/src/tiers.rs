@@ -578,7 +578,6 @@ mod tests {
         ParsedItem {
             category: Some(poe2_domain::ItemCategory {
                 id: category.to_owned(),
-                display_name: String::new(),
             }),
             ..Default::default()
         }

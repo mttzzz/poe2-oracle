@@ -335,7 +335,6 @@ mod tests {
             rarity,
             category: Some(ItemCategory {
                 id: category.to_owned(),
-                display_name: String::new(),
             }),
             name: name.to_owned(),
             base_type: base.map(str::to_owned),

@@ -196,10 +196,7 @@ pub(super) fn render_chips(
         .requirements
         .map(|requirements| requirements.level)
         .filter(|&level| level > 0);
-    let class = item
-        .category
-        .as_ref()
-        .map(|category| category.display_name.clone());
+    let class = item.item_class.clone();
     let item_type: Option<AnyElement> = match &state.scope {
         Some(choice) => {
             let (label, value, hint) = match &choice.current().base_type {

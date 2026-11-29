@@ -85,7 +85,7 @@ Chips that only show information:
 
 | Chip | Meaning |
 |---|---|
-| *item class*, without a label | Item class, as the game names it (in Russian for items from a Russian client), on an item whose search can't switch to its base: a unique, a gem, a Currency Exchange item and the like |
+| *item class*, without a label | Item class, as the item's copy names it after **Item Class:** (in Russian for items from a Russian client): **Stackable Currency**, **Augment**, **Quest Items** and so on, on an item whose search can't switch to its base: a unique, a gem, a Currency Exchange item and the like. A Meta Skill Gem's copy names no class, so it has none |
 | **Item Level: …** | Item level |
 | **Required Level: …** | Required character level |
 | **Sockets: …** | Sockets |

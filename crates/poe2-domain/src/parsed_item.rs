@@ -293,10 +293,13 @@ pub struct TrialsInfo {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct ParsedItem {
     pub rarity: Option<ItemRarity>,
-    /// Resolved trade category: `id` = trade filter string (e.g. `"weapon.crossbow"`),
-    /// `display_name` = the item's own localized `Item Class:` text. Reuses the existing
-    /// `ItemCategory{id, display_name}` shape as-is (step 2 builds the resolving table).
+    /// Resolved trade category: `id` = trade filter string (e.g. `"weapon.crossbow"`). `None`
+    /// for a class the trade site has no category for (a quest item, a Wombgift).
     pub category: Option<ItemCategory>,
+    /// The item's class as its copy names it, in the client's language: the text after
+    /// `Item Class:` (`Stackable Currency`, «Начертанные Ультиматумы»). `None` only where the
+    /// copy has no such line: a Meta Skill Gem's.
+    pub item_class: Option<String>,
     pub name: String,
     pub base_type: Option<String>,
     pub item_level: Option<u32>,

@@ -967,7 +967,6 @@ mod tests {
             rarity: Some(rarity),
             category: Some(ItemCategory {
                 id: category.to_owned(),
-                display_name: String::new(),
             }),
             mods: vec![modifier(
                 ModifierType::Explicit,
@@ -997,7 +996,6 @@ mod tests {
             rarity: Some(ItemRarity::Rare),
             category: Some(ItemCategory {
                 id: category.to_owned(),
-                display_name: String::new(),
             }),
             energy_shield,
             mods: vec![modifier(

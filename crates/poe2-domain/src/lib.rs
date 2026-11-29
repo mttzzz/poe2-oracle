@@ -8,13 +8,12 @@
 use serde::{Deserialize, Serialize};
 
 /// An item category, as used by the trade API's category filter (e.g. `"weapon.crossbow"`). A
-/// thin id/name pair, not an exhaustive enum of PoE2's full category tree -- that tree is itself
-/// real game data, not a fixed set worth hardcoding here ahead of the feature that will actually
-/// need to browse it.
+/// thin id, not an exhaustive enum of PoE2's full category tree -- that tree is itself real game
+/// data, not a fixed set worth hardcoding here ahead of the feature that will actually need to
+/// browse it. What the game calls the item's class is `ParsedItem::item_class`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ItemCategory {
     pub id: String,
-    pub display_name: String,
 }
 
 pub mod parsed_item;

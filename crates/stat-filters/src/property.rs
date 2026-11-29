@@ -804,10 +804,7 @@ mod tests {
     use super::*;
 
     fn category(id: &str) -> Option<ItemCategory> {
-        Some(ItemCategory {
-            id: id.to_owned(),
-            display_name: id.to_owned(),
-        })
+        Some(ItemCategory { id: id.to_owned() })
     }
 
     /// One explicit mod with one stat rolled `value` within `min..=max`.
