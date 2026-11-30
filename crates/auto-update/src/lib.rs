@@ -9,7 +9,8 @@
 //!
 //! The first connection of a run also tells the service that the app has started, in a few flags
 //! of its query ([`start::Start`]): the service counts starts, new installations and updates from
-//! them, as numbers.
+//! them, as numbers -- and, while the player has «Отправлять анонимную статистику» off, only that
+//! a run began, without statistics.
 //!
 //! A new app version takes three: [`check_for_update`] asks the service for the latest release,
 //! [`download_update`] fetches that release's installer and checks it against the release's

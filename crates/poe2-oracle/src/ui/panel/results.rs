@@ -11,6 +11,7 @@ use gpui::{
     MouseDownEvent, Render, SharedString, Window, div, img, prelude::*, rgb,
 };
 
+use oracle_protocol::UsageCount;
 use poe2_domain::ParsedItem;
 use stat_filters::SearchProfile;
 use trade_client::rates::PriceUnit;
@@ -43,6 +44,7 @@ use crate::ui::theme::{
     rems_from_px,
 };
 use crate::ui::tour;
+use crate::usage;
 
 use super::format::{amount_in, currency_img, format_value};
 use super::market::render_market_card;
@@ -832,7 +834,11 @@ fn render_matched_line(total: u64, trade_url: String, extra: ExtraSearch) -> imp
                         .child(div().text_color(rgb(TEXT_DIM)).child(tr!("Found:")))
                         .child(i18n::integer(total)),
                 )
-                .child(render_link(format!("{host}/trade ↗"), trade_url)),
+                .child(render_link(
+                    format!("{host}/trade ↗"),
+                    trade_url,
+                    UsageCount::LinkTrade,
+                )),
         )
         .children(note.map(|note| {
             div()
@@ -842,13 +848,20 @@ fn render_matched_line(total: u64, trade_url: String, extra: ExtraSearch) -> imp
         }))
 }
 
-/// A text link opened in the default browser via GPUI's own `App::open_url`.
-pub(super) fn render_link(label: impl Into<SharedString>, url: String) -> impl IntoElement {
+/// A text link opened in the default browser via GPUI's own `App::open_url`: its press is one use
+/// of `count`, the link it is (`usage`). The only place a panel link opens, so each is counted
+/// once.
+pub(super) fn render_link(
+    label: impl Into<SharedString>,
+    url: String,
+    count: UsageCount,
+) -> impl IntoElement {
     let label = label.into();
     link(
         label.clone(),
         label,
         move |_event: &MouseDownEvent, _window, cx: &mut App| {
+            usage::count(count);
             cx.open_url(&url);
         },
     )

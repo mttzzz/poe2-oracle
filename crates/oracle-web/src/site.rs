@@ -26,6 +26,11 @@
 //! checks the link, and not the guide's `toc.html`, the frame each of its pages loads. A page counts
 //! where it's served, so the redirects on the way keep the query -- `/` to `/ru/` too -- and the
 //! page's script can carry the tag on to the download links.
+//!
+//! A page a person loads -- not a bot's load ([`crate::bots`]) -- also moves the visitor's row of
+//! the day ([`crate::rows::SiteDay`]) and carries the visitor cookie ([`crate::visitors`]): when
+//! the request has none that holds an id, the page sets a new one, and the id is the row's key.
+//! Only the pages that count carry the cookie, and only on the page itself.
 
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
@@ -39,8 +44,9 @@ use tower_http::services::ServeFile;
 
 use crate::App;
 use crate::distinct::Who;
+use crate::rows::Visit;
 use crate::stats::Source;
-use crate::usage;
+use crate::{usage, visitors};
 
 /// Pages must show an edit at once: browsers ask again every time (a 304 when nothing changed).
 const PAGE_CACHE: &str = "no-cache";
@@ -187,16 +193,22 @@ pub async fn serve(State(app): State<Arc<App>>, request: Request) -> Response {
 
 /// `request` answered from the directories: the file its path names, the redirect of a directory
 /// named without its slash, or a 404. A page it serves counts a view and, when its link is tagged,
-/// a visit.
+/// a visit; a person's first page gives them the visitor cookie.
 async fn answer(app: &Arc<App>, request: Request) -> Response {
     let uri = request.uri().clone();
     let (root, rest) = app.site.mount(uri.path());
     match resolve(root, rest).await {
         Target::File(file) => {
-            if is_page(&file) {
-                page_loaded(app, &request, &file);
+            let cookie = if is_page(&file) {
+                page_loaded(app, &request, &file)
+            } else {
+                None
+            };
+            let mut response = send(file, request).await;
+            if let Some(cookie) = cookie {
+                response.headers_mut().append(header::SET_COOKIE, cookie);
             }
-            send(file, request).await
+            response
         }
         Target::Directory => redirect(
             StatusCode::MOVED_PERMANENTLY,
@@ -218,13 +230,53 @@ fn redirect(status: StatusCode, mut location: String, query: Option<&str>) -> Re
 
 /// Counts a page load: a GET of an HTML page other than the guide's `toc.html`, which each of its
 /// pages loads as a frame. A HEAD doesn't count: browsers load pages with a GET, and a HEAD only
-/// checks the link.
-fn page_loaded(app: &Arc<App>, request: &Request, file: &Path) {
+/// checks the link. Answers the `Set-Cookie` that gives the visitor an id, when the request came
+/// with none that is one; a bot gets no cookie.
+fn page_loaded(app: &Arc<App>, request: &Request, file: &Path) -> Option<HeaderValue> {
     if request.method() != Method::GET || file.file_name().is_some_and(|name| name == "toc.html") {
-        return;
+        return None;
     }
-    let source = request.uri().query().and_then(Source::in_query);
-    usage::page_loaded(app, Who::of(request), source);
+    let who = Who::of(request);
+    let query = request.uri().query();
+    let tag = query.and_then(Source::in_query);
+    if who.bot() {
+        usage::page_loaded(app, who, tag, None);
+        return None;
+    }
+    let headers = request.headers();
+    let known = visitors::cookie_id(headers);
+    let new = known.is_none();
+    let (id, cookie) = match known {
+        Some(id) => (Some(id), None),
+        None => match visitors::new_id() {
+            Some(id) => {
+                let cookie = app.origin.cookie(&id);
+                (Some(id), Some(cookie))
+            }
+            None => (None, None),
+        },
+    };
+    let visit = id.map(|id| {
+        let visit = Visit {
+            pages: 1,
+            source: app.origin.source(query, headers),
+            lang: Some(page_language(request.uri().path()).code()),
+            downloaded: false,
+            new,
+        };
+        (id, visit)
+    });
+    usage::page_loaded(app, who, tag, visit);
+    cookie
+}
+
+/// The language of the page at `path`: the Russian landing pages are under `/ru/`, the Russian
+/// book under `/guide/ru/`, and every other page is English.
+fn page_language(path: &str) -> Language {
+    if path == "/ru" || path.starts_with("/ru/") {
+        return Language::Ru;
+    }
+    book(path).unwrap_or(Language::En)
 }
 
 /// The language a request's reader prefers: the one they last picked on a language switch, else
@@ -304,7 +356,7 @@ fn weight<'a>(mut parameters: impl Iterator<Item = &'a [u8]>) -> Option<f32> {
 }
 
 /// `pair` split at its first `=`, both sides trimmed: a cookie, or a parameter.
-fn name_value(pair: &[u8]) -> Option<(&[u8], &[u8])> {
+pub(crate) fn name_value(pair: &[u8]) -> Option<(&[u8], &[u8])> {
     let equals = pair.iter().position(|&byte| byte == b'=')?;
     Some((pair[..equals].trim_ascii(), pair[equals + 1..].trim_ascii()))
 }
@@ -423,9 +475,12 @@ pub async fn weaken_encoded_etag(mut response: Response) -> Response {
 mod tests {
     use std::time::Duration;
 
+    use oracle_protocol::Day;
+
     use super::*;
+    use crate::rows::{Kind, SiteDay};
     use crate::stats::snapshots;
-    use crate::{Config, moscow};
+    use crate::{Config, moscow, owners};
 
     #[tokio::test]
     async fn paths_resolve_as_on_github_pages() {
@@ -590,9 +645,18 @@ mod tests {
         "reddit", "forum", "discord", "youtube", "steam", "wiki", "lists", "creators", "article",
     ];
 
+    /// A person's browser, as the tests that need one send it.
+    const BROWSER: &str =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0";
+
     /// The service over throwaway directories: both landing pages, a stylesheet and the guide's
     /// two books.
     fn serving_pages() -> (Arc<App>, [tempfile::TempDir; 3]) {
+        serving_pages_at(crate::Config::default().public_url)
+    }
+
+    /// [`serving_pages`], the service's address being `public_url`.
+    fn serving_pages_at(public_url: String) -> (Arc<App>, [tempfile::TempDir; 3]) {
         let dirs = [(); 3].map(|()| tempfile::tempdir().unwrap());
         for (dir, file) in [
             (0, "index.html"),
@@ -607,6 +671,7 @@ mod tests {
             std::fs::write(path, file).unwrap();
         }
         let app = App::new(Config {
+            public_url,
             site_dir: dirs[0].path().to_owned(),
             guide_dir: dirs[1].path().to_owned(),
             images_dir: dirs[2].path().to_owned(),
@@ -616,16 +681,25 @@ mod tests {
         (app, dirs)
     }
 
+    /// A request for `path` by `method`, from [`BROWSER`] unless `headers` bring another
+    /// `user-agent`.
+    fn request(method: Method, path: &str, headers: &[(&str, &str)]) -> Request {
+        let mut request = Request::builder().method(method).uri(path);
+        if !headers.iter().any(|(name, _)| *name == "user-agent") {
+            request = request.header("user-agent", BROWSER);
+        }
+        for (name, value) in headers {
+            request = request.header(*name, *value);
+        }
+        request.body(Body::empty()).unwrap()
+    }
+
     /// `path` loaded the way a browser sending `headers` loads it: its redirects followed to the
     /// page.
     async fn load(app: &Arc<App>, path: &str, headers: &[(&str, &str)]) -> Response {
         let mut path = path.to_owned();
         for _ in 0..3 {
-            let mut request = Request::get(path.as_str());
-            for (name, value) in headers {
-                request = request.header(*name, *value);
-            }
-            let response = serve(State(app.clone()), request.body(Body::empty()).unwrap()).await;
+            let response = serve(State(app.clone()), request(Method::GET, &path, headers)).await;
             let Some(location) = response.headers().get(header::LOCATION) else {
                 return response;
             };
@@ -637,7 +711,7 @@ mod tests {
     /// The visits the links tagged `tag` brought today, as the day's counter holds them.
     async fn visits(app: &App, tag: &str) -> u64 {
         let now = moscow::now();
-        let key = format!("oracle:stat:visit_{tag}:{}", moscow::Day::of(now));
+        let key = format!("oracle:stat:visit_{tag}:{}", Day::of(now));
         app.store.values(&[key], now).await.unwrap()[0]
     }
 
@@ -682,11 +756,7 @@ mod tests {
             (Method::GET, "/missing.html?from=reddit"),
             (Method::HEAD, "/?from=reddit"),
         ] {
-            let request = Request::builder()
-                .method(method)
-                .uri(path)
-                .body(Body::empty())
-                .unwrap();
+            let request = request(method, path, &[]);
             serve(State(app.clone()), request).await;
         }
         tokio::time::sleep(Duration::from_millis(1)).await;
@@ -721,7 +791,7 @@ mod tests {
         }
         tokio::time::sleep(Duration::from_millis(1)).await;
         let now = moscow::now();
-        let today = snapshots(&app.store, &[moscow::Day::of(now)], now)
+        let today = snapshots(&app.store, &[Day::of(now)], now)
             .await
             .unwrap()
             .remove(0);
@@ -730,5 +800,261 @@ mod tests {
         // No tag, no visit.
         assert_eq!(today.sum("visit_"), 0);
         assert_eq!(today.sum("uniq_site_day_from_"), 0);
+    }
+
+    /// The `Set-Cookie` lines of `response`.
+    fn set_cookies(response: &Response) -> Vec<String> {
+        response
+            .headers()
+            .get_all(header::SET_COOKIE)
+            .iter()
+            .map(|value| value.to_str().unwrap().to_owned())
+            .collect()
+    }
+
+    /// The id a `Set-Cookie` line gives.
+    fn given_id(cookie: &str) -> &str {
+        let rest = cookie.strip_prefix("oracle_visitor=").unwrap();
+        rest.split(';').next().unwrap()
+    }
+
+    /// `path` once, as `method`, with `headers` (a browser's User-Agent unless they bring one).
+    async fn once(
+        app: &Arc<App>,
+        method: Method,
+        path: &str,
+        headers: &[(&str, &str)],
+    ) -> Response {
+        serve(State(app.clone()), request(method, path, headers)).await
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_page_gives_a_person_the_visitor_cookie_until_they_have_one() {
+        let (app, _dirs) = serving_pages();
+        let first = once(&app, Method::GET, "/", &[]).await;
+        let cookies = set_cookies(&first);
+        assert_eq!(cookies.len(), 1);
+        let id = given_id(&cookies[0]).to_owned();
+        assert!(visitors::is_id(id.as_bytes()));
+        assert_eq!(
+            cookies[0],
+            format!(
+                "oracle_visitor={id}; Max-Age=34214400; Path=/; HttpOnly; SameSite=Lax; Secure"
+            )
+        );
+        // With the cookie -- among others, however spaced -- the pages set none.
+        for mine in [
+            format!("oracle_visitor={id}"),
+            format!("lang=en; oracle_visitor={id}; theme=dark"),
+            format!(" oracle_visitor = {id} "),
+        ] {
+            for path in ["/", "/ru/", "/guide/en/", "/index.html"] {
+                let page = once(&app, Method::GET, path, &[("cookie", mine.as_str())]).await;
+                assert_eq!(page.status(), StatusCode::OK, "{path}");
+                assert!(set_cookies(&page).is_empty(), "{mine} {path}");
+            }
+        }
+        // A conditional request, answered 304, is a page too: a browser that lost its cookie and
+        // kept its cache gets one.
+        let etag = first.headers()[header::ETAG].to_str().unwrap().to_owned();
+        let revalidated = once(&app, Method::GET, "/", &[("if-none-match", etag.as_str())]).await;
+        assert_eq!(revalidated.status(), StatusCode::NOT_MODIFIED);
+        assert_eq!(set_cookies(&revalidated).len(), 1);
+        // A cookie that holds no id, or isn't ours, is as good as none: the page gives a new id.
+        for broken in [
+            "oracle_visitor=",
+            "oracle_visitor=nonsense",
+            "oracle_visitor=0123456789ABCDEF0123456789ABCDEF",
+            "lang=ru",
+        ] {
+            let page = once(&app, Method::GET, "/ru/", &[("cookie", broken)]).await;
+            let cookies = set_cookies(&page);
+            assert_eq!(cookies.len(), 1, "{broken}");
+            assert_ne!(given_id(&cookies[0]), id, "{broken}");
+        }
+        // Nothing but a counted page carries it: not a file, a missing page, a check of the link
+        // or a book's frame.
+        for (method, path) in [
+            (Method::GET, "/ui/base.css"),
+            (Method::GET, "/missing.html"),
+            (Method::HEAD, "/"),
+            (Method::HEAD, "/ru/"),
+            (Method::GET, "/guide/en/toc.html"),
+            (Method::GET, "/ru"),
+        ] {
+            let answer = once(&app, method, path, &[]).await;
+            assert!(set_cookies(&answer).is_empty(), "{path}");
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn the_cookie_is_secure_only_when_the_service_is_served_over_https() {
+        for (public_url, secure) in [
+            ("https://oracle.pushka.biz", true),
+            ("http://poe2-oracle-main.lanes.internal", false),
+            ("http://127.0.0.1:3000", false),
+        ] {
+            let (app, _dirs) = serving_pages_at(public_url.to_owned());
+            let page = once(&app, Method::GET, "/", &[]).await;
+            let cookies = set_cookies(&page);
+            assert_eq!(cookies.len(), 1, "{public_url}");
+            let attributes: Vec<&str> = cookies[0].split("; ").skip(1).collect();
+            let mut expected = vec!["Max-Age=34214400", "Path=/", "HttpOnly", "SameSite=Lax"];
+            expected.extend(secure.then_some("Secure"));
+            assert_eq!(attributes, expected, "{public_url}");
+        }
+    }
+
+    /// The rows of visitors today, by id.
+    async fn visitors_today(app: &App) -> Vec<(String, SiteDay)> {
+        let now = moscow::now();
+        app.store
+            .hash(&Kind::Site.key(Day::of(now)), now)
+            .await
+            .unwrap()
+            .into_iter()
+            .map(|(id, row)| (id, serde_json::from_str(&row).unwrap()))
+            .collect()
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn each_visitors_day_is_one_row_of_pages_source_language_and_whether_they_are_new() {
+        let (app, _dirs) = serving_pages();
+        // A visitor from Reddit: an English page, then a Russian one reached by a tagged link and
+        // the Russian book, now with the cookie; the book's frame, a stylesheet and a missing page
+        // add nothing.
+        let reddit = ("referer", "https://www.reddit.com/r/pathofexile2/");
+        let first = once(&app, Method::GET, "/index.html", &[reddit]).await;
+        let id = given_id(&set_cookies(&first)[0]).to_owned();
+        let mine = format!("oracle_visitor={id}");
+        let mine = ("cookie", mine.as_str());
+        for path in [
+            "/ru/?from=youtube",
+            "/guide/ru/",
+            "/guide/en/toc.html",
+            "/ui/base.css",
+            "/missing.html",
+        ] {
+            once(&app, Method::GET, path, &[mine]).await;
+        }
+        // Others: a link tagged for the forum; the service's own page as the referrer; a search; a
+        // site that is none of the list; no referrer at all.
+        for (headers, source) in [
+            (vec![("referer", "https://www.google.com/")], "search"),
+            (vec![("referer", "https://poe2db.tw/")], "other"),
+            (vec![("referer", "https://oracle.pushka.biz/ru/")], "direct"),
+            (vec![], "direct"),
+        ] {
+            let page = once(&app, Method::GET, "/", &headers).await;
+            let id = given_id(&set_cookies(&page)[0]).to_owned();
+            tokio::time::sleep(Duration::from_millis(1)).await;
+            let rows = visitors_today(&app).await;
+            let row = &rows.iter().find(|(row_id, _)| *row_id == id).unwrap().1;
+            assert_eq!(
+                (row.pages, row.source.as_str(), row.new),
+                (1, source, true),
+                "{headers:?}"
+            );
+        }
+        let tagged = once(&app, Method::GET, "/?from=forum", &[reddit]).await;
+        let forum = given_id(&set_cookies(&tagged)[0]).to_owned();
+        tokio::time::sleep(Duration::from_millis(1)).await;
+        let rows = visitors_today(&app).await;
+        assert_eq!(rows.len(), 6);
+        let row = |id: &str| {
+            rows.iter()
+                .find(|(row_id, _)| row_id == id)
+                .unwrap()
+                .1
+                .clone()
+        };
+        assert_eq!(
+            row(&id),
+            SiteDay {
+                pages: 3,
+                source: "reddit".to_owned(),
+                lang: "ru".to_owned(),
+                downloaded: false,
+                new: true,
+            }
+        );
+        // A link's tag beats the referrer.
+        assert_eq!(row(&forum).source, "forum");
+        // The aggregate counters still count what they counted: every page, and the visitors by
+        // address and browser, the tag's visit.
+        let now = moscow::now();
+        let today = snapshots(&app.store, &[Day::of(now)], now)
+            .await
+            .unwrap()
+            .remove(0);
+        assert_eq!(today.get("page_view"), 8);
+        assert_eq!(today.get("visit_forum"), 1);
+        assert_eq!(today.get("visit_youtube"), 1);
+    }
+
+    #[test]
+    fn a_page_is_in_the_language_of_its_directory_or_book() {
+        for (path, language) in [
+            ("/", Language::En),
+            ("/index.html", Language::En),
+            ("/report.html", Language::En),
+            ("/ru/", Language::Ru),
+            ("/ru/index.html", Language::Ru),
+            ("/ru/report.html", Language::Ru),
+            ("/guide/en/", Language::En),
+            ("/guide/en/usage/settings.html", Language::En),
+            ("/guide/ru/", Language::Ru),
+            ("/guide/ru/usage/settings.html", Language::Ru),
+            // Only the two directories are Russian: a name that starts like one is not.
+            ("/rus/", Language::En),
+            ("/russia.html", Language::En),
+            ("/guide/ruby/", Language::En),
+        ] {
+            assert_eq!(page_language(path), language, "{path}");
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn the_owner_and_a_bot_load_pages_that_count_for_no_visitor_and_set_no_cookie() {
+        let (app, _dirs) = serving_pages();
+        assert!(owners::set(&app.store, &["203.0.113.7".to_owned()], moscow::now()).await);
+        let owner = once(
+            &app,
+            Method::GET,
+            "/",
+            &[("x-forwarded-for", "203.0.113.7")],
+        )
+        .await;
+        assert_eq!(owner.status(), StatusCode::OK);
+        let crawler = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+        for agent in [crawler, "curl/8.5.0"] {
+            let bot = once(
+                &app,
+                Method::GET,
+                "/ru/?from=reddit",
+                &[("user-agent", agent)],
+            )
+            .await;
+            assert_eq!(bot.status(), StatusCode::OK);
+            assert!(set_cookies(&bot).is_empty(), "{agent}");
+        }
+        // No User-Agent at all is a bot's too.
+        let bare = Request::get("/").body(Body::empty()).unwrap();
+        assert!(set_cookies(&serve(State(app.clone()), bare).await).is_empty());
+        tokio::time::sleep(Duration::from_millis(1)).await;
+        let now = moscow::now();
+        let today = snapshots(&app.store, &[Day::of(now)], now)
+            .await
+            .unwrap()
+            .remove(0);
+        assert_eq!(today.get("owner_request"), 1);
+        assert_eq!(today.get("bot_page_view"), 3);
+        for (name, count) in today.with("") {
+            assert!(
+                matches!(name, "owner_request" | "bot_page_view") || count == 0,
+                "{name}: {count}"
+            );
+        }
+        assert!(visitors_today(&app).await.is_empty());
     }
 }

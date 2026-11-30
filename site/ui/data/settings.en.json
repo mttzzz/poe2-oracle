@@ -5,6 +5,7 @@
     "summary": "League, languages, scale, starting with Windows and updates",
     "version": "version {version}",
     "app_version": "0.2.7",
+    "height": "page",
     "groups": [
         {
             "title": "League and language",
@@ -64,6 +65,11 @@
                 {
                     "label": "Update automatically",
                     "note": "Stays connected to oracle.pushka.biz: new versions and game data install by themselves, the app restarting once none of its windows is open",
+                    "control": { "type": "switch", "on": true }
+                },
+                {
+                    "label": "Send anonymous statistics",
+                    "note": "Numbers only: time in the game with the app, price checks and which features are used. No personal data.",
                     "control": { "type": "switch", "on": true }
                 },
                 {

@@ -1,8 +1,9 @@
 //! What a launch of the app is for, read from its command line: the player's own start, Windows'
 //! at sign-in (`platform::autostart`), the installer's finish page just after an install
-//! (`packaging/installer.nsi`), or the app's own restart after an update. Only one copy runs per
-//! Windows session (`platform::instance`): a launch that finds one running asks it for what the
-//! launch was for -- a [`Knock`] on its door -- and exits.
+//! (`packaging/installer.nsi`), the app's own restart after an update, or the uninstaller's word
+//! that the install is gone. Only one copy runs per Windows session (`platform::instance`): a
+//! launch that finds one running asks it for what the launch was for -- a [`Knock`] on its door
+//! -- and exits.
 //!
 //! Plain argument reading, no Windows API: it builds and is tested on every target.
 
@@ -19,6 +20,11 @@ pub const INSTALLED_ARG: &str = "--installed";
 /// its own process id, then quits; the new copy waits for that process to end before it claims the
 /// session's single copy.
 pub const AFTER_ARG: &str = "--after";
+/// The uninstaller starts the app with this (`packaging/installer.nsi`), once the running copy is
+/// closed and before any file is removed: this copy tells the service the install is gone -- when
+/// the player has statistics on and the install has its id (`usage::uninstall_report`) -- and
+/// exits at once. It opens no window and claims no session, so it never meets a running copy.
+pub const UNINSTALLED_ARG: &str = "--uninstalled";
 
 /// What the command line says about this launch. Arguments this version doesn't know are
 /// ignored: an older copy started by a newer installer or updater still runs.
@@ -31,6 +37,8 @@ pub struct Launch {
     pub installed: bool,
     /// The copy this one replaces after an update, still quitting ([`AFTER_ARG`]): its process id.
     pub after: Option<u32>,
+    /// The uninstaller started it ([`UNINSTALLED_ARG`]): it only tells the service, then exits.
+    pub uninstalled: bool,
 }
 
 /// What a launch that finds a copy running asks it for, knocking on its door
@@ -53,6 +61,8 @@ impl Launch {
                 launch.autostarted = true;
             } else if arg == INSTALLED_ARG {
                 launch.installed = true;
+            } else if arg == UNINSTALLED_ARG {
+                launch.uninstalled = true;
             } else if arg == AFTER_ARG {
                 // The process id follows. Anything else there -- nothing, another argument -- is no
                 // process id: the flag goes unheeded, and that argument is read as its own.
@@ -74,10 +84,11 @@ impl Launch {
     /// What this launch asks of a copy that is already running, in its place; `None` leaves
     /// quietly. A copy restarting after an update asks nothing: the copy it waited for was
     /// itself, and another one running now wasn't started for the player. Nor does one Windows
-    /// started at sign-in. The installer's finish page asks for the welcome, which says the
-    /// install worked -- whatever else the command line says.
+    /// started at sign-in, or the uninstaller's, which never gets as far as a running copy. The
+    /// installer's finish page asks for the welcome, which says the install worked -- whatever
+    /// else the command line says.
     pub fn knock(self) -> Option<Knock> {
-        if self.after.is_some() {
+        if self.after.is_some() || self.uninstalled {
             None
         } else if self.installed {
             Some(Knock::Welcome)
@@ -127,6 +138,7 @@ mod tests {
     fn only_whole_known_arguments_count() {
         assert!(parse(&["--installed"]).installed);
         assert!(parse(&["--autostart"]).autostarted);
+        assert!(parse(&["--uninstalled"]).uninstalled);
         for near in [
             "--INSTALLED",
             "--installed=1",
@@ -136,6 +148,14 @@ mod tests {
         ] {
             assert!(!parse(&[near]).installed, "{near}");
         }
+        for near in [
+            "--UNINSTALLED",
+            "--uninstalled=1",
+            "uninstalled",
+            "--uninstall",
+        ] {
+            assert!(!parse(&[near]).uninstalled, "{near}");
+        }
         assert_eq!(
             parse(&["/S", "--installed", "--from-a-newer-version"]),
             Launch {
@@ -144,6 +164,14 @@ mod tests {
             },
             "arguments this version doesn't know are passed over"
         );
+    }
+
+    #[test]
+    fn the_uninstallers_launch_asks_nothing_of_a_running_copy() {
+        assert_eq!(parse(&["--uninstalled"]).knock(), None);
+        // Whatever else the command line says: it never reaches a running copy anyway.
+        assert_eq!(parse(&["--uninstalled", "--installed"]).knock(), None);
+        assert_eq!(parse(&["--installed", "--uninstalled"]).knock(), None);
     }
 
     #[test]

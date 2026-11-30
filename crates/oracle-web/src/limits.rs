@@ -1,13 +1,13 @@
-//! How many reports the service takes: per client address, and all together per day. The limits
-//! keep a stuck "Send" button or a script from flooding the owner's issues and Telegram; a player
-//! writing in earnest never meets them.
+//! How much the service takes from one client address: reports, and all together per day; the
+//! app's usage and uninstall reports; the new visitor rows of the site. The limits keep a stuck
+//! "Send" button or a script from flooding the owner's issues and Telegram, and from growing the
+//! rows without end; a player writing in earnest, or an app on its usual rounds, never meets them.
 
 use std::net::{IpAddr, Ipv6Addr};
 
 use axum::http::HeaderMap;
-use oracle_protocol::ReportSource;
+use oracle_protocol::{Day, ReportSource};
 
-use crate::moscow::Day;
 use crate::store::{Counter, Store, full};
 
 /// A span of time a limit counts in. Fixed windows: the counters are plain Redis counters that
@@ -61,6 +61,82 @@ const EVERYONE: Limit = Limit {
     window: Window::Day,
     per_client: false,
 };
+/// Usage reports. Generous, because many installs can share one address -- a club, a dorm, a
+/// carrier's NAT -- and an app reports about every 15 minutes, a few days at once after it was
+/// offline: 600 in ten minutes is 900 installs at their steady rate, and 50 000 a day 500 of them
+/// the whole day. An address that floods all the same is turned away until midnight.
+const USAGE: [Limit; 2] = [
+    Limit {
+        name: "usage-10m",
+        max: 600,
+        window: Window::TenMinutes,
+        per_client: true,
+    },
+    Limit {
+        name: "usage-day",
+        max: 50_000,
+        window: Window::Day,
+        per_client: true,
+    },
+];
+/// Uninstalls: rare, though a club may clear every PC of its own at once.
+const UNINSTALL: [Limit; 2] = [
+    Limit {
+        name: "uninstall-10m",
+        max: 100,
+        window: Window::TenMinutes,
+        per_client: true,
+    },
+    Limit {
+        name: "uninstall-day",
+        max: 1000,
+        window: Window::Day,
+        per_client: true,
+    },
+];
+/// The rows of new visitors one address may make in a Moscow day. A visitor's row is made by
+/// whoever sends the cookie, and a script can send a new one with each request: past this the
+/// address's visits still count, but make no more rows. A club, or a carrier's NAT with a whole
+/// city behind it, has more than a household, hence 500.
+const NEW_VISITORS: Limit = Limit {
+    name: "visitors-day",
+    max: 500,
+    window: Window::Day,
+    per_client: true,
+};
+
+/// What the app sends the service besides reports.
+#[derive(Clone, Copy, Debug)]
+pub enum Telemetry {
+    /// An install's day of use, `POST /api/v1/usage`.
+    Usage,
+    /// The word that an install is gone, `POST /api/v1/uninstall`.
+    Uninstall,
+}
+
+/// `limit`'s counter for `client` (a [`client_key`]) at `now`.
+fn counter(limit: &Limit, client: &str, now: i64) -> Counter {
+    let (window, expires_at) = match limit.window {
+        Window::TenMinutes => {
+            let index = now.div_euclid(600);
+            (index.to_string(), (index + 1) * 600)
+        }
+        Window::Day => {
+            let day = Day::of(now);
+            (day.to_string(), day.end())
+        }
+    };
+    let key = if limit.per_client {
+        format!("oracle:rl:{}:{client}:{window}", limit.name)
+    } else {
+        format!("oracle:rl:{}:{window}", limit.name)
+    };
+    Counter {
+        key,
+        max: limit.max,
+        expires_at,
+    }
+}
 
 /// The counters a report from `source`, sent by `client` (a [`client_key`]) at `now`, counts
 /// against.
@@ -71,29 +147,25 @@ pub fn counters(source: ReportSource, client: &str, now: i64) -> Vec<Counter> {
     };
     limits
         .iter()
-        .map(|limit| {
-            let (window, expires_at) = match limit.window {
-                Window::TenMinutes => {
-                    let index = now.div_euclid(600);
-                    (index.to_string(), (index + 1) * 600)
-                }
-                Window::Day => {
-                    let day = Day::of(now);
-                    (day.to_string(), day.end())
-                }
-            };
-            let key = if limit.per_client {
-                format!("oracle:rl:{}:{client}:{window}", limit.name)
-            } else {
-                format!("oracle:rl:{}:{window}", limit.name)
-            };
-            Counter {
-                key,
-                max: limit.max,
-                expires_at,
-            }
-        })
+        .map(|limit| counter(limit, client, now))
         .collect()
+}
+
+/// The counters one of the app's `kind` of word from `client` at `now` counts against.
+pub fn telemetry(kind: Telemetry, client: &str, now: i64) -> Vec<Counter> {
+    let limits: &[Limit] = match kind {
+        Telemetry::Usage => &USAGE,
+        Telemetry::Uninstall => &UNINSTALL,
+    };
+    limits
+        .iter()
+        .map(|limit| counter(limit, client, now))
+        .collect()
+}
+
+/// The counter of the new visitor rows `client` may make today.
+pub fn new_visitors(client: &str, now: i64) -> Counter {
+    counter(&NEW_VISITORS, client, now)
 }
 
 /// Whether `client` is turned away at `now` whatever its report turns out to be -- the limits of
@@ -138,13 +210,21 @@ pub fn client_key(headers: &HeaderMap, peer: Option<IpAddr>) -> String {
         .and_then(|value| value.to_str().ok())
         .and_then(|value| value.rsplit(',').next())
         .and_then(|entry| entry.trim().parse::<IpAddr>().ok());
-    match forwarded.or(peer).map(|address| address.to_canonical()) {
-        Some(IpAddr::V4(address)) => address.to_string(),
-        Some(IpAddr::V6(address)) => {
+    match forwarded.or(peer) {
+        Some(address) => key_of(address),
+        None => "unknown".to_owned(),
+    }
+}
+
+/// The key of `address`: an IPv4 address as it is written, an IPv6 address by its /64
+/// (`2001:db8:1:2::/64`). An IPv4 address written as IPv6 is the IPv4 one.
+pub fn key_of(address: IpAddr) -> String {
+    match address.to_canonical() {
+        IpAddr::V4(address) => address.to_string(),
+        IpAddr::V6(address) => {
             let [a, b, c, d, ..] = address.segments();
             format!("{}/64", Ipv6Addr::new(a, b, c, d, 0, 0, 0, 0))
         }
-        None => "unknown".to_owned(),
     }
 }
 
@@ -333,5 +413,87 @@ mod tests {
             closed_to(&store, "new", NOON).await,
             Some(Day::of(NOON).end() - NOON)
         );
+    }
+
+    async fn told(store: &Store, kind: Telemetry, client: &str, now: i64) -> Result<(), i64> {
+        store.admit(&telemetry(kind, client, now), now).await
+    }
+
+    #[tokio::test]
+    async fn an_address_may_send_600_usage_reports_in_ten_minutes() {
+        let store = Store::memory();
+        for report in 0..600 {
+            let now = NOON + report / 10;
+            assert_eq!(told(&store, Telemetry::Usage, "a", now).await, Ok(()));
+        }
+        // The 601st waits for the window's end, at 12:10; another address, and the uninstalls
+        // the first one sends, are not held up by it.
+        let wait = told(&store, Telemetry::Usage, "a", NOON + 60).await;
+        assert_eq!(wait, Err(540));
+        assert_eq!(told(&store, Telemetry::Usage, "b", NOON + 60).await, Ok(()));
+        let uninstall = told(&store, Telemetry::Uninstall, "a", NOON + 60).await;
+        assert_eq!(uninstall, Ok(()));
+        assert_eq!(
+            told(&store, Telemetry::Usage, "a", NOON + 600).await,
+            Ok(())
+        );
+    }
+
+    #[tokio::test]
+    async fn an_address_may_send_50_thousand_usage_reports_a_day() {
+        let store = Store::memory();
+        // From midnight on, 600 in each ten minutes: the day's counter fills inside the 84th window.
+        let mut now = Day::of(NOON).start();
+        let mut told_today = 0;
+        while told_today < 50_000 {
+            for _ in 0..(50_000 - told_today).min(600) {
+                assert_eq!(told(&store, Telemetry::Usage, "a", now).await, Ok(()));
+                told_today += 1;
+            }
+            now += 600;
+        }
+        // The next window is open, but the day is full: until Moscow midnight.
+        assert_eq!(
+            told(&store, Telemetry::Usage, "a", now).await,
+            Err(Day::of(NOON).end() - now)
+        );
+        let tomorrow = Day::of(NOON).end();
+        assert_eq!(told(&store, Telemetry::Usage, "a", tomorrow).await, Ok(()));
+    }
+
+    #[tokio::test]
+    async fn uninstalls_are_100_in_ten_minutes_and_1000_a_day() {
+        let store = Store::memory();
+        for _ in 0..100 {
+            assert_eq!(told(&store, Telemetry::Uninstall, "a", NOON).await, Ok(()));
+        }
+        assert_eq!(
+            told(&store, Telemetry::Uninstall, "a", NOON + 1).await,
+            Err(599)
+        );
+        assert_eq!(
+            told(&store, Telemetry::Uninstall, "a", NOON + 600).await,
+            Ok(())
+        );
+    }
+
+    #[test]
+    fn the_new_rows_of_visitors_are_counted_per_address_and_day() {
+        let counter = new_visitors("203.0.113.9", NOON);
+        assert_eq!(counter.key, "oracle:rl:visitors-day:203.0.113.9:2026-09-26");
+        assert_eq!(counter.max, 500);
+        assert_eq!(counter.expires_at, Day::of(NOON).end());
+        assert_ne!(new_visitors("203.0.113.10", NOON).key, counter.key);
+        assert_ne!(new_visitors("203.0.113.9", NOON + 86_400).key, counter.key);
+    }
+
+    #[test]
+    fn a_key_is_an_address_or_its_64() {
+        assert_eq!(key_of("203.0.113.9".parse().unwrap()), "203.0.113.9");
+        assert_eq!(
+            key_of("2001:db8:1:2:aaaa::1".parse().unwrap()),
+            "2001:db8:1:2::/64"
+        );
+        assert_eq!(key_of("::ffff:203.0.113.9".parse().unwrap()), "203.0.113.9");
     }
 }

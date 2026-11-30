@@ -84,14 +84,16 @@ release in my own play, and fix what you report.
 
 ## Privacy
 
-No account of its own, and nothing collected about you or your play: the app talks only to the Path
-of Exile trade site, GGG's server of pictures and exchange data, poe2scout and oracle.pushka.biz,
-for updates and the reports you send. oracle.pushka.biz counts installations, starts and updates as
-anonymous numbers and keeps no address or id
+No account of its own and no personal data: the app sends only anonymous statistics, and you can
+turn them off. They are numbers under a random id of the installation that names no one: how long
+the app was open while the game ran, how many price checks you made and which features you use.
+Besides that the app talks only to the Path of Exile trade site, GGG's server of pictures and
+exchange data, poe2scout and oracle.pushka.biz, for updates and the reports you send
 ([what goes where](https://oracle.pushka.biz/guide/en/privacy.html),
 [what it counts](https://oracle.pushka.biz/guide/en/privacy.html#what-the-service-counts)). Untick
-**Update automatically** on the installer's first page, or switch it off later in the settings, and
-the app doesn't connect there at all, save for the reports you send.
+**Send anonymous statistics** on the installer's privacy page, or switch it off later in the
+settings, and none of those numbers is sent; with **Update automatically** off too, the app doesn't
+connect to oracle.pushka.biz at all, save for the reports you send.
 
 ## Found a problem?
 

@@ -15,6 +15,20 @@
     font-size: calc(14 * var(--u));
 }
 
+/* A drawing of a long page can stretch the window to it (data `height: "page"`): the window is as
+   tall as its sections need, at least the app's 720 px, so the page shows whole and has no bar.
+   The sidebar and the page then take the window's height by stretching: their 100 % would compute
+   to auto, which doesn't stretch. */
+.oui-settings--page {
+    height: auto;
+    min-height: calc(720 * var(--u));
+}
+
+.oui-settings--page .oui-settings-sidebar,
+.oui-settings--page .oui-settings-content {
+    height: auto;
+}
+
 /* The window sets its lines 1.4 times their text's size, and GPUI snaps a line's height to device
    pixels: half a px on the 2x screens the references come from. */
 .oui-settings,

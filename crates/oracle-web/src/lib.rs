@@ -1,6 +1,6 @@
 //! oracle.pushka.biz: the web service of PoE2 Oracle.
 //!
-//! One small server does five jobs:
+//! One small server does six jobs:
 //! - it serves the site the way GitHub Pages served it: the landing pages from `site/` (English
 //!   at the root, Russian under `/ru/`), the player guide's two books built from `docs/guide`
 //!   under `/guide/en/` and `/guide/ru/`, and the guide's pictures under `/images/` and
@@ -18,7 +18,12 @@
 //! - it counts what happens per Moscow day -- downloads, stream connections, update checks, reports,
 //!   the site's pages and its visits from tagged links, and how many different installs and
 //!   visitors there were, kept as hashes under salts that expire with their day -- for
-//!   `oracle-web stats` to print ([`stats`], [`distinct`]).
+//!   `oracle-web stats` to print ([`stats`], [`distinct`]);
+//! - it keeps the usage statistics: what each install that leaves «Отправлять анонимную
+//!   статистику» on says of its day ([`installs`]), what each site visitor did that day, known by
+//!   a first-party cookie ([`visitors`]), and the owner's own addresses and bots left out of every
+//!   count ([`owners`], [`bots`]). The raw rows are kept in Redis for 120 days
+//!   ([`rows`]), and `oracle-web export` prints them with the counters.
 //!
 //! Everything is configured from the environment ([`Config::from_env`]). Without a GitHub or a
 //! Telegram token the service runs dry on that side: it logs what it would have sent and sends
@@ -28,20 +33,27 @@
 //! when the lane has test releases to offer.
 
 mod agent;
+mod bots;
 mod distinct;
 mod events;
+mod export;
 mod github;
+mod installs;
 mod issue;
 mod limits;
 mod moscow;
+mod owners;
+mod referrers;
 mod releases;
 mod reports;
+mod rows;
 mod site;
 mod stats;
 mod store;
 mod telegram;
 mod upstream;
 mod usage;
+mod visitors;
 
 use std::error::Error;
 use std::net::SocketAddr;
@@ -53,7 +65,9 @@ use axum::Router;
 use axum::http::{HeaderValue, header};
 use axum::response::Response;
 use axum::routing::{get, post};
-use oracle_protocol::{EVENTS_PATH, LATEST_DATA_PATH, LATEST_RELEASE_PATH, REPORTS_PATH};
+use oracle_protocol::{
+    EVENTS_PATH, LATEST_DATA_PATH, LATEST_RELEASE_PATH, REPORTS_PATH, UNINSTALL_PATH, USAGE_PATH,
+};
 use tokio::net::TcpListener;
 use tokio::sync::{Notify, Semaphore};
 use tokio_util::task::TaskTracker;
@@ -62,6 +76,7 @@ use tower_http::trace::TraceLayer;
 use tracing::{Span, info, info_span, warn};
 
 pub use events::PER_CLIENT as STREAMS_PER_CLIENT;
+pub use export::Export;
 pub use stats::Readout;
 pub use store::Store;
 
@@ -73,6 +88,8 @@ pub struct Config {
     pub port: u16,
     /// `PUBLIC_URL`: where the service is reachable, without a trailing slash. The release answer
     /// names its downloads under it, and the updater accepts only downloads from its own service.
+    /// The site's visitor cookie is `Secure` when it begins with `https://` -- the pod itself speaks
+    /// plain http behind the gateway -- and the host in it is no way in for a visitor's referrer.
     pub public_url: String,
     /// `SITE_DIR`: the landing pages, `site/` of the repository.
     pub site_dir: PathBuf,
@@ -253,6 +270,10 @@ struct App {
     background: TaskTracker,
     /// The salts of the distinct counts, as this process has read them from the store.
     salts: distinct::Salts,
+    /// The owner's addresses, as this process has read them from the store.
+    owners: owners::Owners,
+    /// What the service knows of its own address: https or not, and its host.
+    origin: visitors::Origin,
 }
 
 impl App {
@@ -265,6 +286,7 @@ impl App {
             None => store::Store::memory(),
         };
         let reports_repo = config.reports_repo().to_owned();
+        let origin = visitors::Origin::of(&config.public_url);
         let github = github::GitHub::new(
             http.clone(),
             config.github_api,
@@ -287,7 +309,27 @@ impl App {
             reports_in_memory: Arc::new(Semaphore::new(REPORTS_AT_ONCE)),
             background: TaskTracker::new(),
             salts: distinct::Salts::default(),
+            owners: owners::Owners::default(),
+            origin,
         }))
+    }
+
+    /// Whether `who` is at the owner's address ([`owners`]), as of `now`.
+    async fn is_owner(&self, who: &distinct::Who, now: i64) -> bool {
+        self.owners.contains(&self.store, who.client(), now).await
+    }
+
+    /// Whether `who` is at the owner's address -- the request counts nothing -- and, if so, counts
+    /// the request as the owner's ([`stats::Stat::OwnerRequest`]), the only count a request of the
+    /// owner's makes. Every place that counts a request asks this first and stops on `true`.
+    async fn owner_request(&self, who: &distinct::Who, now: i64) -> bool {
+        let owner = self.is_owner(who, now).await;
+        if owner {
+            self.store
+                .record(&[stats::Stat::OwnerRequest.write(now)], now)
+                .await;
+        }
+        owner
     }
 }
 
@@ -303,6 +345,9 @@ fn router(app: Arc<App>) -> Router {
     Router::new()
         .route("/healthz", get(|| async { "ok" }))
         .route(REPORTS_PATH, post(reports::submit))
+        .route(USAGE_PATH, post(installs::usage))
+        .route(UNINSTALL_PATH, post(installs::uninstall))
+        .route(owners::IP_PATH, get(owners::ip))
         .route(LATEST_RELEASE_PATH, get(releases::latest))
         .route(LATEST_DATA_PATH, get(releases::latest_data))
         .route(EVENTS_PATH, get(events::follow))
@@ -490,6 +535,26 @@ async fn shutdown_signal() {
 /// the weeks they touch, from `store`: what `oracle-web stats` prints. `None` when Redis fails.
 pub async fn read_stats(store: &Store, days: u32) -> Option<Readout> {
     stats::read_out(store, days, moscow::now()).await
+}
+
+/// Every counter of `read_stats`, and the raw rows -- the installs' days, the uninstalls and the
+/// site visitors' days -- of the same days, from `store`: what `oracle-web export` prints.
+/// `None` when Redis fails.
+pub async fn read_export(store: &Store, days: u32) -> Option<Export> {
+    export::read_out(store, days, moscow::now()).await
+}
+
+/// Makes `keys` -- the owner's addresses, each as [`owner_key`] gives it -- the only ones the
+/// service leaves out of its counts, for seven days: what `oracle-web owner set` does. Whether
+/// `store` took them.
+pub async fn set_owners(store: &Store, keys: &[String]) -> bool {
+    owners::set(store, keys, moscow::now()).await
+}
+
+/// The key `oracle-web owner set` stores for an argument -- an address, or a key as
+/// `GET /api/v1/ip` says it; `None` for anything else.
+pub fn owner_key(argument: &str) -> Option<String> {
+    owners::key_of(argument)
 }
 
 #[cfg(test)]

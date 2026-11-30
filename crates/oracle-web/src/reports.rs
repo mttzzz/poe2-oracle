@@ -36,6 +36,7 @@ use tracing::{Instrument as _, Span, error, info, warn};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
 
+use crate::distinct::Who;
 use crate::github::{Filing, GitHub};
 use crate::stats::{self, Stat};
 use crate::telegram::{self, Attachment, Post};
@@ -76,7 +77,8 @@ pub async fn submit(State(app): State<Arc<App>>, request: Request) -> Response {
         .extensions
         .get::<ConnectInfo<SocketAddr>>()
         .map(|ConnectInfo(address)| address.ip());
-    let client = limits::client_key(&parts.headers, peer);
+    let who = Who::new(&parts.headers, peer);
+    let client = who.client().to_owned();
     if let Some(wait) = limits::closed_to(&app.store, &client, moscow::now()).await {
         info!(wait, "report over the rate limit, refused unread");
         return rate_limited(wait);
@@ -88,7 +90,8 @@ pub async fn submit(State(app): State<Arc<App>>, request: Request) -> Response {
         info!("report refused: {REPORTS_AT_ONCE} others are in memory");
         return busy();
     };
-    let bytes = match tokio::time::timeout(BODY_TIMEOUT, read(body, declared)).await {
+    let bytes = match tokio::time::timeout(BODY_TIMEOUT, read(body, declared, MAX_BODY_BYTES)).await
+    {
         Ok(Ok(bytes)) => bytes,
         Ok(Err(Unread::TooLarge)) => return too_large(),
         Ok(Err(Unread::Broken(error))) => {
@@ -143,7 +146,7 @@ pub async fn submit(State(app): State<Arc<App>>, request: Request) -> Response {
     // as soon as the issue and the message are settled; the files follow in that task.
     let (answer, answered) = oneshot::channel();
     app.background
-        .spawn(pass_on(app.clone(), report, answer, place).instrument(Span::current()));
+        .spawn(pass_on(app.clone(), report, who, answer, place).instrument(Span::current()));
     match answered.await {
         Ok(Some(id)) => Json(ReportAccepted { id }).into_response(),
         Ok(None) => rejected(
@@ -173,6 +176,7 @@ pub async fn submit(State(app): State<Arc<App>>, request: Request) -> Response {
 async fn pass_on(
     app: Arc<App>,
     mut report: Report,
+    who: Who,
     answer: oneshot::Sender<Option<u64>>,
     place: Option<OwnedSemaphorePermit>,
 ) {
@@ -246,7 +250,7 @@ async fn pass_on(
     if !taken {
         return;
     }
-    stats::count(&app, Stat::Report(kind));
+    stats::count(&app, &who, Stat::Report(kind));
 
     if waited.is_some() {
         // GitHub didn't take the report: the post with the files already went, waited on.
@@ -453,21 +457,25 @@ fn bundle(texts: &[&ReportFile], diagnostics: Option<&ReportFile>, tag: &str) ->
 }
 
 /// Why a body wasn't read whole.
-enum Unread {
+pub(crate) enum Unread {
     TooLarge,
     Broken(axum::Error),
 }
 
-/// The whole of `body`, at most [`MAX_BODY_BYTES`], in one buffer. Sized as `declared` says when
-/// it says: each chunk is copied once, and the whole never.
-async fn read(mut body: Body, declared: Option<u64>) -> Result<Vec<u8>, Unread> {
-    let capacity = declared.map_or(0, |length| length.min(MAX_BODY_BYTES as u64) as usize);
+/// The whole of `body`, at most `limit` bytes, in one buffer. Sized as `declared` says when it
+/// says: each chunk is copied once, and the whole never.
+pub(crate) async fn read(
+    mut body: Body,
+    declared: Option<u64>,
+    limit: usize,
+) -> Result<Vec<u8>, Unread> {
+    let capacity = declared.map_or(0, |length| length.min(limit as u64) as usize);
     let mut bytes = Vec::with_capacity(capacity);
     while let Some(frame) = body.frame().await {
         let Ok(data) = frame.map_err(Unread::Broken)?.into_data() else {
             continue;
         };
-        if bytes.len() + data.len() > MAX_BODY_BYTES {
+        if bytes.len() + data.len() > limit {
             return Err(Unread::TooLarge);
         }
         bytes.extend_from_slice(&data);
@@ -477,7 +485,7 @@ async fn read(mut body: Body, declared: Option<u64>) -> Result<Vec<u8>, Unread> 
 
 /// `value` as it displays, cut to `max` characters: a parse error can quote as much of the body
 /// as the body holds, which neither the answer nor memory should carry.
-fn bounded(value: &impl Display, max: usize) -> String {
+pub(crate) fn bounded(value: &impl Display, max: usize) -> String {
     struct Cut {
         text: String,
         room: usize,

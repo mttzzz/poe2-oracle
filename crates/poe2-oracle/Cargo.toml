@@ -88,6 +88,9 @@ unicode-segmentation = "1"
 # src/diagnostics.rs), whose size rules are tested on every target. Deflate through flate2,
 # already in the tree; none of zip's other codecs.
 zip = { version = "8.6.0", default-features = false, features = ["deflate-flate2"] }
+# The install's id (src/usage.rs): a random version 4 UUID. Already in the tree through GPUI, with
+# this very feature.
+uuid = { version = "1", features = ["v4"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 # Same major version gpui/gpui_windows pin in Zed's own workspace at this commit. Only the raw

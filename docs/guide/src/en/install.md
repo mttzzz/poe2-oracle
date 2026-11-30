@@ -38,11 +38,14 @@ not commonly downloaded; keep it.
 ## Install
 
 - The installer is in English or Russian, following your Windows display language.
-- Its first page says what PoE2 Oracle sends over the internet and links the
-  [privacy policy](privacy.md). Its **Update automatically** box is the settings' own (see
-  [Updates](updates.md)): ticked, the app keeps itself up to date through oracle.pushka.biz, which
-  counts installations, starts and updates; unticked, it never connects there, so it neither
-  updates nor is counted. A reinstall shows the box as your settings have it. **Next** goes on to
+- Its first page says what PoE2 Oracle sends over the internet, links the
+  [privacy policy](privacy.md) and has two boxes, both the settings' own. **Update automatically**
+  (see [Updates](updates.md)): ticked, the app keeps itself up to date through oracle.pushka.biz;
+  unticked, it doesn't connect there for updates. **Send anonymous statistics** (see
+  [Updates](settings.md#updates) in the settings): ticked, the app tells oracle.pushka.biz numbers
+  only, under a random id of the installation: the time it was open while the game ran, price checks
+  and which features are used, and, when you uninstall it, that the installation is gone; unticked,
+  none of that is sent. A reinstall shows the boxes as your settings have them. **Next** goes on to
   the folder.
 - It installs for your Windows user only and needs no administrator rights. The default folder is
   `%LOCALAPPDATA%\Programs\PoE2 Oracle`; you can pick another one.
@@ -66,10 +69,12 @@ winget install mttzzz.PoE2Oracle
 
 WinGet downloads the same installer from the project's GitHub release, checks its SHA-256 and runs
 it without its pages: for your Windows user, into the default folder, with **Update automatically**
-on (on a reinstall, as your settings have it) and **Start with Windows** as it was (off on a first
-install). What the app sends over the internet is in the [privacy policy](privacy.md). Then start
-**PoE2 Oracle** from the Start menu. There is no welcome, since it comes from the installer's last
-page, but the first start runs the tour described in [First start](#first-start).
+and **Send anonymous statistics** on (on a reinstall, as your settings have them) and **Start with
+Windows** as it was (off on a first install). What the app sends over the internet is in the
+[privacy policy](privacy.md); both boxes are in the settings, section **General**, group
+**Updates**. Then start **PoE2 Oracle** from the Start menu. There is no welcome, since it comes
+from the installer's last page, but the first start runs the tour described in
+[First start](#first-start).
 
 New versions reach WinGet some time after they're out on the site. With **Update automatically**
 on, the app updates itself either way; `winget upgrade mttzzz.PoE2Oracle` installs the newest

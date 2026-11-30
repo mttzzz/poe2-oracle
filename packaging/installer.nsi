@@ -26,7 +26,10 @@
 ;
 ; The uninstaller removes the program with its license files, the shortcut, the autostart entry,
 ; the "Installed apps" entry and the saved pathofexile.com sign-in; settings and caches only when
-; the user ticks "Settings and cache" (never in /S mode).
+; the user ticks "Settings and cache" (never in /S mode). Before it removes anything it has the app
+; tell oracle.pushka.biz that the install is gone (the app's --uninstalled, which says nothing
+; unless Send anonymous statistics is on): for 8 s at most, and whatever happens the uninstall goes
+; on.
 
 Unicode true
 ManifestDPIAware true
@@ -83,14 +86,15 @@ AllowSkipFiles off
 ; directories::ProjectDirs::from("", "", "poe2-oracle"): settings under %APPDATA%\poe2-oracle,
 ; caches (prices, catalogs, downloaded updates) under %LOCALAPPDATA%\poe2-oracle.
 !define DATA_DIR "poe2-oracle"
-; The choice of Update automatically the privacy page leaves for the app's first start
-; (crates/poe2-oracle/src/paths.rs, update_choice_file): `on` or `off`, no newline. The app applies
-; it once, right after it has loaded its settings, and deletes the file. Only an interactive run
-; writes it.
+; The choices of Update automatically and Send anonymous statistics the privacy page leaves for the
+; app's first start (crates/poe2-oracle/src/paths.rs, update_choice_file and
+; statistics_choice_file): `on` or `off`, no newline, a file each. The app applies each once, right
+; after it has loaded its settings, and deletes the file. Only an interactive run writes them.
 !define UPDATE_CHOICE_DIR "$LOCALAPPDATA\${DATA_DIR}\data"
 !define UPDATE_CHOICE_FILE "${UPDATE_CHOICE_DIR}\update-choice"
-; The saved settings (crates/poe2-oracle/src/paths.rs, settings_file), where the box's preset looks
-; for updates turned off.
+!define STATISTICS_CHOICE_FILE "${UPDATE_CHOICE_DIR}\statistics-choice"
+; The saved settings (crates/poe2-oracle/src/paths.rs, settings_file), where the boxes' presets look
+; for what the player chose in the app.
 !define SETTINGS_FILE "$APPDATA\${DATA_DIR}\config\settings.json"
 ; The player's pathofexile.com session: a generic Windows credential under this target name
 ; (crates/poe2-oracle/src/session.rs, CREDENTIAL_TARGET). It is a key to their web account, not a
@@ -140,10 +144,12 @@ ${Using:StrFunc} StrStr
 ; First what the app sends over the internet, with a link to the privacy policy: SignPath
 ; Foundation's terms ask software that sends data to services the user didn't name to show its
 ; privacy policy while installing, and to offer an installation option that turns those functions
-; off. The one such function is Update automatically (the app stays connected to oracle.pushka.biz,
-; which counts starts, installs and updates), so its box is on this page too: its choice is left
-; for the app's first start (UPDATE_CHOICE_FILE) by the install section. A silent run (/S: the
-; app's updates, winget) shows no page and leaves the choice as it was.
+; off. There are two: Update automatically (the app stays connected to oracle.pushka.biz, which
+; counts starts, installs and updates) and Send anonymous statistics (the app tells it numbers of
+; its use, under a random id of the installation), so their boxes are on this page too: their
+; choices are left for the app's first start (UPDATE_CHOICE_FILE, STATISTICS_CHOICE_FILE) by the
+; install section. A silent run (/S: the app's updates, winget) shows no page and leaves the
+; choices as they were.
 Page custom PrivacyPage PrivacyPageLeave
 
 ; Leaving the folder page closes a running copy, before anything is installed: Cancel in its
@@ -198,14 +204,16 @@ LangString PrivacyTitle ${LANG_ENGLISH} "Privacy"
 LangString PrivacyTitle ${LANG_RUSSIAN} "Конфиденциальность"
 LangString PrivacySubtitle ${LANG_ENGLISH} "What PoE2 Oracle sends over the internet."
 LangString PrivacySubtitle ${LANG_RUSSIAN} "Что PoE2 Oracle отправляет через интернет."
-LangString PrivacyText ${LANG_ENGLISH} "PoE2 Oracle collects nothing about you or your play. It gets prices and pictures from the Path of Exile trade site, GGG's server and poe2scout, and updates from oracle.pushka.biz. That service sees your IP address and the app's version, and counts installations, starts and updates as anonymous numbers: no address or id is kept.$\r$\n$\r$\nUntick Update automatically below, or turn it off later in the settings (section General): the app then stops connecting to oracle.pushka.biz for updates, and none of this is counted. Reports reach the developer only when you send them."
-LangString PrivacyText ${LANG_RUSSIAN} "PoE2 Oracle ничего не собирает о вас и вашей игре. Цены и картинки он берёт с сайта торговли Path of Exile, сервера GGG и poe2scout, а обновления — с oracle.pushka.biz. Этот сервис видит ваш IP-адрес и версию программы и считает установки, запуски и обновления анонимными числами: ни адреса, ни идентификатора он не хранит.$\r$\n$\r$\nСнимите отметку «Обновлять автоматически» ниже или выключите её позже в настройках (раздел «Общие»): тогда программа перестанет подключаться к oracle.pushka.biz за обновлениями, и ничего из этого не считается. Сообщения разработчику уходят, только когда вы их отправляете."
+LangString PrivacyText ${LANG_ENGLISH} "PoE2 Oracle collects no personal data. It gets prices and pictures from the Path of Exile trade site, GGG's server and poe2scout, and updates from oracle.pushka.biz, which sees your IP address and the app's version.$\r$\n$\r$\nWith statistics on, the app also sends oracle.pushka.biz, under a random id of this installation, only numbers: the minutes it ran while Path of Exile 2 was running, price checks, which features you use, and the uninstall. No items, prices or texts. Untick either box below, or turn them off later in the settings (General). Reports go only when you send them."
+LangString PrivacyText ${LANG_RUSSIAN} "PoE2 Oracle не собирает личных данных. Цены и картинки он берёт с сайта торговли Path of Exile, сервера GGG и poe2scout, обновления — с oracle.pushka.biz: этот сервис видит ваш IP-адрес и версию программы.$\r$\n$\r$\nС включённой статистикой программа шлёт туда же только числа под случайным номером установки: минуты работы при запущенной Path of Exile 2, число проверок цен, используемые функции и удаление программы. Ни предметов, ни цен, ни текстов. Любую отметку можно снять сейчас или позже в настройках («Общие»). Отчёты уходят только по вашей кнопке."
 LangString PrivacyLink ${LANG_ENGLISH} "Privacy policy: oracle.pushka.biz/guide/en/privacy.html"
 LangString PrivacyLink ${LANG_RUSSIAN} "Политика конфиденциальности: oracle.pushka.biz/guide/ru/privacy.html"
 LangString PrivacyUrl ${LANG_ENGLISH} "https://oracle.pushka.biz/guide/en/privacy.html"
 LangString PrivacyUrl ${LANG_RUSSIAN} "https://oracle.pushka.biz/guide/ru/privacy.html"
 LangString UpdatesOption ${LANG_ENGLISH} "Update automatically"
 LangString UpdatesOption ${LANG_RUSSIAN} "Обновлять автоматически"
+LangString StatisticsOption ${LANG_ENGLISH} "Send anonymous statistics"
+LangString StatisticsOption ${LANG_RUSSIAN} "Отправлять анонимную статистику"
 
 ; Sets _RESULT to 0 when this user runs a PoE2 Oracle process: `find` exits 0 when tasklist listed
 ; one. Every tool by full path, since a Unix `find` earlier on PATH (Git's usr\bin) would answer
@@ -302,10 +310,13 @@ LangString UpdatesOption ${LANG_RUSSIAN} "Обновлять автоматич�
 !endif
 
 Var Relaunch
-; The privacy page's Update automatically box, and its choice, "on" or "off": empty until the page
-; first shows, so it stays empty in a silent run, which shows no page.
+; The privacy page's Update automatically and Send anonymous statistics boxes, and their choices,
+; "on" or "off": empty until the page first shows, so they stay empty in a silent run, which shows
+; no page.
 Var UpdatesBox
 Var UpdateChoice
+Var StatisticsBox
+Var StatisticsChoice
 
 Function .onInit
   ${GetParameters} $R0
@@ -346,15 +357,25 @@ Section "-${PRODUCT_NAME}"
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
   ${GetSize} "$INSTDIR" "/S=0K" $R0 $R1 $R2
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "EstimatedSize" $R0
-  ; The privacy page's choice of Update automatically, for the app's first start: written here and
-  ; not on leaving the page, so that a cancelled installation leaves nothing behind. Not in a
-  ; silent run, which shows no page and leaves the player's choice as it was.
+  ; The privacy page's choices of Update automatically and Send anonymous statistics, for the
+  ; app's first start: written here and not on leaving the page, so that a cancelled installation
+  ; leaves nothing behind. Not in a silent run, which shows no page and leaves the player's
+  ; choices as they were.
   ${If} $UpdateChoice != ""
     CreateDirectory "${UPDATE_CHOICE_DIR}"
     ClearErrors
     FileOpen $R0 "${UPDATE_CHOICE_FILE}" w
     ${IfNot} ${Errors}
       FileWrite $R0 $UpdateChoice
+      FileClose $R0
+    ${EndIf}
+  ${EndIf}
+  ${If} $StatisticsChoice != ""
+    CreateDirectory "${UPDATE_CHOICE_DIR}"
+    ClearErrors
+    FileOpen $R0 "${STATISTICS_CHOICE_FILE}" w
+    ${IfNot} ${Errors}
+      FileWrite $R0 $StatisticsChoice
       FileClose $R0
     ${EndIf}
   ${EndIf}
@@ -379,10 +400,11 @@ Function .onInstFailed
   ${EndIf}
 FunctionEnd
 
-; The privacy page: what the app sends, the link to the policy, and the Update automatically box
-; below them. The box is preset when the page first shows and keeps what the player set after that
-; (Back from the folder page and forward again). The text's label is tall enough for its Russian
-; version, the longer one; the link and the box come under it.
+; The privacy page: what the app sends, the link to the policy, and the Update automatically and
+; Send anonymous statistics boxes below them. The boxes are preset when the page first shows and
+; keep what the player set after that (Back from the folder page and forward again). The text's
+; label is tall enough for its Russian version, the longer one -- the page is full: the link and
+; the two boxes come under it, each as high as its line.
 Function PrivacyPage
   !insertmacro MUI_HEADER_TEXT "$(PrivacyTitle)" "$(PrivacySubtitle)"
   nsDialogs::Create 1018
@@ -390,31 +412,41 @@ Function PrivacyPage
   ${If} $R0 == error
     Abort
   ${EndIf}
-  ${NSD_CreateLabel} 0u 0u 100% 96u "$(PrivacyText)"
+  ${NSD_CreateLabel} 0u 0u 100% 88u "$(PrivacyText)"
   Pop $R0
-  ${NSD_CreateLink} 0u 100u 100% 12u "$(PrivacyLink)"
+  ${NSD_CreateLink} 0u 90u 100% 10u "$(PrivacyLink)"
   Pop $R0
   ${NSD_OnClick} $R0 OpenPrivacyPolicy
-  ${NSD_CreateCheckBox} 0u 116u 100% 12u "$(UpdatesOption)"
+  ${NSD_CreateCheckBox} 0u 103u 100% 11u "$(UpdatesOption)"
   Pop $UpdatesBox
+  ${NSD_CreateCheckBox} 0u 116u 100% 11u "$(StatisticsOption)"
+  Pop $StatisticsBox
   ${If} $UpdateChoice == ""
-    Call PresetUpdateChoice
+    Call PresetChoices
   ${EndIf}
   ${If} $UpdateChoice == "on"
     ${NSD_Check} $UpdatesBox
   ${EndIf}
+  ${If} $StatisticsChoice == "on"
+    ${NSD_Check} $StatisticsBox
+  ${EndIf}
   nsDialogs::Show
 FunctionEnd
 
-; Sets the choice from the saved settings, when the privacy page first shows: off exactly when a
-; line of settings.json holds `"check_updates": false` -- how the app's pretty-printed JSON spells
-; it -- and on otherwise, with no settings yet too. So a reinstall keeps what the player chose in
-; the app, and Update automatically stays on by default.
-Function PresetUpdateChoice
+; Sets the choices from the saved settings, when the privacy page first shows. Update automatically
+; is off exactly when a line of settings.json holds `"check_updates": false` -- how the app's
+; pretty-printed JSON spells it -- and on otherwise, with no settings yet too. Send anonymous
+; statistics is off exactly when a line holds `"statistics": false`, on when one holds
+; `"statistics": true`, and, in a file from before the setting, as Update automatically is: the app
+; reads such a file the same way (crates/poe2-oracle/src/settings.rs, SETTINGS_VERSION 4), so a
+; player who turned updates off doesn't start sending by reinstalling. A reinstall keeps what the
+; player chose in the app, and both boxes are on by default.
+Function PresetChoices
   Push $R0
   Push $R1
   Push $R2
   StrCpy $UpdateChoice "on"
+  StrCpy $StatisticsChoice ""
   ClearErrors
   FileOpen $R0 "${SETTINGS_FILE}" r
   ${IfNot} ${Errors}
@@ -427,23 +459,39 @@ Function PresetUpdateChoice
       ${StrStr} $R2 $R1 '"check_updates": false'
       ${If} $R2 != ""
         StrCpy $UpdateChoice "off"
-        ${ExitDo}
+      ${EndIf}
+      ${StrStr} $R2 $R1 '"statistics": false'
+      ${If} $R2 != ""
+        StrCpy $StatisticsChoice "off"
+      ${EndIf}
+      ${StrStr} $R2 $R1 '"statistics": true'
+      ${If} $R2 != ""
+        StrCpy $StatisticsChoice "on"
       ${EndIf}
     ${Loop}
     FileClose $R0
+  ${EndIf}
+  ${If} $StatisticsChoice == ""
+    StrCpy $StatisticsChoice $UpdateChoice
   ${EndIf}
   Pop $R2
   Pop $R1
   Pop $R0
 FunctionEnd
 
-; Leaving the privacy page forward: the box, as the player left it, is the choice.
+; Leaving the privacy page forward: the boxes, as the player left them, are the choices.
 Function PrivacyPageLeave
   ${NSD_GetState} $UpdatesBox $R0
   ${If} $R0 == ${BST_CHECKED}
     StrCpy $UpdateChoice "on"
   ${Else}
     StrCpy $UpdateChoice "off"
+  ${EndIf}
+  ${NSD_GetState} $StatisticsBox $R0
+  ${If} $R0 == ${BST_CHECKED}
+    StrCpy $StatisticsChoice "on"
+  ${Else}
+    StrCpy $StatisticsChoice "off"
   ${EndIf}
 FunctionEnd
 
@@ -508,6 +556,14 @@ FunctionEnd
 Section "un.${PRODUCT_NAME}" UninstallProgram
   SectionIn RO
   Call un.CloseRunningApp
+  ; Tells the service the install is gone, while the exe is still here: the app says nothing unless
+  ; Send anonymous statistics is on and the install has its id (crates/poe2-oracle/src/
+  ; usage_sync.rs, uninstalled), and gives up on its own after 5 s. nsExec ends it after 8 s at
+  ; most; the answer is dropped, and the uninstall goes on whatever the app did.
+  ${If} ${FileExists} "$INSTDIR\${APP_EXE}"
+    nsExec::Exec /TIMEOUT=8000 '"$INSTDIR\${APP_EXE}" --uninstalled'
+    Pop $R0
+  ${EndIf}
   Delete "$INSTDIR\${APP_EXE}"
   Delete "$INSTDIR\${LICENSE_MIT}"
   Delete "$INSTDIR\${LICENSE_APACHE}"

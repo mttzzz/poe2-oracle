@@ -12,24 +12,27 @@
 //! two periods share nothing for one client, so a client can't be followed from one day to the next.
 
 use std::collections::HashMap;
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
 
 use axum::extract::{ConnectInfo, Request};
+use axum::http::HeaderMap;
+use oracle_protocol::Day;
 use parking_lot::Mutex;
 use sha2::{Digest as _, Sha256};
 use tracing::warn;
 
-use crate::agent::{APP_PRODUCT, Version, user_agent};
-use crate::limits;
-use crate::moscow::{Day, Week};
+use crate::agent::{APP_PRODUCT, AppAgent, Version, user_agent};
+use crate::moscow::Week;
 use crate::stats::{self, KEEP_DAYS, Source};
 use crate::store::{Store, What, Write};
+use crate::{bots, limits};
 
 /// How long a salt outlives its period: a request that read the clock just before the turn, or
 /// a replica whose clock is a little behind, still finds it.
 const SALT_MARGIN: i64 = 2 * 3600;
 
-/// Who sent a request, as far as the distinct counts go: the client's address and User-Agent.
+/// Who sent a request, as far as the counts go: the client's address and User-Agent. The distinct
+/// counts hash both; the owner's address, and a bot's User-Agent, keep a request out of the rest.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Who {
     client: String,
@@ -43,9 +46,14 @@ impl Who {
             .extensions()
             .get::<ConnectInfo<SocketAddr>>()
             .map(|ConnectInfo(address)| address.ip());
+        Who::new(request.headers(), peer)
+    }
+
+    /// The sender of a request with `headers` that came over the connection of `peer`.
+    pub fn new(headers: &HeaderMap, peer: Option<IpAddr>) -> Who {
         Who {
-            client: limits::client_key(request.headers(), peer),
-            agent: user_agent(request.headers()).to_owned(),
+            client: limits::client_key(headers, peer),
+            agent: user_agent(headers).to_owned(),
         }
     }
 
@@ -61,6 +69,12 @@ impl Who {
     /// The client's address as the limits count it.
     pub fn client(&self) -> &str {
         &self.client
+    }
+
+    /// Whether the sender is a bot ([`bots::is_bot`]) by its User-Agent. The app is none: its
+    /// requests are counted as the app's whatever kind of client they look like.
+    pub fn bot(&self) -> bool {
+        AppAgent::named(&self.agent).is_none() && bots::is_bot(&self.agent)
     }
 
     /// This visitor under `salt`, by its whole User-Agent: a site visitor.
@@ -173,7 +187,7 @@ impl Uniq {
     /// The period whose salt the elements are hashed with, at `now`.
     pub fn period(&self, now: i64) -> Period {
         match self {
-            Uniq::AppWeek => Period::Week(Day::of(now).week()),
+            Uniq::AppWeek => Period::Week(Week::of(Day::of(now))),
             _ => Period::Day(Day::of(now)),
         }
     }
@@ -190,7 +204,7 @@ impl Uniq {
             Period::Week(week) => Write {
                 key: week_key(week),
                 what: What::Element(element),
-                expires_at: week.end() + KEEP_DAYS * crate::moscow::DAY_SECS,
+                expires_at: week.end() + KEEP_DAYS * Day::SECS,
                 named: None,
             },
         }
@@ -208,7 +222,7 @@ mod tests {
 
     /// 2026-09-26 12:00 in Moscow, a Saturday.
     const NOON: i64 = 1_790_413_200;
-    const DAY: i64 = crate::moscow::DAY_SECS;
+    const DAY: i64 = Day::SECS;
 
     fn who(client: &str, agent: &str) -> Who {
         Who {
@@ -274,7 +288,7 @@ mod tests {
         assert_ne!(client.visitor(&first), client.visitor(&second));
         // Nor does the week's salt, which is another still, repeat a day's.
         let week = salts
-            .of(&store, Period::Week(Day::of(today).week()), today)
+            .of(&store, Period::Week(Week::of(Day::of(today))), today)
             .await
             .unwrap();
         assert!(week != first && week != second);
@@ -295,6 +309,31 @@ mod tests {
             .await
             .expect("a fresh salt");
         assert_ne!(gone, kept);
+    }
+
+    #[test]
+    fn a_sender_is_a_bot_by_its_user_agent_and_the_app_never_is() {
+        for (agent, bot) in [
+            (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0",
+                false,
+            ),
+            (
+                "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+                true,
+            ),
+            ("curl/8.5.0", true),
+            ("", true),
+            // The app's own requests, and the report window's, however a client of theirs looks:
+            // no browser, yet counted as the app's.
+            ("PoE2-Oracle/0.2.8", false),
+            ("PoE2-Oracle/0.2.8 (+https://oracle.pushka.biz)", false),
+            ("PoE2-Oracle/0.2.0-rc.1", false),
+            // Another tool's whose name only begins with the app's.
+            ("PoE2-Oracle-Tool/0.1.2", true),
+        ] {
+            assert_eq!(who("203.0.113.1", agent).bot(), bot, "{agent:?}");
+        }
     }
 
     #[test]
@@ -331,11 +370,11 @@ mod tests {
         assert_eq!(day.expires_at, Day::of(NOON).end() + 120 * DAY);
         let week = Uniq::AppWeek.write(element, NOON);
         assert_eq!(week.key, "oracle:stat:uniq_app_week:2026-W39");
-        assert_eq!(week.key, week_key(Day::of(NOON).week()));
+        assert_eq!(week.key, week_key(Week::of(Day::of(NOON))));
         // The Sunday after midnight ends the week's keys 120 days later.
-        assert_eq!(week.expires_at, Day::of(NOON).week().end() + 120 * DAY);
+        assert_eq!(week.expires_at, Week::of(Day::of(NOON)).end() + 120 * DAY);
         // Every day of a week is in its sketch; the next Monday is in the next.
-        let monday = Day::of(NOON).week().end();
+        let monday = Week::of(Day::of(NOON)).end();
         assert_eq!(Uniq::AppWeek.write(element, monday - 1).key, week.key);
         assert_eq!(
             Uniq::AppWeek.write(element, monday).key,

@@ -22,6 +22,14 @@
 //! a new app version is the release above, installed by its signed installer; a new data pack
 //! ([`LATEST_DATA_PATH`], [`DataManifest`]) replaces the game tables the app carries without a new
 //! exe, signed the same way.
+//!
+//! Usage statistics: while the player leaves «Отправлять анонимную статистику» on, the app sends
+//! its install's days of use ([`UsageReport`], [`USAGE_PATH`]) and the uninstaller the install's
+//! end ([`UninstallReport`], [`UNINSTALL_PATH`]), both under the install's random id. Days are
+//! Moscow days ([`Day`]), the service's own.
+
+use std::collections::BTreeMap;
+use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
@@ -393,6 +401,378 @@ pub struct Versions {
     pub data: Option<DataVersion>,
 }
 
+// --- Usage statistics ---------------------------------------------------------------------------
+
+/// Where the app sends an install's day of use, a [`UsageReport`], while the player leaves
+/// «Отправлять анонимную статистику» on: a POST with the JSON. The service answers 204 when it took
+/// the numbers; 400 when the report breaks a rule of [`UsageReport::check`] or is of a day it no
+/// longer takes (more than [`USAGE_LATE_DAYS`] before today, or after tomorrow); 408 when the body
+/// came too slowly; 413 when the body is over [`MAX_USAGE_BODY_BYTES`]; 429 with `Retry-After` in
+/// seconds when one address sends too many; 503 with `Retry-After` when it couldn't keep the
+/// numbers, which the app sends again later. A report tells the day's numbers so far, not what
+/// changed since the last one: the app sends a day as often as it likes, and the service keeps,
+/// of each number, the largest it was told.
+pub const USAGE_PATH: &str = "/api/v1/usage";
+/// Where the uninstaller tells that an install is gone, an [`UninstallReport`]: a POST with the
+/// JSON, answered as [`USAGE_PATH`] is. It goes only while statistics are on.
+pub const UNINSTALL_PATH: &str = "/api/v1/uninstall";
+/// How many days before today a usage report may be of: a PC that was offline for a week still
+/// tells what it did.
+pub const USAGE_LATE_DAYS: i64 = 7;
+/// The largest usage or uninstall body the service reads.
+pub const MAX_USAGE_BODY_BYTES: usize = 8 * 1024;
+/// The most counts one report carries.
+pub const MAX_USAGE_COUNTS: usize = 64;
+/// The longest name of a count.
+pub const MAX_COUNT_NAME_CHARS: usize = 40;
+/// The largest number a count may say for one day.
+pub const MAX_COUNT: u32 = 100_000;
+/// The most game minutes a day holds.
+pub const MAX_GAME_MINUTES: u32 = 24 * 60;
+/// The longest version a report may name.
+pub const MAX_VERSION_CHARS: usize = 40;
+
+/// Added to the first connection's query ([`START_PARAM`]) as `nostats=1`, in place of
+/// [`FIRST_PARAM`], [`FROM_PARAM`] and [`LANG_PARAM`], when the player turned statistics off: the
+/// start says only that a run began, without statistics, and the service counts it as that.
+pub const NOSTATS_PARAM: &str = "nostats";
+
+/// One install's day of use, as [`USAGE_PATH`] takes it.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct UsageReport {
+    /// The install's id ([`is_install_id`]): a random UUID the app made the first time it ran with
+    /// statistics on, and keeps in its data folder. It names no person, account or PC: a new id
+    /// is a new install, and deleting the file makes one.
+    pub install: String,
+    /// The day the install began: its first start, or, for an install older than its id, the day
+    /// its data folder was made.
+    pub installed: Day,
+    /// The day the numbers are of.
+    pub day: Day,
+    /// The app's version, `0.2.8`.
+    pub version: String,
+    /// The interface language: `en` or `ru`.
+    pub lang: String,
+    /// Minutes of the day the app ran while the game was running: its window, «Path of Exile 2»,
+    /// existed, in front or not.
+    pub game_minutes: u32,
+    /// The day's counts by [`UsageCount::name`]. A name the service doesn't know is ignored, so a
+    /// newer app can count more than an older service keeps.
+    #[serde(default)]
+    pub counts: BTreeMap<String, u32>,
+}
+
+/// The uninstaller's word that an install is gone, as [`UNINSTALL_PATH`] takes it.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct UninstallReport {
+    /// As [`UsageReport::install`].
+    pub install: String,
+    /// As [`UsageReport::installed`].
+    pub installed: Day,
+    /// The version that was installed.
+    pub version: String,
+}
+
+/// What the app counts in a day, under [`UsageReport::counts`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum UsageCount {
+    /// The app started.
+    Start,
+    /// Of those starts, the ones Windows made at sign-in (autostart).
+    StartAutostart,
+    /// A price check: the hotkey over an item.
+    PriceCheck,
+    /// A press of one of the trade site's buttons on a listing.
+    TradeButton,
+    /// «Скопировать сообщение продавцу».
+    CopyWhisper,
+    /// A quick action that writes to the chat.
+    QuickActionChat,
+    /// A quick action that searches the stash.
+    QuickActionStashSearch,
+    /// A quick action that types a regular expression.
+    QuickActionRegex,
+    /// Minutes the XP overlay was shown while the game ran.
+    XpOverlayMinutes,
+    /// The panel's link to poe2db opened in the browser.
+    LinkPoe2db,
+    /// The panel's link to the wiki.
+    LinkWiki,
+    /// The panel's link to Craft of Exile.
+    LinkCraftOfExile,
+    /// The panel's link to poe2scout.
+    LinkPoe2scout,
+    /// The panel's link to the trade site.
+    LinkTrade,
+    /// The first-run tour gone through to its end.
+    TourFinished,
+}
+
+impl UsageCount {
+    /// Every count, in the order the readout lists them.
+    pub const ALL: [UsageCount; 15] = [
+        UsageCount::Start,
+        UsageCount::StartAutostart,
+        UsageCount::PriceCheck,
+        UsageCount::TradeButton,
+        UsageCount::CopyWhisper,
+        UsageCount::QuickActionChat,
+        UsageCount::QuickActionStashSearch,
+        UsageCount::QuickActionRegex,
+        UsageCount::XpOverlayMinutes,
+        UsageCount::LinkPoe2db,
+        UsageCount::LinkWiki,
+        UsageCount::LinkCraftOfExile,
+        UsageCount::LinkPoe2scout,
+        UsageCount::LinkTrade,
+        UsageCount::TourFinished,
+    ];
+
+    /// Its name in [`UsageReport::counts`].
+    pub fn name(self) -> &'static str {
+        match self {
+            UsageCount::Start => "start",
+            UsageCount::StartAutostart => "start_autostart",
+            UsageCount::PriceCheck => "price_check",
+            UsageCount::TradeButton => "trade_button",
+            UsageCount::CopyWhisper => "copy_whisper",
+            UsageCount::QuickActionChat => "quick_action_chat",
+            UsageCount::QuickActionStashSearch => "quick_action_stash_search",
+            UsageCount::QuickActionRegex => "quick_action_regex",
+            UsageCount::XpOverlayMinutes => "xp_overlay_minutes",
+            UsageCount::LinkPoe2db => "link_poe2db",
+            UsageCount::LinkWiki => "link_wiki",
+            UsageCount::LinkCraftOfExile => "link_craft_of_exile",
+            UsageCount::LinkPoe2scout => "link_poe2scout",
+            UsageCount::LinkTrade => "link_trade",
+            UsageCount::TourFinished => "tour_finished",
+        }
+    }
+
+    /// The count named `name`; `None` for a name this build doesn't know.
+    pub fn of(name: &str) -> Option<UsageCount> {
+        UsageCount::ALL
+            .into_iter()
+            .find(|count| count.name() == name)
+    }
+}
+
+/// The first rule a usage or uninstall report breaks ([`UsageReport::check`],
+/// [`UninstallReport::check`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UsageProblem {
+    /// The install's id isn't one ([`is_install_id`]).
+    Install,
+    /// The install began after the day the numbers are of.
+    InstalledAfterDay,
+    /// The version is empty, over [`MAX_VERSION_CHARS`] or not printable ASCII.
+    Version,
+    /// The language is neither `en` nor `ru`.
+    Lang,
+    /// More game minutes than a day holds ([`MAX_GAME_MINUTES`]).
+    GameMinutes,
+    /// Over [`MAX_USAGE_COUNTS`] counts, a name that is empty, over [`MAX_COUNT_NAME_CHARS`] or
+    /// not lowercase ASCII letters, digits and underscores, or a number over [`MAX_COUNT`].
+    Counts,
+}
+
+impl UsageReport {
+    /// Whether the report may be sent: [`UsageProblem`] names the first rule it breaks. Whether
+    /// its day is still taken depends on the service's clock, which the service checks itself.
+    pub fn check(&self) -> Result<(), UsageProblem> {
+        check_install(&self.install, &self.version)?;
+        if self.installed > self.day {
+            return Err(UsageProblem::InstalledAfterDay);
+        }
+        if !matches!(self.lang.as_str(), "en" | "ru") {
+            return Err(UsageProblem::Lang);
+        }
+        if self.game_minutes > MAX_GAME_MINUTES {
+            return Err(UsageProblem::GameMinutes);
+        }
+        let name_allowed = |name: &str| {
+            !name.is_empty()
+                && name.len() <= MAX_COUNT_NAME_CHARS
+                && name
+                    .bytes()
+                    .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
+        };
+        if self.counts.len() > MAX_USAGE_COUNTS
+            || self
+                .counts
+                .iter()
+                .any(|(name, &number)| !name_allowed(name) || number > MAX_COUNT)
+        {
+            return Err(UsageProblem::Counts);
+        }
+        Ok(())
+    }
+}
+
+impl UninstallReport {
+    /// Whether the report may be sent: [`UsageProblem`] names the first rule it breaks.
+    pub fn check(&self) -> Result<(), UsageProblem> {
+        check_install(&self.install, &self.version)
+    }
+}
+
+fn check_install(install: &str, version: &str) -> Result<(), UsageProblem> {
+    if !is_install_id(install) {
+        return Err(UsageProblem::Install);
+    }
+    if version.is_empty()
+        || version.len() > MAX_VERSION_CHARS
+        || !version.bytes().all(|byte| byte.is_ascii_graphic())
+    {
+        return Err(UsageProblem::Version);
+    }
+    Ok(())
+}
+
+/// Whether `text` is an install's id: a version 4 UUID in its lowercase hyphenated form,
+/// `xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx` with `y` one of `8`, `9`, `a`, `b`.
+pub fn is_install_id(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    bytes.len() == 36
+        && bytes.iter().enumerate().all(|(at, &byte)| match at {
+            8 | 13 | 18 | 23 => byte == b'-',
+            14 => byte == b'4',
+            19 => matches!(byte, b'8' | b'9' | b'a' | b'b'),
+            _ => byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte),
+        })
+}
+
+/// One calendar day in Moscow, which has kept UTC+3 all year since 2014, so a fixed offset is
+/// exact: the day every count of the service and every usage report belongs to. On the wire and
+/// in the service's keys it is `YYYY-MM-DD`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Day(i64);
+
+impl Day {
+    /// Seconds in a day.
+    pub const SECS: i64 = 86_400;
+    /// Moscow's offset from UTC, in seconds.
+    pub const OFFSET_SECS: i64 = 3 * 3600;
+
+    /// The Moscow day `unix` (seconds) falls on.
+    pub fn of(unix: i64) -> Day {
+        Day((unix + Day::OFFSET_SECS).div_euclid(Day::SECS))
+    }
+
+    /// The day numbered `days` since 1970-01-01.
+    pub fn from_number(days: i64) -> Day {
+        Day(days)
+    }
+
+    /// The day's number since 1970-01-01.
+    pub fn number(self) -> i64 {
+        self.0
+    }
+
+    /// `YYYY-MM-DD`, a real date of the years 2000 to 2999; `None` for anything else.
+    pub fn parse(text: &str) -> Option<Day> {
+        let bytes = text.as_bytes();
+        if bytes.len() != 10
+            || !bytes.iter().enumerate().all(|(at, byte)| {
+                if at == 4 || at == 7 {
+                    *byte == b'-'
+                } else {
+                    byte.is_ascii_digit()
+                }
+            })
+        {
+            return None;
+        }
+        let year: i64 = text[..4].parse().ok()?;
+        let month: u32 = text[5..7].parse().ok()?;
+        let day: u32 = text[8..].parse().ok()?;
+        if !(2000..=2999).contains(&year) || !(1..=12).contains(&month) || day == 0 {
+            return None;
+        }
+        let parsed = Day(days_from_civil(year, month, day));
+        (parsed.date() == (year, month, day)).then_some(parsed)
+    }
+
+    /// `days` days earlier; a negative `days` is later.
+    pub fn minus(self, days: i64) -> Day {
+        Day(self.0 - days)
+    }
+
+    /// Midnight in Moscow that starts the day, in Unix seconds.
+    pub fn start(self) -> i64 {
+        self.0 * Day::SECS - Day::OFFSET_SECS
+    }
+
+    /// Midnight in Moscow that ends the day.
+    pub fn end(self) -> i64 {
+        self.start() + Day::SECS
+    }
+
+    /// Year, month (1-12) and day of the month.
+    pub fn date(self) -> (i64, u32, u32) {
+        civil_from_days(self.0)
+    }
+
+    /// Monday 0 to Sunday 6. 1970-01-01 was a Thursday.
+    pub fn weekday(self) -> usize {
+        (self.0 + 3).rem_euclid(7) as usize
+    }
+}
+
+/// `YYYY-MM-DD`.
+impl fmt::Display for Day {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (year, month, day) = self.date();
+        write!(f, "{year:04}-{month:02}-{day:02}")
+    }
+}
+
+impl Serialize for Day {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.collect_str(self)
+    }
+}
+
+impl<'de> Deserialize<'de> for Day {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Day, D::Error> {
+        let text = <std::borrow::Cow<'de, str>>::deserialize(deserializer)?;
+        Day::parse(&text)
+            .ok_or_else(|| serde::de::Error::custom(format!("{text:?} is no YYYY-MM-DD date")))
+    }
+}
+
+/// The proleptic Gregorian date of a day count since 1970-01-01 (Howard Hinnant's
+/// `civil_from_days`).
+pub fn civil_from_days(days: i64) -> (i64, u32, u32) {
+    let days = days + 719_468;
+    let era = days.div_euclid(146_097);
+    let day_of_era = days.rem_euclid(146_097);
+    let year_of_era =
+        (day_of_era - day_of_era / 1460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
+    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
+    let month_from_march = (5 * day_of_year + 2) / 153;
+    let day = (day_of_year - (153 * month_from_march + 2) / 5 + 1) as u32;
+    let month = if month_from_march < 10 {
+        month_from_march + 3
+    } else {
+        month_from_march - 9
+    } as u32;
+    let year = year_of_era + era * 400 + i64::from(month <= 2);
+    (year, month, day)
+}
+
+/// The day count since 1970-01-01 of a proleptic Gregorian date (Howard Hinnant's
+/// `days_from_civil`), the inverse of [`civil_from_days`].
+pub fn days_from_civil(year: i64, month: u32, day: u32) -> i64 {
+    let year = year - i64::from(month <= 2);
+    let era = year.div_euclid(400);
+    let year_of_era = year.rem_euclid(400);
+    let month_from_march = i64::from(if month > 2 { month - 3 } else { month + 9 });
+    let day_of_year = (153 * month_from_march + 2) / 5 + i64::from(day) - 1;
+    let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
+    era * 146_097 + day_of_era - 719_468
+}
+
 // --- Data packs ---------------------------------------------------------------------------------
 
 /// Where the updater asks for the latest data pack: a [`Release`], as [`LATEST_RELEASE_PATH`]
@@ -655,5 +1035,122 @@ mod tests {
         assert!(base_allowed("http://poe2-oracle-main.lanes.internal", true));
         assert!(!base_allowed("ftp://oracle.pushka.biz", true));
         assert_eq!(installer_asset("0.1.0"), "PoE2-Oracle-Setup-0.1.0.exe");
+    }
+
+    fn usage() -> UsageReport {
+        UsageReport {
+            install: "0f8c3a2e-6b1d-4c5e-9a7f-2d4b6e8c0a1f".to_owned(),
+            installed: Day::parse("2026-11-20").unwrap(),
+            day: Day::parse("2026-11-30").unwrap(),
+            version: "0.2.8".to_owned(),
+            lang: "ru".to_owned(),
+            game_minutes: 95,
+            counts: BTreeMap::from([
+                (UsageCount::Start.name().to_owned(), 2),
+                (UsageCount::PriceCheck.name().to_owned(), 41),
+            ]),
+        }
+    }
+
+    #[test]
+    fn a_usage_report_travels_as_the_service_reads_it() {
+        let report = usage();
+        assert_eq!(report.check(), Ok(()));
+        let json = serde_json::to_string(&report).unwrap();
+        assert!(
+            json.contains(r#""installed":"2026-11-20","day":"2026-11-30""#),
+            "{json}"
+        );
+        assert_eq!(serde_json::from_str::<UsageReport>(&json).unwrap(), report);
+
+        // A date that isn't one fails the whole report, as a malformed body does.
+        let broken = json.replace("2026-11-30", "2026-11-31");
+        assert!(serde_json::from_str::<UsageReport>(&broken).is_err());
+    }
+
+    #[test]
+    fn a_usage_report_names_the_first_rule_it_breaks() {
+        let mut report = usage();
+        report.install = report.install.to_uppercase();
+        assert_eq!(report.check(), Err(UsageProblem::Install));
+
+        let mut report = usage();
+        report.installed = Day::parse("2026-12-01").unwrap();
+        assert_eq!(report.check(), Err(UsageProblem::InstalledAfterDay));
+
+        let mut report = usage();
+        report.lang = "de".to_owned();
+        assert_eq!(report.check(), Err(UsageProblem::Lang));
+
+        let mut report = usage();
+        report.game_minutes = MAX_GAME_MINUTES + 1;
+        assert_eq!(report.check(), Err(UsageProblem::GameMinutes));
+
+        let mut report = usage();
+        report.version = "0.2.8 beta".to_owned();
+        assert_eq!(report.check(), Err(UsageProblem::Version));
+
+        // An unknown name passes (a newer app counts more); a malformed one or a huge number not.
+        let mut report = usage();
+        report.counts.insert("future_feature".to_owned(), 3);
+        assert_eq!(report.check(), Ok(()));
+        report.counts.insert("Bad-Name".to_owned(), 1);
+        assert_eq!(report.check(), Err(UsageProblem::Counts));
+        let mut report = usage();
+        report
+            .counts
+            .insert(UsageCount::TradeButton.name().to_owned(), MAX_COUNT + 1);
+        assert_eq!(report.check(), Err(UsageProblem::Counts));
+    }
+
+    #[test]
+    fn install_ids_are_lowercase_version_4_uuids() {
+        assert!(is_install_id("0f8c3a2e-6b1d-4c5e-9a7f-2d4b6e8c0a1f"));
+        assert!(
+            !is_install_id("0f8c3a2e-6b1d-1c5e-9a7f-2d4b6e8c0a1f"),
+            "version 1"
+        );
+        assert!(
+            !is_install_id("0f8c3a2e-6b1d-4c5e-7a7f-2d4b6e8c0a1f"),
+            "variant"
+        );
+        assert!(
+            !is_install_id("0f8c3a2e6b1d4c5e9a7f2d4b6e8c0a1f"),
+            "no hyphens"
+        );
+        assert!(!is_install_id(""));
+    }
+
+    #[test]
+    fn every_count_has_its_own_name() {
+        for count in UsageCount::ALL {
+            assert_eq!(UsageCount::of(count.name()), Some(count));
+        }
+        assert_eq!(UsageCount::of("future_feature"), None);
+    }
+
+    #[test]
+    fn a_moscow_day_turns_at_21_utc() {
+        let monday = Day::parse("2026-11-30").unwrap();
+        assert_eq!(monday.weekday(), 0, "a Monday");
+        assert_eq!(monday.start().rem_euclid(Day::SECS), 21 * 3600);
+        assert_eq!(Day::of(monday.start()), monday);
+        assert_eq!(Day::of(monday.start() - 1).to_string(), "2026-11-29");
+        assert_eq!(
+            Day::parse("2028-02-29")
+                .map(|day| day.to_string())
+                .as_deref(),
+            Some("2028-02-29")
+        );
+        for bad in [
+            "2026-02-29",
+            "2026-13-01",
+            "2026-1-01",
+            "26-11-30",
+            "2026-11-30Z",
+            "1999-12-31",
+        ] {
+            assert_eq!(Day::parse(bad), None, "{bad}");
+        }
     }
 }

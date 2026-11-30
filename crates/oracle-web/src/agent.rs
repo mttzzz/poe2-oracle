@@ -8,7 +8,7 @@
 //! one of the newest published releases ([`Version`]), a language only when it is `en` or `ru`.
 
 use axum::http::{HeaderMap, header};
-use oracle_protocol::{DEV_PARAM, FIRST_PARAM, FROM_PARAM, LANG_PARAM, START_PARAM};
+use oracle_protocol::{DEV_PARAM, FIRST_PARAM, FROM_PARAM, LANG_PARAM, NOSTATS_PARAM, START_PARAM};
 
 /// The product token the app's requests start with, before the `/` and its version.
 pub const APP_PRODUCT: &str = "PoE2-Oracle";
@@ -38,9 +38,12 @@ pub struct AppAgent {
 impl AppAgent {
     /// The app behind `headers`; `None` when the request isn't from it.
     pub fn of(headers: &HeaderMap) -> Option<AppAgent> {
-        let rest = user_agent(headers)
-            .strip_prefix(APP_PRODUCT)?
-            .strip_prefix('/')?;
+        AppAgent::named(user_agent(headers))
+    }
+
+    /// The app a User-Agent `agent` names; `None` when it isn't the app's.
+    pub fn named(agent: &str) -> Option<AppAgent> {
+        let rest = agent.strip_prefix(APP_PRODUCT)?.strip_prefix('/')?;
         let token = rest.split(' ').next().unwrap_or_default();
         Some(AppAgent {
             version: plain_version(token).map(str::to_owned),
@@ -133,6 +136,10 @@ pub struct Start {
     pub lang: Lang,
     /// A build the developer made for testing: its start is counted as that and as nothing else.
     pub dev: bool,
+    /// The player turned statistics off ([`NOSTATS_PARAM`]): the start is counted as that --
+    /// that a run began -- and as nothing of its other flags, which the app then doesn't send
+    /// and which, if they come, are taken for none.
+    pub nostats: bool,
 }
 
 impl Start {
@@ -151,11 +158,21 @@ impl Start {
         if value(START_PARAM) != Some("1") {
             return None;
         }
+        let nostats = value(NOSTATS_PARAM) == Some("1");
+        // Statistics off: nothing but that is taken of the start.
         Some(Start {
-            first: value(FIRST_PARAM) == Some("1"),
-            from: value(FROM_PARAM).and_then(plain_version).map(str::to_owned),
-            lang: Lang::of(value(LANG_PARAM)),
+            first: !nostats && value(FIRST_PARAM) == Some("1"),
+            from: value(FROM_PARAM)
+                .filter(|_| !nostats)
+                .and_then(plain_version)
+                .map(str::to_owned),
+            lang: if nostats {
+                Lang::Other
+            } else {
+                Lang::of(value(LANG_PARAM))
+            },
             dev: value(DEV_PARAM) == Some("1"),
+            nostats,
         })
     }
 }
@@ -274,6 +291,7 @@ mod tests {
                 from: Some("0.1.2".to_owned()),
                 lang: Lang::Ru,
                 dev: false,
+                nostats: false,
             })
         );
         assert_eq!(
@@ -283,6 +301,7 @@ mod tests {
                 from: None,
                 lang: Lang::En,
                 dev: true,
+                nostats: false,
             })
         );
         // Order doesn't matter, and the first of a repeated parameter counts.
@@ -335,5 +354,33 @@ mod tests {
         assert!(!start("start=1&first=true").first);
         assert!(!start("start=1&dev=yes").dev);
         assert!(start("start=1&first=1&dev=1").dev);
+        // Statistics off: a start that says so is counted as that, whatever else it says.
+        let off = start("start=1&nostats=1&first=1&from=0.1.2&lang=ru");
+        assert!(off.nostats && !off.first && off.from.is_none() && off.lang == Lang::Other);
+        assert_eq!(
+            start("start=1&nostats=1"),
+            Start {
+                first: false,
+                from: None,
+                lang: Lang::Other,
+                dev: false,
+                nostats: true,
+            }
+        );
+        assert!(
+            start("start=1&nostats=1&dev=1").dev,
+            "a developer's build says so too"
+        );
+        for not in [
+            "nostats=0",
+            "nostats=",
+            "nostats=yes",
+            "nostats=true",
+            "xnostats=1",
+        ] {
+            assert!(!start(&format!("start=1&{not}")).nostats, "{not}");
+        }
+        // Without the start, there is none.
+        assert_eq!(Start::of(Some("nostats=1")), None);
     }
 }

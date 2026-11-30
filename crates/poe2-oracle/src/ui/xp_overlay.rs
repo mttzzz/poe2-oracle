@@ -595,6 +595,16 @@ pub fn carry_over(cx: &App) {
     }
 }
 
+/// Whether the XP line is on screen now: the overlay is open and its level plate shown
+/// (`PlateWindow::sync`), which takes the setting on, the game's HUD in sight and the price panel
+/// not over it. The usage statistics ask once a minute, to count the minutes the overlay was
+/// shown (`usage_sync`).
+pub fn line_shown(cx: &App) -> bool {
+    cx.try_global::<Tracking>()
+        .and_then(|open| open.0.upgrade())
+        .is_some_and(|view| view.read(cx).level.last_shown == Some(true))
+}
+
 /// The tracker the app's last copy left ([`carry_over`]), taken: read and deleted, so it's
 /// carried on with once at most.
 fn take_carried() -> Option<Vec<u8>> {

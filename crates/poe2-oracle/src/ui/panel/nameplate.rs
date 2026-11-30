@@ -8,6 +8,7 @@ use gpui::{
     linear_color_stop, linear_gradient, prelude::*, rgb,
 };
 
+use oracle_protocol::UsageCount;
 use poe2_domain::{ItemRarity, ParsedItem};
 use trade_client::{RarityFilter, TradeSite};
 
@@ -77,13 +78,19 @@ pub(super) fn render_nameplate(
         .gap_y(rems_from_px(2.))
         .px(rems_from_px(CONTENT_PADDING))
         .pb(rems_from_px(8.))
+        .children(refs.map(|found| {
+            render_link(
+                "poe2db ↗",
+                found.poe2db_url(site == TradeSite::Russian),
+                UsageCount::LinkPoe2db,
+            )
+        }))
         .children(
-            refs.map(|found| render_link("poe2db ↗", found.poe2db_url(site == TradeSite::Russian))),
+            refs.map(|found| render_link(tr!("wiki ↗"), found.wiki_url(), UsageCount::LinkWiki)),
         )
-        .children(refs.map(|found| render_link(tr!("wiki ↗"), found.wiki_url())))
         .children(
             craft_link::url(item, craft_link::site_language(i18n::lang()))
-                .map(|url| render_link("Craft of Exile ↗", url)),
+                .map(|url| render_link("Craft of Exile ↗", url, UsageCount::LinkCraftOfExile)),
         )
         .child(
             div()

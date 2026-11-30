@@ -1118,7 +1118,7 @@ mod tests {
     const START_QUERY: &str = "start=1&first=1&lang=ru";
 
     fn new_install(dir: &Path) -> Arc<Start> {
-        Start::new(dir, &Version::new(0, 1, 3), "ru", false, None)
+        Start::new(dir, &Version::new(0, 1, 3), "ru", false, None, true)
     }
 
     /// What `last-run-version` in `dir` says, if it is there.

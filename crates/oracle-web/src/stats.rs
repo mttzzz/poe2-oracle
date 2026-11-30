@@ -12,14 +12,14 @@
 use std::borrow::Cow;
 use std::sync::{Arc, LazyLock};
 
-use oracle_protocol::ReportKind;
+use oracle_protocol::{Day, ReportKind};
 use serde::ser::SerializeMap as _;
 use serde::{Serialize, Serializer};
 
 use crate::App;
 use crate::agent::{Lang, Version};
-use crate::distinct::{Uniq, week_key};
-use crate::moscow::{self, DAY_SECS, Day, Week};
+use crate::distinct::{Uniq, Who, week_key};
+use crate::moscow::{self, Week};
 use crate::store::{Named, Store, What, Write};
 
 /// How long a day's counters are kept after it.
@@ -66,6 +66,18 @@ pub enum Stat {
     AppStartLang(Lang),
     /// A start of a build the developer made for testing: counted as this and nothing else.
     AppStartDev,
+    /// A start by a player who turned statistics off ([`crate::agent::Start::nostats`]): counted
+    /// as this and as none of what a start says -- not [`Stat::AppStart`], its language, whether
+    /// it is the first or an update. [`Stat::AppStart`] and this sum to every start.
+    AppStartNostats,
+    /// A page of the site loaded by a bot ([`crate::bots`]): counted as this and as no page view,
+    /// visit, visitor or row.
+    BotPageView,
+    /// A release file taken by a bot: counted as this and as no download of any kind.
+    BotDownload,
+    /// A request from the owner's address ([`crate::owners`]) that would have counted something:
+    /// counted as this and as nothing else.
+    OwnerRequest,
 }
 
 /// Where a link to the site was published. The owner's links carry its tag, `?from=reddit`, which
@@ -156,6 +168,10 @@ impl Stat {
             Stat::InstallNew => "install_new".into(),
             Stat::AppStartLang(lang) => format!("app_start_lang_{}", lang.name()).into(),
             Stat::AppStartDev => "app_start_dev".into(),
+            Stat::AppStartNostats => "app_start_nostats".into(),
+            Stat::BotPageView => "bot_page_view".into(),
+            Stat::BotDownload => "bot_download".into(),
+            Stat::OwnerRequest => "owner_request".into(),
         }
     }
 
@@ -199,7 +215,7 @@ pub fn write(name: &str, what: What, listed: bool, now: i64) -> Write {
     Write {
         key: format!("oracle:stat:{name}:{day}"),
         what,
-        expires_at: day.end() + KEEP_DAYS * DAY_SECS,
+        expires_at: day.end() + KEEP_DAYS * Day::SECS,
         named: listed.then(|| Named {
             index: names_key(day),
             name: name.to_owned(),
@@ -212,11 +228,15 @@ fn names_key(day: Day) -> String {
     format!("oracle:names:{day}")
 }
 
-/// Counts one `stat` today, in the background: no answer waits on the count.
-pub fn count(app: &Arc<App>, stat: Stat) {
-    let app = app.clone();
+/// Counts one `stat` today for the request of `who`, in the background: no answer waits on the
+/// count. The owner's request counts as the owner's and as nothing else ([`App::owner_request`]).
+pub fn count(app: &Arc<App>, who: &Who, stat: Stat) {
+    let (app, who) = (app.clone(), who.clone());
     tokio::spawn(async move {
         let now = moscow::now();
+        if app.owner_request(&who, now).await {
+            return;
+        }
         app.store.record(&[stat.write(now)], now).await;
     });
 }
@@ -260,6 +280,15 @@ static FIXED: LazyLock<Vec<Fixed>> = LazyLock::new(|| {
     fixed.push(Fixed::Uniq(Uniq::AppDay));
     fixed.push(Fixed::Uniq(Uniq::SiteDay));
     fixed.extend(Source::ALL.map(|source| Fixed::Uniq(Uniq::SiteDayFrom(source))));
+    fixed.extend(
+        [
+            Stat::AppStartNostats,
+            Stat::BotPageView,
+            Stat::BotDownload,
+            Stat::OwnerRequest,
+        ]
+        .map(Fixed::Count),
+    );
     fixed
 });
 
@@ -389,7 +418,9 @@ pub async fn snapshots(store: &Store, days: &[Day], now: i64) -> Option<Vec<Snap
 /// and weeks this one first, each count under its counter's name. Every fixed counter is in each
 /// day's counts, 0 when nothing was counted -- on a day before the counter existed too; the
 /// counters named for versions (`app_conn_v_0.1.3`, `uniq_app_day_v_0.1.3`,
-/// `update_applied_0.1.2_0.1.3`, `download_update_v_0.1.3`) only when counted.
+/// `update_applied_0.1.2_0.1.3`, `download_update_v_0.1.3`) only when counted. The counters added
+/// with the usage statistics -- `app_start_nostats`, `bot_page_view`, `bot_download` and
+/// `owner_request` -- come last of the fixed ones.
 #[derive(Serialize)]
 pub struct Readout {
     /// When the counters were read, in UTC.
@@ -435,8 +466,8 @@ pub async fn read_out(store: &Store, days: u32, now: i64) -> Option<Readout> {
     let today = Day::of(now);
     let listed: Vec<Day> = (0..i64::from(days)).map(|back| today.minus(back)).collect();
     let snapshots = snapshots(store, &listed, now).await?;
-    let first = listed.last().map_or(today, |oldest| *oldest).week();
-    let mut weeks = vec![today.week()];
+    let first = Week::of(listed.last().map_or(today, |oldest| *oldest));
+    let mut weeks = vec![Week::of(today)];
     while weeks.last().is_some_and(|week| *week != first) {
         weeks.push(weeks[weeks.len() - 1].minus(1));
     }
@@ -512,7 +543,7 @@ mod tests {
         assert_eq!(saturday.key, "oracle:stat:report_item:2026-09-26");
         let keys = [friday.key, saturday.key];
         assert_eq!(store.values(&keys, SATURDAY + 120).await, Some(vec![1, 2]));
-        assert_eq!(saturday.expires_at, SATURDAY + (1 + 120) * DAY_SECS);
+        assert_eq!(saturday.expires_at, SATURDAY + (1 + 120) * Day::SECS);
         assert_eq!(
             store.values(&keys[1..], saturday.expires_at - 1).await,
             Some(vec![2])
@@ -541,6 +572,10 @@ mod tests {
             (Stat::AppStartLang(Lang::Ru), "app_start_lang_ru"),
             (Stat::AppStartLang(Lang::Other), "app_start_lang_other"),
             (Stat::AppStartDev, "app_start_dev"),
+            (Stat::AppStartNostats, "app_start_nostats"),
+            (Stat::BotPageView, "bot_page_view"),
+            (Stat::BotDownload, "bot_download"),
+            (Stat::OwnerRequest, "owner_request"),
         ] {
             assert_eq!(stat.name(), name);
         }
@@ -605,7 +640,7 @@ mod tests {
     async fn traffic() -> (Store, i64) {
         let store = Store::memory();
         let now = SATURDAY + 11 * 3600 + 5 * 60;
-        let yesterday = now - DAY_SECS;
+        let yesterday = now - Day::SECS;
         let (old, new) = (version("0.1.2"), version("0.1.3"));
         let mut writes = vec![
             Stat::DownloadSite.write(now),
@@ -631,7 +666,7 @@ mod tests {
             writes.push(Uniq::AppWeek.write([install; 32], now));
         }
         // An install seen on the Sunday before is in the week before's sketch.
-        writes.push(Uniq::AppWeek.write([4; 32], SATURDAY - 6 * DAY_SECS + 3600));
+        writes.push(Uniq::AppWeek.write([4; 32], SATURDAY - 6 * Day::SECS + 3600));
         writes.push(Uniq::SiteDay.write([5; 32], now));
         writes.push(Uniq::SiteDay.write([6; 32], now));
         writes.push(Uniq::SiteDayFrom(Source::Reddit).write([5; 32], now));
@@ -677,6 +712,10 @@ mod tests {
             "uniq_site_day",
             "uniq_site_day_from_reddit",
             "uniq_site_day_from_article",
+            "app_start_nostats",
+            "bot_page_view",
+            "bot_download",
+            "owner_request",
         ]
         .into();
         for name in &fixed {
@@ -689,7 +728,15 @@ mod tests {
         assert!(
             at("report_crash") < at("visit_reddit") && at("visit_article") < at("download_site")
         );
-        assert!(at("uniq_site_day_from_article") < at("app_conn_v_0.1.3"));
+        assert!(at("uniq_site_day_from_article") < at("app_start_nostats"));
+        assert!(
+            at("app_start_nostats") < at("bot_page_view")
+                && at("bot_page_view") < at("bot_download")
+        );
+        assert!(
+            at("bot_download") < at("owner_request")
+                && at("owner_request") < at("app_conn_v_0.1.3")
+        );
 
         let counts = &today["counts"];
         for (name, count) in [
@@ -764,5 +811,30 @@ mod tests {
         store.record(&[write], now).await;
         let readout = serde_json::to_string(&read_out(&store, 1, now).await.unwrap()).unwrap();
         assert!(!readout.contains("evil"), "{readout}");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_counted_request_of_the_owner_counts_as_his_and_nothing_else() {
+        let app = App::new(crate::Config::default()).unwrap();
+        let now = moscow::now();
+        assert!(crate::owners::set(&app.store, &["203.0.113.7".to_owned()], now).await);
+        // A report from a player and one from the owner, who sends reports to try the window.
+        count(
+            &app,
+            &Who::test("203.0.113.1", "PoE2-Oracle/0.1.3"),
+            Stat::Report(ReportKind::Bug),
+        );
+        count(
+            &app,
+            &Who::test("203.0.113.7", "PoE2-Oracle/0.1.3"),
+            Stat::Report(ReportKind::Bug),
+        );
+        tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+        let today = snapshots(&app.store, &[Day::of(now)], now)
+            .await
+            .unwrap()
+            .remove(0);
+        assert_eq!(today.get("report_bug"), 1);
+        assert_eq!(today.get("owner_request"), 1);
     }
 }

@@ -22,8 +22,10 @@
 //!
 //! The run's first connection to open also says that the app has started, in its query
 //! (`auto_update::start`, from the markers in `paths::data_dir`): the service counts starts, new
-//! installations and updates from it -- and only while the setting is on. One [`Start`] serves
-//! every connection the run makes, so turning the setting off and on doesn't say it twice.
+//! installations and updates from it -- and only while the setting is on. With «Отправлять
+//! анонимную статистику» off it is only `start=1&nostats=1`, the setting read at every attempt
+//! (`Start::set_statistics`). One [`Start`] serves every connection the run makes, so turning the
+//! setting off and on doesn't say it twice.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -41,7 +43,7 @@ use oracle_protocol::{DataVersion, EVENTS_PATH, Versions};
 
 use crate::data_pack;
 use crate::i18n;
-use crate::logging::PREVIOUS_LOG_FILE;
+use crate::logging;
 use crate::login::Login;
 use crate::paths;
 use crate::platform::instance;
@@ -216,13 +218,14 @@ pub fn init(app: &Entity<PriceCheckApp>, client: Arc<dyn HttpClient>, cx: &mut A
     }
     // `logging::init` moved the last run's log aside as the previous one: it is there when the app
     // has run from this folder before, whether or not it kept the start markers then.
-    let earlier_runs = paths::logs_dir().join(PREVIOUS_LOG_FILE).exists();
+    let earlier_runs = logging::earlier_runs();
     let run_start = Start::new(
         &paths::data_dir(),
         &running,
         i18n::lang().code(),
         earlier_runs,
         updated_from.as_deref(),
+        app.read(cx).settings.statistics,
     );
     let updater = cx.new(|cx| {
         let mut updater = Updater::new(app, client, running, run_start, cx);
@@ -318,6 +321,9 @@ impl Updater {
     /// The app changed: the setting may have been turned on or off, a window closed, or a
     /// hotkey's work ended.
     fn app_changed(&mut self, app: &Entity<PriceCheckApp>, cx: &mut Context<Self>) {
+        // The start the service is yet to be told of follows the statistics setting too.
+        self.run_start
+            .set_statistics(app.read(cx).settings.statistics);
         let on = app.read(cx).settings.check_updates;
         if on != self.on {
             self.on = on;

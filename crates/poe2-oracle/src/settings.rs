@@ -11,8 +11,8 @@
 //! know (a newer version's, read back after a downgrade) falls back to its default alone instead
 //! of costing the whole file.
 //!
-//! The installer's privacy page can leave the player's choice of «Обновлять автоматически» for the
-//! next start (`apply_update_choice`).
+//! The installer's privacy page can leave the player's choices of «Обновлять автоматически» and
+//! «Отправлять анонимную статистику» for the next start (`apply_installer_choices`).
 //!
 //! Plain data and file I/O, no Windows API: it builds and is tested on every target.
 
@@ -37,8 +37,9 @@ use crate::paths;
 /// it, and [`load`] converts older files before handing them out. 2: new checks search instant
 /// buyouts by default, and a version-1 file's old default moves there. 3: the price panel's places
 /// are kept from the inventory and the stash, no longer from the game's left edge, and a version-2
-/// file's places are dropped.
-pub const SETTINGS_VERSION: u32 = 3;
+/// file's places are dropped. 4: `statistics` joins the file, and a version-3 file takes the value
+/// of its `check_updates`.
+pub const SETTINGS_VERSION: u32 = 4;
 
 /// The smallest [`Settings::ui_scale`].
 pub const MIN_UI_SCALE: f32 = 0.8;
@@ -102,8 +103,18 @@ pub struct Settings {
     /// Update automatically: stay connected to the app's service and install new versions of the
     /// app and its game data as they come out (`crate::updates`). The field keeps its old name, so
     /// a file saved before still says what the player chose. The installer's privacy page can set
-    /// it before the first start (`apply_update_choice`).
+    /// it before the first start (`apply_installer_choices`).
     pub check_updates: bool,
+    /// Send anonymous statistics (`crate::usage`): the app counts, as numbers, the time it runs
+    /// while the game runs, its price checks and which features are used, and tells
+    /// oracle.pushka.biz, under a random id of this installation. It goes by this setting alone:
+    /// with updates off the app still reaches the service for it. Off: no id is made or sent,
+    /// nothing is counted, and the first connection says only `nostats=1`
+    /// (`auto_update::start`). On unless the player says otherwise -- except in a file saved before
+    /// the setting, which takes the value of its `check_updates`, so that a player who turned
+    /// updates off isn't made to send anything by updating ([`Settings::normalized`]). The
+    /// installer's privacy page can set it before the first start (`apply_installer_choices`).
+    pub statistics: bool,
     /// The player's marks on waystone modifiers -- EE2's map check -- by trade stat id, the same
     /// on every client language.
     #[serde(deserialize_with = "or_default")]
@@ -145,6 +156,7 @@ impl Default for Settings {
             xp_rate_window_minutes: 10,
             private_leagues_refresh_minutes: 60,
             check_updates: true,
+            statistics: true,
             waystone_marks: BTreeMap::new(),
             // The command every player types most, ready for a hotkey.
             quick_actions: vec![QuickAction {
@@ -169,6 +181,13 @@ impl Settings {
         // to instant buyout once: saved as version 2 from then on, a player's switch back stays.
         if self.version < 2 && self.listing_status == ListingStatusChoice::Available {
             self.listing_status = ListingStatusChoice::Securable;
+        }
+        // Before version 4 there was no statistics setting: the file says nothing of it, which
+        // reads as the default, on. A player who turned updates off has chosen to stay away from
+        // the service, so for them it starts off; saved as version 4 from then on, their switch
+        // either way stays.
+        if self.version < 4 {
+            self.statistics = self.check_updates;
         }
         // Version 2 kept the panel's left edge, which the UI scale moved the panel's other side
         // from: the panel goes back against the inventory and the stash once.
@@ -656,6 +675,38 @@ pub fn load() -> Settings {
     }
 }
 
+/// The settings as the next start would have them, touching nothing: for a process that must leave
+/// the player's files as they are -- the uninstaller's copy (`usage::uninstall_report`). What
+/// [`load`] reads, and the installer's choices not yet applied ([`apply_installer_choices`]) over
+/// it, but no file set aside, no choice's file deleted, nothing saved. `None` when the settings
+/// file is there and can't be read or understood: what the player chose is then not known, and
+/// the caller mustn't assume it.
+pub fn peek() -> Option<Settings> {
+    peek_from(
+        paths::settings_file().as_deref(),
+        &paths::update_choice_file(),
+        &paths::statistics_choice_file(),
+    )
+}
+
+fn peek_from(settings: Option<&Path>, updates: &Path, statistics: &Path) -> Option<Settings> {
+    let mut peeked = match settings.map(fs::read_to_string) {
+        None => Settings::default(),
+        Some(Ok(text)) => serde_json::from_str::<Settings>(&text).ok()?.normalized(),
+        Some(Err(err)) if err.kind() == io::ErrorKind::NotFound => Settings::default(),
+        Some(Err(_)) => return None,
+    };
+    for (marker, choice) in [(updates, UPDATES), (statistics, STATISTICS)] {
+        let left = fs::read_to_string(marker).ok();
+        match left.as_deref().map(str::trim) {
+            Some("on") => (choice.set)(&mut peeked, true),
+            Some("off") => (choice.set)(&mut peeked, false),
+            _ => {}
+        }
+    }
+    Some(peeked)
+}
+
 /// Writes `settings` for [`load`] to find: into a temporary file, flushed to disk, then renamed over
 /// the old one, so a crash or power loss mid-save leaves the previous settings, never half of the
 /// new ones.
@@ -665,20 +716,40 @@ pub fn save(settings: &Settings) -> Result<()> {
     save_to(&path, settings)
 }
 
-/// Applies the choice of «Обновлять автоматически» the installer's privacy page left for this
-/// start in `paths::update_choice_file`, if it left one (`packaging/installer.nsi`: an interactive
-/// install writes it, a silent one -- an update, winget -- doesn't): `on` or `off`, whitespace
-/// around it ignored. The choice becomes [`Settings::check_updates`] and is saved, and only then
-/// is the file deleted: it applies once, and what the player changes in the settings window later
+/// Applies the choices the installer's privacy page left for this start in
+/// `paths::update_choice_file` («Обновлять автоматически») and `paths::statistics_choice_file`
+/// («Отправлять анонимную статистику»), for each one it left (`packaging/installer.nsi`: an
+/// interactive install writes them, a silent one -- an update, winget -- doesn't): `on` or `off`,
+/// whitespace around it ignored. A choice becomes its setting and is saved, and only then is its
+/// file deleted: it applies once, and what the player changes in the settings window later
 /// stands. A save that fails keeps the file for the next start, and this run uses the choice all
 /// the same. A file that says anything else is deleted with a warning and changes nothing, as no
 /// file does.
 ///
-/// Call it right after [`load`], before anything reads `check_updates`: with it off the app never
-/// connects to oracle.pushka.biz (`crate::updates`).
-pub fn apply_update_choice(settings: &mut Settings) {
-    apply_update_choice_with(&paths::update_choice_file(), settings, save);
+/// Call it right after [`load`], before anything reads the settings: with updates off the app
+/// never connects to oracle.pushka.biz for them (`crate::updates`), and with statistics off it
+/// makes no id and counts nothing (`crate::usage`).
+pub fn apply_installer_choices(settings: &mut Settings) {
+    apply_choice_with(&paths::update_choice_file(), UPDATES, settings, save);
+    apply_choice_with(&paths::statistics_choice_file(), STATISTICS, settings, save);
 }
+
+/// One of the installer's privacy-page boxes: what the log calls it, and the setting it decides.
+#[derive(Clone, Copy)]
+struct Choice {
+    name: &'static str,
+    set: fn(&mut Settings, bool),
+}
+
+const UPDATES: Choice = Choice {
+    name: "Update automatically",
+    set: |settings, on| settings.check_updates = on,
+};
+
+const STATISTICS: Choice = Choice {
+    name: "Send anonymous statistics",
+    set: |settings, on| settings.statistics = on,
+};
 
 fn load_from(path: &Path) -> Settings {
     let parsed = match fs::read_to_string(path) {
@@ -719,9 +790,11 @@ fn save_to(path: &Path, settings: &Settings) -> Result<()> {
     fs::rename(&temp, path).with_context(|| format!("replacing {}", path.display()))
 }
 
-/// [`apply_update_choice`] for the file at `marker`, the settings saved by `save`.
-fn apply_update_choice_with(
+/// [`apply_installer_choices`] for the box `choice`, left in the file `marker`, the settings saved
+/// by `save`.
+fn apply_choice_with(
     marker: &Path,
+    choice: Choice,
     settings: &mut Settings,
     save: impl FnOnce(&Settings) -> Result<()>,
 ) {
@@ -745,24 +818,25 @@ fn apply_update_choice_with(
                 "{} says {seen:?}, which is neither on nor off: deleting it, the settings stay",
                 marker.display()
             );
-            delete_update_choice(marker);
+            delete_choice(marker);
             return;
         }
     };
-    settings.check_updates = on;
+    (choice.set)(settings, on);
     log::info!(
-        "the installer's choice is applied: Update automatically {}",
+        "the installer's choice is applied: {} {}",
+        choice.name,
         if on { "on" } else { "off" }
     );
     match save(settings) {
-        Ok(()) => delete_update_choice(marker),
+        Ok(()) => delete_choice(marker),
         Err(err) => log::warn!(
             "saving the installer's choice failed ({err:#}), it is applied again at the next start"
         ),
     }
 }
 
-fn delete_update_choice(marker: &Path) {
+fn delete_choice(marker: &Path) {
     if let Err(err) = fs::remove_file(marker) {
         log::warn!("deleting {} failed: {err}", marker.display());
     }
@@ -795,9 +869,13 @@ mod tests {
             self.0.join("config").join("settings.json")
         }
 
-        /// The installer's marker (`apply_update_choice`), nested like the real one.
+        /// The installer's markers (`apply_installer_choices`), nested like the real ones.
         fn update_choice_file(&self) -> PathBuf {
             self.0.join("data").join("update-choice")
+        }
+
+        fn statistics_choice_file(&self) -> PathBuf {
+            self.0.join("data").join("statistics-choice")
         }
     }
 
@@ -843,6 +921,7 @@ mod tests {
             xp_rate_window_minutes: 30,
             private_leagues_refresh_minutes: 0,
             check_updates: false,
+            statistics: false,
             waystone_marks: BTreeMap::from([
                 ("explicit.stat_1".to_owned(), WaystoneMark::Danger),
                 ("explicit.stat_2".to_owned(), WaystoneMark::Wanted),
@@ -1302,12 +1381,12 @@ mod tests {
         assert_eq!(custom.resolve(&[]), Some("My League (PL12345)"));
     }
 
-    /// `apply_update_choice` on the files of `dir`, saving where the app would.
+    /// `apply_installer_choices` on the files of `dir`, saving where the app would.
     fn apply_choice(dir: &TempDir, settings: &mut Settings) {
         let path = dir.settings_file();
-        apply_update_choice_with(&dir.update_choice_file(), settings, |settings| {
-            save_to(&path, settings)
-        });
+        let save = |settings: &Settings| save_to(&path, settings);
+        apply_choice_with(&dir.update_choice_file(), UPDATES, settings, save);
+        apply_choice_with(&dir.statistics_choice_file(), STATISTICS, settings, save);
     }
 
     fn updates_off() -> Settings {
@@ -1480,5 +1559,206 @@ mod tests {
         assert!(!holds_off());
         save_to(&path, &updates_off()).unwrap();
         assert!(holds_off());
+    }
+
+    #[test]
+    fn a_new_install_sends_statistics_unless_told_otherwise() {
+        assert!(Settings::default().statistics);
+        assert!(
+            load_from(&TempDir::new().settings_file()).statistics,
+            "no file yet"
+        );
+    }
+
+    #[test]
+    fn a_file_from_before_statistics_takes_the_value_of_its_updates() {
+        let dir = TempDir::new();
+        let path = dir.settings_file();
+        // As version 3 saved them, with no `statistics` yet: a player who turned updates off must
+        // not start sending by updating the app.
+        for updates in [false, true] {
+            write_file(
+                &path,
+                &format!(r#"{{"version": 3, "check_updates": {updates}}}"#),
+            );
+            let loaded = load_from(&path);
+            assert_eq!(loaded.check_updates, updates);
+            assert_eq!(loaded.statistics, updates, "updates {updates}");
+        }
+        // One that says nothing of updates either has them on, so statistics too.
+        write_file(&path, r#"{"version": 3}"#);
+        assert!(load_from(&path).statistics);
+        // Every older layout converts the same way.
+        write_file(&path, r#"{"version": 1, "check_updates": false}"#);
+        assert!(!load_from(&path).statistics);
+    }
+
+    #[test]
+    fn the_converted_value_is_saved_and_the_players_later_switch_stands() {
+        let dir = TempDir::new();
+        let path = dir.settings_file();
+        write_file(&path, r#"{"version": 3, "check_updates": false}"#);
+        let loaded = load_from(&path);
+        assert!(!loaded.statistics);
+        assert_eq!(loaded.version, SETTINGS_VERSION);
+
+        // The player turns statistics on, updates staying off. The file now has the new layout's
+        // version, which converts nothing.
+        let chosen = Settings {
+            statistics: true,
+            ..loaded
+        };
+        save_to(&path, &chosen).unwrap();
+        let again = load_from(&path);
+        assert!(again.statistics);
+        assert!(!again.check_updates);
+
+        // And the other way round: updates on, statistics off, and it stays so.
+        let chosen = Settings {
+            check_updates: true,
+            statistics: false,
+            ..again
+        };
+        save_to(&path, &chosen).unwrap();
+        assert_eq!(load_from(&path), chosen);
+    }
+
+    #[test]
+    fn the_installers_statistics_box_is_a_choice_of_its_own() {
+        let dir = TempDir::new();
+        write_file(&dir.statistics_choice_file(), "off");
+        let mut settings = Settings::default();
+        apply_choice(&dir, &mut settings);
+        let expected = Settings {
+            statistics: false,
+            ..Settings::default()
+        };
+        assert_eq!(settings, expected, "updates stay as they were");
+        assert_eq!(load_from(&dir.settings_file()), expected);
+        assert!(!dir.statistics_choice_file().exists(), "applied once");
+
+        // Both boxes at once, each decided on its own.
+        write_file(&dir.update_choice_file(), "off");
+        write_file(&dir.statistics_choice_file(), "on");
+        apply_choice(&dir, &mut settings);
+        assert!(!settings.check_updates);
+        assert!(settings.statistics);
+        assert_eq!(
+            load_from(&dir.settings_file()),
+            Settings {
+                check_updates: false,
+                statistics: true,
+                ..Settings::default()
+            }
+        );
+        assert!(!dir.update_choice_file().exists());
+        assert!(!dir.statistics_choice_file().exists());
+    }
+
+    #[test]
+    fn an_unknown_statistics_choice_changes_nothing_and_is_deleted() {
+        let dir = TempDir::new();
+        write_file(&dir.statistics_choice_file(), "maybe");
+        let mut settings = Settings::default();
+        apply_choice(&dir, &mut settings);
+        assert_eq!(settings, Settings::default());
+        assert!(!dir.statistics_choice_file().exists());
+        assert!(!dir.settings_file().exists(), "nothing to save");
+    }
+
+    /// `packaging/installer.nsi` reads the file line by line, and presets its «Send anonymous
+    /// statistics» box from the first line holding exactly one of these texts: off for the first, on
+    /// for the second -- and from the updates' box when no line holds either, as a file from
+    /// before the setting reads.
+    #[test]
+    fn a_saved_statistics_choice_is_spelled_the_way_the_installer_looks_for_it() {
+        let dir = TempDir::new();
+        let path = dir.settings_file();
+        let holds = |text: &str| {
+            fs::read_to_string(&path)
+                .unwrap()
+                .lines()
+                .any(|line| line.contains(text))
+        };
+        save_to(&path, &Settings::default()).unwrap();
+        assert!(holds(r#""statistics": true"#));
+        assert!(!holds(r#""statistics": false"#));
+        save_to(
+            &path,
+            &Settings {
+                statistics: false,
+                ..Settings::default()
+            },
+        )
+        .unwrap();
+        assert!(holds(r#""statistics": false"#));
+        assert!(!holds(r#""statistics": true"#));
+    }
+
+    /// `peek` on the files of `dir`.
+    fn peek_files(dir: &TempDir) -> Option<Settings> {
+        peek_from(
+            Some(&dir.settings_file()),
+            &dir.update_choice_file(),
+            &dir.statistics_choice_file(),
+        )
+    }
+
+    #[test]
+    fn a_peek_reads_what_the_next_start_would_have() {
+        let dir = TempDir::new();
+        assert_eq!(peek_files(&dir), Some(Settings::default()), "nothing saved");
+
+        let saved = Settings {
+            statistics: false,
+            ui_scale: 1.25,
+            ..Settings::default()
+        };
+        save_to(&dir.settings_file(), &saved).unwrap();
+        assert_eq!(peek_files(&dir), Some(saved));
+
+        // The installer's choice, not yet applied by a start, is the later word.
+        write_file(&dir.statistics_choice_file(), "on");
+        write_file(&dir.update_choice_file(), "off");
+        let peeked = peek_files(&dir).unwrap();
+        assert!(peeked.statistics);
+        assert!(!peeked.check_updates);
+        assert_eq!(peeked.ui_scale, 1.25);
+
+        // An old file converts as a load would convert it.
+        write_file(
+            &dir.settings_file(),
+            r#"{"version": 3, "check_updates": false}"#,
+        );
+        fs::remove_file(dir.statistics_choice_file()).unwrap();
+        assert!(!peek_files(&dir).unwrap().statistics);
+    }
+
+    #[test]
+    fn a_peek_leaves_every_file_as_it_found_it() {
+        let dir = TempDir::new();
+        write_file(&dir.update_choice_file(), "off");
+        write_file(&dir.statistics_choice_file(), "maybe");
+        write_file(&dir.settings_file(), r#"{"league": "#);
+
+        // A file that can't be understood says nothing of the player's choice, and isn't moved
+        // aside as a load would: the choices stay where they are, too.
+        assert_eq!(peek_files(&dir), None);
+        assert_eq!(
+            fs::read_to_string(dir.settings_file()).unwrap(),
+            r#"{"league": "#
+        );
+        assert!(!dir.settings_file().with_extension("json.bak").exists());
+        assert_eq!(fs::read_to_string(dir.update_choice_file()).unwrap(), "off");
+        assert_eq!(
+            fs::read_to_string(dir.statistics_choice_file()).unwrap(),
+            "maybe"
+        );
+
+        // A choice that says neither on nor off changes nothing.
+        fs::remove_file(dir.settings_file()).unwrap();
+        let peeked = peek_files(&dir).unwrap();
+        assert!(peeked.statistics);
+        assert!(!peeked.check_updates, "the one that is on or off counts");
     }
 }

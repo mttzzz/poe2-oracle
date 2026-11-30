@@ -26,30 +26,31 @@ impl Drop for Typing {
     }
 }
 
-/// Types `action` into the game. `held` are the keys of the hotkey that fired it, released first
-/// (see `synth_input::press_keys`). Nothing is typed while something else types or another program
-/// is in front -- its keys are its own -- nor a denied command, nor again for the press of the
-/// hotkey's key that already typed: a held key's auto-repeat.
-pub async fn type_action(action: &QuickAction, held: &[VIRTUAL_KEY], cx: &mut AsyncApp) {
+/// Types `action` into the game, and says whether it did. `held` are the keys of the hotkey that
+/// fired it, released first (see `synth_input::press_keys`). Nothing is typed while something else
+/// types or another program is in front -- its keys are its own -- nor a denied command, nor again
+/// for the press of the hotkey's key that already typed: a held key's auto-repeat. What isn't
+/// typed isn't a use of the action (`usage::count`).
+pub async fn type_action(action: &QuickAction, held: &[VIRTUAL_KEY], cx: &mut AsyncApp) -> bool {
     if let Some(denied) = quick_action::denied_command(&action.text) {
         log::warn!(
             "quick action refused: {} is a denied command",
             denied.command
         );
-        return;
+        return false;
     }
     if TYPING.swap(true, Ordering::AcqRel) {
-        return;
+        return false;
     }
     let _typing = Typing;
     if game_window::foreground() != Foreground::Game {
-        return;
+        return false;
     }
     if let Some(hotkey) = action.hotkey
         && !quick_action::KEY_PRESSES.claim(hotkey.key.virtual_key())
     {
         log::info!("{hotkey}: a repeat of the held key, not typed again");
-        return;
+        return false;
     }
     let typing = quick_action::typing(action);
     match typing.clipboard {
@@ -61,4 +62,5 @@ pub async fn type_action(action: &QuickAction, held: &[VIRTUAL_KEY], cx: &mut As
         }
         None => synth_input::press_keys(held, &typing.keys),
     }
+    true
 }

@@ -23,14 +23,16 @@ pub struct Clients {
     /// (`session`), which reads them the way the read timeout needs. Reports go through a client of
     /// their own (`report::send`).
     pub app: Arc<dyn HttpClient>,
-    /// The updater's (`updates`): its event stream, the release answers and the downloads. No read
-    /// timeout: something on the way from the service -- an antivirus checking the installer, say
-    /// -- can hold a download back longer than the app's read timeout before its first byte, and
-    /// the updater has limits of its own: each release answer's and download's whole-request one
-    /// (`auto_update`), and the event stream's watchdog. Nor does it need `SessionHttpClient`'s way
-    /// of reading: without a read timeout reqwest starts no timer as an answer is read, and a
-    /// request's own time limit is set as it's sent, in reqwest's runtime, so GPUI's executors read
-    /// its answers as they are.
+    /// The service's (oracle.pushka.biz) -- the updater's (`updates`): its event stream, the release
+    /// answers and the downloads; and the usage statistics' (`usage_sync`): the reports and the
+    /// uninstaller's word. No read timeout: something on the way from the service -- an antivirus
+    /// checking the installer, say -- can hold a download back longer than the app's read timeout
+    /// before its first byte, and the updater has limits of its own: each release answer's and
+    /// download's whole-request one (`auto_update`), and the event stream's watchdog -- a report
+    /// has its own too (`usage::REQUEST_LIMIT`). Nor does it need `SessionHttpClient`'s way of
+    /// reading: without a read timeout reqwest starts no timer as an answer is read, and a
+    /// request's own time limit is set as it's sent, in reqwest's runtime, so GPUI's executors
+    /// read its answers as they are.
     pub updater: Arc<dyn HttpClient>,
 }
 

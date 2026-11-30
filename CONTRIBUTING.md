@@ -445,6 +445,10 @@ them again from the app's code before running `render-ui.mjs`:
 cargo run -p poe2-oracle --example plate_art -- site/ui/img
 ```
 
+The picture of **General** is taller than the app's 720 px window: its data says `"height": "page"`,
+which stretches the drawing to its whole page, so the **Updates** group isn't left below the
+picture's edge. The other pages keep the window's size.
+
 ## The web service
 
 `crates/oracle-web` is the service at oracle.pushka.biz. It serves the landing pages (`site/`), the
@@ -456,7 +460,8 @@ app release and the latest data
 pack, with their files, from this repository's releases (`GITHUB_REPO`: `/api/v1/releases/latest`,
 `/api/v1/data/latest`, `/download/<tag>/<file>`, `/download/latest`); tells the running apps about
 both over an event stream (`/api/v1/events`); and counts what the apps and the site's visitors do,
-as numbers per day ([below](#what-the-service-counts)). What the app
+as numbers per day and, per install and visitor, as rows under random ids
+([below](#what-the-service-counts)). What the app
 and the service share is in `crates/oracle-protocol`: the service's address, the report, release and
 event types, and the report limits (`Report::check`, which both sides run).
 
@@ -484,7 +489,7 @@ It takes its settings from the environment, all optional:
 | Variable | Default | What for |
 |---|---|---|
 | `PORT` | `8080` | Listens on `0.0.0.0:PORT` |
-| `PUBLIC_URL` | `https://oracle.pushka.biz` | The public address, no trailing slash; the release answer's download links start with it |
+| `PUBLIC_URL` | `https://oracle.pushka.biz` | The public address, no trailing slash; the release answer's download links start with it, the visitor cookie is `Secure` when it starts with `https://`, and its host is no referring site for a visitor's row |
 | `SITE_DIR` | `/app/site` | The landing pages (`site/`); a `404.html` there is the 404 page |
 | `GUIDE_DIR` | `/app/guide` | The built guide (`docs/guide/build.sh`): a book per language in `en/` and `ru/`, served under `/guide/en/` and `/guide/ru/`; each answers a missing page with its own `404.html` |
 | `IMAGES_DIR` | `/app/images` | `docs/guide/src/images`, served under `/images/` and `/guide/images/` |
@@ -494,7 +499,7 @@ It takes its settings from the environment, all optional:
 | `GITHUB_API` | `https://api.github.com` | GitHub's REST API, trailing slash trimmed: every GitHub call, issues included, goes there with `GITHUB_TOKEN`. Only for a stand-in: the lane can point it at `lanes/fake-github.py` |
 | `LIST_RELEASES_EVERY` | `120` | How often the releases are listed, in whole seconds; under 5 or not a whole number stops the service at start with a configuration error |
 | `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID` | — | The bot and the chat the reports go to; with either unset, nothing goes to Telegram |
-| `REDIS_URL` | — | Redis for the daily counters (kept 120 days) and the report rate limits; unset, they're kept in memory and lost on a restart |
+| `REDIS_URL` | — | Redis for the daily counters, the rows of installs and visitors (both kept 120 days), the owner's addresses and the rate limits; unset, they're kept in memory and lost on a restart |
 | `RUST_LOG` | `info` | The log filter; the log goes to stdout |
 
 `oracle-web stats [--days N]` prints the counters instead of serving: every counter of today in
@@ -589,34 +594,73 @@ the commit that sets a new version also dates its section in both files.
 
 ### What the service counts
 
-Every count is a number per Moscow day, kept 120 days after it, with no address or id in it
-(`crates/oracle-web/src/stats.rs`, in Redis). The ones that come from requests work with every app
-already out, since the updater names itself in each request it makes, `User-Agent:
-PoE2-Oracle/<version>`; the starts and updates need an app release that sends the start query
-(below). What is counted is stated exactly in the guide's privacy chapter,
+The service keeps two kinds of data, each 120 days after its Moscow day. **Counters** are numbers
+per day, or per ISO week for `uniq_app_week`, with no address or id in them
+(`crates/oracle-web/src/stats.rs`, Redis keys `oracle:stat:<name>:<day>`, `<week>` for the weekly
+one). **Rows** are what one install or one site visitor did in a day, under a random id of its own
+(`crates/oracle-web/src/rows.rs`): the Redis hashes `oracle:usage:<day>` (the numbers an install
+sent for the day), `oracle:uninstall:<day>` (an install whose uninstaller said it is gone, under the
+day it said so) and `oracle:site:<day>` (what a visitor did on the site that day), their fields the
+ids, their values JSON rows, each hash expiring 120 days after its day. No address and no User-Agent
+is in a row or beside one: in Redis an address is kept only in the rate-limit counters
+(`oracle:rl:<limit>:<address>:<window>`, gone when their window ends, ten minutes or a Moscow day)
+and in the owner's set (below).
+
+The app posts its rows to `POST /api/v1/usage` and `POST /api/v1/uninstall` (`USAGE_PATH` and
+`UNINSTALL_PATH` in `oracle-protocol`; `installs.rs` answers them), the site writes the visitors' as
+it serves its pages (`site.rs`), and `GET /api/v1/ip` (`owners::IP_PATH`) tells a client the address
+key the service holds for it. Besides `oracle-web stats`, two commands of the binary read or change
+what Redis keeps instead of serving, and like `stats` they read `REDIS_URL` and no other variable,
+log to stderr, and exit with 2 on a bad argument or no `REDIS_URL` and with 1 when Redis doesn't
+answer. `oracle-web export [--days N]`, N as for `stats`, prints the rows, ids included, and the
+counters of the same days as one JSON object,
+`{"generated_at":…,"days":[{"day":…,"usage":[…],"uninstalls":[…],"site":[…]},…],"counters":{…}}`:
+today in Moscow first, each day's rows sorted by id (a usage row holds `install`, `installed`,
+`version`, `lang`, `game_minutes` and `counts`; an uninstall row `install`, `installed` and
+`version`; a site row `visitor`, `pages`, `source`, `lang`, `downloaded` and `new`), and `counters`
+exactly what `stats` prints for the same N. `oracle-web owner set <address or key>...` replaces the
+owner's addresses (below). The long-term archive is on the maintainer's server, `hive`: `stats/` of
+the private repository `poe2-oracle-launch` holds its collector, which a user timer runs every 30
+minutes. It calls `oracle-web export` in the production pod and keeps the rows 13 months in a SQLite
+file and, for good, the totals that hold no id.
+
+The counters that come from requests work with every app already out, since the updater names
+itself in each request it makes, `User-Agent: PoE2-Oracle/<version>`; the starts and updates need an
+app release that sends the start query (below), and the rows of installs one that sends the usage
+reports. What is counted is stated exactly in the guide's privacy chapter,
 [What the service counts](docs/guide/src/en/privacy.md#what-the-service-counts), and the Russian
 chapter, the installer's privacy page (`packaging/installer.nsi`) and the landing pages' privacy
-text follow it: change them in the same commit as a counter.
+text follow it: change them in the same commit as a counter or a field of a row.
+
+A request from the owner's address counts none of the counters below except `owner_request`, and a
+bot's page or release file none except `bot_page_view` or `bot_download` (both below).
 
 | Counter | Counted when | Comes with |
 |---|---|---|
-| `download_site` | the installer is served to anything but the updater, whose User-Agent starts with `PoE2-Oracle/`: the site's button, a README link, curl | a deploy |
+| `download_site` | the installer is served to a person's browser, not to the updater (whose User-Agent starts with `PoE2-Oracle/`) and not to a bot: the site's button, a README link; curl and every other tool that isn't a browser count `bot_download` | a deploy |
 | `download_update`, `download_update_v_<x.y.z>` | the installer is served to the updater, in total and by the release it fetches | a deploy |
 | `download_site_from_<tag>` | a `download_site` whose request carried `?from=<tag>` | a deploy |
 | `app_conn`, `app_conn_v_<version>` | an event stream opens for the app (a refused one doesn't count), in total and by the User-Agent's version; a developer's start is left out | a deploy |
-| `page_view` | an HTML page is served with GET: the landing pages, the guide, the forms; not assets, `HEAD`, 404s or the guide's `toc.html` frame | a deploy |
+| `page_view` | an HTML page is served with GET to a person's browser: the landing pages, the guide, the forms; not assets, `HEAD`, 404s, the guide's `toc.html` frame or a bot's load (`bot_page_view`) | a deploy |
 | `update_check` | the app asks for the latest release or data pack (`GET /api/v1/releases/latest`, `/api/v1/data/latest`) with its own User-Agent; a browser asking counts nothing, which is how the landing pages name the latest version under their download buttons | a deploy |
 | `uniq_app_day`, `uniq_app_week`, `uniq_app_day_v_<version>` | different installs active in a day, in an ISO week (Monday to Sunday) and by version: one that opened a stream, checked for updates or held a stream open over midnight (a stream still open is added again to the new day and week a random 0–5 minutes after each Moscow midnight) | a deploy |
 | `uniq_site_day`, `uniq_site_day_from_<tag>` | different visitors that loaded an HTML page in a day, and one with `?from=<tag>` | a deploy |
-| `app_start`, `app_start_lang_en`, `app_start_lang_ru`, `app_start_lang_other` | `start=1` in the start query, in total and by `lang` (the three languages sum to `app_start`); counted even when the stream is refused for capacity | an app release |
+| `app_start`, `app_start_lang_en`, `app_start_lang_ru`, `app_start_lang_other` | `start=1` without `nostats=1` in the start query, in total and by `lang` (the three languages sum to `app_start`); counted even when the stream is refused for capacity | an app release |
 | `install_new` | `start=1&first=1` | an app release |
 | `update_applied_<from>_<to>` | `start=1&from=<version>`: `from` lower than the User-Agent's version `<to>`, each a known release, else `other` | an app release |
-| `app_start_dev` | `start=1&dev=1`, and nothing else is counted for that request: no `app_conn`, no distinct count, no `app_start` (only the old `event_stream` still counts its stream) | an app release |
+| `app_start_dev` | `start=1&dev=1`, with `nostats=1` or without, and nothing else is counted for that request: no `app_conn`, no distinct count, no `app_start` or `app_start_nostats` (only the old `event_stream` still counts its stream) | an app release |
+| `app_start_nostats` | `start=1&nostats=1`: a start with statistics off, counted in place of `app_start`, its language, `install_new` and `update_applied_<from>_<to>`; `app_start` and this sum to every start but a developer's | an app release |
+| `bot_page_view` | an HTML page is served with GET to a bot (`bots::is_bot`), in place of `page_view`, a visit, a visitor and a visitor's row | a deploy |
+| `bot_download` | a file of a release, the installer or any other, is served to a bot, in place of `download` and the rest of the download counters | a deploy |
+| `owner_request` | a request from the owner's address that would have counted something: it counts this and nothing else | a deploy, and `owner set` |
 
-`download` (the installer served to anyone, the site's button and the updater together),
-`event_stream` (streams opened: starts and reconnections alike, refused ones not counted),
-`data_download`, `update_download` (`SHA256SUMS` and its signature), `report_bug`, `report_idea`,
-`report_item`, `report_crash` and `visit_<tag>` are counted as before.
+`download` (the installer served to a browser or the updater, the site's button and the updater
+together), `event_stream` (streams opened: starts and reconnections alike, refused ones not
+counted), `data_download`, `update_download` (`SHA256SUMS` and its signature), `report_bug`,
+`report_idea`, `report_item`, `report_crash` and `visit_<tag>` are counted as before, except where
+a bot or the owner's address leaves a request out (below). The four counters added with the usage
+statistics come last among the fixed ones `oracle-web stats` prints (`stats::FIXED`); for the days
+before the deploy that brought them they read 0, which is "not measured".
 
 A distinct count (`uniq_*`) is a Redis HyperLogLog sketch (`PFADD`) of the SHA-256 of a salt, the
 client's address (`limits::client_key`: the right-most `X-Forwarded-For`, an IPv6 address by its
@@ -624,32 +668,52 @@ client's address (`limits::client_key`: the right-most `X-Forwarded-For`, an IPv
 update doesn't make one install two; for the site the browser's whole User-Agent. The salt is 32
 random bytes per Moscow day, and per ISO week for `uniq_app_week`, a sketch of its own, not a sum
 of days; it lives in Redis until its period ends plus 2 h and is never logged, and no hash is kept
-or logged. Names built from request data are bounded: a version counts under its own name only when
-it is one of the newest 16 published releases, else `other`; a tag only when it is one of
-`Source`'s nine (`reddit`, `forum`, `discord`, `youtube`, `steam`, `wiki`, `lists`, `creators`,
-`article`), else nothing; a language only when `en` or `ru`, else `other`.
+or logged. The sketches know no ids and the rows no hashes: a visitor's cookie id has nothing to do
+with the hash that counts `uniq_site_day`. Names built from request data are bounded: a version
+counts under its own name only when it is one of the newest 16 published releases, else `other`
+(a row's `version` too); a tag only when it is one of `Source`'s nine (`reddit`, `forum`, `discord`,
+`youtube`, `steam`, `wiki`, `lists`, `creators`, `article`), else nothing; a language only when `en`
+or `ru`, else `other`.
 
 The start query is on the app's first connection of a run that opens: `start=1` and, as they apply,
 `first=1`, `from=<version>`, `lang=en` or `lang=ru`, and `dev=1`, in that order (`START_PARAM`,
-`FIRST_PARAM`, `FROM_PARAM`, `LANG_PARAM` and `DEV_PARAM` in `oracle-protocol`). A connection that
-doesn't open is retried with the same query, and the reconnections after it carry none. The service
-counts it only from the app's User-Agent and only with `start=1`. The app keeps two markers in its
-data folder, `%LOCALAPPDATA%\poe2-oracle\data`: `last-run-version`, the version of the last start
-the service was told about, written once the connection has opened (absent: `first=1`, unless the
-install predates the marker; different from the running version: `from=<its content>`), and `dev`,
-an empty file that makes the app add `dev=1`. A developer's start is counted as `app_start_dev` and
-as nothing else, so a test build stays out of the numbers: the maintainer's install script for his
-dev build, `.tmp/remote/lc/xp-install.ps1`, creates the file. With **Update automatically** off the
-app never connects, so nothing of this is counted.
+`FIRST_PARAM`, `FROM_PARAM`, `LANG_PARAM` and `DEV_PARAM` in `oracle-protocol`). With **Send
+anonymous statistics** off it is `start=1&nostats=1`, and `dev=1` for a developer's build, with none
+of the rest (`NOSTATS_PARAM`): `auto_update::start::Start` picks the query at each attempt, so a
+player who turns statistics off before the connection opens sends no flags. The service takes a
+start with `nostats=1` for that and no more, whatever else the query holds (`agent::Start::of`): it
+counts `app_start_nostats`, not `app_start`, a language, `install_new` or `update_applied_*`.
+A connection that doesn't open is retried with the same query, and the reconnections after it carry
+none. The service counts it only from the app's User-Agent and only with `start=1`. The app keeps
+two markers in its data folder, `%LOCALAPPDATA%\poe2-oracle\data`, whether statistics are on or off:
+`last-run-version`, the version of the last start the service was told about, written once the
+connection has opened (absent: `first=1`, unless the install predates the marker; different from the
+running version: `from=<its content>`), and `dev`, an empty file that makes the app add `dev=1`. A
+developer's start counts as `app_start_dev` and as nothing else, so a test build stays out of the
+numbers, and the same file keeps it out of the usage statistics, which then count and send nothing
+(`start::is_dev_build`): the maintainer's install script for his dev build,
+`.tmp/remote/lc/xp-install.ps1`, creates the file. With **Update automatically** off the app opens
+no event stream, so no start query goes and none of what the updater's requests count (starts,
+connections, update checks, active installs) is counted for it; the usage reports go all the same
+while **Send anonymous statistics** is on, since they don't depend on that setting (`usage_sync`).
 
-The installer's privacy page (`packaging/installer.nsi`) has a box for **Update automatically**, the
-setting that keeps the app connected to the service. It is ticked unless the saved `settings.json`
-holds `"check_updates": false`: the installer looks for exactly that text, so the app keeps saving
-its JSON pretty-printed, one setting to a line (a test pins it). An interactive install leaves the
-box's choice in a third file of the data folder, `update-choice`, containing `on` or `off`. The app
-applies it once, at its next start right after it has loaded the settings
-(`settings::apply_update_choice`): it sets `check_updates`, saves the settings and only then deletes
-the file, so a failed save leaves it for the next start. A silent install, an update's or winget's,
+The installer's privacy page (`packaging/installer.nsi`) has two boxes: **Update automatically**,
+the setting that keeps the app connected to the service, and **Send anonymous statistics**, which
+lets the app send the usage reports and the uninstall message. When the page first shows, it presets
+them from the saved `settings.json`: **Update automatically** is ticked unless the file holds
+`"check_updates": false`; **Send anonymous statistics** is unticked when it holds
+`"statistics": false`, ticked when it holds `"statistics": true` and, in a file from before the
+setting, which holds neither, as **Update automatically** is; with no file both are ticked. The
+installer looks for exactly that text, so the app keeps saving its JSON pretty-printed, one setting
+to a line (tests pin both spellings). The app reads such a file the same way: `SETTINGS_VERSION` 4
+(`settings.rs`, `Settings::normalized`) gives `statistics` the value of `check_updates` in a file
+saved before it, so a player who turned updates off doesn't start sending by updating the app; a
+file of version 4 or later keeps what the player chose. An interactive install leaves each box's
+choice in a file of the data folder, `update-choice` and `statistics-choice`, containing `on` or
+`off`. The app applies them once, at its next start right after it has loaded the settings
+(`settings::apply_installer_choices`): each sets its setting (`check_updates`, `statistics`), saves
+the settings and only then deletes its file, so a failed save leaves it for the next start; a file
+that says anything else is deleted and changes nothing. A silent install, an update's or winget's,
 shows no page and writes no file.
 
 The maintainer tags the links he publishes with where they're published: `?from=` with a tag of
@@ -664,6 +728,114 @@ no cookie) and add it to every same-origin link to `/download/latest`; with stor
 nothing. `/download/latest?from=<tag>` redirects to the file's address with `?from=<tag>` when the
 tag is one of the nine, and serving the file counts `download_site_from_<tag>` beside
 `download_site`.
+
+The app's side of the usage statistics is `crates/poe2-oracle/src/usage.rs` (plain data and file
+I/O, tested on every target) and `usage_sync.rs` (the Windows glue: the minute tick, the sender, the
+send at quit and `--uninstalled`). Nothing is counted, made or sent unless `Settings::statistics`
+is on and the build isn't a developer's. With both, the data folder holds `install.json`,
+`{"id":"<UUID v4>","installed":"YYYY-MM-DD"}` (the id is made at the first run with statistics on,
+kept while they are off and removed only with the folder, by **Settings and cache** in the
+uninstaller; `installed` is the Moscow day of that first start or, for an install that ran before it
+had an id, of the folder's creation), and `usage.json` (`Ledger`: for each of the last
+`USAGE_LATE_DAYS + 1` Moscow days, the game minutes, the counts by `UsageCount::name` and the
+numbers the service last took; saved at most about once a minute and at quit, and deleted when
+statistics are turned off and at any launch with them off). A count is made where the action really
+happens (`usage::count(UsageCount::…)`: `price_check.rs`, `ui/panel/` for the links, `ui/tour.rs`,
+`usage_sync::init` for the start); `usage_sync::tick` adds a game minute once a minute while
+`game_window::game_window` finds the game's window, and an XP overlay minute while its level plate
+is on the screen.
+
+A `UsageReport` (`oracle-protocol`) tells one day's totals so far: `install`, `installed`, `day`,
+`version`, `lang`, `game_minutes` and `counts`. The app sends a day again whenever its numbers
+differ from what the service last took (`Ledger::pending`), and the service keeps the largest of
+each number, so a repeat or a late report takes nothing back. `usage_sync::send` sends the first
+report 30 s after the start or after statistics are turned on (`usage::FIRST_DELAY`), then every 15
+minutes while a day's numbers change (`usage::INTERVAL`), and once more when the Moscow day turns, a
+moment later by the install's id (`usage::day_turn_spread`, under a minute); `usage_sync::finish`
+tells what changed at quit, in 2 s at most. A 2xx answer marks the numbers taken; 400 and 413 mark
+them refused for good, not sent again as they are, though what the day counts afterwards still goes;
+every other answer, and a service that can't be reached, is tried again after a pause of a minute,
+doubling to 15 minutes, or the `Retry-After`, up to an hour, if that is longer (`usage::answer`,
+`usage::Pacer`). Turning statistics off drops the numbers not yet sent and stops the sender before
+its next request. The requests go through the updater's client (`http_clients::Clients::updater`)
+and carry the JSON, its content type and the client's own User-Agent, no cookie or header of the
+player's; neither an id nor a number is ever logged.
+
+The uninstaller (`packaging/installer.nsi`, the `UninstallProgram` section) starts the app with
+`--uninstalled` (`launch::UNINSTALLED_ARG`) once it has closed a running copy and before it removes
+any file, with `nsExec::Exec /TIMEOUT=8000` and the result dropped; it does so in a silent `/S`
+uninstall (`QuietUninstallString`, winget) too, and an update never runs the old uninstaller. That
+copy opens no window, claims no session and writes no log (`app::run`): `usage_sync::uninstalled`
+reads the settings as the next start would, touching no file (`settings::peek`), and, only with
+statistics on, an id in `install.json` and a build that isn't a developer's
+(`usage::uninstall_report`), posts an `UninstallReport` (`install`, `installed`, `version`) to
+`UNINSTALL_PATH`, taking 5 s at most. Settings it can't read mean "don't post".
+
+The service takes a report in `installs.rs`: 204 when it keeps the numbers, and also when it drops
+them, for the owner's address or a full day's hash, which the sender can't tell apart; 400 for a
+body that breaks a rule of `UsageReport::check`, which the app runs too, or is of a day outside
+`[today - USAGE_LATE_DAYS, tomorrow]` by the service's clock; 408 for a body that takes over 10 s;
+413 over `MAX_USAGE_BODY_BYTES`, 8 KiB; 429 with `Retry-After` for an address over its limit
+(`limits::telemetry`: 600 usage reports in ten minutes and 50,000 in a Moscow day, 100 and 1,000
+uninstall messages); 503 with `Retry-After: 60` when Redis doesn't keep them. A body is read as JSON
+whatever its `Content-Type`. A usage report merges into the install's row of its day in one Redis
+script (`USAGE_SCRIPT`, with `InstallDay::merged` as its twin for the memory store): of each number
+the largest, the latest `version` and `lang`, the earliest `installed`; `version` goes through
+`Version::bound`, and a count name that isn't a `UsageCount` is dropped, so a newer app can count
+more than an older service keeps. An uninstall message is one row under the day it arrives, and a
+second one from the same install replaces the first. A day's hash takes `rows::MAX_ROWS` (100,000)
+rows, and a report from an install new to it past that is dropped. Reports move no counter, and
+nothing about them is logged with an id or an address.
+
+A person's GET of a page that counts as a `page_view`, a 304 too, carries the visitor cookie
+(`visitors.rs`): when the request has no `oracle_visitor` that holds an id, 32 lowercase hex digits,
+the answer sets a new one, 128 random bits, with `Max-Age=34214400` (396 days), `Path=/`,
+`HttpOnly`, `SameSite=Lax` and, when `PUBLIC_URL` starts with `https://` (the pod itself speaks
+plain http behind the gateway), `Secure`. A HEAD, a file, a 404, a redirect, the guide's `toc.html`
+and a bot get none. That GET also adds to the visitor's row of the day (`rows::SiteDay`): `pages`,
+summed; `source`, that of the day's first page; `lang`, `en` or `ru`, that of the last page, told by
+the page's address (`/ru/` and the Russian book) and not by the browser's language (`page_language`
+in `site.rs`); `downloaded`, set when a browser that carries the cookie takes the installer; and
+`new`, set when a request of the day came with no usable cookie. A visitor new to the day takes a
+place in the hash (`rows::MAX_ROWS`) and one of the 500 new rows an address may make in a day
+(`limits::new_visitors`, counted inside `VISIT_SCRIPT` so that a forged cookie doesn't get around
+it); past either, the day's counters still count the visit and no row is made.
+
+A row's `source` is the tag of the link when the page's query has a `from=` that is one of
+`Source`'s nine (`Source::in_query`); else the group of the site `Referer` names
+(`referrers::Group::of`): `search` (a host with a `google`, `bing`, `yandex`, `duckduckgo`, `ecosia`
+or `yahoo` label that isn't the last), `reddit`, `github`, `youtube`, `discord`, `poe_forum`
+(pathofexile.com), `steam`, `twitch`, `x`, `telegram` or `vk`, each from a fixed list of domains,
+else `other`; else `direct`, which is also what a referrer on the service's own host (`PUBLIC_URL`'s
+and the request's `Host`) gives. Only the host of `Referer` is read, to pick the group.
+
+`bots::is_bot` tells a bot by its User-Agent: an empty one; one that holds, anywhere, a name of its
+list (crawlers and link previewers such as `bot`, `crawl`, `spider` and `preview`; HTTP libraries
+and tools such as `curl`, `wget`, `python`, `go-http-client` and `okhttp`; headless browsers;
+monitors; scanners), the make of phone `cubot` excused; or one that starts with neither `Mozilla/`
+nor `Opera/`, which every browser's does. The app's User-Agent is never a bot's (`Who::bot`). A
+bot's page or release file counts `bot_page_view` or `bot_download` and nothing else, and gets no
+cookie: no page view, visit, visitor, row or download of any kind. A User-Agent is whatever its
+sender writes, so this tells honest tools from browsers and no more: a script that dresses as
+Firefox is a visitor.
+
+The maintainer's own requests are left out of every count, and the code calls him the owner: his
+testing would otherwise be the busiest user there is. Which address is his changes with his
+connection, so the service doesn't take it from its configuration.
+`oracle-web owner set <address or key>...` replaces the Redis set `oracle:owner:ips` (`owners.rs`)
+with the keys it is given, in one transaction, and gives it a time to live of 7 days
+(`owners::KEEP_SECS`): a `hive` that stops telling leaves the owner counted again rather than a
+stranger left out for good. A key is what `limits::client_key` gives, an IPv4 address or an IPv6
+address's /64; the command takes an address, or a key as `GET /api/v1/ip` prints it (`203.0.113.9`,
+`2001:db8:1:2::/64`), and exits with 2 on anything else. The collector on `hive`
+(`stats/collect.py`) learns the address from `/api/v1/ip` (from api.ipify.org when that fails) and
+runs `owner set` in the production pod on every run, every 30 minutes, which keeps the entry fresh.
+The service reads the set through a cache of 60 s (`owners::CACHE_SECS`), goes on with the last set
+it read when Redis can't be read, and takes nobody for the owner before its first read. A request
+from these keys counts one `owner_request`, in place of whatever it would have counted: streams,
+update checks, pages, downloads, reports (which are still passed on) and usage and uninstall reports
+(dropped with a 204). His pages still carry the cookie, and a stream he leaves open over midnight
+isn't added to the new day. `GET /api/v1/ip` counts nothing, not even as his.
 
 ### Deploying the service
 

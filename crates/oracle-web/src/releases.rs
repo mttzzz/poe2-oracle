@@ -35,9 +35,9 @@ use crate::App;
 use crate::agent::AppAgent;
 use crate::distinct::Who;
 use crate::github::{GhAsset, GhRelease, GitHub, Listed, Page, RELEASES_PER_PAGE};
-use crate::stats::{self, Source, Stat};
+use crate::stats::{Source, Stat};
 use crate::upstream::describe;
-use crate::usage;
+use crate::{usage, visitors};
 
 /// How often the releases are listed, unless the configuration says otherwise
 /// ([`crate::Config::list_releases_every`]: `LIST_RELEASES_EVERY`, or a test's own).
@@ -494,8 +494,7 @@ pub async fn latest_data(State(app): State<Arc<App>>, request: Request) -> Respo
 /// that asks -- the site's own pages, which show the latest version -- counts nothing.
 fn checked(app: &Arc<App>, request: &Request) {
     if let Some(agent) = AppAgent::of(request.headers()) {
-        stats::count(app, Stat::UpdateCheck);
-        usage::app_active(app, Who::of(request), agent);
+        usage::update_checked(app, Who::of(request), agent);
     }
 }
 
@@ -553,9 +552,7 @@ pub async fn latest_installer(State(app): State<Arc<App>>, RawQuery(query): RawQ
 pub async fn asset(
     State(app): State<Arc<App>>,
     Path((tag, name)): Path<(String, String)>,
-    method: Method,
-    sent: HeaderMap,
-    RawQuery(query): RawQuery,
+    request: Request,
 ) -> Response {
     let Some(listing) = app.releases.listing().await else {
         return no_release();
@@ -576,7 +573,7 @@ pub async fn asset(
         (header::CONTENT_LENGTH, HeaderValue::from(asset.size)),
         (header::CONTENT_DISPOSITION, disposition),
     ];
-    if method == Method::HEAD {
+    if request.method() == Method::HEAD {
         return (headers, Body::empty()).into_response();
     }
     let body = match app.releases.kept(asset) {
@@ -594,13 +591,26 @@ pub async fn asset(
     } else {
         Stat::UpdateDownload
     };
-    stats::count(&app, counted);
-    // The installer, told apart by who took it: the updater, or a person's browser.
-    if counted == Stat::Download {
-        let version = tag.strip_prefix('v').unwrap_or(&tag);
-        usage::installer_downloaded(&app, &sent, version, query.as_deref());
-    }
+    usage::file_downloaded(
+        &app,
+        Who::of(&request),
+        download(&app, &request, counted, &tag),
+    );
     (headers, body).into_response()
+}
+
+/// What `request`'s download of a file of release `tag`, which counts as `counted`, says for the
+/// counts: who took it, by which landing tag, and which visitor's cookie it carried.
+fn download(app: &App, request: &Request, counted: Stat, tag: &str) -> usage::Download {
+    let headers = request.headers();
+    let query = request.uri().query();
+    usage::Download {
+        stat: counted,
+        version: tag.strip_prefix('v').unwrap_or(tag).to_owned(),
+        by_updater: AppAgent::of(headers).is_some(),
+        tag: query.and_then(Source::in_query),
+        visitor: visitors::cookie_id(headers).map(|id| (id, app.origin.source(query, headers))),
+    }
 }
 
 /// The whole of `asset`, exactly as long as the release says.
@@ -977,26 +987,41 @@ mod tests {
         format!("http://{address}")
     }
 
+    /// A request for `name` of release 0.1.3 from a client with `agent`, from `query`, with the
+    /// `more` headers.
+    fn download_request(
+        method: Method,
+        name: &str,
+        agent: &str,
+        query: Option<&str>,
+        more: &[(&str, &str)],
+    ) -> Request {
+        let uri = match query {
+            Some(query) => format!("/download/v0.1.3/{name}?{query}"),
+            None => format!("/download/v0.1.3/{name}"),
+        };
+        let mut request = Request::builder()
+            .method(method)
+            .uri(uri)
+            .header(header::USER_AGENT, agent);
+        for (name, value) in more {
+            request = request.header(*name, *value);
+        }
+        request.body(Body::empty()).unwrap()
+    }
+
     /// `name` of release 0.1.3 downloaded as a client with `agent` asks, from `query`.
     async fn download(app: &Arc<App>, name: &str, agent: &str, query: Option<&str>) -> Response {
-        let mut sent = HeaderMap::new();
-        sent.insert(header::USER_AGENT, agent.parse().unwrap());
+        let request = download_request(Method::GET, name, agent, query, &[]);
         let file = Path(("v0.1.3".to_owned(), name.to_owned()));
-        super::asset(
-            State(app.clone()),
-            file,
-            Method::GET,
-            sent,
-            RawQuery(query.map(str::to_owned)),
-        )
-        .await
+        super::asset(State(app.clone()), file, request).await
     }
 
     /// Today's counts, once the background tasks that made them are in.
     async fn counted_today(app: &App) -> crate::stats::Snapshot {
         tokio::time::sleep(Duration::from_millis(50)).await;
         let now = crate::moscow::now();
-        crate::stats::snapshots(&app.store, &[crate::moscow::Day::of(now)], now)
+        crate::stats::snapshots(&app.store, &[oracle_protocol::Day::of(now)], now)
             .await
             .unwrap()
             .remove(0)
@@ -1020,7 +1045,7 @@ mod tests {
             // The site's button, with the landing tag its script adds, and without.
             ("Mozilla/5.0 Firefox/130.0", Some("from=reddit")),
             ("Mozilla/5.0 Firefox/130.0", None),
-            // A script, with a tag nobody published.
+            // A script, with a tag nobody published: a bot's download, which is no site's.
             ("curl/8.5.0", Some("from=evil")),
             // The updater of 0.1.2, taking the release after it; a tag means nothing to it.
             ("PoE2-Oracle/0.1.2", None),
@@ -1029,25 +1054,74 @@ mod tests {
             let file = download(&app, &name, agent, query).await;
             assert_eq!(file.status(), StatusCode::OK, "{agent} {query:?}");
         }
-        // The updater's other file is no installer; and a HEAD, which only checks the link, is
-        // no download.
+        // The updater's other file is no installer; a crawler taking it is a bot's download; and a
+        // HEAD, which only checks the link, is no download.
         let sums = download(&app, "SHA256SUMS", "PoE2-Oracle/0.1.2", None).await;
         assert_eq!(sums.status(), StatusCode::OK);
-        let mut sent = HeaderMap::new();
-        sent.insert(header::USER_AGENT, "Mozilla/5.0".parse().unwrap());
+        let crawler = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+        let sums = download(&app, "SHA256SUMS", crawler, None).await;
+        assert_eq!(sums.status(), StatusCode::OK);
+        let request = download_request(Method::HEAD, &name, "Mozilla/5.0", None, &[]);
         let file = Path(("v0.1.3".to_owned(), name.clone()));
-        let head = super::asset(State(app.clone()), file, Method::HEAD, sent, RawQuery(None));
+        let head = super::asset(State(app.clone()), file, request);
         assert_eq!(head.await.status(), StatusCode::OK);
 
         let today = counted_today(&app).await;
-        // The old counter reads all the installers, as it always did.
-        assert_eq!(today.get("download"), 5);
-        assert_eq!(today.get("download_site"), 3);
+        // The old counter reads the installers people and the updater took, as it always did; a
+        // bot's is a bot's alone.
+        assert_eq!(today.get("download"), 4);
+        assert_eq!(today.get("download_site"), 2);
         assert_eq!(today.get("download_site_from_reddit"), 1);
         assert_eq!(today.sum("download_site_from_"), 1);
         assert_eq!(today.get("download_update"), 2);
         assert_eq!(today.get("download_update_v_0.1.3"), 2);
         assert_eq!(today.get("update_download"), 1);
+        assert_eq!(today.get("bot_download"), 2);
+    }
+
+    #[tokio::test]
+    async fn a_download_tells_its_tag_and_which_visitor_took_it_from_where() {
+        let app = App::new(crate::Config::default()).unwrap();
+        let id = "0123456789abcdef0123456789abcdef";
+        let download_of = |query: Option<&str>, more: &[(&str, &str)]| {
+            let name = installer_asset("0.1.3");
+            let request =
+                download_request(Method::GET, &name, "Mozilla/5.0 Firefox/130.0", query, more);
+            super::download(&app, &request, Stat::Download, "v0.1.3")
+        };
+        let cookie = format!("oracle_visitor={id}");
+        let cookie = cookie.as_str();
+        // A browser with the cookie, from a link tagged for YouTube: the tag is the source.
+        let reddit = ("referer", "https://www.reddit.com/");
+        let tagged = download_of(Some("from=youtube"), &[("cookie", cookie), reddit]);
+        assert_eq!(tagged.version, "0.1.3");
+        assert!(!tagged.by_updater);
+        assert_eq!(tagged.tag, Some(Source::YouTube));
+        assert_eq!(tagged.visitor, Some((id.to_owned(), "youtube")));
+        // No tag: the referring site's group; the service's own page, or nothing, is direct.
+        let referred = download_of(None, &[("cookie", cookie), reddit]);
+        assert_eq!(
+            (referred.tag, referred.visitor),
+            (None, Some((id.to_owned(), "reddit")))
+        );
+        let own = download_of(
+            None,
+            &[
+                ("cookie", cookie),
+                ("referer", "https://oracle.pushka.biz/ru/"),
+            ],
+        );
+        assert_eq!(own.visitor, Some((id.to_owned(), "direct")));
+        // No cookie, no visitor; a cookie that holds no id is none.
+        assert_eq!(download_of(None, &[]).visitor, None);
+        assert_eq!(
+            download_of(None, &[("cookie", "oracle_visitor=nonsense")]).visitor,
+            None
+        );
+        // The updater says so by its User-Agent.
+        let name = installer_asset("0.1.3");
+        let request = download_request(Method::GET, &name, "PoE2-Oracle/0.1.2", None, &[]);
+        assert!(super::download(&app, &request, Stat::Download, "v0.1.3").by_updater);
     }
 
     #[tokio::test]

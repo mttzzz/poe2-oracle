@@ -29,6 +29,7 @@ use gpui::{
 };
 use http_client::HttpClient;
 use item_parser::{IndexedCatalog, ItemLanguage, ParseError};
+use oracle_protocol::UsageCount;
 use poe2_domain::{ItemRarity, ParsedItem};
 use trade_client::catalog::{ItemTypeEntry, StaticCurrency, uniques_of_base};
 use trade_client::cx::{Market, MarketPrice};
@@ -68,6 +69,7 @@ use crate::settings::{
 use crate::tr;
 use crate::ui::tour;
 use crate::unique_art;
+use crate::usage;
 
 /// How long after a burst of foreground changes the hotkey re-checks where the foreground settled.
 const FOREGROUND_SETTLE: Duration = Duration::from_millis(250);
@@ -2175,6 +2177,7 @@ impl PriceCheckApp {
     /// keypress as the game's rules ask of tools.
     pub fn copy_whisper(&mut self, id: &str, whisper: String, cx: &mut Context<Self>) {
         cx.write_to_clipboard(ClipboardItem::new_string(whisper));
+        usage::count(UsageCount::CopyWhisper);
         let copied = (self.search_generation, id.to_owned());
         self.copied_whisper = Some(copied.clone());
         cx.notify();
@@ -2243,6 +2246,8 @@ impl PriceCheckApp {
         if previous.as_ref().is_some_and(|state| !state.pressable()) {
             return;
         }
+        // A press the site's button answers, or says why it can't: the player used the button.
+        usage::count(UsageCount::TradeButton);
         let anyway = previous == Some(ActionState::Answered(Outcome::InDemand));
         let stopped = if signed_out(cx) {
             Some(ActionState::Answered(Outcome::SignedOut))
@@ -2872,7 +2877,11 @@ enum Pressed {
 /// Types a quick action into the game (`game_chat`): its text through the clipboard, which gets
 /// the player's own content back right after.
 async fn run_quick_action(view: &Entity<PriceCheckApp>, action: QuickAction, cx: &mut AsyncApp) {
-    type_into_game(view, action, "quick action", cx).await;
+    let count = match action.kind {
+        QuickActionKind::ChatCommand => UsageCount::QuickActionChat,
+        QuickActionKind::StashSearch => UsageCount::QuickActionStashSearch,
+    };
+    type_into_game(view, action, "quick action", count, cx).await;
 }
 
 /// Types a saved regular expression into the game's stash search: the same text and the same
@@ -2887,15 +2896,24 @@ async fn run_regex(view: &Entity<PriceCheckApp>, regex: SavedRegex, cx: &mut Asy
         text: regex.text,
         hotkey: Some(hotkey),
     };
-    type_into_game(view, action, "regular expression", cx).await;
+    type_into_game(
+        view,
+        action,
+        "regular expression",
+        UsageCount::QuickActionRegex,
+        cx,
+    )
+    .await;
 }
 
 /// Types `action` into the game: its text through the clipboard, which gets the player's own
-/// content back right after.
+/// content back right after. When it really typed, that is one more of `count`: the kind of
+/// action it was, a regular expression's own.
 async fn type_into_game(
     view: &Entity<PriceCheckApp>,
     action: QuickAction,
     what: &str,
+    count: UsageCount,
     cx: &mut AsyncApp,
 ) {
     // The hotkey is held only while the game is in front, but a press can race the player's
@@ -2920,7 +2938,9 @@ async fn type_into_game(
         }
     }
     log::info!("{hotkey}: {what} ({:?})", action.kind);
-    game_chat::type_action(&action, &held, cx).await;
+    if game_chat::type_action(&action, &held, cx).await {
+        usage::count(count);
+    }
 }
 
 /// Whether Windows keeps this app's keys from the game -- it runs as administrator and this app
@@ -3051,6 +3071,8 @@ async fn run_price_check(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
         }
         return;
     };
+    // The player pressed the check over an item the game copied: one more check, however it parses.
+    usage::count(UsageCount::PriceCheck);
 
     let parse_start = check_clock::now_thread();
     check_clock::with(|check| check.copied(parse_start));

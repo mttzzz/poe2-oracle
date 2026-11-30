@@ -13,18 +13,20 @@
 //! [`PER_CLIENT`] from one client address ([`limits::client_key`]) and at most [`AT_ONCE`] in all.
 //! A stream past either cap gets no place, yet still the news: one event with the versions the
 //! service knows now (none while it knows none) and `retry: 60000`, then the stream ends, with no
-//! ping, and counts as no stream opened ([`Stat::EventStream`]). The app takes the versions and
-//! reconnects on its backoff, which only a connection that brought versions and stayed up for a
-//! ping interval starts over. A refused one never does, so a refused app asks again after about 5,
-//! 10, 20, 40, 80 and 160 s, then every 5 min (each ±20 %), and hears of a release at most about
-//! 6 min after the apps holding a stream. When the service stops taking connections, every stream
-//! ends at once rather than hold up the shutdown: the app reconnects, and the gateway sends it to
-//! the pod taking over.
+//! ping, and counts as no stream opened ([`crate::stats::Stat::EventStream`]). The app takes the
+//! versions and reconnects on its backoff, which only a connection that brought versions and
+//! stayed up for a ping interval starts over. A refused one never does, so a refused app asks again
+//! after about 5, 10, 20, 40, 80 and 160 s, then every 5 min (each ±20 %), and hears of a release
+//! at most about 6 min after the apps holding a stream. When the service stops taking connections,
+//! every stream ends at once rather than hold up the shutdown: the app reconnects, and the gateway
+//! sends it to the pod taking over.
 //!
 //! An app's stream is also what counts its install as active ([`usage`]): when it opens, whether it
 //! gets a place or not, and again after each Moscow midnight for as long as it stays open
 //! ([`Rollover`]) -- it holds one connection for days and asks nothing meanwhile. The flags of a
-//! start ([`Start`]) that an app's first connection of a run carries count once, opened or refused.
+//! start ([`Start`]) that an app's first connection of a run carries count once, opened or refused;
+//! a start of a player who turned statistics off counts as that alone ([`Start::nostats`]). The
+//! owner's streams count as his requests and nothing else ([`crate::owners`]).
 
 use std::collections::HashMap;
 use std::convert::Infallible;
@@ -36,7 +38,7 @@ use axum::extract::{Request, State};
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::response::{IntoResponse, Response};
 use futures_util::stream::{self, Stream};
-use oracle_protocol::{EVENTS_PING_SECS, VERSIONS_EVENT, Versions};
+use oracle_protocol::{Day, EVENTS_PING_SECS, VERSIONS_EVENT, Versions};
 use parking_lot::Mutex;
 use rustix::process::{Resource, getrlimit};
 use tokio::sync::watch;
@@ -46,8 +48,7 @@ use tracing::{info, warn};
 
 use crate::agent::{AppAgent, Start};
 use crate::distinct::Who;
-use crate::moscow::{self, Day};
-use crate::stats::{self, Stat};
+use crate::moscow;
 use crate::{App, usage};
 
 /// The most streams one client address holds at once: a computer club, an office or a dorm behind
@@ -183,14 +184,11 @@ pub async fn follow(State(app): State<Arc<App>>, request: Request) -> Response {
                     "event stream refused: the service holds its most"
                 ),
             }
-            if let Some(agent) = agent {
-                usage::app_stream(&app, who, agent, start, false);
-            }
+            usage::stream(&app, who, agent, start, false);
             let versions = app.releases.versions().borrow().clone();
             return Sse::new(refusal(versions)).into_response();
         }
     };
-    stats::count(&app, Stat::EventStream);
     // A developer's build is counted as nothing but its start, so nothing keeps it counted.
     let rollover = agent
         .as_ref()
@@ -203,9 +201,7 @@ pub async fn follow(State(app): State<Arc<App>>, request: Request) -> Response {
                 Arc::new(moscow::now),
             )
         });
-    if let Some(agent) = agent {
-        usage::app_stream(&app, who, agent, start, true);
-    }
+    usage::stream(&app, who, agent, start, true);
     let events = events(
         app.releases.versions(),
         app.streams.stopping.clone(),
@@ -374,7 +370,7 @@ mod tests {
     /// The streams opened today, as the day's counter holds them.
     async fn counted_today(app: &App) -> u64 {
         let now = moscow::now();
-        let key = format!("oracle:stat:event_stream:{}", moscow::Day::of(now));
+        let key = format!("oracle:stat:event_stream:{}", Day::of(now));
         app.store.values(&[key], now).await.unwrap()[0]
     }
 
@@ -482,7 +478,7 @@ mod tests {
     async fn snapshot_of_today(app: &App) -> crate::stats::Snapshot {
         tokio::time::sleep(Duration::from_millis(1)).await;
         let now = moscow::now();
-        crate::stats::snapshots(&app.store, &[moscow::Day::of(now)], now)
+        crate::stats::snapshots(&app.store, &[Day::of(now)], now)
             .await
             .unwrap()
             .remove(0)
@@ -582,6 +578,113 @@ mod tests {
         );
     }
 
+    #[tokio::test(start_paused = true)]
+    async fn a_start_with_statistics_off_counts_only_that_a_run_began() {
+        let app = App::new(Config::default()).unwrap();
+        app.releases
+            .listed(&crate::releases::published(&["v0.1.3", "v0.1.2"]));
+        let stream = "/api/v1/events";
+        for (client, query) in [
+            // What the app sends with statistics off; and with flags beside it, which count for
+            // nothing.
+            ("203.0.113.1", "start=1&nostats=1"),
+            (
+                "203.0.113.2",
+                "start=1&nostats=1&first=1&from=0.1.2&lang=ru",
+            ),
+            // A developer's build with statistics off is a developer's start, and no other.
+            ("203.0.113.3", "start=1&nostats=1&dev=1"),
+            // One that left them on.
+            ("203.0.113.4", "start=1&first=1&lang=ru"),
+        ] {
+            let request = app_asking(client, "0.1.3", &format!("{stream}?{query}"));
+            assert_eq!(
+                follow(State(app.clone()), request).await.status(),
+                StatusCode::OK
+            );
+        }
+        let today = snapshot_of_today(&app).await;
+        assert_eq!(today.get("app_start_nostats"), 2);
+        assert_eq!(today.get("app_start_dev"), 1);
+        assert_eq!(today.get("app_start"), 1);
+        assert_eq!(today.get("install_new"), 1);
+        assert_eq!(today.get("app_start_lang_ru"), 1);
+        assert_eq!(today.sum("app_start_lang_"), 1);
+        assert_eq!(today.sum("update_applied_"), 0);
+        // The connection is the service's to see whatever the player chose: the streams opened and
+        // the installs active count as they did, the developer's build aside.
+        assert_eq!(today.get("app_conn"), 3);
+        assert_eq!(today.get("event_stream"), 4);
+        assert_eq!(today.get("uniq_app_day"), 3);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn the_owners_streams_count_as_the_owners_requests_and_nothing_else() {
+        let app = App::new(Config::default()).unwrap();
+        app.releases
+            .listed(&crate::releases::published(&["v0.1.3"]));
+        assert!(crate::owners::set(&app.store, &["203.0.113.7".to_owned()], moscow::now()).await);
+        let flags = "/api/v1/events?start=1&first=1&lang=ru";
+        // The owner's app, and anything else of his that opens the stream; and another address.
+        for request in [
+            app_asking("203.0.113.7", "0.1.3", flags),
+            from("203.0.113.7"),
+            app_asking("203.0.113.8", "0.1.3", flags),
+        ] {
+            assert_eq!(
+                follow(State(app.clone()), request).await.status(),
+                StatusCode::OK
+            );
+        }
+        let today = snapshot_of_today(&app).await;
+        assert_eq!(today.get("owner_request"), 2);
+        assert_eq!(today.get("event_stream"), 1);
+        assert_eq!(today.get("app_conn"), 1);
+        assert_eq!(today.get("app_start"), 1);
+        assert_eq!(today.get("install_new"), 1);
+        assert_eq!(today.get("uniq_app_day"), 1);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_owners_stream_left_open_is_not_counted_on_the_new_day_either() {
+        use futures_util::StreamExt as _;
+
+        let app = App::new(Config::default()).unwrap();
+        // 2026-09-26 12:00 in Moscow, on a clock that goes with the paused time.
+        let noon = 1_790_413_200;
+        assert!(crate::owners::set(&app.store, &["203.0.113.7".to_owned()], noon).await);
+        let opened = Instant::now();
+        let clock: Arc<dyn Fn() -> i64 + Send + Sync> =
+            Arc::new(move || noon + opened.elapsed().as_secs() as i64);
+        let who = Who::test("203.0.113.7", "PoE2-Oracle/0.1.3");
+        let agent =
+            AppAgent::of(&app_asking("203.0.113.7", "0.1.3", "/").headers().clone()).unwrap();
+        let place = app.streams.admit("203.0.113.7".to_owned()).ok().unwrap();
+        let rollover = Rollover::new(app.clone(), who, agent, clock);
+        let mut stream = Box::pin(events(
+            app.releases.versions(),
+            app.streams.stopping.clone(),
+            place,
+            Some(rollover),
+        ));
+        let _versions = stream.next().await.expect("the versions come first");
+        let holding = tokio::spawn(async move { while stream.next().await.is_some() {} });
+        tokio::time::advance(Duration::from_secs(12 * 3600 + ROLLOVER_SPREAD + 1)).await;
+        tokio::time::sleep(Duration::from_millis(1)).await;
+        let tomorrow = Day::of(noon).minus(-1);
+        let key = format!("oracle:stat:uniq_app_day:{tomorrow}");
+        let counted = app
+            .store
+            .distinct_values(&[key], noon + 86_400)
+            .await
+            .unwrap()[0];
+        assert_eq!(counted, 0);
+        // It is no request: the day's `owner_request` is none.
+        let key = format!("oracle:stat:owner_request:{tomorrow}");
+        assert_eq!(app.store.values(&[key], noon + 86_400).await, Some(vec![0]));
+        holding.abort();
+    }
+
     #[test]
     fn an_open_stream_waits_for_midnight_and_a_spread_after_it() {
         // 2026-09-26 12:00 in Moscow: twelve hours to the turn of the day.
@@ -592,7 +695,7 @@ mod tests {
             Duration::from_secs(12 * 3600 + 299)
         );
         // A moment before midnight, and at it: the wait is to the midnight that ends the day.
-        let midnight = moscow::Day::of(noon).end();
+        let midnight = Day::of(noon).end();
         assert_eq!(wait_for_midnight(midnight - 1, 5), Duration::from_secs(6));
         assert_eq!(
             wait_for_midnight(midnight, 5),
@@ -629,7 +732,7 @@ mod tests {
         let holding = tokio::spawn(async move { while stream.next().await.is_some() {} });
 
         let installs = |days_on: i64| {
-            let day = moscow::Day::of(noon).minus(-days_on);
+            let day = Day::of(noon).minus(-days_on);
             let key = format!("oracle:stat:uniq_app_day:{day}");
             let store = &app.store;
             async move {

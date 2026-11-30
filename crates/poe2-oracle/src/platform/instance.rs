@@ -19,6 +19,7 @@
 
 use std::process::Command;
 use std::sync::LazyLock;
+use std::sync::atomic::{AtomicIsize, Ordering};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, bail};
@@ -33,8 +34,9 @@ use windows::Win32::System::Threading::{
     WaitForSingleObject,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    ASFW_ANY, AllowSetForegroundWindow, CreateWindowExW, DefWindowProcW, FindWindowW, PostMessageW,
-    RegisterClassExW, WM_APP, WM_CLOSE, WNDCLASSEXW, WS_EX_TOOLWINDOW, WS_POPUP,
+    ASFW_ANY, AllowSetForegroundWindow, CreateWindowExW, DefWindowProcW, DestroyWindow,
+    FindWindowW, PostMessageW, RegisterClassExW, WM_APP, WM_CLOSE, WNDCLASSEXW, WS_EX_TOOLWINDOW,
+    WS_POPUP,
 };
 use windows::core::{PCWSTR, PWSTR, w};
 
@@ -63,20 +65,42 @@ static REQUESTS: LazyLock<(
     async_channel::Receiver<Request>,
 )> = LazyLock::new(async_channel::unbounded);
 
+/// The claim's mutex and the door's window, as the raw values [`release`] gives back; 0 for none.
+static CLAIM: AtomicIsize = AtomicIsize::new(0);
+static DOOR: AtomicIsize = AtomicIsize::new(0);
+
 /// Claims this session's single copy. `Ok(None)`: another copy runs -- asked for `ask`, if any --
 /// and this one should exit. Otherwise the door is open and every request arrives on the returned
 /// channel. Call once, on the thread that runs GPUI's message loop: the door's window lives on it.
 pub fn claim(ask: Option<Knock>) -> Result<Option<async_channel::Receiver<Request>>> {
-    // Never closed: the handle is the claim, and the process's end releases it.
-    unsafe { CreateMutexW(None, false, MUTEX_NAME) }.context("CreateMutexW")?;
+    // Kept for the process's life -- [`release`] gives it up earlier, for a copy on its way out.
+    let mutex = unsafe { CreateMutexW(None, false, MUTEX_NAME) }.context("CreateMutexW")?;
     if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
         if let Some(ask) = ask {
             knock(ask);
         }
         return Ok(None);
     }
+    CLAIM.store(mutex.0 as isize, Ordering::Release);
     open_door()?;
     Ok(Some(REQUESTS.1.clone()))
+}
+
+/// Gives up the claim and the door, for a copy that has quit but hasn't ended yet: the session's
+/// single copy is free at once, so that a launch right after the player's quit isn't taken for a
+/// second copy and turned away by a process that is only finishing -- telling the service the
+/// last numbers (`usage_sync::finish`) takes it up to a couple of seconds -- and an installer
+/// closing the app finds no door to knock on. Call it on the thread that made the door, once the
+/// message loop has ended.
+pub fn release() {
+    let door = DOOR.swap(0, Ordering::AcqRel);
+    if door != 0 {
+        let _ = unsafe { DestroyWindow(HWND(door as *mut std::ffi::c_void)) };
+    }
+    let claim = CLAIM.swap(0, Ordering::AcqRel);
+    if claim != 0 {
+        let _ = unsafe { CloseHandle(HANDLE(claim as *mut std::ffi::c_void)) };
+    }
 }
 
 /// Asks the running copy for `ask`, giving a copy that is still starting `DOOR_WAIT` to open its
@@ -117,7 +141,7 @@ fn open_door() -> Result<()> {
     }
     // Top-level, since FindWindow sees no message-only window, but never shown -- and a tool
     // window, so nothing would list it if it were.
-    unsafe {
+    let door = unsafe {
         CreateWindowExW(
             WS_EX_TOOLWINDOW,
             DOOR_CLASS,
@@ -134,6 +158,7 @@ fn open_door() -> Result<()> {
         )
     }
     .context("CreateWindowExW")?;
+    DOOR.store(door.0 as isize, Ordering::Release);
     Ok(())
 }
 

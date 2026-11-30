@@ -6,6 +6,7 @@ use gpui::{
     prelude::*, rgb,
 };
 
+use oracle_protocol::UsageCount;
 use poe2_domain::ParsedItem;
 use trade_client::cx::{Market, MarketPrice, TradedHours};
 use trade_client::rates::PriceUnit;
@@ -226,7 +227,7 @@ pub(super) fn render_market_card(
                     price
                         .details_url
                         .clone()
-                        .map(|url| render_link("poe2scout ↗", url)),
+                        .map(|url| render_link("poe2scout ↗", url, UsageCount::LinkPoe2scout)),
                 ),
         )
 }

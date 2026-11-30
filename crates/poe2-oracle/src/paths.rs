@@ -3,11 +3,12 @@
 //! texts, the last crash, the last update's marker, the XP overlay's tracker it carried over and
 //! its level book, the XP overlay's debug snapshots, the sign-in window's browser profile, the
 //! installed game data pack, the start markers the service's count reads
-//! (`auto_update::start`) and the installer's update choice in the local data folder
-//! (`%LOCALAPPDATA%\poe2-oracle\data`), and whatever can be fetched again -- trade catalogs,
-//! exchange and poe2scout prices, downloaded updates -- in the local cache folder
-//! (`%LOCALAPPDATA%\poe2-oracle\cache`). Without a home folder (never on a real Windows profile)
-//! the data and cache fall back to the temp folder, and settings aren't kept.
+//! (`auto_update::start`), the installer's choices of «Обновлять автоматически» and «Отправлять
+//! анонимную статистику» and, while statistics are on, the install's id and the numbers not yet
+//! sent (`usage`) in the local data folder (`%LOCALAPPDATA%\poe2-oracle\data`), and whatever can
+//! be fetched again -- trade catalogs, exchange and poe2scout prices, downloaded updates -- in the
+//! local cache folder (`%LOCALAPPDATA%\poe2-oracle\cache`). Without a home folder (never on a real
+//! Windows profile) the data and cache fall back to the temp folder, and settings aren't kept.
 
 use std::path::PathBuf;
 use std::sync::LazyLock;
@@ -87,15 +88,36 @@ pub fn data_pack_dir() -> PathBuf {
 }
 
 /// The choice of «Обновлять автоматически» the installer's privacy page left, `on` or `off`, until
-/// the next start has applied it to the settings (`settings::apply_update_choice`). Only an
+/// the next start has applied it to the settings (`settings::apply_installer_choices`). Only an
 /// interactive install writes it.
 pub fn update_choice_file() -> PathBuf {
     data_dir().join("update-choice")
 }
 
+/// The choice of «Отправлять анонимную статистику» the installer's privacy page left, `on` or
+/// `off`, until the next start has applied it to the settings
+/// (`settings::apply_installer_choices`). Only an interactive install writes it, beside
+/// [`update_choice_file`].
+pub fn statistics_choice_file() -> PathBuf {
+    data_dir().join("statistics-choice")
+}
+
+/// This install's id and the day it began (`usage::Install`): made the first time the app runs
+/// with statistics on, kept while they are off, and removed only with the data folder.
+pub fn install_file() -> PathBuf {
+    data_dir().join("install.json")
+}
+
+/// The days' numbers the app counts, with what the service was last told of each (`usage::Ledger`):
+/// the last week's, while statistics are on; gone once they are turned off.
+pub fn usage_file() -> PathBuf {
+    data_dir().join("usage.json")
+}
+
 /// The local data folder, `%LOCALAPPDATA%\poe2-oracle\data`: what the app keeps between runs and
 /// can't fetch again. The start markers (`last-run-version` and `dev`, `auto_update::start`) lie
-/// directly in it, beside the last update's and the installer's (`update-choice`).
+/// directly in it, beside the last update's, the installer's (`update-choice`,
+/// `statistics-choice`) and the usage statistics' (`install.json`, `usage.json`).
 pub fn data_dir() -> PathBuf {
     DIRS.as_ref()
         .map_or_else(temp_fallback, |dirs| dirs.data_local_dir().to_path_buf())

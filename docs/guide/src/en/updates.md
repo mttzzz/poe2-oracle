@@ -12,8 +12,9 @@ click.
   version and the latest game data version as soon as it connects, and again when one of them
   changes: within about two minutes of a new release. The first connection after each start also
   tells the service, in a few flags, that the app started, whether it is a first start, which
-  version ran before and the interface language; the service only counts them (see
-  [What the service counts](privacy.md#what-the-service-counts)).
+  version ran before and the interface language; the service only counts them, and with **Send
+  anonymous statistics** off the flags say only that the app started (see
+  [Counts from requests](privacy.md#counts-from-requests)).
 - **A new version** is downloaded at once: first the release's `SHA256SUMS` file, whose Ed25519
   signature PoE2 Oracle checks with the key built into the app, then the installer, whose SHA-256
   checksum must match `SHA256SUMS`. The signing key stays where releases are built, so neither
@@ -56,9 +57,11 @@ last try failed. **Check now** connects at once instead of waiting for the next 
 a failed download right away, and a failed start as soon as the app's windows are closed.
 
 With **Update automatically** off, PoE2 Oracle doesn't connect to oracle.pushka.biz for updates:
-nothing is downloaded or installed, and only a report you send yourself goes there. You can update
-by hand then: download the new installer from [oracle.pushka.biz](https://oracle.pushka.biz/) and
-run it. It installs over the old version, into the same folder, and keeps your settings.
+nothing is downloaded or installed. What still goes there is a report you send yourself and, while
+**Send anonymous statistics** is on, those statistics, which are a setting of their own (see
+[What the service counts](privacy.md#what-the-service-counts)). You can update by hand then:
+download the new installer from [oracle.pushka.biz](https://oracle.pushka.biz/) and run it. It
+installs over the old version, into the same folder, and keeps your settings.
 
 Downloaded installers are kept in `%LOCALAPPDATA%\poe2-oracle\cache\updates`; the next update
 removes the old one. A game data pack is deleted from there once it is unpacked.
@@ -78,9 +81,12 @@ made for a newer version, found after going back to an older one; a damaged one 
    continue.": **OK** closes it, **Cancel** stops the uninstall.
 
 The uninstaller removes the program, its Start menu shortcut, its start-with-Windows entry and the
-saved pathofexile.com sign-in. Your settings and the downloaded data stay, ready for a reinstall,
-unless you tick **Settings and cache**: "Also delete your settings and the downloaded price data.
-Leave unticked to keep them for a reinstall." Ticked, it deletes the folders
+saved pathofexile.com sign-in. While **Send anonymous statistics** is on, it also tells the service
+that the installation is gone: its random id, the day it began and its version, and nothing else
+(see [The uninstall message](privacy.md#the-uninstall-message)). Your settings and the downloaded
+data stay, ready for a reinstall, together with the installation's random id, which a reinstall
+goes on under, unless you tick **Settings and cache**: "Also delete your settings and the
+downloaded price data. Leave unticked to keep them for a reinstall." Ticked, it deletes the folders
 `%APPDATA%\poe2-oracle` and `%LOCALAPPDATA%\poe2-oracle`, logs and saved item texts included.
 
 To remove them later by hand, delete those two folders.

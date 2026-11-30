@@ -29,6 +29,9 @@ pub mod tour;
 // Which unique an unidentified unique is, by its art: pure, so its tests run everywhere.
 pub mod unique_art;
 pub mod update_rules;
+// The usage statistics' numbers, install file and schedule: plain data and file I/O, so their
+// tests run everywhere; what runs them (`usage_sync`) is Windows-only.
+pub mod usage;
 pub mod xp_tracker;
 // The windows' look: its palette and the ornaments' pixels build everywhere, for their tests and
 // `examples/ornaments.rs`; the windows themselves only on Windows (`ui/mod.rs`).
@@ -55,6 +58,8 @@ pub mod login;
 pub mod price_check;
 #[cfg(target_os = "windows")]
 pub mod updates;
+#[cfg(target_os = "windows")]
+pub mod usage_sync;
 // The developer's stand-in item: test builds only (`--features stand-in`), never a release.
 #[cfg(all(target_os = "windows", feature = "stand-in"))]
 pub mod stand_in;

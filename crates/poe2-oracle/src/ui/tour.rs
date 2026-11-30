@@ -31,6 +31,7 @@ use gpui::{
     WindowBounds, WindowHandle, WindowKind, WindowOptions, canvas, div, point, prelude::*, px,
     relative, rgb, size,
 };
+use oracle_protocol::UsageCount;
 
 use crate::overlay_layout::{PhysicalRect, hud_rails};
 use crate::platform::game_window::GameScreen;
@@ -50,6 +51,7 @@ use crate::ui::theme::{
     BASE_REM_SIZE, BG_CARD, BORDER_GOLD, GOLD, GOLD_LIGHT, TEXT, TEXT_DIM, TEXT_MUTED, rems_from_px,
 };
 use crate::ui::xp_overlay::XpLineOnScreen;
+use crate::usage;
 
 /// The card's width at 100 % scale, px.
 const CARD_WIDTH: f32 = 360.;
@@ -319,6 +321,10 @@ impl Guide {
     /// remember it's done, so it never starts by itself again.
     fn end(&mut self, outcome: Outcome, cx: &mut Context<Self>) {
         log::info!("tour ended: {outcome:?}");
+        // Only a tour gone through to its last stop; a skipped one is not.
+        if outcome == Outcome::Finished {
+            usage::count(UsageCount::TourFinished);
+        }
         let (app, guide, screen) = (self.app.clone(), cx.entity(), self.screen.take());
         cx.defer(move |cx| {
             if let Some(screen) = screen {

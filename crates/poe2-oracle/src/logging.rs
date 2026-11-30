@@ -27,6 +27,13 @@ pub const LOG_FILE: &str = "poe2-oracle.log";
 /// The run before this one's.
 pub const PREVIOUS_LOG_FILE: &str = "poe2-oracle.previous.log";
 
+/// Whether the app has run from this data folder before this run: `init` moved a log aside as the
+/// previous one. The start the service is told of (`updates`) and the install the usage numbers
+/// belong to (`usage_sync`) both take an app without one for a first start.
+pub fn earlier_runs() -> bool {
+    paths::logs_dir().join(PREVIOUS_LOG_FILE).exists()
+}
+
 /// Installs the logger and the panic hook. Call once, before anything logs -- whatever is logged
 /// before it is lost -- and only in the copy that stays (`platform::instance`): it starts a new
 /// log file.

@@ -69,6 +69,7 @@ use crate::ui::tour;
 use crate::ui::welcome;
 use crate::ui::xp_overlay::{self, XpCover, XpOverlay, XpOverlayOptions};
 use crate::updates;
+use crate::usage_sync;
 
 /// A server that goes quiet this long -- before its answer or in the middle of it -- fails the
 /// request, and the caller's own retry or error takes over (the catalog load retries), instead of
@@ -935,6 +936,15 @@ pub fn run() {
     // one's log alone. A second copy asks the running one for what it was started for
     // (`Launch::knock`) and leaves.
     let launch = Launch::parse(std::env::args_os().skip(1));
+    // The uninstaller's copy, which only tells the service that the install is gone (when the
+    // player has statistics on) and ends: no log, no session claim, no window -- it must neither
+    // disturb a copy that runs nor keep the uninstall waiting.
+    if launch.uninstalled {
+        if let Ok(clients) = Clients::new(READ_TIMEOUT) {
+            usage_sync::uninstalled(&clients.updater);
+        }
+        return;
+    }
     // An update's restart: the copy this one replaces is still quitting (`updates`).
     let closed_replaced = launch.after.is_some_and(instance::wait_for_exit);
     let requests = match instance::claim(launch.knock()) {
@@ -970,6 +980,8 @@ pub fn run() {
     // to the trade sites' requests, and to theirs only (`session`).
     let trade_session = session::load();
     let clients = Clients::new(READ_TIMEOUT).expect("failed to build HTTP client");
+    // For what the run has left to tell the service once it has ended (`usage_sync::finish`).
+    let usage_client = clients.updater.clone();
     application()
         .with_http_client(Arc::new(SessionHttpClient::new(
             clients.app.clone(),
@@ -982,9 +994,10 @@ pub fn run() {
             session::init(trade_session, clients.app, cx);
             let http_client: Arc<dyn HttpClient> = cx.http_client();
             let mut settings = settings::load();
-            // Before anything reads the settings, the updater included: the choice of «Обновлять
-            // автоматически» the installer's privacy page left, when it left one.
-            settings::apply_update_choice(&mut settings);
+            // Before anything reads the settings, the updater and the statistics included: the
+            // choices of «Обновлять автоматически» and «Отправлять анонимную статистику» the
+            // installer's privacy page left, when it left them.
+            settings::apply_installer_choices(&mut settings);
             crate::i18n::apply(settings.interface_language);
             // Until the player finishes or skips it, the tour starts with every launch -- the
             // first one's introduction, after the install's welcome (`tour_when_ready`).
@@ -1031,8 +1044,10 @@ pub fn run() {
             if launch.installed {
                 welcome::show(&inner, cx);
             }
-            // What the last update left to say, and the updater itself: it connects a few
+            // The usage statistics -- counts this start, and keeps counting while the player allows
+            // it -- and what the last update left to say, and the updater itself: it connects a few
             // seconds on, while the player allows it.
+            usage_sync::init(&inner, clients.updater.clone(), &launch, cx);
             updates::init(&inner, clients.updater, cx);
 
             cx.open_window(build_window_options(), |window, cx| {
@@ -1084,4 +1099,7 @@ pub fn run() {
             })
             .unwrap();
         });
+    // The windows and the tray are gone with the message loop. What the last minutes counted goes
+    // to the service now, if it is quick (`usage_sync::finish`).
+    usage_sync::finish(&usage_client);
 }

@@ -1569,8 +1569,11 @@ impl SettingsView {
             .child(self.render_updates(settings, face, cx))
     }
 
-    /// «Обновления»: the setting; the app's version and its game data's, with what the updater
-    /// does under them (`crate::updates`); and, while it's on, «Проверить сейчас».
+    /// «Обновления»: «Обновлять автоматически» and, right under it, «Отправлять анонимную
+    /// статистику» -- each on its own: with updates off the app still reaches oracle.pushka.biz
+    /// for the statistics, and with them off it still updates; then the app's version and its game
+    /// data's, with what the updater does under them (`crate::updates`); and, while updates are
+    /// on, «Проверить сейчас».
     fn render_updates(
         &self,
         settings: &Settings,
@@ -1593,13 +1596,24 @@ impl SettingsView {
                     |settings| &mut settings.check_updates,
                     cx,
                 ),
+                toggle_row(
+                    "statistics",
+                    tr!("Send anonymous statistics"),
+                    Some(tr!(
+                        "Numbers only: time in the game with the app, price checks and which \
+                         features are used. No personal data."
+                    )),
+                    settings.statistics,
+                    |settings| &mut settings.statistics,
+                    cx,
+                ),
                 setting_row(
                     SharedString::from(tr!(
                         "Version {version} · game data {data}",
                         version = VERSION,
                         data = data_pack::active_version()
                     )),
-                    update_lines(cx.try_global::<UpdateStatus>(), on),
+                    update_lines(cx.try_global::<UpdateStatus>(), on, settings.statistics),
                     div().when(on, |this| {
                         this.child(button(
                             "check-now",
@@ -2890,13 +2904,20 @@ fn toggle_row(
 }
 
 /// What «Обновления» say under the version (`updates::UpdateStatus`): the connection to the
-/// service, then the update under way -- or that this is the latest version.
-fn update_lines(status: Option<&UpdateStatus>, on: bool) -> Vec<AnyElement> {
+/// service, then the update under way -- or that this is the latest version. With updates off, that
+/// the app looks for none; and that it doesn't connect to oracle.pushka.biz at all only when
+/// `statistics` are off too, since it still tells the service the numbers while they're on.
+fn update_lines(status: Option<&UpdateStatus>, on: bool, statistics: bool) -> Vec<AnyElement> {
     if !on {
         return vec![note(
-            tr!(
-                "Off: the app doesn't connect to oracle.pushka.biz; new versions are on the website"
-            ),
+            if statistics {
+                tr!("Off: the app doesn't check for new versions; they are on the website")
+            } else {
+                tr!(
+                    "Off: the app doesn't connect to oracle.pushka.biz; new versions are on the \
+                     website"
+                )
+            },
             TEXT_DIM,
         )];
     }

@@ -3,7 +3,8 @@
 // them, and one section's page -- its title and summary over the ornament rule, then its groups,
 // each a heading over a card of rows: a label, the notes under it and a control on the right. The
 // app scrolls a page longer than its window and draws a scrollbar beside it (ui/scrollbar.rs); a
-// drawing shows the page at its top, with the bar while the groups outgrow it.
+// drawing shows the page at its top, with the bar while the groups outgrow it, unless its data
+// stretches the window to the page (`height`).
 //
 // Data (data/settings.<lang>.json):
 //   window    the title bar's word after the app's name ("Settings")
@@ -12,6 +13,8 @@
 //   version   the sidebar's last line ("version {version}")
 //   app_version  what {version} in `version` and in a row's label becomes when the service names
 //             no release (release.js); the latest release's version when it does
+//   height    "page": the window is as tall as its page, so a page longer than the app's 720 px shows
+//             whole, as in a window the player has stretched; left out, 720 px and a scrolled page
 //   groups    [{ title, rows: [{ label, note?, control }] }]
 //     note    a line under the label, or several; a line is a string (dim) or
 //             { text, tone: "dim" | "text" | "warning" }
@@ -55,7 +58,7 @@ export async function render(data) {
     };
     return h(
         "div",
-        "oui-settings",
+        data.height === "page" ? "oui-settings oui-settings--page" : "oui-settings",
         titleBar(shown.window),
         h("div", "oui-settings-body", sidebar(shown), page(shown)),
         gameFrame(),

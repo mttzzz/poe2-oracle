@@ -16,7 +16,8 @@ use axum::response::{IntoResponse, Response};
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 use oracle_protocol::{
-    AppContext, MAX_BODY_BYTES, Release, Report, ReportItem, ReportKind, ReportSource,
+    AppContext, Day, MAX_BODY_BYTES, MAX_USAGE_BODY_BYTES, Release, Report, ReportItem, ReportKind,
+    ReportSource,
 };
 use oracle_web::{Config, REPORTS_AT_ONCE, STREAMS_PER_CLIENT};
 use parking_lot::Mutex;
@@ -1619,5 +1620,282 @@ async fn the_ways_in_lead_to_the_readers_language() {
         let page = service.get(path, headers).await;
         assert_eq!(page.status(), StatusCode::OK, "{path}");
         assert!(page.text().await.unwrap().contains(text), "{path}");
+    }
+}
+
+/// The Moscow day it is, by the clock the service reads.
+fn today() -> Day {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    Day::of(now as i64)
+}
+
+/// `report` with its `field` set to `value`.
+fn with(mut report: Value, field: &str, value: Value) -> Value {
+    report[field] = value;
+    report
+}
+
+/// What the app tells of an install's `day`.
+fn usage_of(day: Day) -> Value {
+    json!({
+        "install": "0f8c3a2e-6b1d-4c5e-9a7f-2d4b6e8c0a1f",
+        "installed": day.minus(10).to_string(),
+        "day": day.to_string(),
+        "version": "0.2.8",
+        "lang": "ru",
+        "game_minutes": 95,
+        "counts": {"price_check": 41, "start": 2},
+    })
+}
+
+/// The uninstaller's word.
+fn uninstall_of() -> Value {
+    json!({
+        "install": "0f8c3a2e-6b1d-4c5e-9a7f-2d4b6e8c0a1f",
+        "installed": today().minus(40).to_string(),
+        "version": "0.2.8",
+    })
+}
+
+impl Service {
+    /// `body` posted to `path` as the app does, from `client`.
+    async fn tell(&self, path: &str, client: &str, body: &Value) -> reqwest::Response {
+        self.http
+            .post(format!("{}{path}", self.url))
+            .header("x-forwarded-for", format!("10.9.9.9, {client}"))
+            .json(body)
+            .send()
+            .await
+            .unwrap()
+    }
+}
+
+#[tokio::test]
+async fn usage_reports_are_taken_or_refused_with_the_status_the_protocol_names() {
+    let service = start(false, false, true).await;
+    let usage = "/api/v1/usage";
+    // A day's numbers; the same ones again, which changes nothing; yesterday's, and tomorrow's.
+    for day in [
+        today(),
+        today(),
+        today().minus(1),
+        today().minus(7),
+        today().minus(-1),
+    ] {
+        let answer = service.tell(usage, "203.0.113.1", &usage_of(day)).await;
+        assert_eq!(answer.status(), StatusCode::NO_CONTENT, "{day}");
+        assert!(answer.bytes().await.unwrap().is_empty());
+    }
+    // A day gone, a day not yet begun, a rule broken, a body that is none.
+    for (broken, what) in [
+        (usage_of(today().minus(8)), "too late"),
+        (usage_of(today().minus(-2)), "too early"),
+        (with(usage_of(today()), "lang", json!("de")), "language"),
+        (
+            with(usage_of(today()), "install", json!("not-an-id")),
+            "install",
+        ),
+        (
+            with(usage_of(today()), "game_minutes", json!(1441)),
+            "minutes",
+        ),
+        (json!([1, 2, 3]), "no report"),
+    ] {
+        let answer = service.tell(usage, "203.0.113.1", &broken).await;
+        assert_eq!(answer.status(), StatusCode::BAD_REQUEST, "{what}");
+        assert!(!answer.text().await.unwrap().is_empty(), "{what}");
+    }
+    let not_json = service
+        .http
+        .post(format!("{}{usage}", service.url))
+        .body("not json")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(not_json.status(), StatusCode::BAD_REQUEST);
+    // Whatever Content-Type the sender says: the uninstaller isn't a browser.
+    let plain = service
+        .http
+        .post(format!("{}{usage}", service.url))
+        .header("content-type", "application/x-www-form-urlencoded")
+        .body(usage_of(today()).to_string())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(plain.status(), StatusCode::NO_CONTENT);
+    // Only a POST.
+    assert_eq!(
+        service.get(usage, &[]).await.status(),
+        StatusCode::METHOD_NOT_ALLOWED
+    );
+}
+
+#[tokio::test]
+async fn a_usage_body_over_the_limit_is_413_sized_or_streamed() {
+    let service = start(false, false, true).await;
+    let padded = format!("{}{}", usage_of(today()), " ".repeat(MAX_USAGE_BODY_BYTES));
+    for path in ["/api/v1/usage", "/api/v1/uninstall"] {
+        // With its length in the request: refused before the body is read.
+        let sized = service
+            .http
+            .post(format!("{}{path}", service.url))
+            .body(padded.clone())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(sized.status(), StatusCode::PAYLOAD_TOO_LARGE, "{path}");
+        // Without (chunked): refused when it crosses the limit.
+        let chunks: Vec<Result<Vec<u8>, std::convert::Infallible>> = padded
+            .as_bytes()
+            .chunks(1500)
+            .map(|chunk| Ok(chunk.to_vec()))
+            .collect();
+        let streamed = service
+            .http
+            .post(format!("{}{path}", service.url))
+            .body(reqwest::Body::wrap_stream(futures_util::stream::iter(
+                chunks,
+            )))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(streamed.status(), StatusCode::PAYLOAD_TOO_LARGE, "{path}");
+    }
+}
+
+#[tokio::test]
+async fn an_address_that_sends_too_many_usage_reports_is_told_how_long_to_wait() {
+    let service = start(false, false, true).await;
+    let report = usage_of(today());
+    for _ in 0..600 {
+        let answer = service.tell("/api/v1/usage", "203.0.113.2", &report).await;
+        assert_eq!(answer.status(), StatusCode::NO_CONTENT);
+    }
+    let refused = service.tell("/api/v1/usage", "203.0.113.2", &report).await;
+    assert_eq!(refused.status(), StatusCode::TOO_MANY_REQUESTS);
+    let wait: u64 = refused.headers()[header::RETRY_AFTER]
+        .to_str()
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert!((1..=600).contains(&wait), "{wait} s");
+    // Another address is not held up, and the uninstalls have counters of their own.
+    let other = service.tell("/api/v1/usage", "203.0.113.3", &report).await;
+    assert_eq!(other.status(), StatusCode::NO_CONTENT);
+    let gone = service
+        .tell("/api/v1/uninstall", "203.0.113.2", &uninstall_of())
+        .await;
+    assert_eq!(gone.status(), StatusCode::NO_CONTENT);
+}
+
+#[tokio::test]
+async fn an_uninstall_is_taken_or_refused_as_usage_is() {
+    let service = start(false, false, true).await;
+    let uninstall = "/api/v1/uninstall";
+    for _ in 0..2 {
+        let answer = service
+            .tell(uninstall, "203.0.113.1", &uninstall_of())
+            .await;
+        assert_eq!(answer.status(), StatusCode::NO_CONTENT);
+    }
+    let mut no_id = uninstall_of();
+    no_id["install"] = json!("0F8C3A2E-6B1D-4C5E-9A7F-2D4B6E8C0A1F");
+    let mut no_version = uninstall_of();
+    no_version["version"] = json!("");
+    for broken in [no_id, no_version, json!({}), json!("text")] {
+        let answer = service.tell(uninstall, "203.0.113.1", &broken).await;
+        assert_eq!(answer.status(), StatusCode::BAD_REQUEST, "{broken}");
+    }
+    assert_eq!(
+        service.get(uninstall, &[]).await.status(),
+        StatusCode::METHOD_NOT_ALLOWED
+    );
+}
+
+#[tokio::test]
+async fn a_client_can_ask_which_address_the_service_sees() {
+    let service = start(false, false, true).await;
+    for (forwarded, key) in [
+        ("10.9.9.9, 203.0.113.9", "203.0.113.9"),
+        ("2001:db8:1:2:aaaa::1", "2001:db8:1:2::/64"),
+    ] {
+        let answer = service
+            .get("/api/v1/ip", &[("x-forwarded-for", forwarded)])
+            .await;
+        assert_eq!(answer.status(), StatusCode::OK);
+        assert_eq!(
+            answer.headers()[header::CONTENT_TYPE],
+            "text/plain; charset=utf-8"
+        );
+        assert_eq!(answer.headers()[header::CACHE_CONTROL], "no-store");
+        assert_eq!(answer.text().await.unwrap(), key);
+    }
+    // With no forwarding header it is the connection's own address.
+    assert_eq!(
+        service.get("/api/v1/ip", &[]).await.text().await.unwrap(),
+        "127.0.0.1"
+    );
+}
+
+#[tokio::test]
+async fn a_page_gives_a_browser_the_visitor_cookie_once_and_a_bot_none() {
+    let browser =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0";
+    for (public_url, secure) in [
+        ("https://oracle.example", true),
+        ("http://poe2-oracle-main.lanes.internal", false),
+    ] {
+        let service = start_tuned(|config| config.public_url = public_url.to_owned()).await;
+        let first = service.get("/", &[("user-agent", browser)]).await;
+        assert_eq!(first.status(), StatusCode::OK);
+        let cookie = first.headers()[header::SET_COOKIE]
+            .to_str()
+            .unwrap()
+            .to_owned();
+        let (name_value, attributes) = cookie.split_once("; ").unwrap();
+        let id = name_value.strip_prefix("oracle_visitor=").unwrap();
+        assert_eq!(id.len(), 32, "{cookie}");
+        assert!(id.bytes().all(|byte| byte.is_ascii_hexdigit()), "{cookie}");
+        let expected = if secure {
+            "Max-Age=34214400; Path=/; HttpOnly; SameSite=Lax; Secure"
+        } else {
+            "Max-Age=34214400; Path=/; HttpOnly; SameSite=Lax"
+        };
+        assert_eq!(attributes, expected, "{public_url}");
+        // A browser that sends it back is given nothing; a guide page is a page too.
+        for path in ["/", "/ru/", "/guide/en/"] {
+            let again = service
+                .get(path, &[("user-agent", browser), ("cookie", name_value)])
+                .await;
+            assert_eq!(again.status(), StatusCode::OK, "{path}");
+            assert!(!again.headers().contains_key(header::SET_COOKIE), "{path}");
+        }
+        // A guide page given to a visitor who has none sets it there, as the landing page does.
+        let guide = service.get("/guide/ru/", &[("user-agent", browser)]).await;
+        assert!(guide.headers().contains_key(header::SET_COOKIE));
+        // No cookie for a file, a missing page or a crawler, or a client that sends no User-Agent.
+        for (path, agent) in [
+            ("/ui/panel.js", Some(browser)),
+            ("/nothing.html", Some(browser)),
+            (
+                "/",
+                Some("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"),
+            ),
+            ("/", Some("curl/8.5.0")),
+            ("/", None),
+        ] {
+            let headers: Vec<(&str, &str)> = agent
+                .map(|agent| ("user-agent", agent))
+                .into_iter()
+                .collect();
+            let answer = service.get(path, &headers).await;
+            assert!(
+                !answer.headers().contains_key(header::SET_COOKIE),
+                "{path} {agent:?}"
+            );
+        }
     }
 }
