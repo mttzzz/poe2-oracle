@@ -8,6 +8,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [0.2.8] - 2026-11-30
+
+### Added
+
+- **Anonymous statistics, which you can turn off.** PoE2 Oracle now tells its developer how it is
+  used, under a random id of the installation that names no person, account or PC: for each day,
+  the minutes it was open while Path of Exile 2 was running, how many prices it checked and which
+  of its features were used, as numbers only, never an item, a price or any text. The uninstaller
+  says once that the installation is gone. Turn it off with **Send anonymous statistics**, a new
+  setting right under **Update automatically** in **General**, or with its box on the installer's
+  privacy page; automatic updates work without it. An installation that had **Update
+  automatically** off starts with it off too. Every number is listed in the
+  [privacy policy](https://oracle.pushka.biz/guide/en/privacy.html#what-the-service-counts).
+
 ## [0.2.7] - 2026-11-29
 
 ### Fixed
@@ -466,6 +480,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[0.2.8]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.8
 [0.2.7]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.7
 [0.2.6]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.6
 [0.2.5]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.5
