@@ -35,8 +35,8 @@ pub fn updates_dir() -> PathBuf {
     cache_dir().join("updates")
 }
 
-/// What the last update was, from which version to which (`update_rules::Marker`), until the next
-/// start has said so.
+/// What the last update was, from which version to which, and the settings window its restart
+/// closed (`update_rules::Marker`), until the next start has said so.
 pub fn update_marker_file() -> PathBuf {
     data_dir().join("last-update.json")
 }

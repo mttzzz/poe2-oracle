@@ -112,10 +112,14 @@ Group **System**.
 Group **Updates**. See [Updates and uninstall](updates.md) for how updates work.
 
 - **Update automatically**, on by default: stay connected to oracle.pushka.biz, and install new
-  versions and new game data within minutes of their release, the app restarting once none of its
-  windows is open. Off, the app doesn't connect to oracle.pushka.biz for updates; only a report you
-  send goes there, and the statistics below while they are on. The installer's first page has the
-  same box, for a choice before the first start.
+  versions and new game data within minutes of their release. Its note says what the restart
+  waits for: "The restart waits for the price panel, a message to the developer and the
+  pathofexile.com sign-in to close" (the whole list is in [Updates and uninstall](updates.md)).
+  The settings window doesn't hold it back: the restart closes it the way **×** does, applying
+  text you typed in a box and hadn't left, and the app opens it again, on the same section, when
+  it starts. Off, the app doesn't connect to oracle.pushka.biz for updates; only a report you send
+  goes there, and the statistics below while they are on. The installer's first page has the same
+  box, for a choice before the first start.
 - **Send anonymous statistics**, on by default, right under it, with the note "Numbers only: time in
   the game with the app, price checks and which features are used. No personal data." While it is
   on, the app tells oracle.pushka.biz, for each day it was used, how many minutes it was open while
@@ -130,12 +134,13 @@ Group **Updates**. See [Updates and uninstall](updates.md) for how updates work.
   *N*") and says what the updater is doing: "Connecting to oracle.pushka.biz…", "Connected to
   oracle.pushka.biz" with "You have the latest version", "No connection to oracle.pushka.biz — will
   connect when the internet is back", "Downloading version *X.Y.Z*…" or "Downloading new game
-  data…", that a version or new game data is ready and goes in once the app's windows are closed,
-  or "Couldn't update to version *X.Y.Z*: *why*. Will try again later" ("Couldn't update the game
-  data: *why*. Will try again later"). With updates off it reads "Off: the app doesn't check for
-  new versions; they are on the website" while statistics are on, and "Off: the app doesn't connect
-  to oracle.pushka.biz; new versions are on the website" when both are off. **Check now**, shown
-  while the switch is on, connects at once and retries a failed download right away.
+  data…", that a version or new game data is ready and goes in once the price panel, a message to
+  the developer and the pathofexile.com sign-in are closed, or "Couldn't update to version
+  *X.Y.Z*: *why*. Will try again later" ("Couldn't update the game data: *why*. Will try again
+  later"). With updates off it reads "Off: the app doesn't check for new versions; they are on the
+  website" while statistics are on, and "Off: the app doesn't connect to oracle.pushka.biz; new
+  versions are on the website" when both are off. **Check now**, shown while the switch is on,
+  connects at once and retries a failed download right away.
 
 ## Price check
 

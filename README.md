@@ -37,8 +37,9 @@ affiliated with or endorsed by Grinding Gear Games in any way.
   stash search: one press, one command.
 - **English and Russian.** The app speaks both and reads items from both game clients.
 - **Updates itself.** New versions and new item data install by themselves, and only checked ones:
-  the app makes sure the developer made them and they arrived whole. An update waits while any of
-  the app's windows is open. The settings can turn updates off.
+  the app makes sure the developer made them and they arrived whole. An update waits while the
+  price panel, the report window or the sign-in window is open; an open settings window closes
+  for the restart and opens again after it. The settings can turn updates off.
 - **Light.** One process of about 40 MB in Task Manager. In a test during real play on one PC, it
   used 4 to 7 times less CPU than POE2 Currency Overlay, PoE Overlay II and Exiled Exchange 2
   running next to it ([how it was measured](https://oracle.pushka.biz/guide/en/performance.html)).

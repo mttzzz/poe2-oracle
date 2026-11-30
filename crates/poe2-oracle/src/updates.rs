@@ -5,14 +5,17 @@
 //! app's signed installer, or a signed game data pack, unpacked for the next start (`data_pack`).
 //!
 //! A fetched update goes in at once -- the installer replaces the app and starts it again; a pack
-//! takes a restart of the app (`instance::relaunch`) -- but never while one of the app's windows
-//! is up or a hotkey's work is under way (`update_rules::Showing`): the restart waits for them to
-//! be over. It leaves a marker for the next start (`update_rules::Marker`), which says on a plate
-//! over the game that the update went in (`ui::toast`), and the XP overlay's tracker, which the
-//! next start carries on with (`ui::xp_overlay::carry_over`). A failed fetch is tried again later,
-//! quietly; a failed start -- the update kept fetched -- a few times, after waits of its own
-//! (`update_rules::Failures`). A version whose update didn't take, or wouldn't start, is left
-//! alone until the next launch.
+//! takes a restart of the app (`instance::relaunch`) -- but never while the price panel, the
+//! report window, the sign-in window or the tour is up, or a hotkey's work is under way
+//! (`update_rules::Showing`): the restart waits for them to be over. The settings window doesn't
+//! hold it back, nor does the XP overlay: once the update has started, the settings window is
+//! closed the way its × closes it. The updater leaves a marker for the next start
+//! (`update_rules::Marker`), which says on a plate over the game that the update went in
+//! (`ui::toast`) and opens the settings window again, on the section it was on, if the restart
+//! closed it; and the XP overlay's tracker, which the next start carries on with
+//! (`ui::xp_overlay::carry_over`). A failed fetch is tried again later, quietly; a failed start --
+//! the update kept fetched -- a few times, after waits of its own (`update_rules::Failures`). A
+//! version whose update didn't take, or wouldn't start, is left alone until the next launch.
 //!
 //! The connection starts a few seconds after launch, once the trade catalogs are in, and comes
 //! back by itself when it drops: after its backoff, or at once when Windows says the Internet is
@@ -37,6 +40,7 @@ use auto_update::events::{self, Link};
 use auto_update::start::Start;
 use gpui::{
     App, AppContext as _, AsyncApp, Context, Entity, Global, Subscription, Task, WeakEntity,
+    WindowHandle,
 };
 use http_client::HttpClient;
 use oracle_protocol::{DataVersion, EVENTS_PATH, Versions};
@@ -51,8 +55,11 @@ use crate::platform::network::{self, NetworkWatch};
 use crate::price_check::{BootstrapState, PriceCheckApp};
 use crate::tr;
 use crate::ui::report_view::ReportView;
+use crate::ui::settings_view::SettingsView;
 use crate::ui::{toast, tour, xp_overlay};
-use crate::update_rules::{self, Failures, Marker, Outcome, Retry, Showing, Target};
+use crate::update_rules::{
+    self, Failures, Marker, Outcome, Retry, SettingsWindow, Showing, Target,
+};
 
 /// How long after launch the connection starts, at the earliest: the price catalogs load first,
 /// since they matter more.
@@ -91,7 +98,7 @@ pub enum LinkState {
 pub enum Work {
     /// Downloading it.
     Fetching(Target),
-    /// Fetched: it goes in once the app's windows are closed.
+    /// Fetched: it goes in once nothing holds the restart back (`update_rules::Showing`).
     Waiting(Target),
     /// The last try failed, for this reason: tried again later.
     Failed(Target, String),
@@ -176,16 +183,20 @@ struct Updater {
 }
 
 /// Starts the updater, which asks the service through `client` (`http_clients::Clients::updater`):
-/// the plate an update left for this start, then -- [`START_DELAY`] on, once the catalogs are in --
-/// the connection, while the setting allows it. Call once, at launch.
+/// the plate an update left for this start and the settings window its restart closed, then --
+/// [`START_DELAY`] on, once the catalogs are in -- the connection, while the setting allows it.
+/// Call once, at launch.
 pub fn init(app: &Entity<PriceCheckApp>, client: Arc<dyn HttpClient>, cx: &mut App) {
     let running = Version::parse(env!("CARGO_PKG_VERSION")).expect("the crate version is semver");
     let mut left_alone = Vec::new();
     let mut failure = None;
     // The version an update that took came from, for the start the service is told of.
     let mut updated_from = None;
+    // The settings window the update's restart closed, to open again once this start is up.
+    let mut reopen = None;
     if let Some(marker) = Marker::take(&paths::update_marker_file()) {
         let outcome = marker.outcome(&running, data_pack::active_version());
+        reopen = marker.settings_to_reopen(&outcome).cloned();
         if let (Outcome::Updated(Target::App(_)), Marker::App { from, .. }) = (&outcome, marker) {
             updated_from = Some(from);
         }
@@ -244,13 +255,20 @@ pub fn init(app: &Entity<PriceCheckApp>, client: Arc<dyn HttpClient>, cx: &mut A
         this.update(cx, |updater, cx| updater.start(cx)).ok();
     })
     .detach();
+    // After the plate, and once the updater's status is there for the window to show.
+    if let Some(window) = reopen {
+        reopen_settings(app, &window, cx);
+    }
 }
 
 /// «Проверить сейчас»: the connection's wait for its next attempt ends at once, a fetch that
-/// failed goes again now, and a start that failed as soon as the app's windows let it.
+/// failed goes again now, and a start that failed goes again unless something holds the restart.
+/// The button is in the settings window and this runs inside that window's update, while GPUI has
+/// the window out and nothing can read or close it; a start closes it (`Updater::try_apply`), so
+/// the work is left until that update is over.
 pub fn check_now(cx: &mut App) {
     if let Some(updater) = cx.try_global::<Running>().map(|running| running.0.clone()) {
-        updater.update(cx, |updater, cx| updater.check_now(cx));
+        cx.defer(move |cx| updater.update(cx, |updater, cx| updater.check_now(cx)));
     }
 }
 
@@ -275,8 +293,8 @@ impl Updater {
         cx: &mut Context<Self>,
     ) -> Updater {
         let this = cx.weak_entity();
-        // A fetched update waits for the app's windows and a hotkey's work: each of these may say
-        // the last of them is over.
+        // A fetched update waits for what holds a restart (`Showing`): each of the windows and a
+        // hotkey's work may say the last of them is over.
         let subscriptions = vec![
             cx.observe(app, |updater, app, cx| updater.app_changed(&app, cx)),
             cx.observe_global::<Login>(|updater, cx| updater.try_apply(cx)),
@@ -508,7 +526,7 @@ impl Updater {
         match result {
             Ok(ready) => {
                 log::info!(
-                    "{} fetched: it goes in once the app's windows are closed",
+                    "{} fetched: it goes in once nothing holds the restart back",
                     describe(&target)
                 );
                 // A pack is unpacked for the next start already: that start says so, even when
@@ -558,9 +576,16 @@ impl Updater {
         }));
     }
 
-    /// Installs the fetched update when none of the app's windows is up and no hotkey's work is
-    /// under way, and not before a failed start's wait is over; otherwise it waits for the next of
-    /// them to end.
+    /// Installs the fetched update when none of the price panel, the report window, the sign-in
+    /// window and the tour is up and no hotkey's work is under way ([`Showing::quiet`]), and not
+    /// before a failed start's wait is over; otherwise it waits for the next of them to end.
+    ///
+    /// The settings window doesn't hold the restart back. When it's open, the marker says so, with
+    /// the section it shows (`update_rules::SettingsWindow`), and once the update has started the
+    /// window is closed the way its × closes it: what a field holds, typed but not left, is
+    /// applied and saved. Only then, so that a start that fails -- it's tried again later --
+    /// leaves the window as the player has it, with nothing to open again. The next start opens
+    /// it (`init`).
     fn try_apply(&mut self, cx: &mut Context<Self>) {
         if self.ready.is_none() || self.restarting || self.start_retry.is_some() {
             return;
@@ -576,7 +601,11 @@ impl Updater {
         };
         let target = ready.target();
         let marker_file = paths::update_marker_file();
-        let marker = Marker::new(&target, &self.running, data_pack::active_version());
+        let settings = open_settings_window(&app, cx);
+        let marker = Marker::new(&target, &self.running, data_pack::active_version())
+            .with_settings_window(settings.as_ref().map(|&(_, section)| SettingsWindow {
+                section: section.to_owned(),
+            }));
         let started = marker.save(&marker_file).and_then(|()| match &ready {
             Ready::App { installer, .. } => auto_update::apply_update(installer),
             Ready::Data(_) => instance::relaunch(),
@@ -585,14 +614,32 @@ impl Updater {
             Ok(()) => {
                 log::info!("restarting for {}", describe(&target));
                 self.restarting = true;
+                if let Some((handle, section)) = settings {
+                    log::info!("closing the settings window, on {section}, for the restart");
+                    if let Err(err) = handle.update(cx, |view, window, cx| view.close(window, cx)) {
+                        log::warn!("closing the settings window for the restart failed: {err:#}");
+                    }
+                }
                 xp_overlay::carry_over(cx);
                 crate::app::quit(cx);
             }
             Err(err) => {
-                // An installer that never ran can't have taken. A pack is installed for the next
-                // start already, which says so (`fetched`).
-                if let Ready::App { .. } = ready {
-                    let _ = std::fs::remove_file(&marker_file);
+                match &ready {
+                    // An installer that never ran can't have taken.
+                    Ready::App { .. } => {
+                        let _ = std::fs::remove_file(&marker_file);
+                    }
+                    // A pack is installed for the next start already, which says so (`fetched`):
+                    // its marker goes back to what it was then, with no settings window to open
+                    // again, since this one stays open.
+                    Ready::Data(_) if settings.is_some() => {
+                        let marker =
+                            Marker::new(&target, &self.running, data_pack::active_version());
+                        if let Err(err) = marker.save(&marker_file) {
+                            log::warn!("{err:#}");
+                        }
+                    }
+                    Ready::Data(_) => {}
                 }
                 self.start_failed(ready, err, cx);
             }
@@ -723,12 +770,12 @@ async fn fetch_data(
         .await
 }
 
-/// The app's windows that are up, and whether a hotkey's work is under way.
+/// What holds an update's restart: the app's windows that are up, apart from the settings window
+/// and the XP overlay, and whether a hotkey's work is under way.
 fn showing(app: &Entity<PriceCheckApp>, cx: &App) -> Showing {
     let state = app.read(cx);
     Showing {
         panel: state.visible,
-        settings: state.settings_window().is_some(),
         report: cx
             .windows()
             .iter()
@@ -736,6 +783,34 @@ fn showing(app: &Entity<PriceCheckApp>, cx: &App) -> Showing {
         sign_in: cx.try_global::<Login>().is_some_and(Login::is_open),
         tour: tour::under_way(cx),
         hotkey: state.hotkey_busy,
+    }
+}
+
+/// The settings window while it's open, and the section it shows (`SettingsView::section_key`).
+fn open_settings_window(
+    app: &Entity<PriceCheckApp>,
+    cx: &App,
+) -> Option<(WindowHandle<SettingsView>, &'static str)> {
+    let window = app.read(cx).settings_window()?.downcast::<SettingsView>()?;
+    let section = window.read(cx).ok()?.section_key();
+    Some((window, section))
+}
+
+/// Opens the settings window again, on the section `window` names: the update's restart closed it
+/// (`Updater::try_apply`), and this start is that restart's. One that's open already -- something
+/// else this start opened -- is left as it is.
+fn reopen_settings(app: &Entity<PriceCheckApp>, window: &SettingsWindow, cx: &mut App) {
+    if app.read(cx).settings_window().is_some() {
+        return;
+    }
+    log::info!("opening the settings window again, on {}", window.section);
+    crate::app::open_settings(app, cx);
+    // It didn't open, and `open_settings` said why: nothing to take to a section.
+    let Some((settings, _)) = open_settings_window(app, cx) else {
+        return;
+    };
+    if let Err(err) = settings.update(cx, |view, _, cx| view.open_on(&window.section, cx)) {
+        log::warn!("taking the settings window to its section failed: {err:#}");
     }
 }
 

@@ -64,7 +64,7 @@
             "rows": [
                 {
                     "label": "Update automatically",
-                    "note": "Stays connected to oracle.pushka.biz: new versions and game data install by themselves, the app restarting once none of its windows is open",
+                    "note": "Stays connected to oracle.pushka.biz: new versions and game data install by themselves. The restart waits for the price panel, a message to the developer and the pathofexile.com sign-in to close",
                     "control": { "type": "switch", "on": true }
                 },
                 {

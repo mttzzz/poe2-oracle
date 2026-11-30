@@ -22,7 +22,9 @@
 //! isn't topmost -- is open over it. × and Esc (with no menu open) close it, and so does
 //! anything that sends it `WM_CLOSE` -- Alt+F4, its own taskbar button while it has one (not
 //! under the app's taskbar button, `platform::taskbar`) -- routed through the same close
-//! ([`SettingsView::close`]).
+//! ([`SettingsView::close`]). So does an update's restart, which the window never holds back
+//! (`crate::update_rules::Showing`): it closes the window this way, and the next start opens it
+//! again on the section it was on ([`SettingsView::section_key`], [`SettingsView::open_on`]).
 //!
 //! It follows the UI scale as the price panel does: everything in it is sized in rems, whose size
 //! the scale sets, and the window grows and shrinks with its content -- about the pointer, which
@@ -203,6 +205,29 @@ impl Section {
     /// Where the sidebar's marker sits for this section.
     fn marker_top(self) -> f32 {
         NAV_TOP + self.index() as f32 * (NAV_ITEM_HEIGHT + NAV_GAP)
+    }
+
+    /// The section's name in the update marker (`update_rules::SettingsWindow`): English whatever
+    /// the interface language, and never changed for a section that stays, since the next
+    /// version reads what this one wrote.
+    fn key(self) -> &'static str {
+        match self {
+            Section::General => "general",
+            Section::PriceCheck => "price_check",
+            Section::QuickActions => "quick_actions",
+            Section::Regexes => "regexes",
+            Section::XpOverlay => "xp_overlay",
+            Section::Account => "account",
+            Section::Help => "help",
+            Section::WhatsNew => "whats_new",
+        }
+    }
+
+    /// The section [`Self::key`] names `key`; `None` for a name this version doesn't have.
+    fn from_key(key: &str) -> Option<Section> {
+        Section::ALL
+            .into_iter()
+            .find(|section| section.key() == key)
     }
 }
 
@@ -524,9 +549,10 @@ impl SettingsView {
         }
     }
 
-    /// Closes the window: ×, Esc and `WM_CLOSE` all come here. What a field holds, typed but not
-    /// left, applies first -- the window is gone before the field could report it. Hidden at once,
-    /// then let go of by GPUI once what the hiding reported has run (`app::close_window`).
+    /// Closes the window: ×, Esc and `WM_CLOSE` all come here, and so does an update's restart
+    /// (`crate::updates`). What a field holds, typed but not left, applies first -- the window is
+    /// gone before the field could report it. Hidden at once, then let go of by GPUI once what
+    /// the hiding reported has run (`app::close_window`).
     pub fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.apply_typed(cx);
         crate::app::close_window(window, cx);
@@ -564,6 +590,26 @@ impl SettingsView {
         if typed {
             self.apply_regexes_noting(cx);
         }
+    }
+
+    /// The name of the section the window shows (`Section::key`), for an update's restart to
+    /// leave in its marker: the next start takes a window to it again ([`Self::open_on`]).
+    pub fn section_key(&self) -> &'static str {
+        self.section.key()
+    }
+
+    /// Takes a window that has just opened to the section named `key` -- a name
+    /// [`Self::section_key`] gave -- with the sidebar's marker already beside it, as the window
+    /// stood when it closed, not on its way there. A name this version doesn't have leaves the
+    /// window on the first section.
+    pub fn open_on(&mut self, key: &str, cx: &mut Context<Self>) {
+        let Some(section) = Section::from_key(key) else {
+            log::warn!("the settings window has no section {key:?}: it opens on the first");
+            return;
+        };
+        self.show(section, cx);
+        self.marker_from = self.marker_to;
+        self.marker_moved = None;
     }
 
     /// A quick action's field was left with a new text.
@@ -1590,7 +1636,8 @@ impl SettingsView {
                     tr!("Update automatically"),
                     Some(tr!(
                         "Stays connected to oracle.pushka.biz: new versions and game data install \
-                         by themselves, the app restarting once none of its windows is open"
+                         by themselves. The restart waits for the price panel, a message to the \
+                         developer and the pathofexile.com sign-in to close"
                     )),
                     on,
                     |settings| &mut settings.check_updates,
@@ -2945,14 +2992,17 @@ fn update_lines(status: Option<&UpdateStatus>, on: bool, statistics: bool) -> Ve
         }
         Some(Work::Waiting(Target::App(version))) => Some(note(
             tr!(
-                "Version {version} is ready: the app installs it and restarts once its windows \
-                 are closed",
+                "Version {version} is ready: the app installs it and restarts once the price \
+                 panel, a message to the developer and the pathofexile.com sign-in are closed",
                 version = version
             ),
             TEXT,
         )),
         Some(Work::Waiting(Target::Data(_))) => Some(note(
-            tr!("New game data is ready: the app restarts with it once its windows are closed"),
+            tr!(
+                "New game data is ready: the app restarts with it once the price panel, a \
+                 message to the developer and the pathofexile.com sign-in are closed"
+            ),
             TEXT,
         )),
         Some(Work::Failed(Target::App(version), error)) => Some(note(

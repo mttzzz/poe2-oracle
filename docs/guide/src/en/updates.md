@@ -26,16 +26,20 @@ click.
   Currency Exchange's items, and items' English names, pictures and bases — comes as a game data
   pack, checked the same way before it is used. The app unpacks it and restarts itself to load it;
   the program itself isn't reinstalled.
-- **Not while you use it.** An update waits while any of the app's windows is open: the price
-  panel, the settings, the report window, the pathofexile.com sign-in window or the tour; and
-  while a price check or a quick action is still putting your clipboard back. It goes in the
-  moment the last of them is over. It doesn't wait for the game: with none of those windows open,
-  the app restarts even while you play.
+- **Not while you use it.** An update waits while the price panel, the report window, the
+  pathofexile.com sign-in window or the tour is up, and while a price check or a quick action is
+  still putting your clipboard back. It goes in the moment the last of them is over. It doesn't
+  wait for the game: with none of those up, the app restarts even while you play. Nor does it wait
+  for the settings window or the XP overlay. An open settings window is closed for the restart
+  the way its **×** closes it, so text you typed in a box and hadn't left yet is applied and saved
+  first, and the app opens the settings window again, on the same section, when it starts. The XP
+  overlay carries on across the restart (see below).
 - **After the restart** a plate at the bottom right of the screen the game is on (with no game
   running, the screen under the mouse pointer) says "PoE2 Oracle updated to X.Y.Z" or "Game data
   updated" for 8 seconds. It never takes the keyboard from the game: **×** closes it, and a click
   anywhere else on it opens the settings. The XP overlay comes back as it was, with its rate, time
-  to the next level and map timer, rather than measuring afresh.
+  to the next level and map timer, rather than measuring afresh. A settings window the restart
+  closed opens again, in the middle of the monitor the game is on, on the section it showed.
 - **Without internet** the app connects again by itself: a few seconds after a failed attempt,
   then less often, up to about 5 minutes apart. On Windows 10 version 2004 and later it connects
   at once when Windows says the internet is back.
@@ -52,9 +56,10 @@ click.
 In the settings, section **General**, group **Updates**, the row under the switch names the app's
 version and its game data's, and says what is going on: connecting, connected, "No connection to
 oracle.pushka.biz — will connect when the internet is back", "You have the latest version", a
-download under way, an update that is ready and waits for the app's windows to close, or why the
-last try failed. **Check now** connects at once instead of waiting for the next attempt, retries
-a failed download right away, and a failed start as soon as the app's windows are closed.
+download under way, an update that is ready and waits for the price panel, a message to the
+developer and the pathofexile.com sign-in to close, or why the last try failed. **Check now**
+connects at once instead of waiting for the next attempt, retries a failed download right away,
+and a failed start too, unless something holds the restart.
 
 With **Update automatically** off, PoE2 Oracle doesn't connect to oracle.pushka.biz for updates:
 nothing is downloaded or installed. What still goes there is a report you send yourself and, while

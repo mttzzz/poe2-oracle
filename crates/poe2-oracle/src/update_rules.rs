@@ -1,14 +1,18 @@
 //! What the updater (`crate::updates`) goes by, apart from Windows and GPUI. The app's service
 //! announces the latest app and game data versions ([`Versions`]); [`next_fetch`] says which
 //! update to fetch -- the app's first -- and [`Showing::quiet`] whether a fetched one may restart
-//! the app now: only while none of its windows is up and no hotkey's work is under way, so a
-//! restart never closes one under the player or cuts one short.
+//! the app now: only while the price panel, the report window, the sign-in window and the tour
+//! are down and no hotkey's work is under way, so a restart never closes one under the player or
+//! cuts one short. The settings window doesn't hold it back, nor does the XP overlay: the restart
+//! closes the settings window the way its × does and the next start opens it again
+//! ([`SettingsWindow`]), and the overlay's tracker is carried over.
 //!
 //! Before the restart the updater leaves a [`Marker`] in the app's data folder. The next start
 //! takes it ([`Marker::take`]) and reads what came of the update ([`Marker::outcome`]): a plate
 //! says it was updated -- or, when the version didn't change after all (the installer failed, the
 //! pack wasn't loaded), that version is left alone for the rest of the run, instead of restarting
-//! into the same failure again and again. A failure is tried again later ([`Failures`]): a fetch
+//! into the same failure again and again -- and the settings window the restart closed opens
+//! again ([`Marker::settings_to_reopen`]). A failure is tried again later ([`Failures`]): a fetch
 //! after a wait that doubles, and a start -- the update kept fetched -- only a few times before
 //! its version, too, is left alone until the next launch.
 
@@ -87,13 +91,14 @@ pub fn still_wanted(ready: &Target, latest: &Versions) -> bool {
 }
 
 /// What an update's restart would cut short: the app's windows that are up, any of which it would
-/// close under the player, and a hotkey's work under way.
+/// close under the player, and a hotkey's work under way. Not the settings window: the restart
+/// closes that one itself -- what a field holds, typed but not left, is applied first -- and the
+/// next start opens it again ([`SettingsWindow`]). Nor the XP overlay, which takes no input and
+/// carries its tracker over the restart.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct Showing {
     /// The price panel.
     pub panel: bool,
-    /// The settings window, and the welcome inside it.
-    pub settings: bool,
     /// The report window.
     pub report: bool,
     /// The pathofexile.com sign-in window.
@@ -106,18 +111,17 @@ pub struct Showing {
 }
 
 impl Showing {
-    /// Whether a fetched update may restart the app now: none of its windows is up, and no
+    /// Whether a fetched update may restart the app now: none of these windows is up, and no
     /// hotkey's work is under way.
     pub fn quiet(&self) -> bool {
         let Showing {
             panel,
-            settings,
             report,
             sign_in,
             tour,
             hotkey,
         } = *self;
-        !(panel || settings || report || sign_in || tour || hotkey)
+        !(panel || report || sign_in || tour || hotkey)
     }
 }
 
@@ -198,15 +202,38 @@ impl Failures {
     }
 }
 
-/// What an update leaves for the next start, in the app's data folder: what it replaced, and from
-/// which version to which.
+/// The settings window as an update's restart found it: open, on this section. The restart closes
+/// it the way its × does and leaves this in the [`Marker`]; the next start opens it again.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct SettingsWindow {
+    /// The section it showed, by the name the window gives it (`SettingsView::section_key`): one
+    /// name in every interface language, so a window left in one comes back in another. A name
+    /// this version doesn't know -- the next one may drop or rename a section -- opens the window
+    /// on its first section.
+    pub section: String,
+}
+
+/// What an update leaves for the next start, in the app's data folder: what it replaced, from
+/// which version to which, and the settings window its restart closed, if that was open. The
+/// window's field is left out when there is none, so such a marker reads and writes as it always
+/// did, and one from before the field existed reads as one with the window closed.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Marker {
     /// The installer replaced the app: semver versions, no `v`.
-    App { from: String, to: String },
+    App {
+        from: String,
+        to: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        settings_window: Option<SettingsWindow>,
+    },
     /// The app restarted to load a new game data pack.
-    Data { from: DataVersion, to: DataVersion },
+    Data {
+        from: DataVersion,
+        to: DataVersion,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        settings_window: Option<SettingsWindow>,
+    },
 }
 
 /// What came of the update a [`Marker`] marks, as the next start finds it.
@@ -221,17 +248,57 @@ pub enum Outcome {
 }
 
 impl Marker {
-    /// The marker for an update to `to`, away from what runs now.
+    /// The marker for an update to `to`, away from what runs now, with no settings window to open
+    /// again ([`Self::with_settings_window`]).
     pub fn new(to: &Target, running_app: &Version, active_data: DataVersion) -> Marker {
         match to {
             Target::App(to) => Marker::App {
                 from: running_app.to_string(),
                 to: to.to_string(),
+                settings_window: None,
             },
             Target::Data(to) => Marker::Data {
                 from: active_data,
                 to: *to,
+                settings_window: None,
             },
+        }
+    }
+
+    /// This marker with `window` as the settings window the restart closed; `None` when it wasn't
+    /// open.
+    pub fn with_settings_window(mut self, window: Option<SettingsWindow>) -> Marker {
+        match &mut self {
+            Marker::App {
+                settings_window, ..
+            } => *settings_window = window,
+            Marker::Data {
+                settings_window, ..
+            } => *settings_window = window,
+        }
+        self
+    }
+
+    /// The settings window the restart closed, if it was open.
+    fn settings_window(&self) -> Option<&SettingsWindow> {
+        match self {
+            Marker::App {
+                settings_window, ..
+            } => settings_window.as_ref(),
+            Marker::Data {
+                settings_window, ..
+            } => settings_window.as_ref(),
+        }
+    }
+
+    /// The settings window to open again at this start, now that `outcome` says how the update
+    /// went: the one the restart closed, when it was open. The app restarted whether or not the
+    /// update took, so a failed update brings it back too; a marker something newer has passed
+    /// since ([`Outcome::Passed`]) is no restart of this start's, and brings back nothing.
+    pub fn settings_to_reopen(&self, outcome: &Outcome) -> Option<&SettingsWindow> {
+        match outcome {
+            Outcome::Updated(_) | Outcome::Failed(_) => self.settings_window(),
+            Outcome::Passed => None,
         }
     }
 
@@ -496,9 +563,10 @@ mod tests {
     #[test]
     fn a_restart_waits_until_no_window_is_up_nor_a_hotkeys_work() {
         assert!(Showing::default().quiet());
-        let holds: [fn(&mut Showing); 6] = [
+        // The settings window and the XP overlay aren't among the holds: neither keeps a restart
+        // waiting (`SettingsWindow` is what the restart does about the first).
+        let holds: [fn(&mut Showing); 5] = [
             |showing| showing.panel = true,
-            |showing| showing.settings = true,
             |showing| showing.report = true,
             |showing| showing.sign_in = true,
             |showing| showing.tour = true,
@@ -572,9 +640,16 @@ mod tests {
         let dir = TempDir::new();
         let path = dir.marker_file();
         assert_eq!(Marker::take(&path), None, "no update yet");
+        let open = Some(SettingsWindow {
+            section: "help".to_owned(),
+        });
         for marker in [
             Marker::new(&Target::App(version("0.1.1")), &version("0.1.0"), DATA),
             Marker::new(&Target::Data(DATA + 1), &version("0.1.0"), DATA),
+            Marker::new(&Target::App(version("0.1.1")), &version("0.1.0"), DATA)
+                .with_settings_window(open.clone()),
+            Marker::new(&Target::Data(DATA + 1), &version("0.1.0"), DATA)
+                .with_settings_window(open),
         ] {
             marker.save(&path).unwrap();
             assert_eq!(Marker::take(&path), Some(marker));
@@ -594,10 +669,139 @@ mod tests {
     }
 
     #[test]
+    fn a_marker_an_earlier_copy_wrote_reads_as_one_with_the_settings_window_closed() {
+        let dir = TempDir::new();
+        let path = dir.marker_file();
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        // What 0.2.8 writes: no field for the settings window.
+        fs::write(&path, r#"{"kind":"app","from":"0.2.8","to":"0.2.9"}"#).unwrap();
+        assert_eq!(
+            Marker::take(&path),
+            Some(Marker::App {
+                from: "0.2.8".to_owned(),
+                to: "0.2.9".to_owned(),
+                settings_window: None,
+            })
+        );
+        fs::write(
+            &path,
+            r#"{"kind":"data","from":2026092601,"to":2026092602}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            Marker::take(&path),
+            Some(Marker::Data {
+                from: DATA,
+                to: DATA + 1,
+                settings_window: None,
+            })
+        );
+    }
+
+    /// The marker as the copy before the settings window was recorded (0.2.8) reads it.
+    #[derive(Deserialize, Debug, PartialEq)]
+    #[serde(tag = "kind", rename_all = "snake_case")]
+    enum EarlierMarker {
+        App { from: String, to: String },
+        Data { from: DataVersion, to: DataVersion },
+    }
+
+    #[test]
+    fn a_marker_is_written_as_before_unless_the_settings_window_was_open() {
+        let app = Marker::new(&Target::App(version("0.2.9")), &version("0.2.8"), DATA);
+        assert_eq!(
+            serde_json::to_string(&app).unwrap(),
+            r#"{"kind":"app","from":"0.2.8","to":"0.2.9"}"#,
+            "the same bytes an earlier copy wrote"
+        );
+        let data = Marker::new(&Target::Data(DATA + 1), &version("0.2.8"), DATA);
+        assert_eq!(
+            serde_json::to_string(&data).unwrap(),
+            r#"{"kind":"data","from":2026092601,"to":2026092602}"#
+        );
+
+        // With the window in it, an earlier copy -- the player went back to one -- still reads
+        // what it knows of the marker, and leaves the rest.
+        let open = Some(SettingsWindow {
+            section: "help".to_owned(),
+        });
+        let json = serde_json::to_string(&app.with_settings_window(open.clone())).unwrap();
+        assert_eq!(
+            json,
+            r#"{"kind":"app","from":"0.2.8","to":"0.2.9","settings_window":{"section":"help"}}"#
+        );
+        assert_eq!(
+            serde_json::from_str::<EarlierMarker>(&json).unwrap(),
+            EarlierMarker::App {
+                from: "0.2.8".to_owned(),
+                to: "0.2.9".to_owned(),
+            }
+        );
+        let json = serde_json::to_string(&data.with_settings_window(open)).unwrap();
+        assert_eq!(
+            serde_json::from_str::<EarlierMarker>(&json).unwrap(),
+            EarlierMarker::Data {
+                from: DATA,
+                to: DATA + 1,
+            }
+        );
+    }
+
+    #[test]
+    fn the_settings_window_the_restart_closed_opens_again_unless_the_marker_is_stale() {
+        let running = version("0.1.0");
+        let open = SettingsWindow {
+            section: "xp_overlay".to_owned(),
+        };
+        let app = Marker::new(&Target::App(version("0.1.1")), &running, DATA)
+            .with_settings_window(Some(open.clone()));
+        assert_eq!(
+            app.settings_to_reopen(&app.outcome(&version("0.1.1"), DATA)),
+            Some(&open),
+            "the update took"
+        );
+        assert_eq!(
+            app.settings_to_reopen(&app.outcome(&running, DATA)),
+            Some(&open),
+            "it didn't, and the old version started again: the app restarted all the same"
+        );
+        assert_eq!(
+            app.settings_to_reopen(&app.outcome(&version("0.1.2"), DATA)),
+            None,
+            "something newer was installed by hand since: this start isn't that restart's"
+        );
+
+        let data = Marker::new(&Target::Data(DATA + 1), &running, DATA)
+            .with_settings_window(Some(open.clone()));
+        assert_eq!(
+            data.settings_to_reopen(&data.outcome(&running, DATA + 1)),
+            Some(&open),
+            "the pack loaded"
+        );
+        assert_eq!(
+            data.settings_to_reopen(&data.outcome(&running, DATA)),
+            Some(&open),
+            "the pack wasn't loaded"
+        );
+        assert_eq!(
+            data.settings_to_reopen(&data.outcome(&running, DATA + 2)),
+            None
+        );
+
+        let closed = Marker::new(&Target::App(version("0.1.1")), &running, DATA);
+        assert_eq!(
+            closed.settings_to_reopen(&closed.outcome(&version("0.1.1"), DATA)),
+            None,
+            "the settings window wasn't open at the restart"
+        );
+    }
+
+    #[test]
     fn a_marker_says_whether_its_update_took() {
         let app = Marker::App {
             from: "0.1.0".to_owned(),
             to: "0.1.1".to_owned(),
+            settings_window: None,
         };
         assert_eq!(
             app.outcome(&version("0.1.1"), DATA),
@@ -612,12 +816,14 @@ mod tests {
         let unreadable = Marker::App {
             from: "0.1.0".to_owned(),
             to: "next".to_owned(),
+            settings_window: None,
         };
         assert_eq!(unreadable.outcome(&version("0.1.0"), DATA), Outcome::Passed);
 
         let data = Marker::Data {
             from: DATA,
             to: DATA + 1,
+            settings_window: None,
         };
         let running = version("0.1.0");
         assert_eq!(

@@ -396,7 +396,8 @@ To publish a pack, for the maintainer:
    `gh release edit data-<version> --draft=false --latest=false`, or leave **Set as the latest
    release** unticked on GitHub. oracle.pushka.biz serves published packs only; from then on,
    running apps with automatic updates on hear of it within about two minutes, download it (after
-   an app update, if one is out too) and restart to load it once none of their windows is open.
+   an app update, if one is out too) and restart to load it once nothing holds the restart back:
+   the price panel, the report window, the sign-in window, the tour or a hotkey's work.
 
 `cargo run -p oracle-data -- build <folder>` makes the same pack by hand: the same tables give the
 same bytes (entries in name order, fixed dates, one deflate backend), so a published pack can be

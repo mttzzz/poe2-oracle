@@ -353,7 +353,7 @@ of a [quick action](quick-actions.md).
 | Item texts the app could not fully read, the last 100 | `%LOCALAPPDATA%\poe2-oracle\data\unparsed` |
 | Trade site catalogs, exchange and poe2scout prices, unique items' pictures, downloaded updates | `%LOCALAPPDATA%\poe2-oracle\cache` |
 | After a crash, what PoE2 Oracle reported, until you send that report or close its window | `%LOCALAPPDATA%\poe2-oracle\data\crash\last-crash.txt` |
-| After an update, which one it was (from which version to which), until the next start has said so | `%LOCALAPPDATA%\poe2-oracle\data\last-update.json` |
+| After an update, which one it was (from which version to which) and, if its restart closed the settings window, the section that window showed, until the next start has said so and opened the window again | `%LOCALAPPDATA%\poe2-oracle\data\last-update.json` |
 | The version of the last start the service was told about, for the next start to say whether it is a first start or an update, and from which version | `%LOCALAPPDATA%\poe2-oracle\data\last-run-version` |
 | In a build the developer makes for testing, an empty marker: the service counts such a start as a developer's and as nothing else, and such a build keeps and sends no statistics | `%LOCALAPPDATA%\poe2-oracle\data\dev` |
 | The installation's random id and the day it began, once the app has run with statistics on; kept while statistics are off | `%LOCALAPPDATA%\poe2-oracle\data\install.json` |

@@ -28,8 +28,9 @@ level and how long the current map has run.
 - **[XP overlay](xp-overlay.md).** Your levelling rate, in percent of a level per hour, and the
   time to the next level, above the game's flask panel, and a map timer above its skill panel.
 - **[Updates](updates.md).** New versions and new game data from oracle.pushka.biz install by
-  themselves, only once their signature and SHA-256 checksums check out, and never while one of
-  the app's windows is open; after the restart a plate over the game says so.
+  themselves, only once their signature and SHA-256 checksums check out, and never while the
+  price panel, the report window, the sign-in window or the tour is up; after the restart a plate
+  over the game says so, and an open settings window comes back.
 - **[Reporting a problem](report.md).** Write to the developer from the app's report window, with
   the item's text or a diagnostics report attached if you like; no account needed. After a crash,
   the window opens by itself on the next start.
