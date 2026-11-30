@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [0.2.9] - 2026-11-30
+
+### Changed
+
+- **Updates no longer wait for the settings window.** An update used to go in only once none of
+  PoE2 Oracle's windows was open, so it waited as long as **Settings** stayed open. Now only the
+  price panel, a message to the developer and the pathofexile.com sign-in hold it. With
+  **Settings** open, the app keeps what you typed, restarts in a moment and opens **Settings**
+  again on the same section. The XP overlay never held an update and still doesn't.
+
 ## [0.2.8] - 2026-11-30
 
 ### Added
@@ -480,6 +490,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[0.2.9]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.9
 [0.2.8]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.8
 [0.2.7]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.7
 [0.2.6]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.6
