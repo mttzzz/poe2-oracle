@@ -132,6 +132,14 @@ def load_ndjson(path):
         return [json.loads(line) for line in f if line.strip()]
 
 
+def load_stats(path):
+    """EE2's stat database (`stats.ndjson`), one record per stat. Since EE2's data of 2026-12-04
+    ("resolve v2"), stats it tells apart by the item share one record, `{"resolve": ..., "stats":
+    [...]}` (`# to Armour`: the local stat on armour, the global one elsewhere); each counts here
+    on its own, as the single record each pair was before counted for both."""
+    return [stat for record in load_ndjson(path) for stat in record.get("stats", [record])]
+
+
 def trade_hashes(stat, kinds=("explicit", DESECRATED)):
     """An EE2 stat's trade ids of `kinds` without their `explicit.`/... prefix, first seen first."""
     ids = (stat.get("trade") or {}).get("ids") or {}
@@ -254,7 +262,7 @@ def main(repoe_dir, ee2_dir):
         for base in base_items.values()
         if base["item_class"] in CATEGORIES and base["release_state"] == "released"
     ]
-    ee2 = load_ndjson(Path(ee2_dir) / "en" / "stats.ndjson")
+    ee2 = load_stats(Path(ee2_dir) / "en" / "stats.ndjson")
     forms, implied = printed_forms(ee2)
 
     affixes = defaultdict(list)

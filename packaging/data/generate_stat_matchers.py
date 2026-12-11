@@ -20,43 +20,40 @@ Usage (from the repo root):
     python3 packaging/data/generate_stat_matchers.py <EE2 renderer/public/data dir>
 """
 
-import json
 import sys
 from pathlib import Path
+
+from generate_mod_tiers import load_stats
 
 OUT_DIR = Path(__file__).resolve().parents[2] / "crates/item-parser/data"
 
 
 def rows(stats_path):
     out, seen = [], set()
-    with open(stats_path, encoding="utf-8") as f:
-        for line in f:
-            if not line.strip():
-                continue
-            stat = json.loads(line)
-            trade = stat.get("trade") or {}
-            if trade.get("option") or trade.get("inverted"):
-                continue
-            # An item never prints a pseudo total; those ids only ever point the search.
-            ids = [
-                i
-                for group in (trade.get("ids") or {}).values()
-                for i in group
-                if not i.startswith("pseudo.")
-            ]
-            if not ids:
-                continue
-            for matcher in stat.get("matchers", []):
-                form = matcher["string"].strip().replace("+#", "#").replace("\n", "\\n")
-                negate = "n" if matcher.get("negate") else ""
-                value = matcher.get("value")
-                value = "" if value is None else f"{value:g}"
-                if "\t" in form:
-                    sys.exit(f"a form of {stat.get('ref')!r} holds a tab")
-                row = "\t".join((form, negate, value, ",".join(ids)))
-                if row not in seen:
-                    seen.add(row)
-                    out.append(row)
+    for stat in load_stats(stats_path):
+        trade = stat.get("trade") or {}
+        if trade.get("option") or trade.get("inverted"):
+            continue
+        # An item never prints a pseudo total; those ids only ever point the search.
+        ids = [
+            i
+            for group in (trade.get("ids") or {}).values()
+            for i in group
+            if not i.startswith("pseudo.")
+        ]
+        if not ids:
+            continue
+        for matcher in stat.get("matchers", []):
+            form = matcher["string"].strip().replace("+#", "#").replace("\n", "\\n")
+            negate = "n" if matcher.get("negate") else ""
+            value = matcher.get("value")
+            value = "" if value is None else f"{value:g}"
+            if "\t" in form:
+                sys.exit(f"a form of {stat.get('ref')!r} holds a tab")
+            row = "\t".join((form, negate, value, ",".join(ids)))
+            if row not in seen:
+                seen.add(row)
+                out.append(row)
     return out
 
 

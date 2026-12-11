@@ -33,7 +33,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from generate_mod_tiers import ROLL, line_form, load_json, load_ndjson, printed_forms, shown
+from generate_mod_tiers import ROLL, line_form, load_json, load_ndjson, load_stats, printed_forms, shown
 
 ICON_PREFIX = "https://web.poecdn.com/gen/image/"
 KINDS = {"GEM": "gem", "ITEM": "item", "UNIQUE": "unique"}
@@ -97,7 +97,7 @@ def implicit_field(mod, forms):
 
 def crafted_bases(ee2_dir, repoe_dir):
     """Each English base name's bases, as the fifth field writes them."""
-    forms, _ = printed_forms(load_ndjson(Path(ee2_dir) / "en" / "stats.ndjson"), ("implicit", "explicit"))
+    forms, _ = printed_forms(load_stats(Path(ee2_dir) / "en" / "stats.ndjson"), ("implicit", "explicit"))
     mods = load_json(Path(repoe_dir) / "mods.json")
     bases = defaultdict(list)
     for base_id, base in load_json(Path(repoe_dir) / "base_items.json").items():
