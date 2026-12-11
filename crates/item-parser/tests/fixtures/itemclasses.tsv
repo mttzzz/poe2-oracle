@@ -19,10 +19,10 @@ Support Skill Gem	Support Gems	Камни поддержки
 Quiver	Quivers	Колчаны
 Belt	Belts	Пояса
 Gloves	Gloves	Перчатки
-Boots	Boots	Обувь
+Boots	Boots	Сапоги
 Body Armour	Body Armours	Нательные доспехи
 Helmet	Helmets	Шлемы
-Shield	Shields	Щиты
+TowerShield	Tower Shields	Ростовые щиты
 SmallRelic	Small Relics	Малые реликвии
 MediumRelic	Medium Relics	Средние реликвии
 LargeRelic	Large Relics	Большие реликвии
@@ -89,5 +89,8 @@ UncutSupportGemStackable	Uncut Support Gems	Неогранённые камни 
 UncutReservationGemStackable	Uncut Spirit Gems	Неогранённые камни духа
 IncursionArm	Transcendent Arm	Вознесённая рука
 IncursionLeg	Transcendent Leg	Вознесённая нога
+Targe	Targes	Тарджеты
+CrestShield	Crest Shields	Гербовые щиты
 BrequelFruit	Wombgifts	Дары утробы
 PinnacleKeyStackable	Pinnacle Keys	Верховные ключи
+AssassinCoin	Coin	Монеты

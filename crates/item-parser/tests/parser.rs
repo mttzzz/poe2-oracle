@@ -720,9 +720,9 @@ fn quality_wording_is_stripped_only_from_a_bare_base_name() {
 #[test]
 fn ru_live_magic_boots_resolve_the_games_own_item_class() {
     // Copied from a live Russian client on the test machine (2026-09-22), CRLF line ends as the
-    // Windows clipboard holds them. The game names this class "Обувь"
-    // (`Data/Balance/Russian/ItemClasses.datc64`) -- not the trade site's "Сапоги" label the RU
-    // table used to carry, which rejected every Russian boot as an unknown class.
+    // Windows clipboard holds them. That client named this class "Обувь"
+    // (`Data/Balance/Russian/ItemClasses.datc64`), not the trade site's "Сапоги", which the game
+    // took up later (`categories::EARLIER_CLASSES` keeps the old name).
     let item = parse(
         "ru_live_zdorovye_ponozhi_vaal_trollya.txt",
         ItemLanguage::Russian,
@@ -750,8 +750,8 @@ fn report21_russian_unique_boots_parse_despite_a_relabeled_class() {
     // Player report #21 (2026-11-23): a Russian unique boots the app rejected as "not recognized".
     // Two causes, fixed here and in price_check::item_site -- the copied text is Russian while the
     // client-language setting was English (the text's own language must win: item_site), and GGG
-    // relabeled the RU boots class «Обувь» → «Сапоги» after the 2026-09-22 dump
-    // (categories::RU_RELABELS).
+    // relabeled the RU boots class «Обувь» → «Сапоги» after the 2026-09-22 dump of the class
+    // table, which was all the app knew then.
     let text = std::fs::read_to_string(format!(
         "{}/tests/fixtures/ru_unique_boots_report21.txt",
         env!("CARGO_MANIFEST_DIR")
@@ -1321,9 +1321,9 @@ fn every_fixture_parses_to_its_recorded_nameplate() {
 
 #[test]
 fn every_item_class_the_game_names_resolves_in_both_clients() {
-    // `itemclasses.tsv`: every named row of the live client's ItemClasses.datc64, EN and RU
-    // (`Id\tEN Name\tRU Name`, extracted 2026-09-22). A class missing from `categories.rs` would
-    // fail every item of it with `UnrecognizedItemClass`.
+    // `itemclasses.tsv`: every named row of patch 1.0.0.2's ItemClasses.datc64, EN and RU
+    // (`Id\tEN Name\tRU Name`, exported from the patch CDN 2026-12-11). A class missing from
+    // `categories.rs` would fail every item of it with `UnrecognizedItemClass`.
     let rows = std::fs::read_to_string(format!(
         "{}/tests/fixtures/itemclasses.tsv",
         env!("CARGO_MANIFEST_DIR")
@@ -1353,6 +1353,38 @@ fn every_item_class_the_game_names_resolves_in_both_clients() {
             assert!(
                 parsed.is_ok() || gamble,
                 "{id:?} class {class:?} ({language:?}): {parsed:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_shield_and_trap_classes_of_1_0_search_their_trade_categories() {
+    // 1.0 split `Shields` into three classes, which the trade site still lists under its one
+    // shield category, and gave traps a category of their own (`weapon.trap`); a shield copied
+    // before 1.0 still says `Shields`.
+    for (class, ru_class, category) in [
+        ("Tower Shields", "Ростовые щиты", "armour.shield"),
+        ("Targes", "Тарджеты", "armour.shield"),
+        ("Crest Shields", "Гербовые щиты", "armour.shield"),
+        ("Shields", "Щиты", "armour.shield"),
+        ("Traps", "Ловушки", "weapon.trap"),
+    ] {
+        for (language, text) in [
+            (
+                ItemLanguage::English,
+                format!("Item Class: {class}\nRarity: Rare\nName\nBase\n"),
+            ),
+            (
+                ItemLanguage::Russian,
+                format!("Класс предмета: {ru_class}\nРедкость: Редкий\nИмя\nОснова\n"),
+            ),
+        ] {
+            let item = parse_clipboard(&text, language, &test_catalog()).expect("parses");
+            assert_eq!(
+                item.category.map(|c| c.id).as_deref(),
+                Some(category),
+                "{class} ({language:?})"
             );
         }
     }

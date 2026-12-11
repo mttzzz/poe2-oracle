@@ -176,7 +176,7 @@ fn weights(category: &str) -> &'static [(Tag, f64)] {
         }
         "weapon.bow" | "weapon.claw" | "weapon.crossbow" | "weapon.flail" | "weapon.oneaxe"
         | "weapon.onemace" | "weapon.onesword" | "weapon.spear" | "weapon.talisman"
-        | "weapon.twoaxe" | "weapon.twomace" | "weapon.twosword" => ATTACK_WEAPON,
+        | "weapon.trap" | "weapon.twoaxe" | "weapon.twomace" | "weapon.twosword" => ATTACK_WEAPON,
         _ if category.starts_with("flask") => DEFENSIVE,
         _ => &[],
     }

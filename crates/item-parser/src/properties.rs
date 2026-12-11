@@ -309,12 +309,15 @@ fn parse_item_level(
 
 /// The rune sockets a base of this trade category has when it drops -- EE2's `getMaxSockets`
 /// (`Parser.ts:2014-2074`) by category. EE2 also overrides it for eleven uniques by English
-/// name; a Russian client names them differently, so no override applies here.
+/// name; a Russian client names them differently, so no override applies here. Traps, a weapon
+/// class of their own since 1.0, have the two of a two-handed weapon: patch 1.0.0.2's bases
+/// inherit `Metadata/Items/Weapons/TwoHandWeapons/TwoHandTraps/AbstractTrapTool` (EE2 guessed one,
+/// "check this").
 fn base_rune_sockets(category: &str) -> u32 {
     match category {
         "armour.chest" | "weapon.twoaxe" | "weapon.twomace" | "weapon.twosword"
         | "weapon.crossbow" | "weapon.bow" | "weapon.warstaff" | "weapon.staff"
-        | "weapon.talisman" => 2,
+        | "weapon.talisman" | "weapon.trap" => 2,
         "armour.helmet" | "armour.shield" | "armour.gloves" | "armour.boots" | "weapon.oneaxe"
         | "weapon.onemace" | "weapon.onesword" | "weapon.claw" | "weapon.dagger"
         | "armour.focus" | "weapon.spear" | "weapon.flail" | "weapon.wand" | "armour.buckler"

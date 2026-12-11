@@ -295,7 +295,7 @@ fn only(stat: Stat, wanted: Stat) -> Option<f64> {
 
 /// Trade categories whose bases take rune sockets: EE2's `getMaxSockets(item) > 0`
 /// (`parser/Parser.ts:2043-2073`) through its category-to-trade-id table
-/// (`trade/pathofexile-trade.ts:38-87`).
+/// (`trade/pathofexile-trade.ts:38-87`), traps (`weapon.trap`, 1.0) among them.
 const SOCKETED_CATEGORIES: &[&str] = &[
     "armour.chest",
     "armour.helmet",
@@ -321,6 +321,7 @@ const SOCKETED_CATEGORIES: &[&str] = &[
     "weapon.warstaff",
     "weapon.staff",
     "weapon.talisman",
+    "weapon.trap",
 ];
 
 /// Split Personality as the EN and RU clients name it (RU from EE2's game-extracted

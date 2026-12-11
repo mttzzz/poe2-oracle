@@ -12,25 +12,29 @@
 //! present, is never consulted for category, e.g. the Uncut-Gem fixtures show `Item Class: Uncut
 //! Skill Gems` / `Rarity: Currency`, and category comes from `Currency`).
 //!
-//! [`ITEM_CLASSES`] holds every class the game names: all 93 rows of the live client's
+//! [`ITEM_CLASSES`] holds every class the game names: all 96 rows of patch 1.0.0.2's
 //! `Data/Balance/ItemClasses.datc64` (EN) and `Data/Balance/Russian/ItemClasses.datc64` (RU) with a
-//! non-empty `Name`, extracted 2026-09-22 and paired by the table's language-independent `Id`
-//! (`tests/fixtures/itemclasses.tsv` is that dump, and a test holds this table to it). Rows
-//! sharing both names are listed once. The names are the client's,
-//! not the trade site's category labels, which differ (trade `Сапоги`/`Нательная броня` vs game
-//! `Обувь`/`Нательные доспехи`; English `Quarterstaves`, whose `Id` is still `Warstaff`). An
-//! `Item Class:` value missing here is still NOT guessed at -- `nameplate.rs` surfaces
+//! non-empty `Name`, exported 2026-12-11 from the patch CDN with `pathofexile-dat` and paired by
+//! the table's language-independent `Id` (`tests/fixtures/itemclasses.tsv` is that dump, and a test
+//! holds this table to it). Rows sharing both names are listed once. The names are the client's,
+//! not the trade site's category labels, which differ (trade `Нательная броня` vs game
+//! `Нательные доспехи`; English `Quarterstaves`, whose `Id` is still `Warstaff`). Names earlier
+//! patches printed and 1.0 no longer does are [`EARLIER_CLASSES`]. An `Item Class:` value missing
+//! from both is still NOT guessed at -- `nameplate.rs` surfaces
 //! `ParseError::UnrecognizedItemClass`, the signal that a patch added a class.
 //!
-//! Trade ids are the category options of the live `GET /api/trade2/data/filters` (2026-09-22).
-//! Classes the trade site has no category for map to `None`: quest items, the PoE1 league
-//! classes the PoE2 client still carries (Heist, Delve, Sentinel, Incubators, ...), and PoE2's
-//! Wombgifts and Transcendent limbs -- `trade-client` prices those by base type instead. A few
-//! classes map to the closest category the trade site does list, each checked against where the
-//! live `/data/items` and `/data/static` catalogs file the class's items: every relic size to
-//! `sanctum.relic`, Vault Keys (Reliquary Keys, which `/data/items` files under Currency) and the
-//! Uncut Gem classes to `currency`, `Augment` (runes and soul cores) to `currency.socketable`,
-//! Trial Coins (Barya) to `map.barya`.
+//! Trade ids are the category options of the live `GET /api/trade2/data/filters` (2026-09-22, and
+//! `weapon.trap`, which it lists since 1.0, on 2026-12-11). Classes the trade site has no category
+//! for map to `None`: quest items, the PoE1 league classes the PoE2 client still carries (Heist,
+//! Delve, Sentinel, Incubators, ...), and PoE2's Wombgifts, Transcendent limbs and Coins --
+//! `trade-client` prices those by base type instead. A few classes map to the closest category the
+//! trade site does list, each checked against where the live `/data/items` and `/data/static`
+//! catalogs file the class's items: every relic size to `sanctum.relic`, Vault Keys (Reliquary
+//! Keys, which `/data/items` files under Currency) and the Uncut Gem classes to `currency`,
+//! `Augment` (runes and soul cores) to `currency.socketable`, Trial Coins (Barya) to `map.barya`,
+//! and 1.0's Tower Shields, Targes and Crest Shields, which split the one `Shields` class, to
+//! `armour.shield`: the site still has one shield category, and `/data/items` files all three
+//! kinds' bases under Armour.
 
 use crate::ItemLanguage;
 
@@ -90,10 +94,11 @@ pub static ITEM_CLASSES: &[ItemClass] = &[
     class("Quivers", "Колчаны", Some("armour.quiver")),
     class("Belts", "Пояса", Some("accessory.belt")),
     class("Gloves", "Перчатки", Some("armour.gloves")),
-    class("Boots", "Обувь", Some("armour.boots")),
+    class("Boots", "Сапоги", Some("armour.boots")),
     class("Body Armours", "Нательные доспехи", Some("armour.chest")),
     class("Helmets", "Шлемы", Some("armour.helmet")),
-    class("Shields", "Щиты", Some("armour.shield")),
+    // `TowerShield`: the row `Shield` was until 1.0.
+    class("Tower Shields", "Ростовые щиты", Some("armour.shield")),
     class("Small Relics", "Малые реликвии", Some("sanctum.relic")),
     class("Medium Relics", "Средние реликвии", Some("sanctum.relic")),
     class("Large Relics", "Большие реликвии", Some("sanctum.relic")),
@@ -161,7 +166,7 @@ pub static ITEM_CLASSES: &[ItemClass] = &[
     class("Vault Keys", "Ключи от хранилищ", Some("currency")),
     class("Trial Coins", "Монеты Испытания", Some("map.barya")),
     class("Bucklers", "Баклеры", Some("armour.buckler")),
-    class("Traps", "Ловушки", None),
+    class("Traps", "Ловушки", Some("weapon.trap")),
     class(
         "Inscribed Ultimatum",
         "Начертанные Ультиматумы",
@@ -188,37 +193,32 @@ pub static ITEM_CLASSES: &[ItemClass] = &[
     ),
     class("Transcendent Arm", "Вознесённая рука", None),
     class("Transcendent Leg", "Вознесённая нога", None),
+    class("Targes", "Тарджеты", Some("armour.shield")),
+    class("Crest Shields", "Гербовые щиты", Some("armour.shield")),
     class("Wombgifts", "Дары утробы", None),
     class("Pinnacle Keys", "Верховные ключи", Some("map.bosskey")),
+    // `AssassinCoin`: Prospero's Coin.
+    class("Coin", "Монеты", None),
 ];
 
-/// RU client class relabels seen *after* the 2026-09-22 [`ITEM_CLASSES`] dump: the game's current
-/// `Name` paired with the `Name` the dump recorded, so [`find`] resolves the new text through the
-/// unchanged dump. The dump stays verbatim (a test holds it to `itemclasses.tsv`); these corrections
-/// live apart from it. A patch that renames a class surfaces first as
-/// [`crate::ParseError::UnrecognizedItemClass`] on a report, then gets a row here.
+/// Classes as patches before 1.0 named them, which 1.0's table ([`ITEM_CLASSES`]) no longer
+/// does, so an item copied in one of those clients still resolves. Each is a row of an earlier
+/// dump of the table: the 2026-09-22 one, or patch 0.5.5.10's of 2026-11-23.
 ///
-/// Checked against the whole `ItemClasses` table of patch 0.5.5.10 (2026-11-23, both languages,
-/// exported from the patch CDN with `pathofexile-dat`): boots is the only class renamed since the
-/// dump, in Russian only, and none were added or removed.
-///
-/// - «Обувь» → «Сапоги»: report #21 (2026-11-23). GGG moved the boots class to PoE1's own term
-///   (the trade site already labelled it «Сапоги»).
-const RU_RELABELS: &[(&str, &str)] = &[("Сапоги", "Обувь")];
+/// - `Shields` / «Щиты» (`Id` `Shield`), every shield up to 1.0, which split them into Tower
+///   Shields, Targes and Crest Shields.
+/// - «Обувь», the Russian boots of the 2026-09-22 dump: by patch 0.5.5.10 they were «Сапоги»
+///   (player report #21), the trade site's word all along.
+pub static EARLIER_CLASSES: &[ItemClass] = &[
+    class("Shields", "Щиты", Some("armour.shield")),
+    class("Boots", "Обувь", Some("armour.boots")),
+];
 
-/// The class an `Item Class:` value names in `language`'s client -- the 2026-09-22 dump first, then,
-/// for Russian, a post-dump relabel ([`RU_RELABELS`]) resolved through the dump.
+/// The class an `Item Class:` value names in `language`'s client: the current table first, then
+/// the names of earlier patches ([`EARLIER_CLASSES`]).
 pub fn find(language: ItemLanguage, name: &str) -> Option<&'static ItemClass> {
-    if let Some(class) = ITEM_CLASSES
+    ITEM_CLASSES
         .iter()
+        .chain(EARLIER_CLASSES)
         .find(|class| class.name(language) == name)
-    {
-        return Some(class);
-    }
-    if language == ItemLanguage::Russian
-        && let Some(&(_, dumped)) = RU_RELABELS.iter().find(|(current, _)| *current == name)
-    {
-        return ITEM_CLASSES.iter().find(|class| class.ru == dumped);
-    }
-    None
 }
