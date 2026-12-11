@@ -365,6 +365,13 @@ python3 packaging/data/generate_cx_ids.py <папка RePoE>/base_items.json sta
 Если третьим аргументом передать сохранённый час данных биржи
 (`https://web.poecdn.com/api/currency-exchange/poe2/<unix-время часа>`), `generate_cx_ids.py`
 заодно перечислит предметы, которыми в тот час торговали, но у которых нет id сайта торговли.
+Пока выкатывается патч, список сайта торговли может потерять предметы, которые в нём были (за
+несколько часов до 1.0 в нём не было камней поддержки родословной и рун «Наследие»):
+`--keep crates/trade-client/data/cx-items.tsv` сохраняет их строки. Из `base_items.json` скрипт
+берёт только `name` и `item_class` каждой основы, поэтому, пока RePoE не выгрузил новый патч, тот
+же файл можно собрать из таблиц самой игры `BaseItemTypes` и `ItemClasses`, прочитанных с CDN
+патчей через [pathofexile-dat](https://github.com/SnosMe/poe-dat-viewer) (источник каждый раз
+указан в `crates/trade-client/data/NOTICE`).
 
 ## Пакеты игровых данных
 

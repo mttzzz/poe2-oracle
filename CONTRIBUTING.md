@@ -353,7 +353,14 @@ python3 packaging/data/generate_cx_ids.py <RePoE folder>/base_items.json static.
 
 Given a saved hour of the exchange data
 (`https://web.poecdn.com/api/currency-exchange/poe2/<unix hour>`) as a third argument,
-`generate_cx_ids.py` also lists the items that hour trades without a trade id.
+`generate_cx_ids.py` also lists the items that hour trades without a trade id. The trade site's
+list can leave out items it listed before while a patch rolls out (hours before 1.0 it had no
+lineage support gems and no Legacy runes): `--keep crates/trade-client/data/cx-items.tsv` keeps
+their rows. The script reads only each base's `name` and `item_class` from `base_items.json`, so
+before RePoE exports a new patch the same file can come from the game's own `BaseItemTypes` and
+`ItemClasses`, read from the patch CDN with
+[pathofexile-dat](https://github.com/SnosMe/poe-dat-viewer) (`crates/trade-client/data/NOTICE`
+names the source each time).
 
 ## Game data packs
 
