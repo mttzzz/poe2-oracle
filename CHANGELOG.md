@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.0.0] - 2026-12-11
+
+### Added
+
+- **Path of Exile 2 1.0.** The full release splits shields into three item classes, Tower Shields,
+  Targes and Crest Shields, and earlier versions of PoE2 Oracle stop at "Couldn't read the item:
+  unknown item class" on every one of them. PoE2 Oracle reads all three and searches them among
+  shields, as before. Traps are searched in the trade site's new Trap category by their stats, like
+  any other weapon, where they used to be searched by their base alone, and Prospero's Coin, the
+  other new item class, is read too. The new league needs nothing from you: with **League** on
+  **Auto**, searches go to Conquerors of Wraeclast, and a league picked by name that has ended
+  gives way to it.
+
 ## [0.2.9] - 2026-11-30
 
 ### Changed
@@ -490,6 +503,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.0.0]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.0
 [0.2.9]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.9
 [0.2.8]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.8
 [0.2.7]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.7
