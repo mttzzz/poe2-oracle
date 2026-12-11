@@ -21,6 +21,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   **Auto**, searches go to Conquerors of Wraeclast, and a league picked by name that has ended
   gives way to it.
 
+### Fixed
+
+- **No prices after the trade site listed no leagues.** While the game's servers were down before
+  1.0, the trade site answered with an empty league list for an hour and more. PoE2 Oracle kept
+  that list, so for up to an hour after such an answer an app that had just started had no league
+  and couldn't price anything. It now keeps the leagues it knew and asks the site again.
+
 ## [0.2.9] - 2026-11-30
 
 ### Changed

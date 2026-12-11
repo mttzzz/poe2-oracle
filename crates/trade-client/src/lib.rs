@@ -35,7 +35,7 @@ use std::fmt;
 use std::ops::Range;
 use std::sync::Arc;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use futures::AsyncReadExt;
 use http_client::http::HeaderMap;
 use http_client::{AsyncBody, HttpClient, Json, Response, StatusCode};
@@ -237,12 +237,18 @@ struct LeaguesResponse {
 /// site lists the same ids in the same order; only `text` is localized (verified live 2026-09-23:
 /// `ru` names "Forbidden Rites", "Runes of Aldur", "Standard" and "Hardcore" "Запретные ритуалы",
 /// "Руны Альдура", "Стандарт" and "Одна жизнь", and leaves the "HC ..." leagues in English).
+///
+/// An empty list is an error: the site answered one for an hour and more while the realms were
+/// down before 1.0 (2026-12-11, the developer's log at 13:16 and 14:16 UTC), and cached as an
+/// answer it left the app without leagues, so without prices, until the cache expired. As an
+/// error, the disk cache keeps the last list ([`cache::load_or_fetch`]).
 pub async fn leagues(client: &Arc<dyn HttpClient>, site: TradeSite) -> Result<Vec<League>> {
     let url = format!("{}/data/leagues", site.api_base());
     let request = client.get(&url, AsyncBody::default(), true);
     let body = checked_body(request, "GET", &url, None, "leagues").await?;
     let parsed: LeaguesResponse =
         serde_json::from_str(&body).context("parsing leagues response JSON")?;
+    ensure!(!parsed.result.is_empty(), "GET {url} listed no leagues");
     Ok(parsed.result)
 }
 
@@ -3310,6 +3316,41 @@ mod trade_api_error_tests {
             .required_wait()
             .expect("the refusal's Retry-After arms the limiter");
         assert!((Duration::from_secs(250)..=Duration::from_secs(259)).contains(&wait));
+    }
+
+    #[test]
+    fn an_empty_league_list_keeps_the_leagues_the_cache_has() {
+        let client: Arc<dyn HttpClient> = Arc::new(CannedClient {
+            status: 200,
+            headers: &[],
+            body: r#"{"result":[]}"#,
+        });
+        let path = std::env::temp_dir().join(format!(
+            "poe2-oracle-test-leagues-{}.json",
+            std::process::id()
+        ));
+        let cached = vec![League {
+            id: "Conquerors of Wraeclast".to_owned(),
+            text: "Conquerors of Wraeclast".to_owned(),
+        }];
+        std::fs::write(&path, serde_json::to_string(&cached).unwrap()).unwrap();
+        // Two hours old: past the app's hour, so the site is asked again.
+        let file = std::fs::File::options().write(true).open(&path).unwrap();
+        file.set_modified(std::time::SystemTime::now() - Duration::from_secs(2 * 3600))
+            .unwrap();
+        drop(file);
+
+        let loaded = futures::executor::block_on(cache::load_or_fetch(
+            &path,
+            Duration::from_secs(3600),
+            leagues(&client, TradeSite::International),
+        ));
+        let kept: Vec<League> =
+            serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        let _ = std::fs::remove_file(&path);
+
+        assert_eq!(loaded.expect("the cached leagues"), cached);
+        assert_eq!(kept, cached, "the empty answer must not replace the cache");
     }
 
     #[test]
