@@ -2,6 +2,6 @@
 # made and that day's number, 01 first), the oldest app version that reads them, and the SHA-256
 # of their sha256sum listing. Change a table and `cargo test -p oracle-data` fails until the
 # version is a new one and the digest is the tables'. See CONTRIBUTING.md, "Game data packs".
-version 2026121102
+version 2026121201
 min_app 0.1.14
-tables 34388132815462c55f86111a4f5557d77a5e24ed508e1b4e787f159fa417f19e
+tables 461db2aa57eeea8024ea95fd432f4e8f077890826ebb825bc5fbbfd0645cab22

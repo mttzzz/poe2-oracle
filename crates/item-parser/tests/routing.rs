@@ -868,15 +868,16 @@ fn a_raised_modifier_is_searched_at_the_value_the_item_has() {
     // The prefix is not raised, and the 53% is searched with its number.
     assert_eq!(value("stat_3141070085"), Some(5.0));
     assert_eq!(value("stat_2475221757"), Some(53.0));
-    // The suffix's tier still goes by its printed roll; its rolls, for the slider and the tier
-    // minimum, are raised as the row's is: T1 rolls 10-20 on jewels, all tiers 10-20, 15-30 at
-    // 53%.
-    let spell = hash_row(&jewel, "stat_274716455");
-    assert_eq!(spell.tier, Some(1));
-    let tier = spell.tier_info.expect("tier info");
+    // A suffix's tier still goes by its printed roll; its rolls, for the slider and the tier
+    // minimum, are raised as the row's is. Path of Exile 2 1.0 rolls Critical Damage Bonus on
+    // jewels at 12-18, its only tier (this jewel's 20 is from the 10-20 before 1.0): 18-27 at
+    // 53%. Since 1.0 no jewel rolls the spell one.
+    let critical = hash_row(&jewel, "stat_3556824919");
+    assert_eq!(critical.tier, Some(1));
+    let tier = critical.tier_info.expect("tier info");
     assert_eq!(
         (tier.current, tier.tier_floor, tier.range),
-        (1, Some(15.0), Some((15.0, 30.0)))
+        (1, Some(18.0), Some((18.0, 27.0)))
     );
     let suffix = item
         .mods

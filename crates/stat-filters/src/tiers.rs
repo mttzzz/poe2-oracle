@@ -525,8 +525,8 @@ mod tests {
 
     #[test]
     fn a_body_armours_life_prefix_has_thirteen_tiers_and_tells_where_its_roll_sits() {
-        // RePoE 4.5.5.2: `IncreasedLife1`-`IncreasedLife13` roll on body armours, T1 (200-214)
-        // at item level 80, T13 (10-19) at 1.
+        // RePoE 1.0.0.2.4 (Path of Exile 2 1.0): `IncreasedLife1`-`IncreasedLife13` roll on body
+        // armours, T1 (225-250) at item level 80, T3 (180-199) at 70, T13 (10-19) at 1.
         let family = family(
             &life_prefix("explicit.stat_3299347043", ModifierType::Explicit),
             "armour.chest",
@@ -542,8 +542,8 @@ mod tests {
             .tier_info(3, Some(75), "stat_3299347043")
             .expect("tier 3");
         assert_eq!(info.min_level, 70);
-        assert_eq!(info.tier_floor, Some(175.0));
-        assert_eq!(info.range, Some((10.0, 214.0)));
+        assert_eq!(info.tier_floor, Some(180.0));
+        assert_eq!(info.range, Some((10.0, 250.0)));
 
         // An unresolved line has no family; nor has a desecrated copy of a stat no desecrated
         // family prints -- it is the ordinary family's.

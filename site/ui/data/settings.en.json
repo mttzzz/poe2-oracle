@@ -73,7 +73,7 @@
                     "control": { "type": "switch", "on": true }
                 },
                 {
-                    "label": "Version {version} · game data 2026121102",
+                    "label": "Version {version} · game data 2026121201",
                     "note": ["Connected to oracle.pushka.biz", "You have the latest version"],
                     "control": { "type": "button", "label": "Check now", "kind": "secondary" }
                 }

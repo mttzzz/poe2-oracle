@@ -451,7 +451,10 @@ mod tests {
     }
 
     #[test]
-    fn craft_link_takes_a_russian_item_by_the_same_ids_and_opens_the_russian_site() {
+    fn craft_link_takes_a_russian_item_by_the_same_ids_and_leaves_out_rolls_its_tiers_cant_have() {
+        // Its T2 lightning damage rolled 26 and its T3 cast speed 17 under the tiers before Path
+        // of Exile 2 1.0 (23-26, 16-18); 1.0's T2 is 29-34 and its T3 15-16, so their ids would
+        // be guesses.
         let (url, export) = link("ru_live_krutyaschiy_obodok.txt").expect("a link");
         assert!(url.ends_with("&language=ru"));
         assert_eq!(export["i"], "Metadata/Items/Rings/FourRing6");
@@ -459,12 +462,7 @@ mod tests {
         assert_eq!(export["ip"], json!([[8]]));
         assert_eq!(
             mods(&export),
-            [
-                ("LightningDamagePercent5", json!([26])),
-                ("CastSpeedJewellery3", json!([17])),
-                ("Strength1", json!([7])),
-                ("ColdResist1", json!([6])),
-            ]
+            [("Strength1", json!([7])), ("ColdResist1", json!([6]))]
         );
     }
 
@@ -479,16 +477,22 @@ mod tests {
     }
 
     #[test]
-    fn craft_link_finds_a_magic_items_base_in_its_name_and_leaves_out_a_roll_its_tier_cant_have() {
-        // Crackling, T7, rolled `Adds 1(1-4) to 50(46-66)`, an older game's T7: today's is
-        // 1-4 to 53-76, so its id would be a guess.
+    fn craft_link_finds_a_magic_items_base_in_its_name() {
+        // Crackling, T7, rolled `Adds 1(1-4) to 50(46-66)`, an older game's T7: Path of Exile 2
+        // 1.0's is 1-4 to 48-70, which has it.
         let (_, export) = link("magic_item_en.txt").expect("a link");
         assert_eq!(
             export["i"],
             "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/FourTwoHandMace6"
         );
         assert_eq!((&export["l"], &export["r"]), (&json!(32), &json!("magic")));
-        assert_eq!(mods(&export), [("Strength1", json!([8]))]);
+        assert_eq!(
+            mods(&export),
+            [
+                ("LocalAddedLightningDamageTwoHand4", json!([1, 50])),
+                ("Strength1", json!([8])),
+            ]
+        );
 
         let (_, jewel) = link("ru_live_kopenosnyy_izumrud_prigvozhdeniya.txt").expect("a link");
         assert_eq!(jewel["i"], "Metadata/Items/Jewels/JewelDex");

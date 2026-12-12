@@ -2077,13 +2077,13 @@ fn a_gamble_offer_is_reported_unrevealed() {
 }
 
 /// A magic item is scored like a rare (PoE Overlay II has no rule of its own for one): the live
-/// wand's two affixes both score Quick Price's 3 -- its T3 `+3 к уровню всех камней умений чар
-/// хаоса`, what it sells for (reported by the player, 2026-09-23), and its T2 spell damage.
+/// emerald's spear damage prefix scores past Quick Price's 3 and is searched, its pin buildup
+/// suffix stays under it and is not.
 #[test]
-fn a_magic_wands_affixes_both_score_quick_prices_three() {
-    let wand = parse_ru_live("ru_live_glificheskiy_uvyadshiy_zhezl_katastrofy.txt");
+fn a_magic_jewels_affixes_are_scored_like_a_rares() {
+    let jewel = parse_ru_live("ru_live_kopenosnyy_izumrud_prigvozhdeniya.txt");
     let filters = stat_filters::build_filters(
-        &wand,
+        &jewel,
         stat_filters::SearchProfile::QuickPrice,
         &ru_live_catalog(),
         stat_filters::Session::SignedIn,
@@ -2093,19 +2093,20 @@ fn a_magic_wands_affixes_both_score_quick_prices_three() {
         .filter(|filter| filter.generation.is_some())
         .map(|filter| (filter.tier, filter.enabled))
         .collect();
-    assert_eq!(affixes, [(Some(2), true), (Some(3), true)]);
-    // An item level 78 wand (RePoE tiers: 8 of spell damage, T1 at level 80; 5 of chaos spell
-    // levels, T1 at 81), with the caster weapons' weights (Caster 3, Damage, Chaos and Gem 0):
-    // - T2 95(90-104)% spell damage: the best tier in reach, (8 - 2 + 1) / (8 - 2 + 1) * 2 = 2;
-    //   Caster 3 * 0.75 + Damage 0 * 0.5 = 2.25; (95 - 90) / 14 * 0.5 = 0.179: 4.43.
-    // - T3 +3 chaos spell levels: (5 - 3 + 1) / (5 - 2 + 1) * 2 = 1.5; 2.25; a fixed roll 0.25: 4.
+    assert_eq!(affixes, [(Some(1), true), (Some(1), false)]);
+    // Each is its family's only tier on jewels (Path of Exile 2 1.0: spear damage 9-12, pin
+    // buildup 12-18), so (1 - 1 + 1) / (1 - 1 + 1) * 2 = 2, with a jewel's weights:
+    // - 10(6-16)% spear damage, Damage 3 * 0.75 + Attack 1 * 0.5 = 2.75; (10 - 6) / 10 * 0.5 =
+    //   0.2: 4.95.
+    // - 16(10-20)% pin buildup, no tags; (16 - 10) / 10 * 0.5 = 0.3: 2.3.
     let scores: Vec<f64> = filters
         .iter()
         .filter(|filter| filter.generation.is_some())
         .filter_map(|filter| filter.score)
         .collect();
-    assert!((scores[0] - (2.0 + 2.25 + 0.5 * 5.0 / 14.0)).abs() < 1e-9);
-    assert_eq!(scores[1], 4.0);
+    assert_eq!(scores.len(), 2);
+    assert!((scores[0] - 4.95).abs() < 1e-9);
+    assert!((scores[1] - 2.3).abs() < 1e-9);
 }
 
 /// The live RU crossbow (item level 79) scored as PoE Overlay II scores it, with the attack
