@@ -34,7 +34,9 @@ family's rows are consecutive, T1 first. A line's trade stats are those of the E
 that way (EE2 names a stat's game id only for some stats, and never the local twin of a stat
 printed alike, `local_energy_shield` for `# to maximum Energy Shield`). A line two trade stats
 print alike (`# to Armour` and its `(Local)` twin, one of which the parser picks by the item's
-kind) gives a family per pick.
+kind) gives a family per pick. The lines are the stats the parser resolves the item's lines into
+(`printed_lines`): a stat EE2 prints over two lines is one, and a number EE2's form keeps in its
+wording is none of its rolls (`#% increased Spell Damage per 100 Maximum Life`).
 
 Tags are the mod's RePoE `implicit_tags` that PoE Overlay II's weight tables name -- its tag list
 `Gem, Caster, Fire, Cold, Lightning, Chaos, Physical, Life, Defences, Elemental, Attack, Minion,
@@ -43,14 +45,15 @@ module 81020), each the id of the `Tag<Name>` client string it reads printed tag
 comma-joined, capitalized as it names them. PoE Overlay II reads the tags the item prints, and
 the live client prints a defence mod's own kind (`Energy Shield`, `Armour`, `Evasion`) without the
 `defences` RePoE also gives it; the table keeps `Defences`, the tag those weights were written
-for. A range is `min:max` as the item prints it, ascending, two or four numbers on a line taken at
+for. A range is `min:max` as the item prints it, ascending, two or four rolls on a line taken at
 their mean the way the parser rolls them (`Adds (5-8) to (12-15)` rolls 8.5 to 11.5), a line
-without a number at the one its EE2 form stands for (`Loads an additional bolt`: 1:1), or `_` for
+without one at the number its EE2 form stands for (`Loads an additional bolt`: 1:1), or `_` for
 a flag; ranges are comma-joined in key order. The order names the key stat printing each of the
-mod's stats, in the game's order, the one RePoE's text prints their numbers in: key indexes
-comma-joined, a line of two numbers giving its stat twice (`Adds (1-4) to (53-76) Lightning
+mod's stats, in the game's order, the one RePoE's text prints their rolls in: key indexes
+comma-joined, a line of two rolls giving its stat twice (`Adds (1-4) to (53-76) Lightning
 Damage`: 0,0), `=<number>` for a waystone line the item doesn't print, or `_` when the item's text
-can't give each stat its roll -- a line without a number, a hidden stat, a number in the wording.
+can't give each stat its roll -- a line without a roll, a hidden stat, a number in the wording its
+form has a `#` for.
 
 Usage (from the repo root, inside the lane):
     python3 packaging/data/generate_mod_tiers.py <RePoE data dir> <EE2 renderer/public/data dir>
@@ -60,7 +63,7 @@ import itertools
 import json
 import re
 import sys
-from collections import defaultdict
+from collections import defaultdict, namedtuple
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "crates/stat-filters/data/mod-tiers.tsv"
@@ -123,6 +126,10 @@ MARKUP = re.compile(r"\[([^\]|]+)(?:\|([^\]]+))?\]")
 NUMBER = re.compile(r"\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\)|-?\d+(?:\.\d+)?")
 # The same, read: an optional sign before a range, its bounds, or a plain number.
 ROLL = re.compile(r"(-?)\((-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)\)|(-?\d+(?:\.\d+)?)")
+# A stat as the item prints it (`printed_lines`): its text, keyword markup reduced to its words;
+# the EE2 form printing it and the form's trade hashes, `None` for a line no form prints; and the
+# `ROLL` matches of its rolls, every number on it but those the form keeps in its wording.
+Line = namedtuple("Line", "text form hashes rolls")
 
 
 def load_json(path):
@@ -174,25 +181,65 @@ def shown(line):
     return MARKUP.sub(lambda m: m.group(2) or m.group(1), line)
 
 
-def line_form(line):
-    """A line of a mod's text as EE2 writes its forms."""
-    return NUMBER.sub("#", shown(line)).replace("+#", "#").strip()
+def forms_of(text):
+    """The forms of `text` (a printed line, or lines joined by `\\n`) in the order the parser tries
+    them (`item_parser::roll::template_candidates`): every number as `#` first, then numbers kept
+    as written, by the mask of the kept ones, bit `i` for the `i`th number -- a number EE2's form
+    has in its wording (`#% increased Spell Damage per 100 Maximum Life`) is no roll. A roll range
+    is never kept: no form prints one."""
+    runs = list(NUMBER.finditer(text))
+    for kept in range(1 << len(runs)):
+        if any(kept >> i & 1 and run.group().startswith("(") for i, run in enumerate(runs)):
+            continue
+        parts, end = [], 0
+        for i, run in enumerate(runs):
+            parts += [text[end : run.start()], run.group() if kept >> i & 1 else "#"]
+            end = run.end()
+        parts.append(text[end:])
+        yield "".join(parts).replace("+#", "#").strip(), kept
+
+
+def printed_lines(text, forms):
+    """RePoE's `text` of a mod (lines joined by `\\n`) as the stats the parser resolves the item's
+    lines into (`item_parser::catalog_match`), each a `Line`: a line no form of `forms` prints by
+    itself takes the next ones too, shortest span first -- a stat EE2 prints over two lines
+    (`#% chance when collecting an Elemental Infusion to gain an` / `additional Elemental Infusion
+    of the same type`) -- every span tried in the forms `forms_of` gives. A line no span from it
+    resolves stands alone, without a form, all its numbers rolls."""
+    lines = [shown(line) for line in text.split("\n")]
+    printed, start = [], 0
+    while start < len(lines):
+        for end in range(start + 1, len(lines) + 1):
+            joined = "\n".join(lines[start:end])
+            found = next(((form, kept) for form, kept in forms_of(joined) if forms.get(form)), None)
+            if found:
+                form, kept = found
+                rolls = [roll for i, roll in enumerate(ROLL.finditer(joined)) if not kept >> i & 1]
+                printed.append(Line(joined, form, forms[form], rolls))
+                start = end
+                break
+        else:
+            printed.append(Line(lines[start], None, None, list(ROLL.finditer(lines[start]))))
+            start += 1
+    return printed
+
+
+def roll_range(roll):
+    """A `ROLL` match's range as the item prints it, ascending."""
+    if roll.group(4) is not None:
+        value = float(roll.group(4))
+        return value, value
+    lo, hi = float(roll.group(2)), float(roll.group(3))
+    if roll.group(1):
+        lo, hi = -lo, -hi
+    return min(lo, hi), max(lo, hi)
 
 
 def line_range(line, implied=None):
-    """A line's roll range as the parser rolls the printed line: two or four numbers at their
-    mean, anything else at the first, a line without a number at the one its form stands for
+    """A printed `Line`'s roll range as the parser rolls it: two or four rolls at their mean,
+    anything else at the first, a line without one at the number its form stands for
     (`implied`); `None` for a flag."""
-    runs = []
-    for m in ROLL.finditer(shown(line)):
-        if m.group(4) is not None:
-            value = float(m.group(4))
-            runs.append((value, value))
-            continue
-        lo, hi = float(m.group(2)), float(m.group(3))
-        if m.group(1):
-            lo, hi = -lo, -hi
-        runs.append((min(lo, hi), max(lo, hi)))
+    runs = [roll_range(roll) for roll in line.rolls]
     if not runs:
         return None if implied is None else (implied, implied)
     rolled = runs if len(runs) in (2, 4) else runs[:1]
@@ -202,19 +249,18 @@ def line_range(line, implied=None):
     )
 
 
-def stat_order(mod, text, pick, key):
+def stat_order(mod, lines, pick, key):
     """Which of the `key` stats prints each of `mod`'s stats, in the game's own stat order:
-    RePoE's text prints their numbers in that order, one per stat. Key indexes, comma-joined; a
-    line printing two numbers (`Adds (1-4) to (53-76) Lightning Damage`) gives its stat twice.
-    `_` when a line prints no number (a flag) or the text prints another count of numbers than
-    the mod has stats (a hidden one, a number in the wording): the item's text can't give each
-    stat its roll."""
+    RePoE's text prints their rolls in that order, one per stat. Key indexes, comma-joined; a
+    line rolling two numbers (`Adds (1-4) to (53-76) Lightning Damage`) gives its stat twice.
+    `_` when a line rolls no number (a flag) or the text rolls another count of numbers than the
+    mod has stats (a hidden one, a number in the wording its form has a `#` for): the item's text
+    can't give each stat its roll."""
     order = []
-    for trade_hash, line in zip(pick, text):
-        count = sum(1 for _ in ROLL.finditer(shown(line)))
-        if not count:
+    for trade_hash, line in zip(pick, lines):
+        if not line.rolls:
             return "_"
-        order += [str(key.index(trade_hash))] * count
+        order += [str(key.index(trade_hash))] * len(line.rolls)
     return ",".join(order) if len(order) == len(mod["stats"]) else "_"
 
 
@@ -298,11 +344,11 @@ def main(repoe_dir, ee2_dir):
             for level in sorted(levels, reverse=True)
             for mod_id in levels[level]
         ]
-        texts = [mod["text"].split("\n") for mod in tier_mods]
+        texts = [printed_lines(mod["text"], forms) for mod in tier_mods]
         # Every tier prints its lines as the same trade stats, some in a form of their own
         # (`Loads an additional bolt`, `Loads 2 additional bolts`).
-        lines = [forms.get(line_form(line)) for line in texts[0]]
-        if not all(lines) or any([forms.get(line_form(line)) for line in text] != lines for text in texts):
+        lines = [line.hashes for line in texts[0]]
+        if not all(lines) or any([line.hashes for line in text] != lines for text in texts):
             unprinted.add(mod_type)
             continue
         families += 1
@@ -314,7 +360,7 @@ def main(repoe_dir, ee2_dir):
             for mod, text in zip(tier_mods, texts):
                 ranges = {}
                 for trade_hash, line in zip(pick, text):
-                    ranges.setdefault(trade_hash, line_range(line, implied.get(line_form(line))))
+                    ranges.setdefault(trade_hash, line_range(line, implied.get(line.form)))
                 rows.append(
                     (
                         *family,
@@ -361,22 +407,19 @@ def waystone_rows(base_items, affixes, forms, implied, owner):
         for mod_id, mod in affixes[base["domain"]]:
             if weight(mod, tags) <= 0:
                 continue
-            text = mod["text"].split("\n")
-            printed = [(line, forms.get(line_form(line))) for line in text]
-            shown_lines = [(line, hashes) for line, hashes in printed if hashes]
-            hidden_roll = any(
-                m.group(2) is not None for line, hashes in printed if not hashes for m in ROLL.finditer(shown(line))
-            )
+            lines = printed_lines(mod["text"], forms)
+            shown_lines = [line for line in lines if line.hashes]
+            hidden_roll = any(roll.group(2) is not None for line in lines if not line.hashes for roll in line.rolls)
             if not shown_lines or hidden_roll:
                 continue
-            for pick in itertools.product(*(hashes for _, hashes in shown_lines)):
+            for pick in itertools.product(*(line.hashes for line in shown_lines)):
                 key = "+".join(sorted(set(pick)))
                 family = (f"{WAYSTONE}:{tier.group(1)}", SLOTS[mod["generation_type"]], key, "a")
                 if owner.setdefault(family, mod["type"]) != mod["type"]:
                     sys.exit(f"{mod['type']} and {owner[family]} print alike: {family}")
                 ranges = {}
-                for trade_hash, (line, _) in zip(pick, shown_lines):
-                    ranges.setdefault(trade_hash, line_range(line, implied.get(line_form(line))))
+                for trade_hash, line in zip(pick, shown_lines):
+                    ranges.setdefault(trade_hash, line_range(line, implied.get(line.form)))
                 rows.append(
                     (
                         *family,
@@ -387,24 +430,23 @@ def waystone_rows(base_items, affixes, forms, implied, owner):
                             "_" if ranges[h] is None else f"{number(ranges[h][0])}:{number(ranges[h][1])}"
                             for h in key.split("+")
                         ),
-                        waystone_order(mod, printed, pick, key.split("+")),
+                        waystone_order(mod, lines, pick, key.split("+")),
                     )
                 )
     return rows
 
 
-def waystone_order(mod, printed, pick, key):
+def waystone_order(mod, lines, pick, key):
     """`stat_order` for a waystone mod: a line EE2 doesn't print gives its fixed numbers as
     `=<number>`, which the site takes as rolls too."""
     order, picks = [], iter(pick)
-    for line, hashes in printed:
-        runs = list(ROLL.finditer(shown(line)))
-        if not runs:
+    for line in lines:
+        if not line.rolls:
             return "_"
-        if hashes:
-            order += [str(key.index(next(picks)))] * len(runs)
+        if line.hashes:
+            order += [str(key.index(next(picks)))] * len(line.rolls)
         else:
-            order += [f"={number(float(run.group(4)))}" for run in runs]
+            order += [f"={number(float(roll.group(4)))}" for roll in line.rolls]
     return ",".join(order) if len(order) == len(mod["stats"]) else "_"
 
 

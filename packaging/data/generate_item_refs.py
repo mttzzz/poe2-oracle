@@ -33,7 +33,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from generate_mod_tiers import ROLL, line_form, load_json, load_ndjson, load_stats, printed_forms, shown
+from generate_mod_tiers import load_json, load_ndjson, load_stats, printed_forms, printed_lines
 
 ICON_PREFIX = "https://web.poecdn.com/gen/image/"
 KINDS = {"GEM": "gem", "ITEM": "item", "UNIQUE": "unique"}
@@ -86,13 +86,13 @@ CRAFTED_CLASSES = {
 
 
 def implicit_field(mod, forms):
-    """An implicit's lines by their trade stats, then `=` and the line printing each of its stats
-    when every line prints a number and they number its stats."""
-    lines = (mod["text"] or "").split("\n")
-    hashes = [forms.get(line_form(line)) for line in lines]
-    counts = [sum(1 for _ in ROLL.finditer(shown(line))) for line in lines]
-    field = ",".join("|".join(h) if h else "?" for h in hashes)
-    if all(hashes) and all(counts) and sum(counts) == len(mod["stats"]):
+    """An implicit's lines -- the stats the parser resolves them into (`printed_lines`) -- by
+    their trade stats, then `=` and the line printing each of its stats when every line rolls a
+    number and they number its stats."""
+    lines = printed_lines(mod["text"] or "", forms)
+    counts = [len(line.rolls) for line in lines]
+    field = ",".join("|".join(line.hashes) if line.hashes else "?" for line in lines)
+    if all(line.hashes for line in lines) and all(counts) and sum(counts) == len(mod["stats"]):
         field += "=" + ",".join(str(line) for line, count in enumerate(counts) for _ in range(count))
     return field
 

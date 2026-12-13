@@ -648,4 +648,39 @@ mod tests {
             })
         );
     }
+
+    #[test]
+    fn a_mod_with_a_number_in_its_wording_or_a_stat_over_two_lines_has_its_tiers() {
+        // `(10-15)% chance for Spell Skills to fire 2 additional Projectiles` rolls at its first
+        // number alone, the trade stat's text has the 2 (RePoE 1.0.0.2.4, Exiled Exchange 2
+        // 7f0baaaf7; on wands T1 `SpellChanceForTwoAdditionalProjectiles2` 16-20, T2 10-15).
+        let projectiles = rolled_mod(
+            ModGeneration::Suffix,
+            2,
+            &[("explicit.stat_2910761524", 12.0)],
+        );
+        assert_eq!(
+            game_mod(&item_of("weapon.wand"), &projectiles),
+            Some(GameMod {
+                id: "SpellChanceForTwoAdditionalProjectiles1",
+                rolls: Some(vec![Roll::Printed { line: 0, number: 0 }]),
+            })
+        );
+
+        // A focus's desecrated `(15-25)% chance when collecting an Elemental Infusion to gain an`
+        // / `additional Elemental Infusion of the same type` is one stat printed over two lines.
+        let mut infusion = rolled_mod(
+            ModGeneration::Suffix,
+            1,
+            &[("desecrated.stat_3927679277", 20.0)],
+        );
+        infusion.info.modifier_type = ModifierType::Desecrated;
+        assert_eq!(
+            game_mod(&item_of("armour.focus"), &infusion),
+            Some(GameMod {
+                id: "AbyssModFocusKurgalSuffixChanceForAdditionalInfusion",
+                rolls: Some(vec![Roll::Printed { line: 0, number: 0 }]),
+            })
+        );
+    }
 }
