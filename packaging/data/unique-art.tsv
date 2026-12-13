@@ -2,15 +2,16 @@
 # as their base's, or which it doesn't list at all: the art the trade site's listings of each show
 # (their item's `icon`, the market collector's stored listings and fetches of 2026-10-12), which
 # is the art the game draws -- what the price check recognizes an unidentified unique by. The
-# uniques new in Path of Exile 2 1.0 that the database doesn't list yet have the art poe2scout's
-# item list of the Conquerors of Wraeclast league gives them (it too takes the art from the trade
-# site's listings), 2026-12-12 and 2026-12-13, each the same file as the game's own art of the
-# unique (UniqueStashLayout -> ItemVisualIdentity of patches 1.0.0.2.8, 1.0.0.3 and 1.0.0.3.2);
-# one whose art differs from the game's or isn't there yet is left out until the database lists
-# it. The English name, the Russian one (the trade site's) and the art URL's path after
-# https://web.poecdn.com/gen/image/, a tab apart; a unique drawn differently on its bases (Grand
-# Spectrum on each gem) has a line for each, the art the panel shows first. generate_item_refs.py
-# puts the art in place of the database's, or adds the unique when the database has no such row.
+# uniques new in Path of Exile 2 1.0, which the database lists without art (its %NOT_FOUND%) or
+# not at all, have the art poe2scout's item list of the Conquerors of Wraeclast league gives them
+# (it too takes the art from the trade site's listings), 2026-12-12 and 2026-12-13, each the same
+# file as the game's own art of the unique (UniqueStashLayout -> ItemVisualIdentity of patches
+# 1.0.0.2.8 to 1.0.0.3.3); one whose art differs from the game's or isn't there yet is left out
+# until a source has it. The English name, the Russian one (the trade site's) and the art URL's
+# path after https://web.poecdn.com/gen/image/, a tab apart; a unique drawn differently on its
+# bases (Grand Spectrum on each gem) has a line for each, the art the panel shows first.
+# generate_item_refs.py puts the art in place of the database's, or adds the unique when the
+# database has no such row.
 Abyssus	Бездна	WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL1VuaXF1ZXMvQWJ5c3N1cyIsInciOjIsImgiOjIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/a895021d38/Abyssus.png
 Aegis Aurora	Эгида Авроры	WzI1LDE0LHsiZiI6IjJESXRlbXMvT2ZmaGFuZC9TaGllbGRzL1VuaXF1ZXMvQWVnaXNBdXJvcmEiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/77669e466b/AegisAurora.png
 Agnar	Агнар	WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kU3dvcmRzL1VuaXF1ZS9BZ25hciIsInciOjIsImgiOjQsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/3fc3ec385a/Agnar.png

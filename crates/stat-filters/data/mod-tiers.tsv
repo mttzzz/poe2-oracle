@@ -172,6 +172,15 @@ stat_2300185227	s	accessory.amulet	d	65	AbyssModArmourJewelleryKurgalSuffixDexte
 stat_2306002879	s	accessory.amulet	a	40	ItemFoundRarityIncrease3		15:18	0
 stat_2306002879	s	accessory.amulet	a	24	ItemFoundRarityIncrease2		11:14	0
 stat_2306002879	s	accessory.amulet	a	3	ItemFoundRarityIncrease1		6:10	0
+stat_2375316951	s	accessory.amulet	a	72	CriticalStrikeChance6	Critical	35:40	0
+stat_2375316951	s	accessory.amulet	a	58	CriticalStrikeChance5	Critical	30:34	0
+stat_2375316951	s	accessory.amulet	a	44	CriticalStrikeChance4	Critical	25:29	0
+stat_2375316951	s	accessory.amulet	a	30	CriticalStrikeChance3	Critical	20:24	0
+stat_2375316951	s	accessory.amulet	a	20	CriticalStrikeChance2	Critical	15:19	0
+stat_2375316951	s	accessory.amulet	a	5	CriticalStrikeChance1	Critical	10:14	0
+stat_239953100	s	accessory.amulet	a	75	GlobalTrapSkillGemLevel3		3:3	0
+stat_239953100	s	accessory.amulet	a	41	GlobalTrapSkillGemLevel2		2:2	0
+stat_239953100	s	accessory.amulet	a	5	GlobalTrapSkillGemLevel1		1:1	0
 stat_2891184298	s	accessory.amulet	a	66	CastSpeedJewellery6	Caster,Speed	21:24	0
 stat_2891184298	s	accessory.amulet	a	60	CastSpeedJewellery5	Caster,Speed	19:20	0
 stat_2891184298	s	accessory.amulet	a	51	CastSpeedJewellery4	Caster,Speed	17:18	0
@@ -1814,11 +1823,22 @@ stat_1050105434+stat_4015621042	p	armour.focus	a	33	LocalIncreasedEnergyShieldAn
 stat_1050105434+stat_4015621042	p	armour.focus	a	16	LocalIncreasedEnergyShieldAndMana2	Defences,Mana	9:16,14:20	1,0
 stat_1050105434+stat_4015621042	p	armour.focus	a	8	LocalIncreasedEnergyShieldAndMana1	Defences,Mana	6:8,6:13	1,0
 stat_124131830	p	armour.focus	a	33	GlobalSpellGemsLevelFociPrefix1	Caster,Gem	1:1	0
+stat_1471804875	p	armour.focus	d	65	AbyssModFocusUlamanPrefixMoreSpellDamageWhileWieldingMeleeWeapon		20:25	0
 stat_1967040409	p	armour.focus	d	65	AbyssModFocusKurgalPrefixSpellAreaOfEffect	Caster	10:20	0
 stat_2162097452	p	armour.focus	d	65	AbyssModFocusAmanamuPrefixGlobalMinionSkillLevels	Minion,Gem	1:1	0
 stat_2353576063	p	armour.focus	d	65	AbyssModFocusAmanamuPrefixCurseMagnitude	Caster,Curse	8:16	0
 stat_2534271310	p	armour.focus	d	65	AbyssModFocusUlamanPrefixMaximumSpellTotems	Caster	1:1	0
+stat_2886964002	p	armour.focus	a	55	MoreSpellDamageOnFocus5		20:21	0
+stat_2886964002	p	armour.focus	a	40	MoreSpellDamageOnFocus4		18:19	0
+stat_2886964002	p	armour.focus	a	25	MoreSpellDamageOnFocus3		16:17	0
+stat_2886964002	p	armour.focus	a	12	MoreSpellDamageOnFocus2		13:15	0
+stat_2886964002	p	armour.focus	a	1	MoreSpellDamageOnFocus1		10:12	0
 stat_3191479793	p	armour.focus	d	65	AbyssModFocusAmanamuPrefixOfferingBuffEffect		12:20	0
+stat_3217704906	p	armour.focus	a	55	MoreSpellDamageOnFocus5		20:21	0
+stat_3217704906	p	armour.focus	a	40	MoreSpellDamageOnFocus4		18:19	0
+stat_3217704906	p	armour.focus	a	25	MoreSpellDamageOnFocus3		16:17	0
+stat_3217704906	p	armour.focus	a	12	MoreSpellDamageOnFocus2		13:15	0
+stat_3217704906	p	armour.focus	a	1	MoreSpellDamageOnFocus1		10:12	0
 stat_3489782002	p	armour.focus	a	70	LocalIncreasedEnergyShield10	Defences	81:90	0
 stat_3489782002	p	armour.focus	a	65	LocalIncreasedEnergyShield9	Defences	74:80	0
 stat_3489782002	p	armour.focus	a	60	LocalIncreasedEnergyShield8	Defences	61:73	0
@@ -1829,6 +1849,7 @@ stat_3489782002	p	armour.focus	a	25	LocalIncreasedEnergyShield4	Defences	31:35	0
 stat_3489782002	p	armour.focus	a	16	LocalIncreasedEnergyShield3	Defences	25:30	0
 stat_3489782002	p	armour.focus	a	8	LocalIncreasedEnergyShield2	Defences	18:24	0
 stat_3489782002	p	armour.focus	a	1	LocalIncreasedEnergyShield1	Defences	10:17	0
+stat_3710790978	p	armour.focus	d	65	AbyssModFocusKurgalPrefixInvocationMoreSpellDamage		17:25	0
 stat_4015621042	p	armour.focus	a	65	LocalIncreasedEnergyShieldPercent7_	Defences	92:100	0
 stat_4015621042	p	armour.focus	a	60	LocalIncreasedEnergyShieldPercent6	Defences	80:91	0
 stat_4015621042	p	armour.focus	a	54	LocalIncreasedEnergyShieldPercent5	Defences	68:79	0
@@ -1846,6 +1867,11 @@ stat_4052037485	p	armour.focus	a	25	LocalIncreasedEnergyShield4	Defences	31:35	0
 stat_4052037485	p	armour.focus	a	16	LocalIncreasedEnergyShield3	Defences	25:30	0
 stat_4052037485	p	armour.focus	a	8	LocalIncreasedEnergyShield2	Defences	18:24	0
 stat_4052037485	p	armour.focus	a	1	LocalIncreasedEnergyShield1	Defences	10:17	0
+stat_586295982	p	armour.focus	a	55	MoreSpellDamageOnFocus5		20:21	0
+stat_586295982	p	armour.focus	a	40	MoreSpellDamageOnFocus4		18:19	0
+stat_586295982	p	armour.focus	a	25	MoreSpellDamageOnFocus3		16:17	0
+stat_586295982	p	armour.focus	a	12	MoreSpellDamageOnFocus2		13:15	0
+stat_586295982	p	armour.focus	a	1	MoreSpellDamageOnFocus1		10:12	0
 stat_1104825894	s	armour.focus	d	65	AbyssModFocusAmanamuSuffixFasterCurseActivation	Caster,Curse	10:20	0
 stat_1535626285	s	armour.focus	d	65	AbyssModArmourJewelleryAmanamuSuffixStrengthAndIntelligence	Attribute	9:15	0
 stat_1671376347	s	armour.focus	a	82	LightningResist8	Elemental,Lightning,Resistance	41:45	0
@@ -2225,6 +2251,11 @@ stat_2306002879	s	armour.gloves	a	40	ItemFoundRarityIncrease3		15:18	0
 stat_2306002879	s	armour.gloves	a	24	ItemFoundRarityIncrease2		11:14	0
 stat_2306002879	s	armour.gloves	a	3	ItemFoundRarityIncrease1		6:10	0
 stat_2339757871	s	armour.gloves	a	48	EnergyShieldRechargeRate4	Defences	16:19	0
+stat_2375316951	s	armour.gloves	a	58	CriticalStrikeChance5	Critical	30:34	0
+stat_2375316951	s	armour.gloves	a	44	CriticalStrikeChance4	Critical	25:29	0
+stat_2375316951	s	armour.gloves	a	30	CriticalStrikeChance3	Critical	20:24	0
+stat_2375316951	s	armour.gloves	a	20	CriticalStrikeChance2	Critical	15:19	0
+stat_2375316951	s	armour.gloves	a	5	CriticalStrikeChance1	Critical	10:14	0
 stat_2557965901	s	armour.gloves	a	65	LifeLeech5	Life,Physical,Attack	9:9.9	0
 stat_2557965901	s	armour.gloves	a	54	LifeLeech4	Life,Physical,Attack	8:8.9	0
 stat_2557965901	s	armour.gloves	a	38	LifeLeech3	Life,Physical,Attack	7:7.9	0
@@ -2668,6 +2699,11 @@ stat_2306002879	s	armour.helmet	a	40	ItemFoundRarityIncrease3		15:18	0
 stat_2306002879	s	armour.helmet	a	24	ItemFoundRarityIncrease2		11:14	0
 stat_2306002879	s	armour.helmet	a	3	ItemFoundRarityIncrease1		6:10	0
 stat_2339757871	s	armour.helmet	a	48	EnergyShieldRechargeRate4	Defences	16:19	0
+stat_2375316951	s	armour.helmet	a	58	CriticalStrikeChance5	Critical	30:34	0
+stat_2375316951	s	armour.helmet	a	44	CriticalStrikeChance4	Critical	25:29	0
+stat_2375316951	s	armour.helmet	a	30	CriticalStrikeChance3	Critical	20:24	0
+stat_2375316951	s	armour.helmet	a	20	CriticalStrikeChance2	Critical	15:19	0
+stat_2375316951	s	armour.helmet	a	5	CriticalStrikeChance1	Critical	10:14	0
 stat_2896115339	s	armour.helmet	d	65	AbyssModBodyShieldKurgalSuffixElementalEnergyShieldRecoup		10:20	0
 stat_2923486259	s	armour.helmet	a	81	ChaosResist6	Chaos,Resistance	24:27	0
 stat_2923486259	s	armour.helmet	a	68	ChaosResist5	Chaos,Resistance	20:23	0
@@ -3385,6 +3421,7 @@ stat_2106365538+stat_2974417149	p	jewel	d	1	AbyssModJewelPrefixSpellDamageEvasio
 stat_2106365538+stat_3851254963	p	jewel	d	1	AbyssModJewelPrefixTotemDamageEvasion	Defences,Damage	5:10,4:8	0,1
 stat_21071013	p	jewel	a	1	JewelHeraldDamage	Damage	16:24	0
 stat_2118708619	p	jewel	a	1	JewelCorpses	Damage	12:18	0
+stat_2158964500	p	jewel	a	1	JewelImpaleSurpassingExtract	Damage,Physical	6:10	0
 stat_2231156303	p	jewel	a	1	JewelLightningDamage	Damage,Elemental,Lightning	8:12	0
 stat_2231156303+stat_818778753	p	jewel	d	1	AbyssModJewelPrefixLightningDamageAndPen	Damage,Elemental,Lightning	4:8,4:7	0,1
 stat_2301718443	p	jewel	a	1	JewelDamagevsArmourBrokenEnemies	Damage	16:24	0
@@ -3410,15 +3447,18 @@ stat_2843214518+stat_2866361420	p	jewel	d	1	AbyssModJewelPrefixAttackDamageArmou
 stat_2866361420	p	jewel	a	1	JewelArmour	Defences	12:18	0
 stat_2866361420+stat_2974417149	p	jewel	d	1	AbyssModJewelPrefixSpellDamageArmour	Defences,Damage,Caster	5:10,4:8	0,1
 stat_2866361420+stat_3851254963	p	jewel	d	1	AbyssModJewelPrefixTotemDamageArmour	Defences,Damage	5:10,4:8	0,1
+stat_2941585404	p	jewel	a	1	JewelTrapDamage	Damage	9:12	0
 stat_2974417149	p	jewel	a	1	JewelSpellDamage	Damage,Caster	8:12	0
 stat_3028809864	p	jewel	a	1	JewelMeleeDamageIfProjectileHitRecently	Damage,Attack	12:18	0
 stat_3067892458	p	jewel	a	1	JewelTriggeredSpellDamage	Damage,Caster	12:16	0
+stat_3127297696	p	jewel	a	1	JewelFragmentDamage	Damage	10:15	0
 stat_3141070085	p	jewel	a	1	JewelElementalDamage	Damage,Elemental,Fire,Cold,Lightning	8:12	0
 stat_3166958180	p	jewel	a	1	JewelBleedingEffect	Damage,Physical,Attack,Ailment	8:12	0
 stat_3174700878	p	jewel	a	1	JewelFocusEnergyShield	Defences	32:48	0
 stat_3291658075	p	jewel	a	1	JewelColdDamage	Damage,Elemental,Cold	8:12	0
 stat_3291658075+stat_3417711605	p	jewel	d	1	AbyssModJewelPrefixColdDamageAndPen	Damage,Elemental,Cold	4:8,4:7	0,1
 stat_3417711605	p	jewel	a	1	JewelColdPenetration	Damage,Elemental,Cold	6:9	0
+stat_3586984690	p	jewel	a	1	JewelDaggerDamage	Damage,Attack	9:12	0
 stat_3596695232	p	jewel	a	1	JewelProjectileDamageIfMeleeHitRecently	Damage,Attack	12:18	0
 stat_3759663284	p	jewel	a	1	JewelProjectileSpeed	Speed	4:8	0
 stat_3787460122	p	jewel	a	1	JewelOfferingLife	Life,Minion	16:24	0
@@ -3433,6 +3473,7 @@ stat_4043376133	p	jewel	d	1	AbyssModJewelPrefixAbyssalWastingEffect		10:20	0
 stat_4045894391	p	jewel	a	1	JewelQuarterstaffDamage	Damage,Attack	9:12	0
 stat_4147897060	p	jewel	a	1	JewelBlock		4:6	0
 stat_4188894176	p	jewel	a	1	JewelBowDamage	Damage,Attack	9:12	0
+stat_4245807640	p	jewel	a	1	JewelAmbushDamage	Damage	10:15	0
 stat_427684353	p	jewel	a	1	JewelCrossbowDamage	Damage,Attack	9:12	0
 stat_429143663	p	jewel	a	1	JewelBannerArea		9:12	0
 stat_440490623	p	jewel	a	1	JewelCriticalAilmentEffect	Damage,Critical,Ailment	12:18	0
@@ -3446,6 +3487,8 @@ stat_736967255	p	jewel	a	1	JewelChaosDamage	Damage,Chaos	8:12	0
 stat_770672621	p	jewel	a	1	JewelMinionLife	Life,Minion	8:12	0
 stat_770672621	p	jewel	d	1	AbyssModJewelPrefixMinionAreaAndLife	Life,Minion	4:8	_
 stat_818778753	p	jewel	a	1	JewelLightningPenetration	Damage,Elemental,Lightning	6:9	0
+stat_83050999	p	jewel	a	1	JewelSwordDamage	Damage,Attack	9:12	0
+stat_859094198	p	jewel	a	1	JewelImpaleMagnitude	Physical	8:12	0
 stat_983749596	p	jewel	d	1	AbyssModRadiusJewelPrefixPercentMaximumLife	Life	1:1	0
 stat_1004011302	s	jewel	a	1	JewelCooldownSpeed		3:5	0
 stat_1011760251	s	jewel	a	1	JewelMaximumLightningResistance	Elemental,Lightning,Resistance	1:1	0
@@ -3470,21 +3513,26 @@ stat_1836676211	s	jewel	a	1	JewelFlaskChargesGained		6:9	0
 stat_1854213750	s	jewel	a	1	JewelMinionCriticalMultiplier	Damage,Minion,Critical	16:24	0
 stat_185580205	s	jewel	d	1	AbyssModRadiusJewelPrefixCharmChargesPerSecond		0.1:0.1	0
 stat_1869147066	s	jewel	a	1	JewelBannerValourGained		14:21	0
+stat_1876670776	s	jewel	a	1	JewelSanddiskArea	Physical	4:6	0
 stat_1911237468	s	jewel	a	1	JewelStunThresholdDuringParry		16:24	0
 stat_2011656677	s	jewel	a	1	JewelPoisonDuration	Chaos,Ailment	6:9	0
+stat_202130147	s	jewel	a	1	JewelSurpassingFissure	Physical,Elemental,Fire	6:10	0
 stat_2023107756	s	jewel	a	1	JewelLifeonKill	Life	1:2	0
 stat_210067635	s	jewel	a	1	JewelAttackSpeed	Attack,Speed	2:4	0
 stat_2112395885	s	jewel	a	1	JewelLifeLeech	Life	8:12	0
+stat_2158964500	s	jewel	a	1	JewelRadiusImpaleSurpassingExtract	Damage,Physical	3:4	0
 stat_2200293569	s	jewel	d	1	AbyssModRadiusJewelPrefixManaFlaskChargesPerSecond		0.1:0.1	0
 stat_2222186378	s	jewel	a	1	JewelManaFlaskRecovery	Mana	8:12	0
 stat_2250533757	s	jewel	a	1	JewelMovementSpeed	Speed	1:2	0
 stat_2321178454	s	jewel	a	1	JewelPiercingProjectiles		12:18	0
 stat_239367161	s	jewel	a	1	JewelStunBuildup		12:18	0
+stat_2401517567	s	jewel	a	1	JewelShadeDuration		10:15	0
 stat_2480498143	s	jewel	a	1	JewelLifeCost	Life	4:6	0
 stat_2594634307	s	jewel	a	1	JewelMarkDuration		20:30	0
 stat_2637470878	s	jewel	a	1	JewelArmourBreakDuration		12:18	0
 stat_2709367754	s	jewel	a	1	JewelRageonHit	Attack	1:1	0
 stat_2720982137	s	jewel	a	1	JewelBannerDuration		16:24	0
+stat_2745872050	s	jewel	a	1	JewelSanddiskTravelDistance	Physical	4:6	0
 stat_2839066308	s	jewel	a	1	JewelManaLeech	Mana	8:12	0
 stat_2891184298	s	jewel	a	1	JewelCastSpeed	Caster,Speed	2:4	0
 stat_293638271	s	jewel	a	1	JewelShockChance	Elemental,Lightning,Ailment	12:18	0
@@ -3499,7 +3547,10 @@ stat_3248607513	s	jewel	a	1	JewelAilmentThresholdfromEnergyShield	Ailment	8:12	0
 stat_3292710273	s	jewel	a	1	JewelRagewhenHit		1:3	0
 stat_3374165039	s	jewel	a	1	JewelTotemPlacementSpeed	Speed	12:18	0
 stat_3377888098	s	jewel	a	1	JewelIncreasedDuration		6:9	0
+stat_3379340589	s	jewel	a	1	JewelAdditionalMaximumImpale	Damage,Physical	1:2	0
 stat_3401186585	s	jewel	a	1	JewelParriedDebuffDuration		10:15	0
+stat_3417757416	s	jewel	a	1	JewelTrapCooldownRecovery		6:10	0
+stat_3459470913	s	jewel	a	1	JewelHazardRearmChance		4:6	0
 stat_3473929743	s	jewel	a	1	JewelPinBuildup		12:18	0
 stat_3485067555	s	jewel	a	1	JewelChillDuration	Elemental,Cold,Ailment	16:24	0
 stat_3544800472	s	jewel	a	1	JewelAilmentThreshold	Ailment	12:18	0
@@ -3508,6 +3559,7 @@ stat_3585532255	s	jewel	a	1	JewelCharmChargesGained		8:12	0
 stat_3590792340	s	jewel	a	1	JewelManaFlaskChargeGen		12:18	0
 stat_3668351662	s	jewel	a	1	JewelShockDuration	Elemental,Lightning,Ailment	16:24	0
 stat_3676141501	s	jewel	a	1	JewelMaximumColdResistance	Elemental,Cold,Resistance	1:1	0
+stat_3725547027	s	jewel	a	1	JewelShadeLife	Life	10:15	0
 stat_3741323227	s	jewel	a	1	JewelFlaskDuration		6:9	0
 stat_3780644166	s	jewel	a	1	JewelFreezeThreshold	Elemental,Cold,Ailment	20:30	0
 stat_3824372849	s	jewel	a	1	JewelCurseDuration	Caster,Curse	16:24	0
@@ -4146,6 +4198,12 @@ stat_210067635	s	weapon.bow	a	1	LocalIncreasedAttackSpeed1	Attack,Speed	5:7	0
 stat_210067635+stat_299996	s	weapon.bow	d	65	AbyssModBowSpearUlamanSuffixAttackSpeedLocalAndWithCompanion		8:13,8:13	0,1
 stat_210067635+stat_666077204	s	weapon.bow	d	65	AbyssModBowSpearAmanamuSuffixCompanionAndLocalAttackSpeed		12:18,12:18	0,1
 stat_2321178454	s	weapon.bow	d	65	AbyssModBowSpearAmanamuSuffixChancePierceAdditionalTime		40:60	0
+stat_2375316951	s	weapon.bow	a	73	LocalIncreasedCriticalStrikeChance6	Attack,Critical	57:66	0
+stat_2375316951	s	weapon.bow	a	59	LocalIncreasedCriticalStrikeChance5	Attack,Critical	47:56	0
+stat_2375316951	s	weapon.bow	a	44	LocalIncreasedCriticalStrikeChance4	Attack,Critical	37:46	0
+stat_2375316951	s	weapon.bow	a	30	LocalIncreasedCriticalStrikeChance3	Attack,Critical	27:36	0
+stat_2375316951	s	weapon.bow	a	20	LocalIncreasedCriticalStrikeChance2	Attack,Critical	17:26	0
+stat_2375316951	s	weapon.bow	a	1	LocalIncreasedCriticalStrikeChance1	Attack,Critical	10:16	0
 stat_2463230181	s	weapon.bow	a	82	AdditionalArrowChance4	Attack	175:200	0
 stat_2463230181	s	weapon.bow	a	66	AdditionalArrowChance3	Attack	125:150	0
 stat_2463230181	s	weapon.bow	a	55	AdditionalArrowChance2	Attack	75:100	0
@@ -4158,6 +4216,7 @@ stat_2694482655	s	weapon.bow	a	44	LocalCriticalMultiplier4	Damage,Attack,Critica
 stat_2694482655	s	weapon.bow	a	30	LocalCriticalMultiplier3	Damage,Attack,Critical	14:16	0
 stat_2694482655	s	weapon.bow	a	21	LocalCriticalMultiplier2	Damage,Attack,Critical	12:13	0
 stat_2694482655	s	weapon.bow	a	8	LocalCriticalMultiplier1	Damage,Attack,Critical	10:11	0
+stat_2916861134	s	weapon.bow	a	50	ChanceForAdditionalFrenzy1		30:50	0
 stat_299996+stat_681332047	s	weapon.bow	d	65	AbyssModBowSpearUlamanSuffixAttackSpeedLocalAndWithCompanion		8:13,8:13	1,0
 stat_3261801346	s	weapon.bow	a	74	Dexterity8	Attribute	31:33	0
 stat_3261801346	s	weapon.bow	a	66	Dexterity7	Attribute	28:30	0
@@ -4320,6 +4379,12 @@ stat_210067635	s	weapon.claw	a	30	LocalIncreasedAttackSpeed4	Attack,Speed	14:16	
 stat_210067635	s	weapon.claw	a	22	LocalIncreasedAttackSpeed3	Attack,Speed	11:13	0
 stat_210067635	s	weapon.claw	a	11	LocalIncreasedAttackSpeed2	Attack,Speed	8:10	0
 stat_210067635	s	weapon.claw	a	1	LocalIncreasedAttackSpeed1	Attack,Speed	5:7	0
+stat_2375316951	s	weapon.claw	a	73	LocalIncreasedCriticalStrikeChance6	Attack,Critical	57:66	0
+stat_2375316951	s	weapon.claw	a	59	LocalIncreasedCriticalStrikeChance5	Attack,Critical	47:56	0
+stat_2375316951	s	weapon.claw	a	44	LocalIncreasedCriticalStrikeChance4	Attack,Critical	37:46	0
+stat_2375316951	s	weapon.claw	a	30	LocalIncreasedCriticalStrikeChance3	Attack,Critical	27:36	0
+stat_2375316951	s	weapon.claw	a	20	LocalIncreasedCriticalStrikeChance2	Attack,Critical	17:26	0
+stat_2375316951	s	weapon.claw	a	1	LocalIncreasedCriticalStrikeChance1	Attack,Critical	10:16	0
 stat_2480498143	s	weapon.claw	d	65	AbyssModGenWeaponUlamanSuffixSkillCostConvertedToLife	Life	15:20	0
 stat_2694482655	s	weapon.claw	a	73	LocalCriticalMultiplier6	Damage,Attack,Critical	23:25	0
 stat_2694482655	s	weapon.claw	a	59	LocalCriticalMultiplier5	Damage,Attack,Critical	20:22	0
@@ -4519,6 +4584,12 @@ stat_210067635	s	weapon.crossbow	a	1	LocalIncreasedAttackSpeed1	Attack,Speed	5:7
 stat_2250681686	s	weapon.crossbow	a	81	GrenadeSkillAdditionalCooldownUse3		3:3	0
 stat_2250681686	s	weapon.crossbow	a	72	GrenadeSkillAdditionalCooldownUse2		2:2	0
 stat_2250681686	s	weapon.crossbow	a	65	GrenadeSkillAdditionalCooldownUse1		1:1	0
+stat_2375316951	s	weapon.crossbow	a	73	LocalIncreasedCriticalStrikeChance6	Attack,Critical	57:66	0
+stat_2375316951	s	weapon.crossbow	a	59	LocalIncreasedCriticalStrikeChance5	Attack,Critical	47:56	0
+stat_2375316951	s	weapon.crossbow	a	44	LocalIncreasedCriticalStrikeChance4	Attack,Critical	37:46	0
+stat_2375316951	s	weapon.crossbow	a	30	LocalIncreasedCriticalStrikeChance3	Attack,Critical	27:36	0
+stat_2375316951	s	weapon.crossbow	a	20	LocalIncreasedCriticalStrikeChance2	Attack,Critical	17:26	0
+stat_2375316951	s	weapon.crossbow	a	1	LocalIncreasedCriticalStrikeChance1	Attack,Critical	10:16	0
 stat_2480498143	s	weapon.crossbow	d	65	AbyssModGenWeaponUlamanSuffixSkillCostConvertedToLife	Life	15:20	0
 stat_2590797182	s	weapon.crossbow	a	55	ReducedMovementSpeedPenalty1	Speed	10:20	0
 stat_2694482655	s	weapon.crossbow	a	73	LocalCriticalMultiplier6	Damage,Attack,Critical	23:25	0
@@ -4595,6 +4666,7 @@ stat_1037193709	p	weapon.dagger	a	33	LocalAddedColdDamage4	Damage,Elemental,Cold
 stat_1037193709	p	weapon.dagger	a	16	LocalAddedColdDamage3	Damage,Elemental,Cold,Attack	8:12.5	0,0
 stat_1037193709	p	weapon.dagger	a	8	LocalAddedColdDamage2	Damage,Elemental,Cold,Attack	4.5:7	0,0
 stat_1037193709	p	weapon.dagger	a	1	LocalAddedColdDamage1	Damage,Elemental,Cold,Attack	2:3	0,0
+stat_1441405520	p	weapon.dagger	d	65	AbyssModDaggerUlamanPrefixDaggerChanceToDoubleProjectiles		15:25	0
 stat_1509134228	p	weapon.dagger	a	82	LocalIncreasedPhysicalDamagePercent8	Damage,Physical,Attack	170:179	0
 stat_1509134228	p	weapon.dagger	a	75	LocalIncreasedPhysicalDamagePercent7	Damage,Physical,Attack	155:169	0
 stat_1509134228	p	weapon.dagger	a	60	LocalIncreasedPhysicalDamagePercent6	Damage,Physical,Attack	135:154	0
@@ -4630,6 +4702,7 @@ stat_1940865751	p	weapon.dagger	a	16	LocalAddedPhysicalDamage3	Damage,Physical,A
 stat_1940865751	p	weapon.dagger	a	8	LocalAddedPhysicalDamage2	Damage,Physical,Attack	5.5:8.5	0,0
 stat_1940865751	p	weapon.dagger	a	1	LocalAddedPhysicalDamage1	Damage,Physical,Attack	2.5:3.5	0,0
 stat_1999910726	p	weapon.dagger	d	65	AbyssModDaggerAmanamuPrefixRemnantEffect		10:15	0
+stat_218095694	p	weapon.dagger	d	65	AbyssModDaggerKurgalPrefixDamageWithShades	Damage	60:79	0
 stat_2387539034	p	weapon.dagger	d	65	AbyssModGenWeaponUlamanPrefixLightningPenetration	Damage,Elemental,Lightning,Attack	15:25	0
 stat_3336890334	p	weapon.dagger	a	81	LocalAddedLightningDamage10	Damage,Elemental,Lightning,Attack	101.5:123	0,0
 stat_3336890334	p	weapon.dagger	a	75	LocalAddedLightningDamage9	Damage,Elemental,Lightning,Attack	79:103	0,0
@@ -4642,12 +4715,14 @@ stat_3336890334	p	weapon.dagger	a	16	LocalAddedLightningDamage3	Damage,Elemental
 stat_3336890334	p	weapon.dagger	a	8	LocalAddedLightningDamage2	Damage,Elemental,Lightning,Attack	7:10	0,0
 stat_3336890334	p	weapon.dagger	a	1	LocalAddedLightningDamage1	Damage,Elemental,Lightning,Attack	2.5:3.5	0,0
 stat_3398283493	p	weapon.dagger	d	65	AbyssModGenWeaponAmanamuPrefixFirePenetration	Damage,Elemental,Fire,Attack	15:25	0
+stat_3725547027	p	weapon.dagger	d	65	AbyssModDaggerKurgalPrefixShadeLife	Life	20:30	0
 stat_387439868	p	weapon.dagger	a	81	WeaponElementalDamage6_	Damage,Elemental,Fire,Cold,Lightning	87:100	0
 stat_387439868	p	weapon.dagger	a	60	WeaponElementalDamage5	Damage,Elemental,Fire,Cold,Lightning	73:86	0
 stat_387439868	p	weapon.dagger	a	46	WeaponElementalDamage4	Damage,Elemental,Fire,Cold,Lightning	63:72	0
 stat_387439868	p	weapon.dagger	a	33	WeaponElementalDamage3	Damage,Elemental,Fire,Cold,Lightning	53:62	0
 stat_387439868	p	weapon.dagger	a	16	WeaponElementalDamage2	Damage,Elemental,Fire,Cold,Lightning	36:52	0
 stat_387439868	p	weapon.dagger	a	4	WeaponElementalDamage1	Damage,Elemental,Fire,Cold,Lightning	19:35	0
+stat_4245807640	p	weapon.dagger	d	65	AbyssModDaggerUlamanPrefixAmbushingSkillDamage	Damage	60:79	0
 stat_691932474	p	weapon.dagger	a	76	LocalIncreasedAccuracy9_	Attack	451:550	0
 stat_691932474	p	weapon.dagger	a	67	LocalIncreasedAccuracy8	Attack	347:450	0
 stat_691932474	p	weapon.dagger	a	58	LocalIncreasedAccuracy7	Attack	237:346	0
@@ -4676,6 +4751,7 @@ stat_803737631	p	weapon.dagger	a	26	LocalIncreasedAccuracy4	Attack	85:123	0
 stat_803737631	p	weapon.dagger	a	18	LocalIncreasedAccuracy3	Attack	61:84	0
 stat_803737631	p	weapon.dagger	a	13	LocalIncreasedAccuracy2	Attack	33:60	0
 stat_803737631	p	weapon.dagger	a	8	LocalIncreasedAccuracy1	Attack	11:32	0
+stat_859094198	p	weapon.dagger	d	65	AbyssModDaggerAmanamuPrefixImpaleEffect	Physical	15:25	0
 stat_1263695895+stat_691932474	s	weapon.dagger	a	30	LocalLightRadiusAndAccuracy3	Attack	15:15,41:60	0,1
 stat_1263695895+stat_691932474	s	weapon.dagger	a	15	LocalLightRadiusAndAccuracy2	Attack	10:10,21:40	0,1
 stat_1263695895+stat_691932474	s	weapon.dagger	a	8	LocalLightRadiusAndAccuracy1	Attack	5:5,10:20	0,1
@@ -4692,6 +4768,9 @@ stat_1368271171	s	weapon.dagger	a	12	ManaGainedFromEnemyDeath2	Mana	4:5	0
 stat_1368271171	s	weapon.dagger	a	1	ManaGainedFromEnemyDeath1	Mana	2:3	0
 stat_1381474422	s	weapon.dagger	a	70	DamagingAilmentMagnitude2	Ailment	31:45	0
 stat_1381474422	s	weapon.dagger	a	55	DamagingAilmentMagnitude1	Ailment	20:30	0
+stat_1953405407	s	weapon.dagger	a	75	MaximumDarkness2		7:10	0
+stat_1953405407	s	weapon.dagger	a	50	MaximumDarkness1		3:6	0
+stat_1953405407	s	weapon.dagger	d	65	AbyssModDaggerUlamanSuffixMaximumDarkness		4:8	0
 stat_210067635	s	weapon.dagger	a	77	LocalIncreasedAttackSpeed8	Attack,Speed	26:28	0
 stat_210067635	s	weapon.dagger	a	60	LocalIncreasedAttackSpeed7	Attack,Speed	23:25	0
 stat_210067635	s	weapon.dagger	a	45	LocalIncreasedAttackSpeed6	Attack,Speed	20:22	0
@@ -4700,6 +4779,15 @@ stat_210067635	s	weapon.dagger	a	30	LocalIncreasedAttackSpeed4	Attack,Speed	14:1
 stat_210067635	s	weapon.dagger	a	22	LocalIncreasedAttackSpeed3	Attack,Speed	11:13	0
 stat_210067635	s	weapon.dagger	a	11	LocalIncreasedAttackSpeed2	Attack,Speed	8:10	0
 stat_210067635	s	weapon.dagger	a	1	LocalIncreasedAttackSpeed1	Attack,Speed	5:7	0
+stat_2328443419	s	weapon.dagger	d	65	AbyssModDaggerAmanamuSuffixAdditionalRemnantChance		10:20	0
+stat_2340699696	s	weapon.dagger	d	65	AbyssModDaggerUlamanSuffixDaggerMeleeStrikeRange	Attack	0.1:0.3	0
+stat_2375316951	s	weapon.dagger	a	73	LocalIncreasedCriticalStrikeChance6	Attack,Critical	57:66	0
+stat_2375316951	s	weapon.dagger	a	59	LocalIncreasedCriticalStrikeChance5	Attack,Critical	47:56	0
+stat_2375316951	s	weapon.dagger	a	44	LocalIncreasedCriticalStrikeChance4	Attack,Critical	37:46	0
+stat_2375316951	s	weapon.dagger	a	30	LocalIncreasedCriticalStrikeChance3	Attack,Critical	27:36	0
+stat_2375316951	s	weapon.dagger	a	20	LocalIncreasedCriticalStrikeChance2	Attack,Critical	17:26	0
+stat_2375316951	s	weapon.dagger	a	1	LocalIncreasedCriticalStrikeChance1	Attack,Critical	10:16	0
+stat_2401517567	s	weapon.dagger	d	65	AbyssModDaggerKurgalSuffixShadeDuration		20:30	0
 stat_2480498143	s	weapon.dagger	d	65	AbyssModGenWeaponUlamanSuffixSkillCostConvertedToLife	Life	15:20	0
 stat_2694482655	s	weapon.dagger	a	73	LocalCriticalMultiplier6	Damage,Attack,Critical	23:25	0
 stat_2694482655	s	weapon.dagger	a	59	LocalCriticalMultiplier5	Damage,Attack,Critical	20:22	0
@@ -4724,6 +4812,7 @@ stat_328541901	s	weapon.dagger	a	22	Intelligence3	Attribute	13:16	0
 stat_328541901	s	weapon.dagger	a	11	Intelligence2	Attribute	9:12	0
 stat_328541901	s	weapon.dagger	a	1	Intelligence1	Attribute	5:8	0
 stat_3350279336	s	weapon.dagger	d	65	AbyssModGenWeaponKurgalSuffixAttackCostEfficiency	Attack	8:15	0
+stat_3379340589	s	weapon.dagger	d	65	AbyssModDaggerAmanamuSuffixMaximumImpales		20:30	0
 stat_3639275092	s	weapon.dagger	a	60	ReducedLocalAttributeRequirements5		35:35	0
 stat_3639275092	s	weapon.dagger	a	52	ReducedLocalAttributeRequirements4		30:30	0
 stat_3639275092	s	weapon.dagger	a	40	ReducedLocalAttributeRequirements3		25:25	0
@@ -4737,6 +4826,8 @@ stat_3695891184	s	weapon.dagger	a	33	LifeGainedFromEnemyDeath4	Life	19:28	0
 stat_3695891184	s	weapon.dagger	a	22	LifeGainedFromEnemyDeath3	Life	10:18	0
 stat_3695891184	s	weapon.dagger	a	11	LifeGainedFromEnemyDeath2	Life	7:9	0
 stat_3695891184	s	weapon.dagger	a	1	LifeGainedFromEnemyDeath1	Life	4:6	0
+stat_4085211790	s	weapon.dagger	a	55	MaximumShades1		1:1	0
+stat_4085211790	s	weapon.dagger	d	65	AbyssModDaggerKurgalSuffixShadeLimit		1:1	0
 stat_53386210	s	weapon.dagger	d	65	AbyssModGenWeaponAmanamuSuffixSpiritReservationEfficiency		5:10	0
 stat_55876295	s	weapon.dagger	a	65	LifeLeechLocal5	Life,Physical,Attack	9:9.9	0
 stat_55876295	s	weapon.dagger	a	54	LifeLeechLocal4	Life,Physical,Attack	8:8.9	0
@@ -4886,6 +4977,12 @@ stat_210067635	s	weapon.flail	a	30	LocalIncreasedAttackSpeed4	Attack,Speed	14:16
 stat_210067635	s	weapon.flail	a	22	LocalIncreasedAttackSpeed3	Attack,Speed	11:13	0
 stat_210067635	s	weapon.flail	a	11	LocalIncreasedAttackSpeed2	Attack,Speed	8:10	0
 stat_210067635	s	weapon.flail	a	1	LocalIncreasedAttackSpeed1	Attack,Speed	5:7	0
+stat_2375316951	s	weapon.flail	a	73	LocalIncreasedCriticalStrikeChance6	Attack,Critical	57:66	0
+stat_2375316951	s	weapon.flail	a	59	LocalIncreasedCriticalStrikeChance5	Attack,Critical	47:56	0
+stat_2375316951	s	weapon.flail	a	44	LocalIncreasedCriticalStrikeChance4	Attack,Critical	37:46	0
+stat_2375316951	s	weapon.flail	a	30	LocalIncreasedCriticalStrikeChance3	Attack,Critical	27:36	0
+stat_2375316951	s	weapon.flail	a	20	LocalIncreasedCriticalStrikeChance2	Attack,Critical	17:26	0
+stat_2375316951	s	weapon.flail	a	1	LocalIncreasedCriticalStrikeChance1	Attack,Critical	10:16	0
 stat_2480498143	s	weapon.flail	d	65	AbyssModGenWeaponUlamanSuffixSkillCostConvertedToLife	Life	15:20	0
 stat_2694482655	s	weapon.flail	a	73	LocalCriticalMultiplier6	Damage,Attack,Critical	23:25	0
 stat_2694482655	s	weapon.flail	a	59	LocalCriticalMultiplier5	Damage,Attack,Critical	20:22	0
@@ -5072,6 +5169,12 @@ stat_210067635	s	weapon.oneaxe	a	30	LocalIncreasedAttackSpeed4	Attack,Speed	14:1
 stat_210067635	s	weapon.oneaxe	a	22	LocalIncreasedAttackSpeed3	Attack,Speed	11:13	0
 stat_210067635	s	weapon.oneaxe	a	11	LocalIncreasedAttackSpeed2	Attack,Speed	8:10	0
 stat_210067635	s	weapon.oneaxe	a	1	LocalIncreasedAttackSpeed1	Attack,Speed	5:7	0
+stat_2375316951	s	weapon.oneaxe	a	73	LocalIncreasedCriticalStrikeChance6	Attack,Critical	57:66	0
+stat_2375316951	s	weapon.oneaxe	a	59	LocalIncreasedCriticalStrikeChance5	Attack,Critical	47:56	0
+stat_2375316951	s	weapon.oneaxe	a	44	LocalIncreasedCriticalStrikeChance4	Attack,Critical	37:46	0
+stat_2375316951	s	weapon.oneaxe	a	30	LocalIncreasedCriticalStrikeChance3	Attack,Critical	27:36	0
+stat_2375316951	s	weapon.oneaxe	a	20	LocalIncreasedCriticalStrikeChance2	Attack,Critical	17:26	0
+stat_2375316951	s	weapon.oneaxe	a	1	LocalIncreasedCriticalStrikeChance1	Attack,Critical	10:16	0
 stat_2480498143	s	weapon.oneaxe	d	65	AbyssModGenWeaponUlamanSuffixSkillCostConvertedToLife	Life	15:20	0
 stat_2694482655	s	weapon.oneaxe	a	73	LocalCriticalMultiplier6	Damage,Attack,Critical	23:25	0
 stat_2694482655	s	weapon.oneaxe	a	59	LocalCriticalMultiplier5	Damage,Attack,Critical	20:22	0
@@ -5237,6 +5340,7 @@ stat_803737631	p	weapon.onemace	a	8	LocalIncreasedAccuracy1	Attack	11:32	0
 stat_1103616075	s	weapon.onemace	d	65	AbyssMod1HMaceAmanamuSuffixBreakPercentArmourPhysicalDamage	Damage,Physical	2:4	0
 stat_1181501418	s	weapon.onemace	a	75	MaximumRage2		9:12	0
 stat_1181501418	s	weapon.onemace	a	55	MaximumRage1		5:8	0
+stat_1228682002	s	weapon.onemace	a	50	ChanceForAdditionalEndurance1		30:50	0
 stat_1263695895+stat_691932474	s	weapon.onemace	a	30	LocalLightRadiusAndAccuracy3	Attack	15:15,41:60	0,1
 stat_1263695895+stat_691932474	s	weapon.onemace	a	15	LocalLightRadiusAndAccuracy2	Attack	10:10,21:40	0,1
 stat_1263695895+stat_691932474	s	weapon.onemace	a	8	LocalLightRadiusAndAccuracy1	Attack	5:5,10:20	0,1
@@ -5252,6 +5356,8 @@ stat_1368271171	s	weapon.onemace	a	23	ManaGainedFromEnemyDeath3	Mana	6:9	0
 stat_1368271171	s	weapon.onemace	a	12	ManaGainedFromEnemyDeath2	Mana	4:5	0
 stat_1368271171	s	weapon.onemace	a	1	ManaGainedFromEnemyDeath1	Mana	2:3	0
 stat_1434716233	s	weapon.onemace	a	45	WarcryEmpowerments1	Attack	1:1	_
+stat_1702986429	s	weapon.onemace	a	75	GloryOnKill2		2:2	0
+stat_1702986429	s	weapon.onemace	a	45	GloryOnKill1		1:1	0
 stat_1776411443	s	weapon.onemace	a	70	ArmourBreak2		76:100	0
 stat_1776411443	s	weapon.onemace	a	55	ArmourBreak1		50:75	0
 stat_2045949233	s	weapon.onemace	a	70	AftershockChance2		21:30	0
@@ -5264,6 +5370,12 @@ stat_210067635	s	weapon.onemace	a	30	LocalIncreasedAttackSpeed4	Attack,Speed	14:
 stat_210067635	s	weapon.onemace	a	22	LocalIncreasedAttackSpeed3	Attack,Speed	11:13	0
 stat_210067635	s	weapon.onemace	a	11	LocalIncreasedAttackSpeed2	Attack,Speed	8:10	0
 stat_210067635	s	weapon.onemace	a	1	LocalIncreasedAttackSpeed1	Attack,Speed	5:7	0
+stat_2375316951	s	weapon.onemace	a	73	LocalIncreasedCriticalStrikeChance6	Attack,Critical	57:66	0
+stat_2375316951	s	weapon.onemace	a	59	LocalIncreasedCriticalStrikeChance5	Attack,Critical	47:56	0
+stat_2375316951	s	weapon.onemace	a	44	LocalIncreasedCriticalStrikeChance4	Attack,Critical	37:46	0
+stat_2375316951	s	weapon.onemace	a	30	LocalIncreasedCriticalStrikeChance3	Attack,Critical	27:36	0
+stat_2375316951	s	weapon.onemace	a	20	LocalIncreasedCriticalStrikeChance2	Attack,Critical	17:26	0
+stat_2375316951	s	weapon.onemace	a	1	LocalIncreasedCriticalStrikeChance1	Attack,Critical	10:16	0
 stat_2480498143	s	weapon.onemace	d	65	AbyssModGenWeaponUlamanSuffixSkillCostConvertedToLife	Life	15:20	0
 stat_2544540062	s	weapon.onemace	a	55	AdditionalFissure1	Attack	40:60	0
 stat_2544540062	s	weapon.onemace	d	65	AbyssMod1HMaceAmanamuSuffixAdditionalFissureChance	Attack	15:25	0
@@ -5382,6 +5494,7 @@ stat_1940865751	p	weapon.onesword	a	16	LocalAddedPhysicalDamage3	Damage,Physical
 stat_1940865751	p	weapon.onesword	a	8	LocalAddedPhysicalDamage2	Damage,Physical,Attack	5.5:8.5	0,0
 stat_1940865751	p	weapon.onesword	a	1	LocalAddedPhysicalDamage1	Damage,Physical,Attack	2.5:3.5	0,0
 stat_2387539034	p	weapon.onesword	d	65	AbyssModGenWeaponUlamanPrefixLightningPenetration	Damage,Elemental,Lightning,Attack	15:25	0
+stat_2733285506	p	weapon.onesword	d	65	AbyssMod1HSwordKurgalPrefixChannelingSkillDamage	Damage	60:79	0
 stat_2879725899	p	weapon.onesword	d	65	AbyssMod1HSwordAmanamuPrefixAttackDamageWhileSurrounded	Damage,Attack	60:79	0
 stat_3336890334	p	weapon.onesword	a	81	LocalAddedLightningDamage10	Damage,Elemental,Lightning,Attack	101.5:123	0,0
 stat_3336890334	p	weapon.onesword	a	75	LocalAddedLightningDamage9	Damage,Elemental,Lightning,Attack	79:103	0,0
@@ -5394,12 +5507,14 @@ stat_3336890334	p	weapon.onesword	a	16	LocalAddedLightningDamage3	Damage,Element
 stat_3336890334	p	weapon.onesword	a	8	LocalAddedLightningDamage2	Damage,Elemental,Lightning,Attack	7:10	0,0
 stat_3336890334	p	weapon.onesword	a	1	LocalAddedLightningDamage1	Damage,Elemental,Lightning,Attack	2.5:3.5	0,0
 stat_3398283493	p	weapon.onesword	d	65	AbyssModGenWeaponAmanamuPrefixFirePenetration	Damage,Elemental,Fire,Attack	15:25	0
+stat_3491867636	p	weapon.onesword	d	65	AbyssMod1HSwordUlamanPrefixSkillFromReadyStanceDamage	Damage,Attack	60:79	0
 stat_387439868	p	weapon.onesword	a	81	WeaponElementalDamage6_	Damage,Elemental,Fire,Cold,Lightning	87:100	0
 stat_387439868	p	weapon.onesword	a	60	WeaponElementalDamage5	Damage,Elemental,Fire,Cold,Lightning	73:86	0
 stat_387439868	p	weapon.onesword	a	46	WeaponElementalDamage4	Damage,Elemental,Fire,Cold,Lightning	63:72	0
 stat_387439868	p	weapon.onesword	a	33	WeaponElementalDamage3	Damage,Elemental,Fire,Cold,Lightning	53:62	0
 stat_387439868	p	weapon.onesword	a	16	WeaponElementalDamage2	Damage,Elemental,Fire,Cold,Lightning	36:52	0
 stat_387439868	p	weapon.onesword	a	4	WeaponElementalDamage1	Damage,Elemental,Fire,Cold,Lightning	19:35	0
+stat_530097047	p	weapon.onesword	d	65	AbyssMod1HSwordAmanamuPrefixSkillFromReadyStanceAreaOfEffect		7:15	0
 stat_691932474	p	weapon.onesword	a	76	LocalIncreasedAccuracy9_	Attack	451:550	0
 stat_691932474	p	weapon.onesword	a	67	LocalIncreasedAccuracy8	Attack	347:450	0
 stat_691932474	p	weapon.onesword	a	58	LocalIncreasedAccuracy7	Attack	237:346	0
@@ -5446,8 +5561,12 @@ stat_1368271171	s	weapon.onesword	a	12	ManaGainedFromEnemyDeath2	Mana	4:5	0
 stat_1368271171	s	weapon.onesword	a	1	ManaGainedFromEnemyDeath1	Mana	2:3	0
 stat_1381474422	s	weapon.onesword	a	70	DamagingAilmentMagnitude2	Ailment	31:45	0
 stat_1381474422	s	weapon.onesword	a	55	DamagingAilmentMagnitude1	Ailment	20:30	0
+stat_1669696904	s	weapon.onesword	d	65	AbyssMod1HSwordAmanamuSuffixSkillFromReadyStanceEchoChance	Attack	12:15	0
+stat_1702986429	s	weapon.onesword	a	75	GloryOnKill2		2:2	0
+stat_1702986429	s	weapon.onesword	a	45	GloryOnKill1		1:1	0
 stat_1776411443	s	weapon.onesword	a	70	ArmourBreak2		76:100	0
 stat_1776411443	s	weapon.onesword	a	55	ArmourBreak1		50:75	0
+stat_179271999	s	weapon.onesword	d	65	AbyssMod1HSwordKurgalSuffixChannelingSkillManaCostEfficiency	Mana	7:15	0
 stat_1829102168	s	weapon.onesword	d	65	AbyssMod1HSwordUlamanSuffixDamagingAilmentDuration	Ailment	12:22	0
 stat_210067635	s	weapon.onesword	a	77	LocalIncreasedAttackSpeed8	Attack,Speed	26:28	0
 stat_210067635	s	weapon.onesword	a	60	LocalIncreasedAttackSpeed7	Attack,Speed	23:25	0
@@ -5457,6 +5576,14 @@ stat_210067635	s	weapon.onesword	a	30	LocalIncreasedAttackSpeed4	Attack,Speed	14
 stat_210067635	s	weapon.onesword	a	22	LocalIncreasedAttackSpeed3	Attack,Speed	11:13	0
 stat_210067635	s	weapon.onesword	a	11	LocalIncreasedAttackSpeed2	Attack,Speed	8:10	0
 stat_210067635	s	weapon.onesword	a	1	LocalIncreasedAttackSpeed1	Attack,Speed	5:7	0
+stat_227374493	s	weapon.onesword	d	65	AbyssMod1HSwordUlamanSuffixReadyStanceMovementPenaltyReduction	Speed	14:22	0
+stat_2293903600	s	weapon.onesword	d	65	AbyssMod1HSwordKurgalSuffixBuriedBladeLimit		1:3	0
+stat_2375316951	s	weapon.onesword	a	73	LocalIncreasedCriticalStrikeChance6	Attack,Critical	57:66	0
+stat_2375316951	s	weapon.onesword	a	59	LocalIncreasedCriticalStrikeChance5	Attack,Critical	47:56	0
+stat_2375316951	s	weapon.onesword	a	44	LocalIncreasedCriticalStrikeChance4	Attack,Critical	37:46	0
+stat_2375316951	s	weapon.onesword	a	30	LocalIncreasedCriticalStrikeChance3	Attack,Critical	27:36	0
+stat_2375316951	s	weapon.onesword	a	20	LocalIncreasedCriticalStrikeChance2	Attack,Critical	17:26	0
+stat_2375316951	s	weapon.onesword	a	1	LocalIncreasedCriticalStrikeChance1	Attack,Critical	10:16	0
 stat_2480498143	s	weapon.onesword	d	65	AbyssModGenWeaponUlamanSuffixSkillCostConvertedToLife	Life	15:20	0
 stat_2694482655	s	weapon.onesword	a	73	LocalCriticalMultiplier6	Damage,Attack,Critical	23:25	0
 stat_2694482655	s	weapon.onesword	a	59	LocalCriticalMultiplier5	Damage,Attack,Critical	20:22	0
@@ -5464,6 +5591,7 @@ stat_2694482655	s	weapon.onesword	a	44	LocalCriticalMultiplier4	Damage,Attack,Cr
 stat_2694482655	s	weapon.onesword	a	30	LocalCriticalMultiplier3	Damage,Attack,Critical	14:16	0
 stat_2694482655	s	weapon.onesword	a	21	LocalCriticalMultiplier2	Damage,Attack,Critical	12:13	0
 stat_2694482655	s	weapon.onesword	a	8	LocalCriticalMultiplier1	Damage,Attack,Critical	10:11	0
+stat_2916861134	s	weapon.onesword	a	50	ChanceForAdditionalFrenzy1		30:50	0
 stat_3261801346	s	weapon.onesword	a	74	Dexterity8	Attribute	31:33	0
 stat_3261801346	s	weapon.onesword	a	66	Dexterity7	Attribute	28:30	0
 stat_3261801346	s	weapon.onesword	a	55	Dexterity6	Attribute	25:27	0
@@ -5822,6 +5950,12 @@ stat_210067635	s	weapon.spear	a	1	LocalIncreasedAttackSpeed1	Attack,Speed	5:7	0
 stat_210067635+stat_299996	s	weapon.spear	d	65	AbyssModBowSpearUlamanSuffixAttackSpeedLocalAndWithCompanion		8:13,8:13	0,1
 stat_210067635+stat_666077204	s	weapon.spear	d	65	AbyssModBowSpearAmanamuSuffixCompanionAndLocalAttackSpeed		12:18,12:18	0,1
 stat_2321178454	s	weapon.spear	d	65	AbyssModBowSpearAmanamuSuffixChancePierceAdditionalTime		40:60	0
+stat_2375316951	s	weapon.spear	a	73	LocalIncreasedCriticalStrikeChance6	Attack,Critical	57:66	0
+stat_2375316951	s	weapon.spear	a	59	LocalIncreasedCriticalStrikeChance5	Attack,Critical	47:56	0
+stat_2375316951	s	weapon.spear	a	44	LocalIncreasedCriticalStrikeChance4	Attack,Critical	37:46	0
+stat_2375316951	s	weapon.spear	a	30	LocalIncreasedCriticalStrikeChance3	Attack,Critical	27:36	0
+stat_2375316951	s	weapon.spear	a	20	LocalIncreasedCriticalStrikeChance2	Attack,Critical	17:26	0
+stat_2375316951	s	weapon.spear	a	1	LocalIncreasedCriticalStrikeChance1	Attack,Critical	10:16	0
 stat_2480498143	s	weapon.spear	d	65	AbyssModGenWeaponUlamanSuffixSkillCostConvertedToLife	Life	15:20	0
 stat_2590797182	s	weapon.spear	a	55	ReducedMovementSpeedPenalty1	Speed	10:20	0
 stat_2694482655	s	weapon.spear	a	73	LocalCriticalMultiplier6	Damage,Attack,Critical	23:25	0
@@ -5830,6 +5964,7 @@ stat_2694482655	s	weapon.spear	a	44	LocalCriticalMultiplier4	Damage,Attack,Criti
 stat_2694482655	s	weapon.spear	a	30	LocalCriticalMultiplier3	Damage,Attack,Critical	14:16	0
 stat_2694482655	s	weapon.spear	a	21	LocalCriticalMultiplier2	Damage,Attack,Critical	12:13	0
 stat_2694482655	s	weapon.spear	a	8	LocalCriticalMultiplier1	Damage,Attack,Critical	10:11	0
+stat_2916861134	s	weapon.spear	a	50	ChanceForAdditionalFrenzy1		30:50	0
 stat_299996+stat_681332047	s	weapon.spear	d	65	AbyssModBowSpearUlamanSuffixAttackSpeedLocalAndWithCompanion		8:13,8:13	1,0
 stat_3261801346	s	weapon.spear	a	74	Dexterity8	Attribute	31:33	0
 stat_3261801346	s	weapon.spear	a	66	Dexterity7	Attribute	28:30	0
@@ -5912,6 +6047,27 @@ stat_1050105434	p	weapon.staff	a	25	IncreasedManaTwoHandWeapon4	Mana	69:108	0
 stat_1050105434	p	weapon.staff	a	16	IncreasedManaTwoHandWeapon3_	Mana	49:68	0
 stat_1050105434	p	weapon.staff	a	6	IncreasedManaTwoHandWeapon2_	Mana	29:48	0
 stat_1050105434	p	weapon.staff	a	1	IncreasedManaTwoHandWeapon1	Mana	20:28	0
+stat_1050105434+stat_2886964002	p	weapon.staff	a	79	MoreSpellDamageAndManaOnTwoHandWeapon7		83:90,35:40	1,0
+stat_1050105434+stat_2886964002	p	weapon.staff	a	63	MoreSpellDamageAndManaOnTwoHandWeapon6		75:82,31:34	1,0
+stat_1050105434+stat_2886964002	p	weapon.staff	a	48	MoreSpellDamageAndManaOnTwoHandWeapon5		67:74,26:30	1,0
+stat_1050105434+stat_2886964002	p	weapon.staff	a	38	MoreSpellDamageAndManaOnTwoHandWeapon4		57:66,22:25	1,0
+stat_1050105434+stat_2886964002	p	weapon.staff	a	23	MoreSpellDamageAndManaOnTwoHandWeapon3		49:56,19:21	1,0
+stat_1050105434+stat_2886964002	p	weapon.staff	a	11	MoreSpellDamageAndManaOnTwoHandWeapon2		41:48,15:18	1,0
+stat_1050105434+stat_2886964002	p	weapon.staff	a	2	MoreSpellDamageAndManaOnTwoHandWeapon1		34:40,11:14	1,0
+stat_1050105434+stat_3217704906	p	weapon.staff	a	79	MoreSpellDamageAndManaOnTwoHandWeapon7		83:90,35:40	1,0
+stat_1050105434+stat_3217704906	p	weapon.staff	a	63	MoreSpellDamageAndManaOnTwoHandWeapon6		75:82,31:34	1,0
+stat_1050105434+stat_3217704906	p	weapon.staff	a	48	MoreSpellDamageAndManaOnTwoHandWeapon5		67:74,26:30	1,0
+stat_1050105434+stat_3217704906	p	weapon.staff	a	38	MoreSpellDamageAndManaOnTwoHandWeapon4		57:66,22:25	1,0
+stat_1050105434+stat_3217704906	p	weapon.staff	a	23	MoreSpellDamageAndManaOnTwoHandWeapon3		49:56,19:21	1,0
+stat_1050105434+stat_3217704906	p	weapon.staff	a	11	MoreSpellDamageAndManaOnTwoHandWeapon2		41:48,15:18	1,0
+stat_1050105434+stat_3217704906	p	weapon.staff	a	2	MoreSpellDamageAndManaOnTwoHandWeapon1		34:40,11:14	1,0
+stat_1050105434+stat_586295982	p	weapon.staff	a	79	MoreSpellDamageAndManaOnTwoHandWeapon7		83:90,35:40	1,0
+stat_1050105434+stat_586295982	p	weapon.staff	a	63	MoreSpellDamageAndManaOnTwoHandWeapon6		75:82,31:34	1,0
+stat_1050105434+stat_586295982	p	weapon.staff	a	48	MoreSpellDamageAndManaOnTwoHandWeapon5		67:74,26:30	1,0
+stat_1050105434+stat_586295982	p	weapon.staff	a	38	MoreSpellDamageAndManaOnTwoHandWeapon4		57:66,22:25	1,0
+stat_1050105434+stat_586295982	p	weapon.staff	a	23	MoreSpellDamageAndManaOnTwoHandWeapon3		49:56,19:21	1,0
+stat_1050105434+stat_586295982	p	weapon.staff	a	11	MoreSpellDamageAndManaOnTwoHandWeapon2		41:48,15:18	1,0
+stat_1050105434+stat_586295982	p	weapon.staff	a	2	MoreSpellDamageAndManaOnTwoHandWeapon1		34:40,11:14	1,0
 stat_124131830	p	weapon.staff	a	78	GlobalSpellGemsLevelTwoHandWeaponPrefix4	Caster,Gem	4:4	0
 stat_124131830	p	weapon.staff	a	55	GlobalSpellGemsLevelTwoHandWeaponPrefix3	Caster,Gem	3:3	0
 stat_124131830	p	weapon.staff	a	33	GlobalSpellGemsLevelTwoHandWeaponPrefix2	Caster,Gem	2:2	0
@@ -5932,6 +6088,7 @@ stat_2254480358	p	weapon.staff	a	55	GlobalColdSpellGemsLevelTwoHandWeaponPrefix4
 stat_2254480358	p	weapon.staff	a	36	GlobalColdSpellGemsLevelTwoHandWeaponPrefix3	Elemental,Cold,Caster,Gem	3:3	0
 stat_2254480358	p	weapon.staff	a	18	GlobalColdSpellGemsLevelTwoHandWeaponPrefix2	Elemental,Cold,Caster,Gem	2:2	0
 stat_2254480358	p	weapon.staff	a	2	GlobalColdSpellGemsLevelTwoHandWeaponPrefix1	Elemental,Cold,Caster,Gem	1:1	0
+stat_2473828449	p	weapon.staff	d	65	AbyssModStaffAmanamuPrefixMoreSpellDamageWithSpellsThatCostLife		71:81	0
 stat_2505884597	p	weapon.staff	a	80	SpellDamageGainedAsColdTwoHand6	Damage,Elemental,Cold	55:60	0
 stat_2505884597	p	weapon.staff	a	60	SpellDamageGainedAsColdTwoHand5	Damage,Elemental,Cold	49:54	0
 stat_2505884597	p	weapon.staff	a	46	SpellDamageGainedAsColdTwoHand4	Damage,Elemental,Cold	43:48	0
@@ -5939,12 +6096,28 @@ stat_2505884597	p	weapon.staff	a	33	SpellDamageGainedAsColdTwoHand3	Damage,Eleme
 stat_2505884597	p	weapon.staff	a	16	SpellDamageGainedAsColdTwoHand2	Damage,Elemental,Cold	31:36	0
 stat_2505884597	p	weapon.staff	a	5	SpellDamageGainedAsColdTwoHand1	Damage,Elemental,Cold	26:30	0
 stat_2704225257	p	weapon.staff	d	65	AbyssModStaffAmanamuPrefixFlatSpirit		35:50	0
+stat_2886964002	p	weapon.staff	a	80	MoreSpellDamageOnTwoHandWeapon8		88:99	0
+stat_2886964002	p	weapon.staff	a	70	MoreSpellDamageOnTwoHandWeapon7		77:87	0
+stat_2886964002	p	weapon.staff	a	60	MoreSpellDamageOnTwoHandWeapon6		67:76	0
+stat_2886964002	p	weapon.staff	a	46	MoreSpellDamageOnTwoHandWeapon5		58:66	0
+stat_2886964002	p	weapon.staff	a	33	MoreSpellDamageOnTwoHandWeapon4		51:57	0
+stat_2886964002	p	weapon.staff	a	16	MoreSpellDamageOnTwoHandWeapon3		44:50	0
+stat_2886964002	p	weapon.staff	a	8	MoreSpellDamageOnTwoHandWeapon2		38:43	0
+stat_2886964002	p	weapon.staff	a	1	MoreSpellDamageOnTwoHandWeapon1		32:37	0
 stat_3015669065	p	weapon.staff	a	80	SpellDamageGainedAsFireTwoHand6	Damage,Elemental,Fire	55:60	0
 stat_3015669065	p	weapon.staff	a	60	SpellDamageGainedAsFireTwoHand5	Damage,Elemental,Fire	49:54	0
 stat_3015669065	p	weapon.staff	a	46	SpellDamageGainedAsFireTwoHand4	Damage,Elemental,Fire	43:48	0
 stat_3015669065	p	weapon.staff	a	33	SpellDamageGainedAsFireTwoHand3	Damage,Elemental,Fire	37:42	0
 stat_3015669065	p	weapon.staff	a	16	SpellDamageGainedAsFireTwoHand2	Damage,Elemental,Fire	31:36	0
 stat_3015669065	p	weapon.staff	a	5	SpellDamageGainedAsFireTwoHand1	Damage,Elemental,Fire	26:30	0
+stat_3217704906	p	weapon.staff	a	80	MoreSpellDamageOnTwoHandWeapon8		88:99	0
+stat_3217704906	p	weapon.staff	a	70	MoreSpellDamageOnTwoHandWeapon7		77:87	0
+stat_3217704906	p	weapon.staff	a	60	MoreSpellDamageOnTwoHandWeapon6		67:76	0
+stat_3217704906	p	weapon.staff	a	46	MoreSpellDamageOnTwoHandWeapon5		58:66	0
+stat_3217704906	p	weapon.staff	a	33	MoreSpellDamageOnTwoHandWeapon4		51:57	0
+stat_3217704906	p	weapon.staff	a	16	MoreSpellDamageOnTwoHandWeapon3		44:50	0
+stat_3217704906	p	weapon.staff	a	8	MoreSpellDamageOnTwoHandWeapon2		38:43	0
+stat_3217704906	p	weapon.staff	a	1	MoreSpellDamageOnTwoHandWeapon1		32:37	0
 stat_3278136794	p	weapon.staff	a	80	SpellDamageGainedAsLightningTwoHand6	Damage,Elemental,Lightning	55:60	0
 stat_3278136794	p	weapon.staff	a	60	SpellDamageGainedAsLightningTwoHand5	Damage,Elemental,Lightning	49:54	0
 stat_3278136794	p	weapon.staff	a	46	SpellDamageGainedAsLightningTwoHand4	Damage,Elemental,Lightning	43:48	0
@@ -5959,6 +6132,14 @@ stat_4226189338	p	weapon.staff	a	55	GlobalChaosSpellGemsLevelTwoHandWeaponPrefix
 stat_4226189338	p	weapon.staff	a	36	GlobalChaosSpellGemsLevelTwoHandWeaponPrefix3	Chaos,Caster,Gem	3:3	0
 stat_4226189338	p	weapon.staff	a	18	GlobalChaosSpellGemsLevelTwoHandWeaponPrefix2	Chaos,Caster,Gem	2:2	0
 stat_4226189338	p	weapon.staff	a	2	GlobalChaosSpellGemsLevelTwoHandWeaponPrefix1	Chaos,Caster,Gem	1:1	0
+stat_586295982	p	weapon.staff	a	80	MoreSpellDamageOnTwoHandWeapon8		88:99	0
+stat_586295982	p	weapon.staff	a	70	MoreSpellDamageOnTwoHandWeapon7		77:87	0
+stat_586295982	p	weapon.staff	a	60	MoreSpellDamageOnTwoHandWeapon6		67:76	0
+stat_586295982	p	weapon.staff	a	46	MoreSpellDamageOnTwoHandWeapon5		58:66	0
+stat_586295982	p	weapon.staff	a	33	MoreSpellDamageOnTwoHandWeapon4		51:57	0
+stat_586295982	p	weapon.staff	a	16	MoreSpellDamageOnTwoHandWeapon3		44:50	0
+stat_586295982	p	weapon.staff	a	8	MoreSpellDamageOnTwoHandWeapon2		38:43	0
+stat_586295982	p	weapon.staff	a	1	MoreSpellDamageOnTwoHandWeapon1		32:37	0
 stat_591105508	p	weapon.staff	a	78	GlobalFireSpellGemsLevelTwoHandWeaponPrefix5	Elemental,Fire,Caster,Gem	5:5	0
 stat_591105508	p	weapon.staff	a	55	GlobalFireSpellGemsLevelTwoHandWeaponPrefix4	Elemental,Fire,Caster,Gem	4:4	0
 stat_591105508	p	weapon.staff	a	36	GlobalFireSpellGemsLevelTwoHandWeaponPrefix3	Elemental,Fire,Caster,Gem	3:3	0
@@ -6022,6 +6203,8 @@ stat_3639275092	s	weapon.staff	a	52	ReducedLocalAttributeRequirements4		30:30	0
 stat_3639275092	s	weapon.staff	a	40	ReducedLocalAttributeRequirements3		25:25	0
 stat_3639275092	s	weapon.staff	a	32	ReducedLocalAttributeRequirements2		20:20	0
 stat_3639275092	s	weapon.staff	a	24	ReducedLocalAttributeRequirements1		15:15	0
+stat_3659499601	s	weapon.staff	a	75	DecayGain2		41:57	0
+stat_3659499601	s	weapon.staff	a	45	DecayGain1		31:37	0
 stat_3695891184	s	weapon.staff	a	77	LifeGainedFromEnemyDeath8	Life	69:84	0
 stat_3695891184	s	weapon.staff	a	66	LifeGainedFromEnemyDeath7	Life	54:68	0
 stat_3695891184	s	weapon.staff	a	55	LifeGainedFromEnemyDeath6	Life	41:53	0
@@ -6150,6 +6333,7 @@ stat_803737631	p	weapon.talisman	a	8	LocalIncreasedAccuracy1	Attack	11:32	0
 stat_1045789614	s	weapon.talisman	d	65	AbyssModTalismanKurgalSuffixCriticalHitChanceAgainstMarkedTargets	Critical	39:51	0
 stat_1181501418	s	weapon.talisman	a	75	MaximumRageTwoHand2		13:18	0
 stat_1181501418	s	weapon.talisman	a	55	MaximumRageTwoHand1		8:12	0
+stat_1228682002	s	weapon.talisman	a	50	ChanceForAdditionalEndurance1		30:50	0
 stat_1263695895+stat_691932474	s	weapon.talisman	a	30	LocalLightRadiusAndAccuracy3	Attack	15:15,41:60	0,1
 stat_1263695895+stat_691932474	s	weapon.talisman	a	15	LocalLightRadiusAndAccuracy2	Attack	10:10,21:40	0,1
 stat_1263695895+stat_691932474	s	weapon.talisman	a	8	LocalLightRadiusAndAccuracy1	Attack	5:5,10:20	0,1
@@ -6165,6 +6349,10 @@ stat_1368271171	s	weapon.talisman	a	23	ManaGainedFromEnemyDeath3	Mana	6:9	0
 stat_1368271171	s	weapon.talisman	a	12	ManaGainedFromEnemyDeath2	Mana	4:5	0
 stat_1368271171	s	weapon.talisman	a	1	ManaGainedFromEnemyDeath1	Mana	2:3	0
 stat_1434716233	s	weapon.talisman	a	45	WarcryEmpowerments1	Attack	1:1	_
+stat_1702986429	s	weapon.talisman	a	75	GloryOnKill2		2:2	0
+stat_1702986429	s	weapon.talisman	a	45	GloryOnKill1		1:1	0
+stat_1745542449	s	weapon.talisman	a	75	DruidShapeshiftEffect2		20:30	0
+stat_1745542449	s	weapon.talisman	a	55	DruidShapeshiftEffect1		10:19	0
 stat_210067635	s	weapon.talisman	a	77	LocalIncreasedAttackSpeed8	Attack,Speed	26:28	0
 stat_210067635	s	weapon.talisman	a	60	LocalIncreasedAttackSpeed7	Attack,Speed	23:25	0
 stat_210067635	s	weapon.talisman	a	45	LocalIncreasedAttackSpeed6	Attack,Speed	20:22	0
@@ -6174,6 +6362,12 @@ stat_210067635	s	weapon.talisman	a	22	LocalIncreasedAttackSpeed3	Attack,Speed	11
 stat_210067635	s	weapon.talisman	a	11	LocalIncreasedAttackSpeed2	Attack,Speed	8:10	0
 stat_210067635	s	weapon.talisman	a	1	LocalIncreasedAttackSpeed1	Attack,Speed	5:7	0
 stat_210067635+stat_666077204	s	weapon.talisman	d	65	AbyssModBowSpearAmanamuSuffixCompanionAndLocalAttackSpeed		12:18,12:18	0,1
+stat_2375316951	s	weapon.talisman	a	73	LocalIncreasedCriticalStrikeChance6	Attack,Critical	57:66	0
+stat_2375316951	s	weapon.talisman	a	59	LocalIncreasedCriticalStrikeChance5	Attack,Critical	47:56	0
+stat_2375316951	s	weapon.talisman	a	44	LocalIncreasedCriticalStrikeChance4	Attack,Critical	37:46	0
+stat_2375316951	s	weapon.talisman	a	30	LocalIncreasedCriticalStrikeChance3	Attack,Critical	27:36	0
+stat_2375316951	s	weapon.talisman	a	20	LocalIncreasedCriticalStrikeChance2	Attack,Critical	17:26	0
+stat_2375316951	s	weapon.talisman	a	1	LocalIncreasedCriticalStrikeChance1	Attack,Critical	10:16	0
 stat_2480498143	s	weapon.talisman	d	65	AbyssModGenWeaponUlamanSuffixSkillCostConvertedToLife	Life	15:20	0
 stat_2544540062	s	weapon.talisman	d	65	AbyssMod2HMaceAmanamuSuffixAdditionalFissureChance	Attack	25:31	0
 stat_2694482655	s	weapon.talisman	a	73	LocalCriticalMultiplier6	Damage,Attack,Critical	23:25	0
@@ -6265,6 +6459,7 @@ stat_1037193709	p	weapon.trap	a	16	LocalAddedColdDamageTwoHand3	Damage,Elemental
 stat_1037193709	p	weapon.trap	a	8	LocalAddedColdDamageTwoHand2	Damage,Elemental,Cold,Attack	6.5:10.5	0,0
 stat_1037193709	p	weapon.trap	a	1	LocalAddedColdDamageTwoHand1	Damage,Elemental,Cold,Attack	3:4.5	0,0
 stat_1381474422	p	weapon.trap	d	65	AbyssModTrapUlamanPrefixDamagingAilmentMagnitude	Ailment	40:64	0
+stat_138409382	p	weapon.trap	d	65	AbyssModTrapUlamanPrefixTrapSurpassingRearmChance		15:25	0
 stat_1509134228	p	weapon.trap	a	82	LocalIncreasedPhysicalDamagePercent8	Damage,Physical,Attack	170:179	0
 stat_1509134228	p	weapon.trap	a	75	LocalIncreasedPhysicalDamagePercent7	Damage,Physical,Attack	155:169	0
 stat_1509134228	p	weapon.trap	a	60	LocalIncreasedPhysicalDamagePercent6	Damage,Physical,Attack	135:154	0
@@ -6299,7 +6494,9 @@ stat_1940865751	p	weapon.trap	a	33	LocalAddedPhysicalDamageTwoHand4	Damage,Physi
 stat_1940865751	p	weapon.trap	a	16	LocalAddedPhysicalDamageTwoHand3	Damage,Physical,Attack	10.5:16	0,0
 stat_1940865751	p	weapon.trap	a	8	LocalAddedPhysicalDamageTwoHand2	Damage,Physical,Attack	7:11	0,0
 stat_1940865751	p	weapon.trap	a	1	LocalAddedPhysicalDamageTwoHand1	Damage,Physical,Attack	3.5:5	0,0
+stat_2158964500	p	weapon.trap	d	65	AbyssModTrapAmanamuPrefixAdditionalImpaleExtractionSurpassingChance	Damage,Physical	30:50	0
 stat_2387539034	p	weapon.trap	d	65	AbyssModGenWeaponUlamanPrefixLightningPenetration	Damage,Elemental,Lightning,Attack	15:25	0
+stat_2880337602	p	weapon.trap	d	65	AbyssModTrapKurgalPrefixHazardAreaOfEffect		10:20	0
 stat_3336890334	p	weapon.trap	a	81	LocalAddedLightningDamageTwoHand10	Damage,Elemental,Lightning,Attack	142:173	0,0
 stat_3336890334	p	weapon.trap	a	75	LocalAddedLightningDamageTwoHand9	Damage,Elemental,Lightning,Attack	110:145	0,0
 stat_3336890334	p	weapon.trap	a	65	LocalAddedLightningDamageTwoHand8	Damage,Elemental,Lightning,Attack	77.5:112	0,0
@@ -6317,6 +6514,7 @@ stat_387439868	p	weapon.trap	a	46	WeaponElementalDamageOnTwohandWeapon4	Damage,E
 stat_387439868	p	weapon.trap	a	33	WeaponElementalDamageOnTwohandWeapon3	Damage,Elemental,Fire,Cold,Lightning	72:85	0
 stat_387439868	p	weapon.trap	a	16	WeaponElementalDamageOnTwohandWeapon2____	Damage,Elemental,Fire,Cold,Lightning	48:71	0
 stat_387439868	p	weapon.trap	a	4	WeaponElementalDamageOnTwohandWeapon1	Damage,Elemental,Fire,Cold,Lightning	34:47	0
+stat_4001105802	p	weapon.trap	d	65	AbyssModTrapKurgalPrefixAdditionalTrapCooldown		1:1	0
 stat_691932474	p	weapon.trap	a	82	LocalIncreasedAccuracy10	Attack	551:650	0
 stat_691932474	p	weapon.trap	a	76	LocalIncreasedAccuracy9_	Attack	451:550	0
 stat_691932474	p	weapon.trap	a	67	LocalIncreasedAccuracy8	Attack	347:450	0
@@ -6347,12 +6545,17 @@ stat_803737631	p	weapon.trap	a	26	LocalIncreasedAccuracy4	Attack	85:123	0
 stat_803737631	p	weapon.trap	a	18	LocalIncreasedAccuracy3	Attack	61:84	0
 stat_803737631	p	weapon.trap	a	13	LocalIncreasedAccuracy2	Attack	33:60	0
 stat_803737631	p	weapon.trap	a	8	LocalIncreasedAccuracy1	Attack	11:32	0
+stat_859094198	p	weapon.trap	d	65	AbyssModTrapAmanamuPrefixImpaleEffect	Physical	20:30	0
+stat_1010044143	s	weapon.trap	a	70	TrapGlobalLimit2		2:2	0
+stat_1010044143	s	weapon.trap	a	50	TrapGlobalLimit1		1:1	0
+stat_1010044143	s	weapon.trap	d	65	AbyssModTrapUlamanSuffixTrapLimit		1:1	0
 stat_1263695895+stat_691932474	s	weapon.trap	a	30	LocalLightRadiusAndAccuracy3	Attack	15:15,41:60	0,1
 stat_1263695895+stat_691932474	s	weapon.trap	a	15	LocalLightRadiusAndAccuracy2	Attack	10:10,21:40	0,1
 stat_1263695895+stat_691932474	s	weapon.trap	a	8	LocalLightRadiusAndAccuracy1	Attack	5:5,10:20	0,1
 stat_1263695895+stat_803737631	s	weapon.trap	a	30	LocalLightRadiusAndAccuracy3	Attack	15:15,41:60	0,1
 stat_1263695895+stat_803737631	s	weapon.trap	a	15	LocalLightRadiusAndAccuracy2	Attack	10:10,21:40	0,1
 stat_1263695895+stat_803737631	s	weapon.trap	a	8	LocalLightRadiusAndAccuracy1	Attack	5:5,10:20	0,1
+stat_1365966703	s	weapon.trap	d	65	AbyssModTrapAmanamuSuffixAmbushingSkillImmobilisationBuildup	Ailment	25:35	0
 stat_1368271171	s	weapon.trap	a	78	ManaGainedFromEnemyDeath8	Mana	36:45	0
 stat_1368271171	s	weapon.trap	a	67	ManaGainedFromEnemyDeath7	Mana	28:35	0
 stat_1368271171	s	weapon.trap	a	56	ManaGainedFromEnemyDeath6	Mana	21:27	0
@@ -6361,11 +6564,22 @@ stat_1368271171	s	weapon.trap	a	34	ManaGainedFromEnemyDeath4	Mana	10:14	0
 stat_1368271171	s	weapon.trap	a	23	ManaGainedFromEnemyDeath3	Mana	6:9	0
 stat_1368271171	s	weapon.trap	a	12	ManaGainedFromEnemyDeath2	Mana	4:5	0
 stat_1368271171	s	weapon.trap	a	1	ManaGainedFromEnemyDeath1	Mana	2:3	0
+stat_2069915863	s	weapon.trap	d	65	AbyssModTrapUlamanSuffixAmbushingSkillCriticalHitChance	Critical	30:40	0
 stat_210067635	s	weapon.trap	a	37	LocalIncreasedAttackSpeed5	Attack,Speed	17:19	0
 stat_210067635	s	weapon.trap	a	30	LocalIncreasedAttackSpeed4	Attack,Speed	14:16	0
 stat_210067635	s	weapon.trap	a	22	LocalIncreasedAttackSpeed3	Attack,Speed	11:13	0
 stat_210067635	s	weapon.trap	a	11	LocalIncreasedAttackSpeed2	Attack,Speed	8:10	0
 stat_210067635	s	weapon.trap	a	1	LocalIncreasedAttackSpeed1	Attack,Speed	5:7	0
+stat_2375316951	s	weapon.trap	a	73	LocalIncreasedCriticalStrikeChance6	Attack,Critical	57:66	0
+stat_2375316951	s	weapon.trap	a	59	LocalIncreasedCriticalStrikeChance5	Attack,Critical	47:56	0
+stat_2375316951	s	weapon.trap	a	44	LocalIncreasedCriticalStrikeChance4	Attack,Critical	37:46	0
+stat_2375316951	s	weapon.trap	a	30	LocalIncreasedCriticalStrikeChance3	Attack,Critical	27:36	0
+stat_2375316951	s	weapon.trap	a	20	LocalIncreasedCriticalStrikeChance2	Attack,Critical	17:26	0
+stat_2375316951	s	weapon.trap	a	1	LocalIncreasedCriticalStrikeChance1	Attack,Critical	10:16	0
+stat_239953100	s	weapon.trap	a	81	GlobalTrapSkillGemLevelWeapon5		5:5	0
+stat_239953100	s	weapon.trap	a	55	GlobalTrapSkillGemLevelWeapon4		4:4	0
+stat_239953100	s	weapon.trap	a	36	GlobalTrapSkillGemLevelWeapon3		3:3	0
+stat_239953100	s	weapon.trap	a	18	GlobalTrapSkillGemLevelWeapon2		2:2	0
 stat_2480498143	s	weapon.trap	d	65	AbyssModGenWeaponUlamanSuffixSkillCostConvertedToLife	Life	15:20	0
 stat_2694482655	s	weapon.trap	a	73	LocalCriticalMultiplier6	Damage,Attack,Critical	23:25	0
 stat_2694482655	s	weapon.trap	a	59	LocalCriticalMultiplier5	Damage,Attack,Critical	20:22	0
@@ -6390,6 +6604,11 @@ stat_328541901	s	weapon.trap	a	22	Intelligence3	Attribute	13:16	0
 stat_328541901	s	weapon.trap	a	11	Intelligence2	Attribute	9:12	0
 stat_328541901	s	weapon.trap	a	1	Intelligence1	Attribute	5:8	0
 stat_3350279336	s	weapon.trap	d	65	AbyssModGenWeaponKurgalSuffixAttackCostEfficiency	Attack	8:15	0
+stat_3379340589	s	weapon.trap	d	65	AbyssModTrapAmanamuSuffixMaximumImpales	Damage,Physical	3:5	0
+stat_3417757416	s	weapon.trap	a	80	TrapCooldownRecoveryWeapon3		32:38	0
+stat_3417757416	s	weapon.trap	a	66	TrapCooldownRecoveryWeapon2		24:31	0
+stat_3417757416	s	weapon.trap	a	42	TrapCooldownRecoveryWeapon1		15:23	0
+stat_3417757416	s	weapon.trap	d	65	AbyssModTrapKurgalSuffixTrapCooldownRecoveryRate		15:25	_
 stat_3639275092	s	weapon.trap	a	60	ReducedLocalAttributeRequirements5		35:35	0
 stat_3639275092	s	weapon.trap	a	52	ReducedLocalAttributeRequirements4		30:30	0
 stat_3639275092	s	weapon.trap	a	40	ReducedLocalAttributeRequirements3		25:25	0
@@ -6403,6 +6622,7 @@ stat_3695891184	s	weapon.trap	a	33	LifeGainedFromEnemyDeath4	Life	19:28	0
 stat_3695891184	s	weapon.trap	a	22	LifeGainedFromEnemyDeath3	Life	10:18	0
 stat_3695891184	s	weapon.trap	a	11	LifeGainedFromEnemyDeath2	Life	7:9	0
 stat_3695891184	s	weapon.trap	a	1	LifeGainedFromEnemyDeath1	Life	4:6	0
+stat_4122972282	s	weapon.trap	d	65	AbyssModTrapKurgalSuffixHazardImmobilisationBuildup	Ailment	20:30	0
 stat_53386210	s	weapon.trap	d	65	AbyssModGenWeaponAmanamuSuffixSpiritReservationEfficiency		5:10	0
 stat_55876295	s	weapon.trap	a	65	LifeLeechLocal5	Life,Physical,Attack	9:9.9	0
 stat_55876295	s	weapon.trap	a	54	LifeLeechLocal4	Life,Physical,Attack	8:8.9	0
@@ -6539,6 +6759,12 @@ stat_210067635	s	weapon.twoaxe	a	30	LocalIncreasedAttackSpeed4	Attack,Speed	14:1
 stat_210067635	s	weapon.twoaxe	a	22	LocalIncreasedAttackSpeed3	Attack,Speed	11:13	0
 stat_210067635	s	weapon.twoaxe	a	11	LocalIncreasedAttackSpeed2	Attack,Speed	8:10	0
 stat_210067635	s	weapon.twoaxe	a	1	LocalIncreasedAttackSpeed1	Attack,Speed	5:7	0
+stat_2375316951	s	weapon.twoaxe	a	73	LocalIncreasedCriticalStrikeChance6	Attack,Critical	57:66	0
+stat_2375316951	s	weapon.twoaxe	a	59	LocalIncreasedCriticalStrikeChance5	Attack,Critical	47:56	0
+stat_2375316951	s	weapon.twoaxe	a	44	LocalIncreasedCriticalStrikeChance4	Attack,Critical	37:46	0
+stat_2375316951	s	weapon.twoaxe	a	30	LocalIncreasedCriticalStrikeChance3	Attack,Critical	27:36	0
+stat_2375316951	s	weapon.twoaxe	a	20	LocalIncreasedCriticalStrikeChance2	Attack,Critical	17:26	0
+stat_2375316951	s	weapon.twoaxe	a	1	LocalIncreasedCriticalStrikeChance1	Attack,Critical	10:16	0
 stat_2480498143	s	weapon.twoaxe	d	65	AbyssModGenWeaponUlamanSuffixSkillCostConvertedToLife	Life	15:20	0
 stat_2694482655	s	weapon.twoaxe	a	73	LocalCriticalMultiplier6	Damage,Attack,Critical	23:25	0
 stat_2694482655	s	weapon.twoaxe	a	59	LocalCriticalMultiplier5	Damage,Attack,Critical	20:22	0
@@ -6704,6 +6930,7 @@ stat_803737631	p	weapon.twomace	a	8	LocalIncreasedAccuracy1	Attack	11:32	0
 stat_1103616075	s	weapon.twomace	d	65	AbyssMod2HMaceAmanamuSuffixBreakPercentArmourPhysicalDamage	Damage,Physical	4:7	0
 stat_1181501418	s	weapon.twomace	a	75	MaximumRageTwoHand2		13:18	0
 stat_1181501418	s	weapon.twomace	a	55	MaximumRageTwoHand1		8:12	0
+stat_1228682002	s	weapon.twomace	a	50	ChanceForAdditionalEndurance1		30:50	0
 stat_1263695895+stat_691932474	s	weapon.twomace	a	30	LocalLightRadiusAndAccuracy3	Attack	15:15,41:60	0,1
 stat_1263695895+stat_691932474	s	weapon.twomace	a	15	LocalLightRadiusAndAccuracy2	Attack	10:10,21:40	0,1
 stat_1263695895+stat_691932474	s	weapon.twomace	a	8	LocalLightRadiusAndAccuracy1	Attack	5:5,10:20	0,1
@@ -6719,6 +6946,8 @@ stat_1368271171	s	weapon.twomace	a	23	ManaGainedFromEnemyDeath3	Mana	6:9	0
 stat_1368271171	s	weapon.twomace	a	12	ManaGainedFromEnemyDeath2	Mana	4:5	0
 stat_1368271171	s	weapon.twomace	a	1	ManaGainedFromEnemyDeath1	Mana	2:3	0
 stat_1434716233	s	weapon.twomace	a	45	WarcryEmpowerments1	Attack	1:1	_
+stat_1702986429	s	weapon.twomace	a	75	GloryOnKill2		2:2	0
+stat_1702986429	s	weapon.twomace	a	45	GloryOnKill1		1:1	0
 stat_1776411443	s	weapon.twomace	a	70	ArmourBreak2		76:100	0
 stat_1776411443	s	weapon.twomace	a	55	ArmourBreak1		50:75	0
 stat_2045949233	s	weapon.twomace	a	70	AftershockChance2		21:30	0
@@ -6731,6 +6960,12 @@ stat_210067635	s	weapon.twomace	a	30	LocalIncreasedAttackSpeed4	Attack,Speed	14:
 stat_210067635	s	weapon.twomace	a	22	LocalIncreasedAttackSpeed3	Attack,Speed	11:13	0
 stat_210067635	s	weapon.twomace	a	11	LocalIncreasedAttackSpeed2	Attack,Speed	8:10	0
 stat_210067635	s	weapon.twomace	a	1	LocalIncreasedAttackSpeed1	Attack,Speed	5:7	0
+stat_2375316951	s	weapon.twomace	a	73	LocalIncreasedCriticalStrikeChance6	Attack,Critical	57:66	0
+stat_2375316951	s	weapon.twomace	a	59	LocalIncreasedCriticalStrikeChance5	Attack,Critical	47:56	0
+stat_2375316951	s	weapon.twomace	a	44	LocalIncreasedCriticalStrikeChance4	Attack,Critical	37:46	0
+stat_2375316951	s	weapon.twomace	a	30	LocalIncreasedCriticalStrikeChance3	Attack,Critical	27:36	0
+stat_2375316951	s	weapon.twomace	a	20	LocalIncreasedCriticalStrikeChance2	Attack,Critical	17:26	0
+stat_2375316951	s	weapon.twomace	a	1	LocalIncreasedCriticalStrikeChance1	Attack,Critical	10:16	0
 stat_2480498143	s	weapon.twomace	d	65	AbyssModGenWeaponUlamanSuffixSkillCostConvertedToLife	Life	15:20	0
 stat_2544540062	s	weapon.twomace	a	55	AdditionalFissure1	Attack	40:60	0
 stat_2544540062	s	weapon.twomace	d	65	AbyssMod2HMaceAmanamuSuffixAdditionalFissureChance	Attack	25:31	0
@@ -6849,6 +7084,7 @@ stat_1940865751	p	weapon.twosword	a	16	LocalAddedPhysicalDamageTwoHand3	Damage,P
 stat_1940865751	p	weapon.twosword	a	8	LocalAddedPhysicalDamageTwoHand2	Damage,Physical,Attack	7:11	0,0
 stat_1940865751	p	weapon.twosword	a	1	LocalAddedPhysicalDamageTwoHand1	Damage,Physical,Attack	3.5:5	0,0
 stat_2387539034	p	weapon.twosword	d	65	AbyssModGenWeaponUlamanPrefixLightningPenetration	Damage,Elemental,Lightning,Attack	15:25	0
+stat_2733285506	p	weapon.twosword	d	65	AbyssMod2HSwordKurgalPrefixChannelingSkillDamage	Damage	86:99	0
 stat_2879725899	p	weapon.twosword	d	65	AbyssMod2HSwordAmanamuPrefixAttackDamageWhileSurrounded	Damage,Attack	86:99	0
 stat_3336890334	p	weapon.twosword	a	81	LocalAddedLightningDamageTwoHand10	Damage,Elemental,Lightning,Attack	142:173	0,0
 stat_3336890334	p	weapon.twosword	a	75	LocalAddedLightningDamageTwoHand9	Damage,Elemental,Lightning,Attack	110:145	0,0
@@ -6861,12 +7097,14 @@ stat_3336890334	p	weapon.twosword	a	16	LocalAddedLightningDamageTwoHand3	Damage,
 stat_3336890334	p	weapon.twosword	a	8	LocalAddedLightningDamageTwoHand2	Damage,Elemental,Lightning,Attack	9:13.5	0,0
 stat_3336890334	p	weapon.twosword	a	1	LocalAddedLightningDamageTwoHand1_	Damage,Elemental,Lightning,Attack	3.5:5.5	0,0
 stat_3398283493	p	weapon.twosword	d	65	AbyssModGenWeaponAmanamuPrefixFirePenetration	Damage,Elemental,Fire,Attack	15:25	0
+stat_3491867636	p	weapon.twosword	d	65	AbyssMod2HSwordUlamanPrefixSkillFromReadyStanceDamage	Damage,Attack	86:99	0
 stat_387439868	p	weapon.twosword	a	81	WeaponElementalDamageOnTwohandWeapon6	Damage,Elemental,Fire,Cold,Lightning	120:139	0
 stat_387439868	p	weapon.twosword	a	60	WeaponElementalDamageOnTwohandWeapon5	Damage,Elemental,Fire,Cold,Lightning	100:119	0
 stat_387439868	p	weapon.twosword	a	46	WeaponElementalDamageOnTwohandWeapon4	Damage,Elemental,Fire,Cold,Lightning	86:99	0
 stat_387439868	p	weapon.twosword	a	33	WeaponElementalDamageOnTwohandWeapon3	Damage,Elemental,Fire,Cold,Lightning	72:85	0
 stat_387439868	p	weapon.twosword	a	16	WeaponElementalDamageOnTwohandWeapon2____	Damage,Elemental,Fire,Cold,Lightning	48:71	0
 stat_387439868	p	weapon.twosword	a	4	WeaponElementalDamageOnTwohandWeapon1	Damage,Elemental,Fire,Cold,Lightning	34:47	0
+stat_530097047	p	weapon.twosword	d	65	AbyssMod2HSwordAmanamuPrefixSkillFromReadyStanceAreaOfEffect		10:20	0
 stat_691932474	p	weapon.twosword	a	76	LocalIncreasedAccuracy9_	Attack	451:550	0
 stat_691932474	p	weapon.twosword	a	67	LocalIncreasedAccuracy8	Attack	347:450	0
 stat_691932474	p	weapon.twosword	a	58	LocalIncreasedAccuracy7	Attack	237:346	0
@@ -6913,8 +7151,12 @@ stat_1368271171	s	weapon.twosword	a	12	ManaGainedFromEnemyDeath2	Mana	4:5	0
 stat_1368271171	s	weapon.twosword	a	1	ManaGainedFromEnemyDeath1	Mana	2:3	0
 stat_1381474422	s	weapon.twosword	a	70	DamagingAilmentMagnitude2	Ailment	31:45	0
 stat_1381474422	s	weapon.twosword	a	55	DamagingAilmentMagnitude1	Ailment	20:30	0
+stat_1669696904	s	weapon.twosword	d	65	AbyssMod2HSwordAmanamuSuffixSkillFromReadyStanceEchoChance	Attack	12:20	0
+stat_1702986429	s	weapon.twosword	a	75	GloryOnKill2		2:2	0
+stat_1702986429	s	weapon.twosword	a	45	GloryOnKill1		1:1	0
 stat_1776411443	s	weapon.twosword	a	70	ArmourBreak2		76:100	0
 stat_1776411443	s	weapon.twosword	a	55	ArmourBreak1		50:75	0
+stat_179271999	s	weapon.twosword	d	65	AbyssMod2HSwordKurgalSuffixChannelingSkillManaCostEfficiency	Mana	10:20	0
 stat_1829102168	s	weapon.twosword	d	65	AbyssMod2HSwordUlamanSuffixDamagingAilmentDuration	Ailment	20:30	0
 stat_210067635	s	weapon.twosword	a	77	LocalIncreasedAttackSpeed8	Attack,Speed	26:28	0
 stat_210067635	s	weapon.twosword	a	60	LocalIncreasedAttackSpeed7	Attack,Speed	23:25	0
@@ -6924,6 +7166,14 @@ stat_210067635	s	weapon.twosword	a	30	LocalIncreasedAttackSpeed4	Attack,Speed	14
 stat_210067635	s	weapon.twosword	a	22	LocalIncreasedAttackSpeed3	Attack,Speed	11:13	0
 stat_210067635	s	weapon.twosword	a	11	LocalIncreasedAttackSpeed2	Attack,Speed	8:10	0
 stat_210067635	s	weapon.twosword	a	1	LocalIncreasedAttackSpeed1	Attack,Speed	5:7	0
+stat_227374493	s	weapon.twosword	d	65	AbyssMod2HSwordUlamanSuffixReadyStanceMovementPenaltyReduction	Speed	20:30	0
+stat_2293903600	s	weapon.twosword	d	65	AbyssMod2HSwordKurgalSuffixBuriedBladeLimit		2:4	0
+stat_2375316951	s	weapon.twosword	a	73	LocalIncreasedCriticalStrikeChance6	Attack,Critical	57:66	0
+stat_2375316951	s	weapon.twosword	a	59	LocalIncreasedCriticalStrikeChance5	Attack,Critical	47:56	0
+stat_2375316951	s	weapon.twosword	a	44	LocalIncreasedCriticalStrikeChance4	Attack,Critical	37:46	0
+stat_2375316951	s	weapon.twosword	a	30	LocalIncreasedCriticalStrikeChance3	Attack,Critical	27:36	0
+stat_2375316951	s	weapon.twosword	a	20	LocalIncreasedCriticalStrikeChance2	Attack,Critical	17:26	0
+stat_2375316951	s	weapon.twosword	a	1	LocalIncreasedCriticalStrikeChance1	Attack,Critical	10:16	0
 stat_2480498143	s	weapon.twosword	d	65	AbyssModGenWeaponUlamanSuffixSkillCostConvertedToLife	Life	15:20	0
 stat_2694482655	s	weapon.twosword	a	73	LocalCriticalMultiplier6	Damage,Attack,Critical	23:25	0
 stat_2694482655	s	weapon.twosword	a	59	LocalCriticalMultiplier5	Damage,Attack,Critical	20:22	0
@@ -6931,6 +7181,7 @@ stat_2694482655	s	weapon.twosword	a	44	LocalCriticalMultiplier4	Damage,Attack,Cr
 stat_2694482655	s	weapon.twosword	a	30	LocalCriticalMultiplier3	Damage,Attack,Critical	14:16	0
 stat_2694482655	s	weapon.twosword	a	21	LocalCriticalMultiplier2	Damage,Attack,Critical	12:13	0
 stat_2694482655	s	weapon.twosword	a	8	LocalCriticalMultiplier1	Damage,Attack,Critical	10:11	0
+stat_2916861134	s	weapon.twosword	a	50	ChanceForAdditionalFrenzy1		30:50	0
 stat_3261801346	s	weapon.twosword	a	74	Dexterity8	Attribute	31:33	0
 stat_3261801346	s	weapon.twosword	a	66	Dexterity7	Attribute	28:30	0
 stat_3261801346	s	weapon.twosword	a	55	Dexterity6	Attribute	25:27	0
@@ -7010,6 +7261,27 @@ stat_1050105434	p	weapon.wand	a	25	IncreasedMana4	Mana	35:54	0
 stat_1050105434	p	weapon.wand	a	16	IncreasedMana3	Mana	25:34	0
 stat_1050105434	p	weapon.wand	a	6	IncreasedMana2	Mana	15:24	0
 stat_1050105434	p	weapon.wand	a	1	IncreasedMana1	Mana	10:14	0
+stat_1050105434+stat_2886964002	p	weapon.wand	a	80	MoreSpellDamageAndManaOnWeapon7		42:45,25:28	1,0
+stat_1050105434+stat_2886964002	p	weapon.wand	a	60	MoreSpellDamageAndManaOnWeapon6		38:41,22:24	1,0
+stat_1050105434+stat_2886964002	p	weapon.wand	a	46	MoreSpellDamageAndManaOnWeapon5		34:37,19:21	1,0
+stat_1050105434+stat_2886964002	p	weapon.wand	a	38	MoreSpellDamageAndManaOnWeapon4		29:33,16:18	1,0
+stat_1050105434+stat_2886964002	p	weapon.wand	a	23	MoreSpellDamageAndManaOnWeapon3		25:28,13:15	1,0
+stat_1050105434+stat_2886964002	p	weapon.wand	a	11	MoreSpellDamageAndManaOnWeapon2		21:24,11:12	1,0
+stat_1050105434+stat_2886964002	p	weapon.wand	a	2	MoreSpellDamageAndManaOnWeapon1		17:20,9:10	1,0
+stat_1050105434+stat_3217704906	p	weapon.wand	a	80	MoreSpellDamageAndManaOnWeapon7		42:45,25:28	1,0
+stat_1050105434+stat_3217704906	p	weapon.wand	a	60	MoreSpellDamageAndManaOnWeapon6		38:41,22:24	1,0
+stat_1050105434+stat_3217704906	p	weapon.wand	a	46	MoreSpellDamageAndManaOnWeapon5		34:37,19:21	1,0
+stat_1050105434+stat_3217704906	p	weapon.wand	a	38	MoreSpellDamageAndManaOnWeapon4		29:33,16:18	1,0
+stat_1050105434+stat_3217704906	p	weapon.wand	a	23	MoreSpellDamageAndManaOnWeapon3		25:28,13:15	1,0
+stat_1050105434+stat_3217704906	p	weapon.wand	a	11	MoreSpellDamageAndManaOnWeapon2		21:24,11:12	1,0
+stat_1050105434+stat_3217704906	p	weapon.wand	a	2	MoreSpellDamageAndManaOnWeapon1		17:20,9:10	1,0
+stat_1050105434+stat_586295982	p	weapon.wand	a	80	MoreSpellDamageAndManaOnWeapon7		42:45,25:28	1,0
+stat_1050105434+stat_586295982	p	weapon.wand	a	60	MoreSpellDamageAndManaOnWeapon6		38:41,22:24	1,0
+stat_1050105434+stat_586295982	p	weapon.wand	a	46	MoreSpellDamageAndManaOnWeapon5		34:37,19:21	1,0
+stat_1050105434+stat_586295982	p	weapon.wand	a	38	MoreSpellDamageAndManaOnWeapon4		29:33,16:18	1,0
+stat_1050105434+stat_586295982	p	weapon.wand	a	23	MoreSpellDamageAndManaOnWeapon3		25:28,13:15	1,0
+stat_1050105434+stat_586295982	p	weapon.wand	a	11	MoreSpellDamageAndManaOnWeapon2		21:24,11:12	1,0
+stat_1050105434+stat_586295982	p	weapon.wand	a	2	MoreSpellDamageAndManaOnWeapon1		17:20,9:10	1,0
 stat_124131830	p	weapon.wand	a	60	GlobalSpellGemsLevelWeaponPrefix3	Caster,Gem	3:3	0
 stat_124131830	p	weapon.wand	a	35	GlobalSpellGemsLevelWeaponPrefix2	Caster,Gem	2:2	0
 stat_124131830	p	weapon.wand	a	5	GlobalSpellGemsLevelWeaponPrefix1	Caster,Gem	1:1	0
@@ -7017,6 +7289,9 @@ stat_1545858329	p	weapon.wand	a	75	GlobalLightningSpellGemsLevelWeaponPrefix4	El
 stat_1545858329	p	weapon.wand	a	48	GlobalLightningSpellGemsLevelWeaponPrefix3	Elemental,Lightning,Caster,Gem	3:3	0
 stat_1545858329	p	weapon.wand	a	24	GlobalLightningSpellGemsLevelWeaponPrefix2	Elemental,Lightning,Caster,Gem	2:2	0
 stat_1545858329	p	weapon.wand	a	2	GlobalLightningSpellGemsLevelWeaponPrefix1	Elemental,Lightning,Caster,Gem	1:1	0
+stat_1589917703+stat_2886964002	p	weapon.wand	d	65	AbyssModWandAmanamuPrefixHybridMoreSpellAndIncreasedMinionDamage		55:64,33:37	0,1
+stat_1589917703+stat_3217704906	p	weapon.wand	d	65	AbyssModWandAmanamuPrefixHybridMoreSpellAndIncreasedMinionDamage		55:64,33:37	0,1
+stat_1589917703+stat_586295982	p	weapon.wand	d	65	AbyssModWandAmanamuPrefixHybridMoreSpellAndIncreasedMinionDamage		55:64,33:37	0,1
 stat_1600707273	p	weapon.wand	a	75	GlobalPhysicalSpellGemsLevelWeaponPrefix4	Physical,Caster,Gem	4:4	0
 stat_1600707273	p	weapon.wand	a	48	GlobalPhysicalSpellGemsLevelWeaponPrefix3	Physical,Caster,Gem	3:3	0
 stat_1600707273	p	weapon.wand	a	24	GlobalPhysicalSpellGemsLevelWeaponPrefix2	Physical,Caster,Gem	2:2	0
@@ -7025,12 +7300,21 @@ stat_2254480358	p	weapon.wand	a	75	GlobalColdSpellGemsLevelWeaponPrefix4	Element
 stat_2254480358	p	weapon.wand	a	48	GlobalColdSpellGemsLevelWeaponPrefix3	Elemental,Cold,Caster,Gem	3:3	0
 stat_2254480358	p	weapon.wand	a	24	GlobalColdSpellGemsLevelWeaponPrefix2	Elemental,Cold,Caster,Gem	2:2	0
 stat_2254480358	p	weapon.wand	a	2	GlobalColdSpellGemsLevelWeaponPrefix1	Elemental,Cold,Caster,Gem	1:1	0
+stat_2473828449	p	weapon.wand	d	65	AbyssModWandAmanamuPrefixMoreSpellDamageWithSpellsThatCostLife		43:49	0
 stat_2505884597	p	weapon.wand	a	80	SpellDamageGainedAsCold6	Damage,Elemental,Cold	28:30	0
 stat_2505884597	p	weapon.wand	a	60	SpellDamageGainedAsCold5	Damage,Elemental,Cold	25:27	0
 stat_2505884597	p	weapon.wand	a	46	SpellDamageGainedAsCold4	Damage,Elemental,Cold	22:24	0
 stat_2505884597	p	weapon.wand	a	33	SpellDamageGainedAsCold3	Damage,Elemental,Cold	19:21	0
 stat_2505884597	p	weapon.wand	a	16	SpellDamageGainedAsCold2	Damage,Elemental,Cold	16:18	0
 stat_2505884597	p	weapon.wand	a	5	SpellDamageGainedAsCold1	Damage,Elemental,Cold	13:15	0
+stat_2886964002	p	weapon.wand	a	80	MoreSpellDamageOnWeapon8		52:57	0
+stat_2886964002	p	weapon.wand	a	70	MoreSpellDamageOnWeapon7		47:51	0
+stat_2886964002	p	weapon.wand	a	60	MoreSpellDamageOnWeapon6		42:46	0
+stat_2886964002	p	weapon.wand	a	46	MoreSpellDamageOnWeapon5		37:41	0
+stat_2886964002	p	weapon.wand	a	33	MoreSpellDamageOnWeapon4		32:36	0
+stat_2886964002	p	weapon.wand	a	16	MoreSpellDamageOnWeapon3		27:31	0
+stat_2886964002	p	weapon.wand	a	8	MoreSpellDamageOnWeapon2		24:26	0
+stat_2886964002	p	weapon.wand	a	1	MoreSpellDamageOnWeapon1		20:23	0
 stat_3015669065	p	weapon.wand	a	80	SpellDamageGainedAsFire6	Damage,Elemental,Fire	28:30	0
 stat_3015669065	p	weapon.wand	a	60	SpellDamageGainedAsFire5	Damage,Elemental,Fire	25:27	0
 stat_3015669065	p	weapon.wand	a	46	SpellDamageGainedAsFire4	Damage,Elemental,Fire	22:24	0
@@ -7038,17 +7322,34 @@ stat_3015669065	p	weapon.wand	a	33	SpellDamageGainedAsFire3	Damage,Elemental,Fir
 stat_3015669065	p	weapon.wand	a	16	SpellDamageGainedAsFire2	Damage,Elemental,Fire	16:18	0
 stat_3015669065	p	weapon.wand	a	5	SpellDamageGainedAsFire1	Damage,Elemental,Fire	13:15	0
 stat_3141070085	p	weapon.wand	d	65	AbyssModWandAmanamuPrefixIncreasedElementalDamage	Damage,Elemental,Fire,Cold,Lightning	74:89	0
+stat_3217704906	p	weapon.wand	a	80	MoreSpellDamageOnWeapon8		52:57	0
+stat_3217704906	p	weapon.wand	a	70	MoreSpellDamageOnWeapon7		47:51	0
+stat_3217704906	p	weapon.wand	a	60	MoreSpellDamageOnWeapon6		42:46	0
+stat_3217704906	p	weapon.wand	a	46	MoreSpellDamageOnWeapon5		37:41	0
+stat_3217704906	p	weapon.wand	a	33	MoreSpellDamageOnWeapon4		32:36	0
+stat_3217704906	p	weapon.wand	a	16	MoreSpellDamageOnWeapon3		27:31	0
+stat_3217704906	p	weapon.wand	a	8	MoreSpellDamageOnWeapon2		24:26	0
+stat_3217704906	p	weapon.wand	a	1	MoreSpellDamageOnWeapon1		20:23	0
 stat_3278136794	p	weapon.wand	a	80	SpellDamageGainedAsLightning6	Damage,Elemental,Lightning	28:30	0
 stat_3278136794	p	weapon.wand	a	60	SpellDamageGainedAsLightning5	Damage,Elemental,Lightning	25:27	0
 stat_3278136794	p	weapon.wand	a	46	SpellDamageGainedAsLightning4	Damage,Elemental,Lightning	22:24	0
 stat_3278136794	p	weapon.wand	a	33	SpellDamageGainedAsLightning3	Damage,Elemental,Lightning	19:21	0
 stat_3278136794	p	weapon.wand	a	16	SpellDamageGainedAsLightning2	Damage,Elemental,Lightning	16:18	0
 stat_3278136794	p	weapon.wand	a	5	SpellDamageGainedAsLightning1	Damage,Elemental,Lightning	13:15	0
+stat_3710790978	p	weapon.wand	d	65	AbyssModWandKurgalPrefixInvocatedMoreSpellDamage		45:55	0
 stat_4019237939	p	weapon.wand	d	65	AbyssModWandUlamanPrefixDamageAsExtraPhysical	Damage,Physical	21:25	0
 stat_4226189338	p	weapon.wand	a	75	GlobalChaosSpellGemsLevelWeaponPrefix4	Chaos,Caster,Gem	4:4	0
 stat_4226189338	p	weapon.wand	a	48	GlobalChaosSpellGemsLevelWeaponPrefix3	Chaos,Caster,Gem	3:3	0
 stat_4226189338	p	weapon.wand	a	24	GlobalChaosSpellGemsLevelWeaponPrefix2	Chaos,Caster,Gem	2:2	0
 stat_4226189338	p	weapon.wand	a	2	GlobalChaosSpellGemsLevelWeaponPrefix1	Chaos,Caster,Gem	1:1	0
+stat_586295982	p	weapon.wand	a	80	MoreSpellDamageOnWeapon8		52:57	0
+stat_586295982	p	weapon.wand	a	70	MoreSpellDamageOnWeapon7		47:51	0
+stat_586295982	p	weapon.wand	a	60	MoreSpellDamageOnWeapon6		42:46	0
+stat_586295982	p	weapon.wand	a	46	MoreSpellDamageOnWeapon5		37:41	0
+stat_586295982	p	weapon.wand	a	33	MoreSpellDamageOnWeapon4		32:36	0
+stat_586295982	p	weapon.wand	a	16	MoreSpellDamageOnWeapon3		27:31	0
+stat_586295982	p	weapon.wand	a	8	MoreSpellDamageOnWeapon2		24:26	0
+stat_586295982	p	weapon.wand	a	1	MoreSpellDamageOnWeapon1		20:23	0
 stat_591105508	p	weapon.wand	a	75	GlobalFireSpellGemsLevelWeaponPrefix4	Elemental,Fire,Caster,Gem	4:4	0
 stat_591105508	p	weapon.wand	a	48	GlobalFireSpellGemsLevelWeaponPrefix3	Elemental,Fire,Caster,Gem	3:3	0
 stat_591105508	p	weapon.wand	a	24	GlobalFireSpellGemsLevelWeaponPrefix2	Elemental,Fire,Caster,Gem	2:2	0
@@ -7115,6 +7416,8 @@ stat_3639275092	s	weapon.wand	a	52	ReducedLocalAttributeRequirements4		30:30	0
 stat_3639275092	s	weapon.wand	a	40	ReducedLocalAttributeRequirements3		25:25	0
 stat_3639275092	s	weapon.wand	a	32	ReducedLocalAttributeRequirements2		20:20	0
 stat_3639275092	s	weapon.wand	a	24	ReducedLocalAttributeRequirements1		15:15	0
+stat_3659499601	s	weapon.wand	a	75	DecayGain2		41:57	0
+stat_3659499601	s	weapon.wand	a	45	DecayGain1		31:37	0
 stat_3695891184	s	weapon.wand	a	77	LifeGainedFromEnemyDeath8	Life	69:84	0
 stat_3695891184	s	weapon.wand	a	66	LifeGainedFromEnemyDeath7	Life	54:68	0
 stat_3695891184	s	weapon.wand	a	55	LifeGainedFromEnemyDeath6	Life	41:53	0
@@ -7259,6 +7562,12 @@ stat_210067635	s	weapon.warstaff	a	30	LocalIncreasedAttackSpeed4	Attack,Speed	14
 stat_210067635	s	weapon.warstaff	a	22	LocalIncreasedAttackSpeed3	Attack,Speed	11:13	0
 stat_210067635	s	weapon.warstaff	a	11	LocalIncreasedAttackSpeed2	Attack,Speed	8:10	0
 stat_210067635	s	weapon.warstaff	a	1	LocalIncreasedAttackSpeed1	Attack,Speed	5:7	0
+stat_2375316951	s	weapon.warstaff	a	73	LocalIncreasedCriticalStrikeChance6	Attack,Critical	57:66	0
+stat_2375316951	s	weapon.warstaff	a	59	LocalIncreasedCriticalStrikeChance5	Attack,Critical	47:56	0
+stat_2375316951	s	weapon.warstaff	a	44	LocalIncreasedCriticalStrikeChance4	Attack,Critical	37:46	0
+stat_2375316951	s	weapon.warstaff	a	30	LocalIncreasedCriticalStrikeChance3	Attack,Critical	27:36	0
+stat_2375316951	s	weapon.warstaff	a	20	LocalIncreasedCriticalStrikeChance2	Attack,Critical	17:26	0
+stat_2375316951	s	weapon.warstaff	a	1	LocalIncreasedCriticalStrikeChance1	Attack,Critical	10:16	0
 stat_2480498143	s	weapon.warstaff	d	65	AbyssModGenWeaponUlamanSuffixSkillCostConvertedToLife	Life	15:20	0
 stat_2694482655	s	weapon.warstaff	a	73	LocalCriticalMultiplier6	Damage,Attack,Critical	23:25	0
 stat_2694482655	s	weapon.warstaff	a	59	LocalCriticalMultiplier5	Damage,Attack,Critical	20:22	0

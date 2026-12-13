@@ -34,8 +34,8 @@ SOFTWARE.
 
 The trade stat ids keying each family, and the number a printed form without one stands for, come
 from Exiled Exchange 2's stat database (renderer/public/data/en/stats.ndjson) at
-https://github.com/Kvan7/Exiled-Exchange-2, commit aa52f64052a904c7dfde69c86cd5d7dd10d1537b
-("data update for 1.0", 2026-12-11), distributed under the MIT License:
+https://github.com/Kvan7/Exiled-Exchange-2, commit 7f0baaaf7dd0f0c276bd378d5e9136e28d25deb3
+("data update day 2", 2026-12-13), distributed under the MIT License:
 
 MIT License
 
