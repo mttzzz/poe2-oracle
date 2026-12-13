@@ -521,10 +521,10 @@ ours, beginning at 10:32:47, 10:35:00 and 10:36:13.
   Electron, CEF and .NET usually grow as their caches, heaps and history of checks fill, so for them
   these numbers are likely a lower bound. PoE Overlay II's were the same at 2–3 and at 4–5 minutes:
   not a start-up spike.
-- **Exiled Exchange 2 0.16.7** is a build of the fork
-  [mttzzz/Exiled-Exchange-2](https://github.com/mttzzz/Exiled-Exchange-2): Kvan7's
+- **Exiled Exchange 2 0.16.7** is a build of a fork of Kvan7's
   [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) 0.16.3 with an update channel and
-  Russian translations added. The engine is the same, so its memory and CPU shouldn't differ.
+  Russian translations added (the fork has since been deleted). The engine is the same, so its
+  memory and CPU shouldn't differ.
 - **POE2 Currency Overlay 3.0.7**, by POE2 VibeTools
   ([POE2-VibeTools/poe2-currency-overlay](https://github.com/POE2-VibeTools/poe2-currency-overlay)),
   was its latest release, and the installed app's code matches that release's source.

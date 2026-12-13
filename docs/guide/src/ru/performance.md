@@ -514,10 +514,9 @@ POE2 Currency Overlay, Exiled Exchange 2 и PoE Overlay II работали од
   оценка. У PoE Overlay II они были одинаковыми на 2–3-й и на 4–5-й минуте, то есть это не всплеск
   при запуске.
 - **Exiled Exchange 2 0.16.7** — сборка форка
-  [mttzzz/Exiled-Exchange-2](https://github.com/mttzzz/Exiled-Exchange-2):
   [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) 0.16.3 от Kvan7 с добавленными
-  каналом обновлений и русским переводом. Движок тот же, так что по памяти и процессору разницы быть
-  не должно.
+  каналом обновлений и русским переводом (форк с тех пор удалён). Движок тот же, так что по памяти и
+  процессору разницы быть не должно.
 - **POE2 Currency Overlay 3.0.7** от POE2 VibeTools
   ([POE2-VibeTools/poe2-currency-overlay](https://github.com/POE2-VibeTools/poe2-currency-overlay)) —
   его последний выпуск, и код установленной программы совпадает с исходниками этого выпуска.
