@@ -4,7 +4,7 @@
 # is the art the game draws -- what the price check recognizes an unidentified unique by. The
 # uniques new in Path of Exile 2 1.0, which the database lists without art (its %NOT_FOUND%) or
 # not at all, have the art poe2scout's item list of the Conquerors of Wraeclast league gives them
-# (it too takes the art from the trade site's listings), 2026-12-12 and 2026-12-13, each the same
+# (it too takes the art from the trade site's listings), 2026-12-12 to 2026-12-14, each the same
 # file as the game's own art of the unique (UniqueStashLayout -> ItemVisualIdentity of patches
 # 1.0.0.2.8 to 1.0.0.3.3); one whose art differs from the game's or isn't there yet is left out
 # until a source has it. The English name, the Russian one (the trade site's) and the art URL's
@@ -40,6 +40,7 @@ Grasp of Undeath	Хватка несмертия	WzI1LDE0LHsiZiI6IjJESXRlbXMvV2V
 Greentusk	Зелёный бивень	WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9PbmVIYW5kU3dvcmRzL1VuaXF1ZXMvR3JlZW50dXNrIiwidyI6MiwiaCI6Mywic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/05c75a3f37/Greentusk.png
 Hand of Weeping Black	Рука Чёрного Плача	WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9TY2VwdGVycy9VbmlxdWVzL0FybU9mU2FyZXNoIiwidyI6MiwiaCI6Mywic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/084b7bd7d4/ArmOfSaresh.png
 Hiltless	Сплошное лезвие	WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kU3dvcmRzL1VuaXF1ZS9IaWx0bGVzcyIsInciOjIsImgiOjQsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/c4564730ca/Hiltless.png
+Hinekora's Will	Воля Хинекоры	WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9VbmlxdWVzL0hpbmVrb3Jhc0ZhcnNpZ2h0IiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/5a6cb501f7/HinekorasFarsight.png
 Horns of Brynden	Рога Бриндена	WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL1VuaXF1ZXMvSG9ybnNPZkJyeW5kZW4iLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/651f202fb7/HornsOfBrynden.png
 Kaom's Roots	Корни Каома	WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9VbmlxdWVzL0thb21zUm9vdHMiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/f6ec930151/KaomsRoots.png
 Loreweave	Плетение преданий	WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9VbmlxdWVzL0xvcmV3ZWF2ZSIsInciOjIsImgiOjMsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/7156b9c8aa/Loreweave.png
