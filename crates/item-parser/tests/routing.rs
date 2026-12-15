@@ -935,6 +935,36 @@ fn reported_desecrated_and_fractured_rows_search_the_stat_of_any_kind() {
     assert_eq!(cold.fractured_ids, ["fractured.stat_4067062424"]);
 }
 
+#[test]
+fn a_reported_jewels_affinities_are_read_without_their_left_out_description() {
+    // Report #24's diagnostics, 2026-12-15 (1.0.0, EN client): Pale Sovereign's Demand, new in
+    // Path of Exile 2 1.0, prints its affinities with the advanced description left out,
+    // `Grants Lesser Menace Affinity(...)`. Neither line was read, so its search left out what
+    // the jewel grants. Ids and texts as the live catalog has them (2026-12-13): an option stat,
+    // flattened.
+    let catalog = stat_catalog(&[
+        (
+            "explicit.stat_1867001943|12",
+            "Grants Lesser Menace Affinity",
+        ),
+        (
+            "explicit.stat_3850797892|19",
+            "Grants Moderate Bond Affinity",
+        ),
+    ]);
+    let (item, jewel) = reported("report_pale_sovereigns_demand_en.txt", &catalog, None);
+    assert!(
+        item.unknown_mods.is_empty(),
+        "unread: {:?}",
+        item.unknown_mods
+    );
+    for hash in ["stat_1867001943|12", "stat_3850797892|19"] {
+        let row = hash_row(&jewel, hash);
+        assert!(row.enabled, "{hash} is searched");
+        assert!(row.roll.is_none(), "{hash} is a flag");
+    }
+}
+
 /// The stat ids a search request asks for: its checked `query.stats` entries, sorted.
 fn asked_stats(body: &serde_json::Value) -> Vec<String> {
     let mut ids: Vec<String> = body["query"]["stats"]
