@@ -492,8 +492,15 @@ fn resolve_span(
     index: &IndexedCatalog,
 ) -> Option<ParsedStat> {
     // The client prints `()` where a stat lacks an advanced description (a Megalomaniac's
-    // `Allocates Incendiary()`); EE2's `_statPlaceholderGenerator` drops it before matching.
-    let joined = lines.join("\n").replace("()", "");
+    // `Allocates Incendiary()`), which EE2's `_statPlaceholderGenerator` drops before matching,
+    // and `(...)` where it leaves one out (Pale Sovereign's Demand's `Grants Lesser Menace
+    // Affinity(...)`, Path of Exile 2 1.0), which no text of the live catalogs has (2026-12-13).
+    let mut joined = lines.join("\n");
+    for placeholder in ["()", "(...)"] {
+        if joined.contains(placeholder) {
+            joined = joined.replace(placeholder, "");
+        }
+    }
     let resolve = |joined: &str| {
         let (text, unscalable) = match joined.strip_suffix(cs.unscalable_value) {
             Some(rest) => (rest, true),

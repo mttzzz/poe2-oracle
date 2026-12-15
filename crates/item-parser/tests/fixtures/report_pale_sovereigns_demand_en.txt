@@ -1,0 +1,20 @@
+Item Class: Jewels
+Rarity: Unique
+Pale Sovereign's Demand
+Diamond
+--------
+Limited to: 1
+--------
+Item Level: 82
+--------
+{ Unique Modifier }
+Grants Lesser Menace Affinity(...) — Unscalable Value
+{ Unique Modifier }
+Grants Moderate Bond Affinity(...) — Unscalable Value
+--------
+Her endeavours to halt the Waking Decay demanded blood,
+and the nations fell over themselves to answer her call.
+Each offering was a new thread to unravel the Flaw of Flesh,
+though treading new ground does result in some failures...
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
