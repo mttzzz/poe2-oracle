@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.0.2] - 2026-12-16
+
+### Fixed
+
+- **Checks in a row running into the request limit.** After the first several checks in a row,
+  PoE2 Oracle stopped a check it held back for its pace under the trade site's limit and asked you
+  to try again in up to a minute, so checking items one after another kept running into the limit
+  (player report #25). Now such a check waits by itself, counting the seconds down in the panel,
+  and searches as soon as the pace allows. More checks also go through before any has to wait: the
+  one more search for prices in Exalted or Divine Orbs gives way to the checks you make in a row, a
+  check you leave while it waits — you check another item or close the panel — no longer sends its
+  search later, and a search that has gone out gets its listings without waiting.
+
 ## [1.0.1] - 2026-12-15
 
 ### Fixed
@@ -528,6 +541,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.0.2]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.2
 [1.0.1]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.1
 [1.0.0]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.0
 [0.2.9]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.9
