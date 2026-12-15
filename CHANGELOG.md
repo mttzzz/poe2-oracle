@@ -22,6 +22,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Listings' fractured, desecrated and crafted modifiers.** The trade site lists them among a
   listing's explicit modifiers, and the item cards in the results showed them as explicit too. They
   now have their own colours, as in the game.
+- **Pale Sovereign's Demand.** The unique jewel new in Path of Exile 2 1.0 prints its affinities
+  as `Grants Lesser Menace Affinity(...)`, which PoE2 Oracle couldn't read, so its search left out
+  what the jewel grants. They are read and searched now.
 
 ## [1.0.0] - 2026-12-11
 
