@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.0.1] - 2026-12-15
+
+### Fixed
+
+- **A fractured item's fractured modifier.** A fractured item is searched among fractured
+  listings, but its fractured modifier was often left out of the search, and when ticked it was
+  searched whatever its kind, so the price came from items with anything fractured: a Jade Amulet
+  with fractured +49 to Spirit was priced among fractured amulets whatever was fractured on them.
+  Now a fractured item's fractured modifier is ticked in every profile, and with **Fractured
+  only**, where a fractured item starts, it is searched as fractured. With **Fractured or not** or
+  **Unfractured only** it is searched whatever its kind, as before.
+- **Listings' fractured, desecrated and crafted modifiers.** The trade site lists them among a
+  listing's explicit modifiers, and the item cards in the results showed them as explicit too. They
+  now have their own colours, as in the game.
+
 ## [1.0.0] - 2026-12-11
 
 ### Added
@@ -510,6 +525,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.0.1]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.1
 [1.0.0]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.0
 [0.2.9]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.9
 [0.2.8]: https://github.com/mttzzz/poe2-oracle/releases/tag/v0.2.8
