@@ -26,6 +26,9 @@ pub mod session;
 pub mod settings;
 pub mod text_area;
 pub mod tour;
+// How a price check spends the trade API's request limits: plain rules, so their tests run
+// everywhere; the requests themselves go out from `price_check`, Windows-only.
+pub mod trade_budget;
 // Which unique an unidentified unique is, by its art: pure, so its tests run everywhere.
 pub mod unique_art;
 pub mod update_rules;

@@ -34,7 +34,7 @@ use poe2_domain::{ItemRarity, ParsedItem};
 use trade_client::catalog::{ItemTypeEntry, StaticCurrency, uniques_of_base};
 use trade_client::cx::{Market, MarketPrice};
 use trade_client::private_leagues::{self, PrivateLeague};
-use trade_client::rate_limit::{Pace, RateLimiter};
+use trade_client::rate_limit::RateLimiter;
 use trade_client::rates::PriceUnit;
 use trade_client::scout::ScoutPrices;
 use trade_client::whisper::{self, Action, Answer, Outcome};
@@ -67,6 +67,9 @@ use crate::settings::{
     self, Hotkey, LeagueChoice, QuickAction, QuickActionKind, SavedRegex, Settings, WaystoneMark,
 };
 use crate::tr;
+use crate::trade_budget::{
+    Budget, Endpoint, FETCH_PAGE_SIZE, FETCH_PAGES, Held, Hold, Patience, RateLimitedFor,
+};
 use crate::ui::tour;
 use crate::unique_art;
 use crate::usage;
@@ -91,23 +94,6 @@ const PANEL_STICK_REACH: f64 = 16.;
 /// `Settings::close_on_click_outside` on (`PriceCheckApp::sync_click_away`): often enough to see
 /// even a quick click go down.
 const CLICK_AWAY_POLL: Duration = Duration::from_millis(10);
-
-/// Up to 10 listings per `fetch` request -- the trade API's own per-request limit -- and one
-/// request per search. EE2 fetches a second page (listings 10-20, `trade-api.ts`), but two
-/// fetches a check made fetches the tighter budget (50 per 5 minutes is 25 checks, against 30
-/// searches), shared with the player's browser on the same IP: a refused fetch locked the owner
-/// out for ten minutes on 2026-09-23. The ten cheapest listings already show the price. A check
-/// spends more than that one search and one fetch only on the one more search a page asks for
-/// when it gives reason to think cheaper listings in exalted or divine lie beyond it
-/// (`fetch_listings`), and that one never waits for the rate limits and never takes what the next
-/// check needs from the unpublished pace (`Pace`).
-const FETCH_PAGE_SIZE: usize = 10;
-const FETCH_PAGES: usize = 1;
-
-/// Longest trade API rate-limit wait a search sits out before sending. A longer one means the API
-/// has restricted this IP (a live 429 carried `Retry-After: 259`), and the search reports that
-/// instead of silently hanging for minutes.
-const MAX_RATE_LIMIT_WAIT: Duration = Duration::from_secs(15);
 
 /// How long a loaded exchange market is used before `fetch_market` is asked again: GGG's record
 /// gains an hour a few minutes after each hour ends, and asking again costs at most that hour's
@@ -258,8 +244,8 @@ pub enum ExtraSearch {
     /// Done: how many rows it added to the first page's. None added: nothing to say either.
     Added(usize),
     /// Called for, but skipped: the trade site's request limits would have had it wait, the pace
-    /// had no room to spare for the next check's search and fetch, or it failed. The table is the
-    /// first page alone, and cheaper listings may be further down.
+    /// had no room to spare for the next checks' searches and fetches, or it failed. The table is
+    /// the first page alone, and cheaper listings may be further down.
     Skipped,
 }
 
@@ -277,9 +263,11 @@ impl ExtraSearch {
 /// The current pricing outcome for whatever item is currently parsed.
 pub enum SearchState {
     NotSearched,
-    /// Sitting out the trade API's rate limit before the next request.
+    /// Sitting out the trade API's limits before the next request, counting down.
     RateLimiting {
         wait_secs: u64,
+        /// The app's own pace holds it (`trade_budget::Held::paced`).
+        paced: bool,
     },
     Searching,
     Failed(SearchFailure),
@@ -711,10 +699,8 @@ pub struct PriceCheckApp {
     settings_window: Option<AnyWindowHandle>,
     international: SiteCatalog,
     russian: SiteCatalog,
-    /// One per `Endpoint`, indexed by it.
-    limiters: [RateLimiter; 3],
-    /// The trade site's unpublished limit on searches and fetches together (`Pace`).
-    pace: Pace,
+    /// The trade API's request limits as the checks spend them.
+    budget: Budget,
     advanced_mod_desc_key: VIRTUAL_KEY,
 
     pub bootstrap: BootstrapState,
@@ -860,8 +846,7 @@ impl PriceCheckApp {
             settings_window: None,
             international: SiteCatalog::default(),
             russian: SiteCatalog::default(),
-            limiters: Default::default(),
-            pace: Pace::default(),
+            budget: Budget::default(),
             advanced_mod_desc_key: VIRTUAL_KEY(game_config::read().advanced_mod_desc_key),
             bootstrap: BootstrapState::Loading,
             item: None,
@@ -2254,7 +2239,8 @@ impl PriceCheckApp {
         } else if action.lapsed() {
             Some(ActionState::Lapsed)
         } else {
-            self.limiters[Endpoint::Whisper as usize]
+            self.budget
+                .limiter(Endpoint::Whisper)
                 .required_wait()
                 .map(|wait| {
                     let secs = wait.as_secs_f64().ceil() as u64;
@@ -2272,7 +2258,7 @@ impl PriceCheckApp {
         let generation = self.search_generation;
         let client = self.http_client.clone();
         let site = self.site;
-        let mut limiter = self.limiters[Endpoint::Whisper as usize].clone();
+        let mut limiter = self.budget.spend(Endpoint::Whisper);
         let id = id.to_owned();
         cx.spawn(async move |this, cx| {
             let answer = whisper::send(
@@ -2299,7 +2285,7 @@ impl PriceCheckApp {
                 Err(err) => log::warn!("{pressed} -> {outcome:?}: {err:#}"),
             }
             this.update(cx, |state, cx| {
-                state.learn_limits(Endpoint::Whisper, &limiter);
+                state.budget.learn(Endpoint::Whisper, &limiter);
                 if outcome == Outcome::SignedOut {
                     crate::session::check(cx);
                 }
@@ -2362,19 +2348,6 @@ impl PriceCheckApp {
             }
         ) {
             self.sort_shown();
-        }
-    }
-
-    /// Merges a request's limiter copy back: concurrent requests each work on their own copy, and
-    /// the last to finish must not erase a restriction another one just learned. A refusal holds
-    /// every endpoint, not only the refused one: the trade API restricts the whole IP then
-    /// (`RateLimiter::refused_until`), and a request sent anyway only earns another refusal.
-    fn learn_limits(&mut self, endpoint: Endpoint, limiter: &RateLimiter) {
-        self.limiters[endpoint as usize].merge(limiter);
-        if let Some(until) = limiter.refused_until() {
-            for other in &mut self.limiters {
-                other.hold_until(until);
-            }
         }
     }
 
@@ -3235,8 +3208,8 @@ async fn run_price_check(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
     }
 
     // Detached: the next press -- another check, a quick action -- must not wait on the network
-    // (a rate-limit wait alone can take `MAX_RATE_LIMIT_WAIT`). A newer search supersedes this
-    // one through `search_generation`.
+    // (a wait for the trade API's limits alone can take `trade_budget::MAX_HOLD_WAIT`). A newer
+    // search supersedes this one through `search_generation`, and it sends no more searches then.
     if let Some(check) = looking {
         let view = view.clone();
         cx.spawn(async move |cx| recognize_unique(&view, cx, look, check).await)
@@ -3510,6 +3483,7 @@ pub async fn run_search(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
             results.extra.log_note(),
             if from_cache { " (cached)" } else { "" }
         ),
+        Err(err) if err.downcast_ref::<Abandoned>().is_some() => log::info!("  {err}"),
         Err(err) => log::warn!("search failed: {err:#}"),
     }
     view.update(cx, |state, cx| {
@@ -3534,6 +3508,7 @@ pub async fn run_search(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
                 relaxed: results.relaxed,
                 extra: results.extra,
             },
+            Err(err) if err.downcast_ref::<Abandoned>().is_some() => SearchState::NotSearched,
             Err(err) => SearchState::Failed(SearchFailure::of(&err, summed)),
         };
         // A weighted sum refused: the site doesn't take the session the app holds for a signed-in
@@ -3813,9 +3788,10 @@ fn search_key(
 ///
 /// That search is the check's extra, never its failure and never its delay: it doesn't wait for
 /// the rate limits (`Patience::Never`), so where either of its two requests would have to wait at
-/// all it is skipped at once, the first page shown as it is. Nor does it take what the next check
-/// needs: it goes out only while, after its own two requests, the unpublished pace still holds
-/// that check's search and fetch (`Patience::spare`). A refusal or any other failure skips it too.
+/// all it is skipped at once, the first page shown as it is. Nor does it take what the next checks
+/// need: it goes out only while, after its own two requests, the unpublished pace still holds five
+/// more checks' searches and fetches (`Patience::spare`). A refusal, any other failure, or the
+/// player leaving the check skips it too.
 /// The note under "Found:" then says cheaper listings may be further down
 /// (`ExtraSearch::Skipped`).
 async fn fetch_listings(
@@ -3896,8 +3872,8 @@ fn extra_search_wanted(
 
 /// The one more search -- `query` limited to prices in exalted or divine -- and the listings of its
 /// first page, with when their fetch went out. It waits for nothing (`Patience::Never`) and leaves
-/// the next check its room in the pace: where either of its requests would have to wait, or would
-/// leave the pace short of that room, the `Err` is for `fetch_listings` to skip the search by.
+/// the next checks their room in the pace: where either of its requests would have to wait, or
+/// would leave the pace short of that room, the `Err` is for `fetch_listings` to skip it by.
 async fn extra_listings(
     view: &Entity<PriceCheckApp>,
     cx: &mut AsyncApp,
@@ -3906,11 +3882,11 @@ async fn extra_listings(
 ) -> Result<(Vec<FetchedItem>, Instant)> {
     // The fetch's limits are looked at before the search goes out: a search whose listings then
     // couldn't be fetched at once would be one request spent for nothing.
-    let fetch_waits = view.read_with(cx, |state, _| {
-        wait_before(state, Endpoint::Fetch, Patience::Never.spare())
+    let fetch_hold = view.read_with(cx, |state, _| {
+        state.budget.hold(Endpoint::Fetch, Patience::Never)
     });
-    if let Some((wait, refused)) = fetch_waits {
-        return Err(RateLimitedFor { wait, refused }.into());
+    if let Hold::Stop(limited) = fetch_hold {
+        return Err(limited.into());
     }
     let mut limiter = limiter_for_request(
         view,
@@ -3962,104 +3938,32 @@ async fn fetch_page(
     Ok((listings, fetched.unwrap_or_else(Instant::now)))
 }
 
-/// The trade API's independently rate-limited endpoint families -- one `RateLimiter` each,
-/// indexing `PriceCheckApp::limiters`.
-#[derive(Clone, Copy)]
-enum Endpoint {
-    Search,
-    Fetch,
-    /// The trade site's own buttons on a listing (`trade_client::whisper`), under a rate-limit
-    /// policy of their own.
-    Whisper,
-}
-
-impl Endpoint {
-    /// How many requests of the unpublished pace (`PriceCheckApp::pace`) one to this family needs
-    /// room for: a search needs it for its fetch too, so that the two can go out together.
-    fn paced(self) -> u32 {
-        match self {
-            Endpoint::Search => 1 + FETCH_PAGES as u32,
-            Endpoint::Fetch => 1,
-            Endpoint::Whisper => 0,
-        }
-    }
-}
-
-/// A request refused locally: the wait the trade API's limits ask for outlasts
-/// `MAX_RATE_LIMIT_WAIT` -- or, for a request that never waits (`Patience::Never`), is any at all,
-/// the room it must leave the next check in the pace counted in.
-/// `refused`: the site itself restricted the IP (a `429`, on any endpoint); otherwise the app holds
-/// back, a window of the site's limit one request from full. Player report #18 (2026-10-20): the
-/// app said the site had limited searches when only it had paused them.
+/// A search the player left before it went out -- they checked another item, or closed the panel
+/// -- which sends nothing: its room in the trade site's limits is the next check's.
 #[derive(Debug)]
-struct RateLimitedFor {
-    wait: Duration,
-    refused: bool,
-}
+struct Abandoned;
 
-impl std::fmt::Display for RateLimitedFor {
+impl std::fmt::Display for Abandoned {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let why = if self.refused { "refused" } else { "held back" };
-        write!(
-            f,
-            "trade API rate limit ({why}): {}s left",
-            self.wait.as_secs()
-        )
+        f.write_str("search not sent: the player left the check")
     }
 }
 
-impl std::error::Error for RateLimitedFor {}
+impl std::error::Error for Abandoned {}
 
-/// What a request does when the trade API's limits ask it to wait before it goes
-/// (`limiter_for_request`).
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Patience {
-    /// Sits the wait out, up to `MAX_RATE_LIMIT_WAIT`, saying so in the panel: a request the check
-    /// can't do without.
-    Wait,
-    /// Doesn't wait at all: the request is the check's extra -- the one more search
-    /// (`fetch_listings`) -- and is skipped instead, so that the listings the check has are never
-    /// held back for it. It leaves the next check its room in the pace, too (`Patience::spare`).
-    Never,
-}
+/// How often a wait for the trade API's limits counts down in the panel and asks the limits
+/// again (`limiter_for_request`).
+const LIMIT_COUNTDOWN_STEP: Duration = Duration::from_secs(1);
 
-impl Patience {
-    /// How many requests of the unpublished pace (`PriceCheckApp::pace`) must still be in hand
-    /// beyond the ones the request itself needs (`Endpoint::paced`): none for a check's own, and
-    /// for the one more search the next check's search and fetch -- so that it never takes what
-    /// that check needs and never makes it wait.
-    fn spare(self) -> u32 {
-        match self {
-            Patience::Wait => 0,
-            Patience::Never => Endpoint::Search.paced(),
-        }
-    }
-}
-
-/// How long the trade API's limits make the next request to `endpoint` wait -- the published ones
-/// of its family (the limiter) and the unpublished one (`PriceCheckApp::pace`), by which a search
-/// waits until it and its fetch can both go out, and until `spare` more requests are in hand after
-/// them (`Patience::spare`) -- and whether the site itself restricted this IP
-/// (`RateLimitedFor::refused`). `None`: it may go now.
-fn wait_before(state: &PriceCheckApp, endpoint: Endpoint, spare: u32) -> Option<(Duration, bool)> {
-    let wait = state.limiters[endpoint as usize]
-        .required_wait()
-        .max(state.pace.wait_for_sparing(endpoint.paced(), spare))?;
-    let now = Instant::now();
-    let refused = state
-        .limiters
-        .iter()
-        .any(|limiter| limiter.refused_until().is_some_and(|until| until > now));
-    Some((wait, refused))
-}
-
-/// A copy of `endpoint`'s limiter for the next request, after sitting out whatever wait the trade
-/// API needs first (`wait_before`, shown in the panel meanwhile, if this is still the current
-/// search) -- or, for `Patience::Never`, with no wait: where one is needed, the room the request
-/// leaves the next check in the pace included, it is refused at once. The request is counted in
-/// the pace here. The network calls need `&mut RateLimiter` outside any `state.update` borrow, so
-/// each request works on this copy and `store_limiter` merges it back -- on failure too: a 429
-/// teaches the limiter the restriction.
+/// A copy of `endpoint`'s limiter for the next request, once the trade API's limits let it go
+/// (`Budget::hold`): a wait they ask for is sat out counting down in the panel, if this is still
+/// the current search, and a wait longer than the request sits out -- any, for `Patience::Never` --
+/// refuses it at once. A check the player has left -- they checked another item, or closed the
+/// panel -- sends no search, and nothing it would have had to wait for (`Abandoned`); the fetch of
+/// a search already sent still goes, paid for with it. The request is counted in the pace here.
+/// The network calls need `&mut RateLimiter` outside any `state.update` borrow, so each request
+/// works on this copy and `store_limiter` merges it back -- on failure too: a 429 teaches the
+/// limiter the restriction.
 async fn limiter_for_request(
     view: &Entity<PriceCheckApp>,
     cx: &mut AsyncApp,
@@ -4067,30 +3971,39 @@ async fn limiter_for_request(
     endpoint: Endpoint,
     patience: Patience,
 ) -> Result<RateLimiter> {
-    let waiting = view.read_with(cx, |state, _| {
-        wait_before(state, endpoint, patience.spare())
-    });
-    if let Some((wait, refused)) = waiting {
-        if patience == Patience::Never || wait > MAX_RATE_LIMIT_WAIT {
-            return Err(RateLimitedFor { wait, refused }.into());
+    let mut held = false;
+    loop {
+        let (hold, left) = view.read_with(cx, |state, _| {
+            (
+                state.budget.hold(endpoint, patience),
+                state.search_generation != generation || !state.visible,
+            )
+        });
+        match hold {
+            Hold::Go if !left || endpoint != Endpoint::Search => break,
+            Hold::Stop(limited) if !left => return Err(limited.into()),
+            Hold::Wait(Held { wait, paced }) if !left => {
+                held = true;
+                show_search_state(
+                    view,
+                    cx,
+                    generation,
+                    SearchState::RateLimiting {
+                        wait_secs: wait.as_secs_f64().ceil() as u64,
+                        paced,
+                    },
+                );
+                cx.background_executor()
+                    .timer(wait.min(LIMIT_COUNTDOWN_STEP))
+                    .await;
+            }
+            _ => return Err(Abandoned.into()),
         }
-        show_search_state(
-            view,
-            cx,
-            generation,
-            SearchState::RateLimiting {
-                wait_secs: wait.as_secs_f64().ceil() as u64,
-            },
-        );
-        cx.background_executor().timer(wait).await;
+    }
+    if held {
         show_search_state(view, cx, generation, SearchState::Searching);
     }
-    Ok(view.update(cx, |state, _| {
-        if endpoint.paced() > 0 {
-            state.pace.take();
-        }
-        state.limiters[endpoint as usize].clone()
-    }))
+    Ok(view.update(cx, |state, _| state.budget.spend(endpoint)))
 }
 
 fn show_search_state(
@@ -4107,14 +4020,14 @@ fn show_search_state(
     });
 }
 
-/// Merges a request's limiter copy back (`PriceCheckApp::learn_limits`).
+/// Merges a request's limiter copy back (`Budget::learn`).
 fn store_limiter(
     view: &Entity<PriceCheckApp>,
     cx: &mut AsyncApp,
     endpoint: Endpoint,
     limiter: RateLimiter,
 ) {
-    view.update(cx, |state, _cx| state.learn_limits(endpoint, &limiter));
+    view.update(cx, |state, _cx| state.budget.learn(endpoint, &limiter));
 }
 
 /// A rejected item text's problem in the interface language.

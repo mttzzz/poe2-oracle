@@ -360,10 +360,10 @@ the trade site compares currencies at its own rates", N being the number of rows
 added; if it added none, the panel says nothing. **Found: N** and the link to the trade site stay
 those of the first search.
 
-The extra search never makes the table wait, and it never takes what your next check needs. It
+The extra search never makes the table wait, and it never takes what your next checks need. It
 goes out only while the request limits would not have it wait at all and the app's own pace (see
 [Request limits](#request-limits)) would still have room, after the extra search's two requests,
-for the search and the fetch of your next check. Otherwise, or if it fails, it is skipped: the
+for the searches and fetches of five more checks. Otherwise, or if it fails, it is skipped: the
 table shows the first 10 listings at once and the panel says "Cheaper ones may be further down: the
 trade site compares currencies at its own rates". The check itself never fails because of the extra
 search.
@@ -539,16 +539,17 @@ trade site."
 | "Hover over an item and press Ctrl+E" | Point at an item and press the hotkey. |
 | "Searching…" | Searching. |
 | "Loading exchange prices…" | Loading the Currency Exchange's prices for an exchange item. |
-| "Trade API request limit — waiting Ns…" | The trade site's request limit is close; the app waits N seconds and then searches. |
-| "The trade site has limited searches for a while — try again in 9m 50s." | Searches are on hold: the trade site has stopped taking search requests for a while, or its limit would need a wait longer than 15 seconds. Search again after that time; Currency Exchange prices keep working. See [Request limits](#request-limits). |
-| "PoE2 Oracle is holding the search back: …" | The app holds the search back itself to stay under the trade site's unpublished limit on searches and listing fetches in a row. The search runs again after the time shown. See [Request limits](#request-limits). |
+| "Trade API request limit — waiting Ns…" | The trade site's request limit is close; the app counts N seconds down and then searches by itself. |
+| "PoE2 Oracle spaces its searches out to stay under the trade site's limit — searching in Ns…" | After many checks in a row, the app keeps to its pace under the trade site's unpublished limit: it counts N seconds down and then searches by itself. See [Request limits](#request-limits). |
+| "The trade site has limited searches for a while — try again in 9m 50s." | Searches are on hold: the trade site has stopped taking search requests for a while. Search again after that time; Currency Exchange prices keep working. See [Request limits](#request-limits). |
+| "PoE2 Oracle is holding the search back: …" | One of the trade site's limits would need a wait longer than about a minute, so the app holds the search back itself rather than have the site limit searches. Search again after the time shown. See [Request limits](#request-limits). |
 | "Can't reach the trade site — check your internet connection and try again." | The trade site could not be reached. Check your connection and search again. |
 | "The trade API refused the request (HTTP …): …" | The trade site refused the search; its own message follows. |
 | "The trade site searches the “sum” rows only for a signed-in account, and it isn't accepting this app's sign-in now…" | The search had a ticked **sum** row, and the trade site did not accept PoE2 Oracle's sign-in. **Search without sums** builds the rows again without sums, as a signed-out search does, and searches once; **Sign in** opens the pathofexile.com sign-in page. |
 | "The trade site finds this search too complex: uncheck some rows and search again. Signed in, the site allows more." | The search has more rows than the trade site takes. Untick some rows and search again, or sign in to pathofexile.com in the [settings](settings.md#account). |
 | "Search failed: …" | Any other search error. |
 | "+ N priced in exalted or divine: the trade site compares currencies at its own rates" | Under **Found**: one more search for prices in Exalted or Divine Orbs went out and added N rows to the table. See [Listings in Exalted or Divine Orbs](#listings-in-exalted-or-divine-orbs). |
-| "Cheaper ones may be further down: the trade site compares currencies at its own rates" | Under **Found**: that one more search was called for but was skipped: the request limits would have had it wait, the app's request pace had no room to spare for your next check's search and fetch, or it failed. The table is the first 10 listings alone, and cheaper ones may be further down on the trade site. See [Listings in Exalted or Divine Orbs](#listings-in-exalted-or-divine-orbs). |
+| "Cheaper ones may be further down: the trade site compares currencies at its own rates" | Under **Found**: that one more search was called for but was skipped: the request limits would have had it wait, the app's request pace had no room to spare for your next checks' searches and fetches, or it failed. The table is the first 10 listings alone, and cheaper ones may be further down on the trade site. See [Listings in Exalted or Divine Orbs](#listings-in-exalted-or-divine-orbs). |
 | "Nothing found" | No listings match. Buttons under it offer broader searches, one trade search each: **Broad −10%** and **Match N of M**. "Nothing found — not even with N of M selected stats" means that **Match N of M** found nothing either. See [When nothing matches exactly](#when-nothing-matches-exactly). |
 | "Nobody traded this item on the Currency Exchange in … in the last hours." | This exchange item has not been traded in your league in the last hours; poe2scout's price or the trade site's listings are shown instead. See [When the exchange has no recent trades](#when-the-exchange-has-no-recent-trades). |
 | "GGG's Currency Exchange data is unavailable right now." | GGG's exchange data could not be reached; poe2scout's price or the trade site's listings are shown instead. |
@@ -564,14 +565,13 @@ every request from it: PoE2 Oracle's, the trade site open in your browser and an
 on the same connection. A price check costs one search and one request for the first 10 listings,
 and now and then one more of each (see
 [Listings in Exalted or Divine Orbs](#listings-in-exalted-or-divine-orbs)). That extra search never
-waits for the limits and never takes what your next check needs: it goes out only while, after its
-own two requests, the pace described below still has room for the next check's search and fetch,
-and is skipped otherwise. PoE2 Oracle reads the limits from the site's answers:
+waits for the limits and never takes what your next checks need: it goes out only while, after its
+own two requests, the pace described below still has room for five more checks, and is skipped
+otherwise. PoE2 Oracle reads the limits from the site's answers:
 
-- when the next search would break a limit and the wait is 15 seconds or less, the app waits,
-  saying "Trade API request limit — waiting Ns…", and then searches by itself. It does not sit out
-  a longer wait: the search stops with "The trade site has limited searches for a while — try again
-  in …" and the time left;
+- when the next search would break a limit, the app waits, counting the seconds down in the panel
+  ("Trade API request limit — waiting Ns…"), and then searches by itself. A wait longer than about
+  a minute stops the search instead: "PoE2 Oracle is holding the search back: … Try again in …";
 - when the trade site refuses a request, it stops taking search requests for a while, often for
   minutes. PoE2 Oracle then sends no trade request at all until the wait ends and says when to try
   again: "The trade site has limited searches for a while — try again in 9m 50s." Currency
@@ -580,8 +580,11 @@ and is skipped otherwise. PoE2 Oracle reads the limits from the site's answers:
 Besides the limits it publishes, the site keeps one more, in no response header: how many searches
 and listing fetches go out one after another. Past about 20 with no pause, the site refuses the
 next request and asks to wait about 10 minutes. PoE2 Oracle stays under it: past the 20th request
-in quick succession it holds searches back on its own, saying "PoE2 Oracle is holding the search
-back — one more request in this pace could have the trade site limit searches for a while. Try
-again in …", and one check goes through at most about once a minute until the pace recovers.
+in quick succession it spaces searches out on its own, and a check waits up to about a minute,
+counting down "PoE2 Oracle spaces its searches out to stay under the trade site's limit —
+searching in Ns…", and then searches by itself. Until the pace recovers, about one check a minute
+goes through.
 
-Repeating an identical search within two minutes does not send a new request.
+A check you leave while it waits — you check another item or close the panel — sends nothing, and
+its room goes to your next check. Repeating an identical search within two minutes does not send a
+new request.

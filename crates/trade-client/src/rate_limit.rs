@@ -122,7 +122,8 @@ impl RateLimiter {
 /// collector measured it on 2026-09-29; player report #18 (2026-10-20) met it: the 33rd search or
 /// fetch in 5 min 50 s was refused for 600 s while every published window stood at a third of its
 /// cap or less. `Pace` keeps under it with a bucket of 20 refilling 1.8 a minute; the caller takes
-/// one request from it as each one goes out.
+/// a request's share from it as the request goes out -- a search its fetch's too, so that no other
+/// request can take that room before the fetch goes.
 #[derive(Debug, Clone)]
 pub struct Pace {
     /// The requests in hand at `at`.
@@ -162,13 +163,14 @@ impl Pace {
         (short > 0.0).then(|| Duration::from_secs_f64(short / Self::PER_SEC))
     }
 
-    /// Counts one request going out now.
-    pub fn take(&mut self) {
-        self.take_at(Instant::now());
+    /// Counts `requests` going out now -- or held for one that follows at once, as a search's
+    /// fetch is.
+    pub fn take(&mut self, requests: u32) {
+        self.take_at(requests, Instant::now());
     }
 
-    fn take_at(&mut self, now: Instant) {
-        self.tokens = self.tokens_at(now) - 1.0;
+    fn take_at(&mut self, requests: u32, now: Instant) {
+        self.tokens = self.tokens_at(now) - f64::from(requests);
         self.at = Some(now);
     }
 
@@ -473,14 +475,12 @@ mod tests {
         let start = Instant::now();
         let mut pace = Pace::default();
         assert_eq!(pace.wait_for_at(20, start), None);
-        for _ in 0..19 {
-            pace.take_at(start);
-        }
+        pace.take_at(19, start);
         // One left: a check's search and fetch need two, a lone fetch one.
         assert_eq!(pace.wait_for_at(1, start), None);
         let two = pace.wait_for_at(2, start).expect("a check waits");
         assert_eq!(two.as_secs(), 33);
-        pace.take_at(start);
+        pace.take_at(1, start);
         // Empty, it refills 1.8 a minute: one request per 33⅓ s.
         assert!(pace.wait_for_at(1, start + secs(33)).is_some());
         assert_eq!(pace.wait_for_at(1, start + secs(34)), None);
@@ -490,50 +490,24 @@ mod tests {
     }
 
     #[test]
-    fn the_pace_spares_the_next_check_its_room_for_a_search_a_check_can_do_without() {
-        // The one more search of a price check takes a search and a fetch, and goes out only if
-        // a following check's search and fetch are still in hand after them: four requests.
+    fn a_request_sparing_room_goes_only_while_that_room_stays_in_hand() {
+        // A request the caller can do without asks for its own share and the room it must leave:
+        // two requests sparing two more need four in hand.
         let mut pace = Pace::default();
         assert_eq!(pace.wait_for_sparing(2, 2), None);
-        for _ in 0..16 {
-            pace.take();
-        }
-        // Four left: the one more search may go, and the next check still has its two.
+        pace.take(16);
+        // Four left: it may go, and two stay in hand after it.
         assert_eq!(pace.wait_for_sparing(2, 2), None);
-        pace.take();
-        // Three left: the next check would still go out, the one more search no longer -- it
-        // would take the fourth, which the pace refills in 33 s.
+        pace.take(1);
+        // Three left: two may still go, but not while sparing two -- that needs the fourth,
+        // which the pace refills in 33 s.
         assert_eq!(pace.wait_for(2), None);
         let wait = pace
             .wait_for_sparing(2, 2)
-            .expect("the one more search gives way");
+            .expect("the request that spares room gives way");
         assert!((32..=33).contains(&wait.as_secs()), "{wait:?}");
         // A request that spares nothing asks no more than its own.
         assert_eq!(pace.wait_for_sparing(2, 0), None);
-    }
-
-    #[test]
-    fn the_one_more_search_never_leaves_the_next_check_waiting() {
-        // Checks in quick succession from a full pace: a search and a fetch each, then the one
-        // more search where the pace spares it. Four of them go out -- eight of the twenty
-        // requests -- and none leaves the check after it short.
-        let mut pace = Pace::default();
-        let mut extras = 0;
-        for check in 1..=5 {
-            pace.take();
-            pace.take();
-            if pace.wait_for_sparing(2, 2).is_none() {
-                pace.take();
-                pace.take();
-                extras += 1;
-                assert_eq!(
-                    pace.wait_for(2),
-                    None,
-                    "the one more search of check {check} left the next check waiting"
-                );
-            }
-        }
-        assert_eq!(extras, 4);
     }
 
     #[test]
@@ -552,7 +526,7 @@ mod tests {
             let at = start + Duration::from_millis(ms);
             // Searches and fetches alternate, a search first; a search waits for its fetch too.
             let wait = pace.wait_for_at(if i % 2 == 0 { 2 } else { 1 }, at);
-            pace.take_at(at);
+            pace.take_at(1, at);
             wait.is_some()
         });
         assert!(
