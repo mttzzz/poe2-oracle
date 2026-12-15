@@ -109,7 +109,7 @@ Chips with a gold **▾** open a list of every option; picking one searches agai
 | **Rarity: …** ▾ | **Normal**, **Magic**, **Rare** or **Any Non-Unique**. It starts on the item's own rarity: a magic item is compared with magic items, a rare with rare items. |
 | **Uncorrupted only**, **Corrupted only** or **Corrupted or not** ▾ | Which listings count by corruption. It starts on the item's own state: corrupted listings can't be improved, and corruption changed their modifiers. |
 | **Unsanctified only**, **Sanctified only** or **Sanctified or not** ▾ | Only for a sanctified item: which listings count by sanctification. It starts on **Sanctified only**: sanctified listings can't be modified, and sanctifying moved their modifiers' values up or down, past their usual ranges too. |
-| **Unfractured only**, **Fractured only** or **Fractured or not** ▾ | Only for a fractured item: which listings count by fracture. It starts on **Fractured only**: a fractured modifier can't be changed, so fractured items sell at other prices. |
+| **Unfractured only**, **Fractured only** or **Fractured or not** ▾ | Only for a fractured item: which listings count by fracture. It starts on **Fractured only**: a fractured modifier can't be changed, so fractured items sell at other prices, and the item's fractured modifier is then searched as fractured too. |
 
 A unique item has no rarity chip: its name already pins the search down. A unique that a Vaal
 Cultivation Orb changed (it has a **Vaal Unique Modifier**; the trade site's filter is **Cultivated
@@ -151,15 +151,16 @@ app knows also has a roll slider under it (see [Min and max](#min-and-max)). The
 gold-filled for T1, gold-outlined for T2 and grey for lower tiers. Small labels before the modifier
 text, after the tier badge if there is one, say where a modifier comes from: **augment** (from a
 rune or other augment), **crafted**, **fractured**, **enchant** (enchantment), **desecrated**. A
-fractured, desecrated or crafted modifier is searched whatever its kind on the listing, as a buyer
-of the stat doesn't care how it got there; the **Crafting base** profile searches a fractured one as
-fractured only, since on a base that is the point. Hover the label to see which. The
-label **sum** in the same place, explained when you hover it, marks a total whose value adds up the
-stat from all the item's modifiers: the trade site searches listings by the same sum. Rows labelled
-**sum** appear only while PoE2 Oracle is signed in to pathofexile.com (section **Account** of the
-[settings](settings.md#account)): the trade site adds stats up only for a signed-in account. Signed
-out, the modifiers a sum would add up are rows of their own. A line the trade site cannot search
-says **not part of the search**.
+desecrated or crafted modifier is searched whatever its kind on the listing, as a buyer of the stat
+doesn't care how it got there. A fractured one is searched as fractured while the search takes
+**Fractured only** listings, where a fractured item starts: such an item is worth its fractured
+modifier. With **Fractured or not** or **Unfractured only** it too is searched whatever its kind.
+Hover the label to see which. The label **sum** in the same place, explained when you hover it,
+marks a total whose value adds up the stat from all the item's modifiers: the trade site searches
+listings by the same sum. Rows labelled **sum** appear only while PoE2 Oracle is signed in to
+pathofexile.com (section **Account** of the [settings](settings.md#account)): the trade site adds
+stats up only for a signed-in account. Signed out, the modifiers a sum would add up are rows of
+their own. A line the trade site cannot search says **not part of the search**.
 
 An item property left out of the search, such as item level, sockets or quality, is not a row but
 a small chip with an empty checkbox under its section's rows. Click it to add it to the search: its
@@ -218,8 +219,8 @@ What each profile selects:
 
 In every profile a few stats are always selected: base implicits that define the base, such as
 extra projectiles or bolts, chaining, piercing, maximum elemental resistances, spirit or movement
-speed; unrevealed modifiers; a timeless jewel's legend; and granted skills of level 19 or higher
-(of any level on an amulet).
+speed; a fractured item's fractured modifier; unrevealed modifiers; a timeless jewel's legend; and
+granted skills of level 19 or higher (of any level on an amulet).
 
 In **Quick price** and **Exact match**, item level, sockets, quality, gem and waystone rows keep
 their usual checkbox. A waystone starts on **Quick price**, which leaves all its modifiers

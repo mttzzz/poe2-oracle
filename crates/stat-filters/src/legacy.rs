@@ -86,6 +86,7 @@ pub(crate) fn settle(
             tier_info: None,
             weighted_sum: false,
             none_of: true,
+            fractured_ids: Vec::new(),
         },
     );
     sources.insert(last + 1, mods);

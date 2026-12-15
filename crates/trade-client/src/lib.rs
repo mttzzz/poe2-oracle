@@ -374,7 +374,11 @@ impl PriceCurrency {
 /// were fractured. An unidentified item goes among unidentified listings, which are what it sells
 /// as: an identified one shows its mods. The panel lets the player change the corruption choice,
 /// a sanctified item's sanctification one and a fractured item's fracture one, and drop the
-/// identification one, for the next search.
+/// identification one, for the next search. Among fractured listings only, a row of the item's
+/// fractured mods asks for its stat fractured (`stat_groups`): a fractured listing is worth its
+/// fractured modifier. Player report #24 (2026-12-15): a Jade Amulet with fractured +49 to
+/// Spirit was priced among fractured amulets with Spirit of any kind, whatever modifier was
+/// fractured on them.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct MiscChoices {
     pub corrupted: Option<bool>,
@@ -545,7 +549,7 @@ pub fn enabled_stat_rows(filters: &[stat_filters::SearchFilter]) -> u32 {
     filters
         .iter()
         .filter(|filter| filter.enabled)
-        .filter_map(stat_filter_entries)
+        .filter_map(|filter| stat_filter_entries(filter, false))
         .count() as u32
 }
 
@@ -633,7 +637,11 @@ fn filtered_search_body<'a>(
             },
             name: scope.name.as_deref(),
             type_: scope.base_type.as_deref(),
-            stats: stat_groups(filters, scope.stat_match),
+            stats: stat_groups(
+                filters,
+                scope.stat_match,
+                scope.misc.fractured == Some(true),
+            ),
             filters: query_filters,
         },
         sort: SearchSort { price: "asc" },
@@ -715,14 +723,16 @@ pub async fn fetch_json(
 /// into its one `"count"` group instead, where a listing matches a row through any of them. A
 /// weighted sum is its own `"weight2"` group in either (`weighted_sum_group`), and so is a row
 /// of stats a listing must have none of, a `"not"` group that a relaxed search keeps
-/// (`none_of_group`).
+/// (`none_of_group`). Among `fractured_listings` only, a row of fractured mods asks for its stat
+/// fractured (`SearchFilter::fractured_ids`).
 fn stat_groups(
     filters: &[stat_filters::SearchFilter],
     stat_match: StatMatch,
+    fractured_listings: bool,
 ) -> Vec<StatGroup<'_>> {
     let rows = filters
         .iter()
-        .filter_map(|filter| Some((filter, stat_filter_entries(filter)?)));
+        .filter_map(|filter| Some((filter, stat_filter_entries(filter, fractured_listings)?)));
     let own_groups = filters
         .iter()
         .filter_map(weighted_sum_group)
@@ -831,10 +841,14 @@ fn none_of_group(filter: &stat_filters::SearchFilter) -> Option<StatGroup<'_>> {
 /// row without a roll: a flag stat (`Enemies in your Presence are Blinded`), which a listing
 /// matches by having it, sent with an empty `value` as EE2's `tradeIdToQuery` sends one. A row
 /// in the item's own words (`SearchFilter::inverted`) has its bounds negated and swapped back
-/// into the catalog's terms. `None` for a row without a trade id, for a property row, which
-/// `property_filter` places instead, for a weighted sum (`weighted_sum_group`) and for a row of
-/// stats a listing must have none of (`none_of_group`).
-fn stat_filter_entries(filter: &stat_filters::SearchFilter) -> Option<Vec<StatFilterEntry<'_>>> {
+/// into the catalog's terms. The ids are the row's fractured ones among `fractured_listings` only,
+/// where it has them, else its own. `None` for a row without a trade id, for a property row,
+/// which `property_filter` places instead, for a weighted sum (`weighted_sum_group`) and for a
+/// row of stats a listing must have none of (`none_of_group`).
+fn stat_filter_entries(
+    filter: &stat_filters::SearchFilter,
+    fractured_listings: bool,
+) -> Option<Vec<StatFilterEntry<'_>>> {
     if filter.tag == stat_filters::FilterTag::Property
         || filter.weighted_sum
         || filter.none_of
@@ -851,10 +865,13 @@ fn stat_filter_entries(filter: &stat_filters::SearchFilter) -> Option<Vec<StatFi
     } else {
         (min, max)
     };
+    let ids = if fractured_listings && !filter.fractured_ids.is_empty() {
+        &filter.fractured_ids
+    } else {
+        &filter.trade_ids
+    };
     Some(
-        filter
-            .trade_ids
-            .iter()
+        ids.iter()
             .map(|id| StatFilterEntry {
                 id,
                 value: StatFilterValue {
@@ -1341,6 +1358,11 @@ enum RawMod {
     Described {
         description: String,
         hash: Option<String>,
+        /// The kind of mod: the site lists fractured, desecrated and crafted mods among
+        /// `explicitMods`, with no list of their own (live 2026-12-15: `{"description": "+50 to
+        /// [Spirit|Spirit]", "flags": {"fractured": true}, "domain": "fractured", "hash":
+        /// "stat.fractured.stat_3981240776", ...}`; item-synth's listings of 2026-10 likewise).
+        domain: Option<String>,
         #[serde(default)]
         mods: Vec<RawModTier>,
     },
@@ -1418,6 +1440,23 @@ pub enum ModKind {
     Crafted,
 }
 
+impl ModKind {
+    /// The kind a described mod's `"domain"` names (`RawMod::Described`); `None` for one this
+    /// doesn't know, which keeps the kind of the list it came in.
+    fn of_domain(domain: &str) -> Option<ModKind> {
+        Some(match domain {
+            "enchant" => ModKind::Enchant,
+            "rune" => ModKind::Rune,
+            "implicit" => ModKind::Implicit,
+            "fractured" => ModKind::Fractured,
+            "explicit" => ModKind::Explicit,
+            "desecrated" => ModKind::Desecrated,
+            "crafted" => ModKind::Crafted,
+            _ => return None,
+        })
+    }
+}
+
 /// One of a listed item's mods, as the trade site describes it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ListedMod {
@@ -1458,11 +1497,15 @@ impl ListedMod {
             RawMod::Described {
                 description,
                 hash,
+                domain,
                 mods,
             } => {
                 let text = strip_link_markup(&description);
                 ListedMod {
-                    kind,
+                    kind: domain
+                        .as_deref()
+                        .and_then(ModKind::of_domain)
+                        .unwrap_or(kind),
                     value: mod_value(&text),
                     text,
                     stat_id: hash.map(|hash| {
@@ -1824,7 +1867,8 @@ pub struct ListedItem {
     /// The skills the item grants: `Дарует умение: Снаряд хаоса 17 уровня`.
     pub granted_skills: Vec<ItemProperty>,
     /// The item's mods in the order the site lists them: enchants, runes, implicits, fractured,
-    /// explicits, desecrated, crafted.
+    /// explicits, desecrated, crafted -- the live site gives the fractured, desecrated and crafted
+    /// ones among the explicits, each of its own kind (`RawMod::Described`'s `domain`).
     pub mods: Vec<ListedMod>,
     /// A unique's flavour text, its lines joined with `\n`.
     pub flavour: Option<String>,
@@ -2483,6 +2527,55 @@ mod fetch_tests {
         assert_eq!(
             waystone.mods[4].text_with_ranges().0,
             "Игроки получают уменьшение зарядов флакона на 35(30-35)%"
+        );
+    }
+
+    #[test]
+    fn a_listed_mod_takes_its_kind_from_the_sites_domain() {
+        // The site lists fractured, desecrated and crafted mods among `explicitMods`, each with
+        // its domain, and none in a list of its own: mods of live listings, 2026-12-15.
+        let page = r#"{"result": [{
+            "id": "x",
+            "item": {
+                "name": "", "typeLine": "Gold Amulet", "rarity": "Rare", "frameType": 2,
+                "ilvl": 82, "identified": true, "fractured": true, "forgemarked": true,
+                "explicitMods": [
+                    {"description": "+50 to [Spirit|Spirit]",
+                        "flags": {"fractured": true, "forgemarked": true}, "domain": "fractured",
+                        "hash": "stat.fractured.stat_3981240776", "mods": [{"name": "Countess'",
+                        "tier": "P1", "level": 54, "magnitudes": [{"min": "47", "max": "50"}]}]},
+                    {"description": "+17 to all [Attributes|Attributes]", "flags": null,
+                        "domain": "explicit", "hash": "stat.explicit.stat_1379411836",
+                        "mods": [{"name": "of the Galaxy", "tier": "S4", "level": 55,
+                        "magnitudes": [{"min": "17", "max": "18"}]}]},
+                    {"description": "+26 to [Strength|Strength]", "flags": {"desecrated": true},
+                        "domain": "desecrated", "hash": "stat.desecrated.stat_4080418644",
+                        "mods": [{"name": "of the Goliath", "tier": "S3", "level": 55,
+                        "magnitudes": [{"min": "25", "max": "27"}]}]},
+                    {"description": "22% increased Global [Armour], [Evasion] and [EnergyShield|Energy Shield]",
+                        "flags": {"crafted": true}, "domain": "crafted",
+                        "hash": "stat.crafted.stat_1177404658", "mods": [{"name": "Essences",
+                        "tier": "P1", "level": 72, "magnitudes": [{"min": "20", "max": "30"}]}]}
+                ]
+            },
+            "listing": {"price": {"amount": 3, "currency": "divine"}, "account": {"name": "a"},
+                "indexed": "2026-12-15T10:03:28Z"}
+        }]}"#;
+        let items = parse_fetch_response(page).expect("the page parses");
+        let kinds: Vec<_> = items[0]
+            .item
+            .mods
+            .iter()
+            .map(|listed| (listed.kind, listed.stat_id.as_deref()))
+            .collect();
+        assert_eq!(
+            kinds,
+            [
+                (ModKind::Fractured, Some("fractured.stat_3981240776")),
+                (ModKind::Explicit, Some("explicit.stat_1379411836")),
+                (ModKind::Desecrated, Some("desecrated.stat_4080418644")),
+                (ModKind::Crafted, Some("crafted.stat_1177404658")),
+            ]
         );
     }
 
@@ -3422,11 +3515,13 @@ mod search_request_tests {
             tier_info: None,
             weighted_sum: false,
             none_of: false,
+            fractured_ids: Vec::new(),
         }
     }
 
     fn entry_json(filter: &SearchFilter) -> serde_json::Value {
-        let entries = stat_filter_entries(filter).expect("the filter has a trade id and a roll");
+        let entries =
+            stat_filter_entries(filter, false).expect("the filter has a trade id and a roll");
         serde_json::to_value(&entries[0]).expect("the entry serializes")
     }
 
@@ -3484,6 +3579,7 @@ mod search_request_tests {
             tier_info: None,
             weighted_sum: false,
             none_of: false,
+            fractured_ids: Vec::new(),
         }
     }
 

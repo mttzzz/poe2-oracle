@@ -906,8 +906,9 @@ fn a_raised_modifier_is_searched_at_the_value_the_item_has() {
 fn reported_desecrated_and_fractured_rows_search_the_stat_of_any_kind() {
     // Reports #7 (0.1.7, EN client) and #5 (0.1.8, RU client), 2026-10-11: a desecrated mana
     // row found only desecrated mana, and a fractured row only fractured mods. The trade site's
-    // explicit filter finds all kinds, so the rows search that; the Crafting Base profile keeps a
-    // fractured row fractured. Ids and texts as the live catalogs have them.
+    // explicit filter finds all kinds, so the rows search that; a fractured row keeps its
+    // fractured ids for a search among fractured listings only (report #24, below). Ids and texts
+    // as the live catalogs have them.
     let en = stat_catalog(&[
         ("explicit.stat_1050105434", "# to maximum Mana"),
         ("desecrated.stat_1050105434", "# to maximum Mana"),
@@ -931,15 +932,98 @@ fn reported_desecrated_and_fractured_rows_search_the_stat_of_any_kind() {
     let cold = hash_row(&ring, "stat_4067062424");
     assert_eq!(cold.tag, stat_filters::FilterTag::Fractured);
     assert_eq!(cold.trade_ids, ["explicit.stat_4067062424"]);
-    let (_, base) = reported(
-        "ru_report_vetrenye_uzy.txt",
-        &ru,
-        Some(SearchProfile::CraftingBase),
+    assert_eq!(cold.fractured_ids, ["fractured.stat_4067062424"]);
+}
+
+/// The stat ids a search request asks for: its checked `query.stats` entries, sorted.
+fn asked_stats(body: &serde_json::Value) -> Vec<String> {
+    let mut ids: Vec<String> = body["query"]["stats"]
+        .as_array()
+        .expect("stat groups")
+        .iter()
+        .filter(|group| group["disabled"] != true)
+        .flat_map(|group| group["filters"].as_array().expect("a group's filters"))
+        .filter(|entry| entry["disabled"] == false)
+        .map(|entry| entry["id"].as_str().expect("a stat id").to_owned())
+        .collect();
+    ids.sort();
+    ids
+}
+
+#[test]
+fn a_reported_fractured_item_asks_for_its_modifier_fractured_among_fractured_listings() {
+    // Report #24, 2026-12-15 (1.0.0, EN client): a Jade Amulet with a fractured +49 to Spirit was
+    // searched among fractured listings without its Spirit, which scored under Quick Price's 3,
+    // and ticked, the row asked for the stat of any kind: the price came from fractured amulets
+    // whatever was fractured on them. The row is now searched in every profile, and among
+    // fractured listings only it asks for Spirit fractured; among either, or among unfractured
+    // ones, for Spirit of any kind still (reports #5 and #7). Ids and texts as the live catalog
+    // has them (2026-12-13): `# to Spirit` is two stats, a sceptre's local one too.
+    let catalog = stat_catalog(&[
+        ("explicit.stat_3981240776", "# to Spirit"),
+        ("explicit.stat_2704225257", "# to Spirit"),
+        ("fractured.stat_3981240776", "# to Spirit"),
+        ("fractured.stat_2704225257", "# to Spirit"),
+        ("implicit.stat_3261801346", "# to Dexterity"),
+        ("explicit.stat_3489782002", "# to maximum Energy Shield"),
+        (
+            "explicit.stat_789117908",
+            "#% increased Mana Regeneration Rate",
+        ),
+        (
+            "explicit.stat_1030153674",
+            "Recover #% of maximum Mana on Kill",
+        ),
+        (
+            "explicit.stat_3917489142",
+            "#% increased Rarity of Items found",
+        ),
+        (
+            "crafted.stat_3917489142",
+            "#% increased Rarity of Items found",
+        ),
+    ]);
+    let (item, filters) = reported("report_rift_pendant_en.txt", &catalog, None);
+    assert!(
+        hash_row(&filters, "stat_3981240776").enabled,
+        "Quick Price searches the fractured Spirit"
     );
+    for profile in [
+        SearchProfile::ExactMatch,
+        SearchProfile::Broad,
+        SearchProfile::CraftingBase,
+    ] {
+        let (_, rows) = reported("report_rift_pendant_en.txt", &catalog, Some(profile));
+        assert!(hash_row(&rows, "stat_3981240776").enabled, "{profile:?}");
+    }
+    let SearchRoute::Filtered { scope } = route_search(&item, &exchange_catalog(), &[]) else {
+        panic!("expected a filtered search");
+    };
+    assert_eq!(scope.misc.fractured, Some(true));
+    let spirit_asked = |fractured| {
+        let mut scope = scope.clone();
+        scope.misc.fractured = fractured;
+        let body = trade_client::filtered_search_request(
+            &scope,
+            &filters,
+            trade_client::ListingStatus::Any,
+        );
+        asked_stats(&body)
+            .into_iter()
+            .filter(|id| id.ends_with("stat_3981240776") || id.ends_with("stat_2704225257"))
+            .collect::<Vec<_>>()
+    };
     assert_eq!(
-        hash_row(&base, "stat_4067062424").trade_ids,
-        ["fractured.stat_4067062424"]
+        spirit_asked(Some(true)),
+        ["fractured.stat_2704225257", "fractured.stat_3981240776"]
     );
+    for fractured in [None, Some(false)] {
+        assert_eq!(
+            spirit_asked(fractured),
+            ["explicit.stat_2704225257", "explicit.stat_3981240776"],
+            "{fractured:?}"
+        );
+    }
 }
 
 #[test]

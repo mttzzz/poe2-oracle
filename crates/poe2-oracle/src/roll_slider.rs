@@ -139,6 +139,7 @@ mod tests {
             }),
             weighted_sum: false,
             none_of: false,
+            fractured_ids: Vec::new(),
         }
     }
 

@@ -433,6 +433,7 @@ pub(crate) fn pseudo_filters(
                 tier_info: None,
                 weighted_sum: false,
                 none_of: false,
+                fractured_ids: Vec::new(),
             };
             (filter, row.sources)
         })

@@ -1,0 +1,24 @@
+Item Class: Amulets
+Rarity: Rare
+Rift Pendant
+Jade Amulet
+--------
+Requires: Level 52
+--------
+Item Level: 79
+--------
+{ Implicit Modifier — Attribute }
++15(10-15) to Dexterity
+--------
+{ Fractured Prefix Modifier "Countess'" (Tier: 1) }
++49(47-50) to Spirit
+{ Prefix Modifier "Shining" (Tier: 10) — Energy Shield }
++9(8-14) to maximum Energy Shield
+{ Suffix Modifier "of Elation" (Tier: 4) — Mana }
+38(30-39)% increased Mana Regeneration Rate
+{ Desecrated Suffix Modifier "of Kurgal" (Tier: 1) — Mana }
+Recover 2(2-3)% of maximum Mana on Kill
+{ Crafted Suffix Modifier "of Archaeology" (Tier: 1) }
+15(15-18)% increased Rarity of Items found
+--------
+Fractured Item

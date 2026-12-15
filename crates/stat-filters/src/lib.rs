@@ -172,6 +172,12 @@ pub struct SearchFilter {
     /// The row asks for listings with none of `trade_ids`: the trade site's `"not"` stat group,
     /// checked to search without them -- the legacies a Mageblood lacks (`legacy`).
     pub none_of: bool,
+    /// The row's stat as fractured, on a row of fractured mods: its ids in the catalog's fractured
+    /// group, where the parser reads a fractured mod's stat. A search among fractured listings only
+    /// sends them in place of `trade_ids`, which count the stat whatever its kind (`any_kind_id`):
+    /// a fractured item is worth its fractured modifier, and a listing like it has the same one
+    /// fractured. Empty on every other row.
+    pub fractured_ids: Vec<String>,
 }
 
 impl SearchFilter {
@@ -220,39 +226,10 @@ pub fn build_filters(
     rows.rank(item);
     rows.pick(item, picking);
     let mut filters = rows.filters;
-    if picking == SearchProfile::CraftingBase {
-        fractured_only(catalog, &mut filters);
-    }
     settle_exact_kinds(item, picking, catalog, &mut filters);
     word_like_the_item(item, &mut filters);
     apply_profile(&mut filters, profile);
     filters
-}
-
-/// The Crafting Base profile searches a fractured row as fractured: on a base, the fractured mod
-/// is the point, no craft can change it. The other profiles search it as the stat of any kind
-/// (`any_kind_id`).
-fn fractured_only(catalog: &StatCatalog, filters: &mut [SearchFilter]) {
-    for filter in filters
-        .iter_mut()
-        .filter(|filter| filter.tag == FilterTag::Fractured)
-    {
-        let fractured: Vec<String> = filter
-            .trade_ids
-            .iter()
-            .filter_map(|id| {
-                let fractured = format!("fractured.{}", id.strip_prefix("explicit.")?);
-                catalog
-                    .stats
-                    .iter()
-                    .any(|stat| stat.id == fractured)
-                    .then_some(fractured)
-            })
-            .collect();
-        if !fractured.is_empty() {
-            filter.trade_ids = fractured;
-        }
-    }
 }
 
 /// The `explicit.` twin of a fractured, desecrated or crafted stat id, when the catalog has one:
@@ -260,7 +237,9 @@ fn fractured_only(catalog: &StatCatalog, filters: &mut [SearchFilter]) {
 /// listing a `desecrated.`, `fractured.` or `crafted.` filter found, its `explicit.` twin found
 /// too), so the row searches the stat whatever its kind, as EE2 does
 /// (`create-stat-filters.ts:236-246`). Players' reports #5 and #7, 2026-10-11: a desecrated or
-/// fractured row found only listings where the mod was desecrated or fractured too.
+/// fractured row found only listings where the mod was desecrated or fractured too. A row of
+/// fractured mods keeps its fractured ids besides, for a search among fractured listings only
+/// (`SearchFilter::fractured_ids`, player report #24).
 fn any_kind_id(catalog: &StatCatalog, stat_id: &str) -> Option<String> {
     let (kind, hash) = stat_id.split_once('.')?;
     if !matches!(kind, "fractured" | "desecrated" | "crafted") {
@@ -422,7 +401,8 @@ impl Rows {
     ///
     /// A property row no score reaches (item level, sockets, quality, gem and waystone rows)
     /// keeps EE2's own checkbox in Quick Price and Exact Match. Then every profile checks the
-    /// rows PoE Overlay II always searches (`always_searched`). A checked row is shown.
+    /// rows PoE Overlay II always searches and the fractured mods' (`always_searched`). A checked
+    /// row is shown.
     fn pick(&mut self, item: &ParsedItem, profile: SearchProfile) {
         let picks = rank::quick_picks(self.candidates());
         for (index, (filter, sources)) in self.filters.iter_mut().zip(&self.sources).enumerate() {
@@ -493,8 +473,13 @@ const ALWAYS_SEARCHED: [&str; 18] = [
     "explicit.stat_3418580811|28",
 ];
 
-/// Whether PoE Overlay II searches `filter` whatever the profile: an `ALWAYS_SEARCHED` stat, or a
-/// granted skill at level 19 or more -- any on an amulet.
+/// Whether `filter` is searched whatever the profile: as PoE Overlay II searches them, an
+/// `ALWAYS_SEARCHED` stat or a granted skill at level 19 or more -- any on an amulet -- and,
+/// ours, a row of fractured mods (`SearchFilter::fractured_ids`). A fractured item is searched
+/// among fractured listings (`trade_client::MiscChoices`), and its fractured modifier, fixed for
+/// good, is what it is worth: without the row such a search takes any fractured item. Player
+/// report #24 (2026-12-15): a Jade Amulet's fractured T1 Spirit scored under Quick Price's 3, and
+/// its search took fractured amulets with its rarity, whatever was fractured on them.
 fn always_searched(item: &ParsedItem, filter: &SearchFilter, sources: &[usize]) -> bool {
     let skill = sources
         .iter()
@@ -508,6 +493,7 @@ fn always_searched(item: &ParsedItem, filter: &SearchFilter, sources: &[usize]) 
         .first()
         .is_some_and(|id| ALWAYS_SEARCHED.contains(&id.as_str()))
         || is_modifier_count(filter)
+        || !filter.fractured_ids.is_empty()
         || (skill && (amulet || filter.roll.as_ref().is_some_and(|roll| roll.value >= 19.0)))
 }
 
@@ -558,6 +544,7 @@ fn waystone_modifier_count(item: &ParsedItem, catalog: &StatCatalog) -> Option<S
         tier_info: None,
         weighted_sum: false,
         none_of: false,
+        fractured_ids: Vec::new(),
     })
 }
 
@@ -696,6 +683,7 @@ fn settle_exact_kinds(
                     tier_info: None,
                     weighted_sum: false,
                     none_of: false,
+                    fractured_ids: Vec::new(),
                 },
             );
         }
@@ -872,6 +860,11 @@ impl ModStatGroup {
             Some(printed) if self.count == 1 => printed,
             _ => self.text.clone(),
         };
+        let fractured_ids = if self.stat_id.starts_with("fractured.") {
+            same_text_ids(catalog, &self.stat_id)
+        } else {
+            Vec::new()
+        };
         let filter = SearchFilter {
             trade_ids: same_text_ids(
                 catalog,
@@ -890,6 +883,7 @@ impl ModStatGroup {
             tier_info: None,
             weighted_sum: false,
             none_of: false,
+            fractured_ids,
         };
         (filter, self.sources)
     }
@@ -1034,6 +1028,7 @@ fn empty_affix_filters(item: &ParsedItem, catalog: &StatCatalog) -> Vec<SearchFi
                 tier_info: None,
                 weighted_sum: false,
                 none_of: false,
+                fractured_ids: Vec::new(),
             })
         })
         .collect()

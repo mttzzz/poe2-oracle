@@ -802,9 +802,9 @@ fn display_template(filter: &SearchFilter, site: TradeSite) -> &str {
 /// of the stat groups) for the kinds that change what an item is worth, saying on hover what the
 /// kind is and how the search counts the stat: only as that kind while the row's trade ids are
 /// the kind's own (`rune.`, `fractured.`, `enchant.`, `desecrated.`, `crafted.`), whatever its
-/// kind once they are `explicit.` -- a fractured or desecrated row's, outside the Crafting Base
-/// profile (`stat_filters::build_filters`). `None` for the plain ones the section header already
-/// names.
+/// kind once they are `explicit.` -- a fractured or desecrated row's -- and a row of fractured
+/// mods only as fractured among fractured listings only (`SearchFilter::fractured_ids`). `None`
+/// for the plain ones the section header already names.
 fn source_badge(filter: &SearchFilter) -> Option<impl IntoElement> {
     let any_kind = filter
         .trade_ids
@@ -830,8 +830,9 @@ fn source_badge(filter: &SearchFilter) -> Option<impl IntoElement> {
             tr!("fractured"),
             if any_kind {
                 tr!(
-                    "Fractured: locked in, it can't be changed or removed. The search counts the \
-                     modifier whatever its kind; the Crafting base profile, only as fractured."
+                    "Fractured: locked in, it can't be changed or removed. With Fractured only, \
+                     the search counts it only as a fractured modifier; otherwise, the modifier \
+                     whatever its kind."
                 )
             } else {
                 tr!(

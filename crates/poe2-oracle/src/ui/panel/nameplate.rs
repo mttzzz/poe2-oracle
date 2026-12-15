@@ -309,7 +309,8 @@ pub(super) fn render_chips(
                 tr!(
                     "Which listings count by fracture. It starts on this item's own state: a \
                      fractured modifier can't be changed, so fractured items sell at other \
-                     prices. Picking one searches again at once."
+                     prices, and Fractured only searches the item's fractured modifier as \
+                     fractured too. Picking one searches again at once."
                 ),
                 PriceCheckApp::choose_fracture,
             ),

@@ -281,6 +281,7 @@ pub(crate) fn weighted_sums(
                 tier_info: None,
                 weighted_sum: true,
                 none_of: false,
+                fractured_ids: Vec::new(),
             };
             Some((row, sources))
         })
