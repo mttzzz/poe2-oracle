@@ -23,8 +23,7 @@ use crate::item_refs::{self, RefKind};
 use crate::league_chip;
 use crate::listing_match::{self, Asked, WantedStat};
 use crate::price_check::{
-    ActionState, ExtraSearch, ListingRow, PriceCheckApp, Recognition, SearchFailure, SearchState,
-    UniqueChoice,
+    ActionState, ListingRow, PriceCheckApp, Recognition, SearchFailure, SearchState, UniqueChoice,
 };
 use crate::relative_time;
 use crate::results_sort::{ResultsSort, SortColumn};
@@ -664,7 +663,7 @@ fn render_search_outcome(
             total,
             trade_url,
             relaxed,
-            extra,
+            cheaper_further_down,
             ..
         } => div()
             .flex()
@@ -687,7 +686,11 @@ fn render_search_outcome(
                         of = of
                     ))
             }))
-            .child(render_matched_line(*total, trade_url.clone(), *extra))
+            .child(render_matched_line(
+                *total,
+                trade_url.clone(),
+                *cheaper_further_down,
+            ))
             .child(render_table_head(state, cx))
             .into_any_element(),
     }
@@ -806,30 +809,26 @@ fn render_sums_refused(failure: &SearchFailure, cx: &Context<PriceCheckApp>) -> 
 }
 
 /// The results' header: how many the search found, and the trade site link -- and under them, in
-/// dim words, what the trade site's own order made the app do about cheaper listings further down:
-/// the rows its one more search added, or that the search couldn't be made (`ExtraSearch`).
-/// Nothing where it wasn't called for, or found nothing to add.
-fn render_matched_line(total: u64, trade_url: String, extra: ExtraSearch) -> impl IntoElement {
+/// dim words, that cheaper listings in exalted or divine may be further down when the trade
+/// site's own rates have hidden them (`results_sort::cheaper_may_be_further_down`), with what to
+/// do about it: choose Exalted or Divine in the price currency beside Search. Nothing otherwise.
+fn render_matched_line(
+    total: u64,
+    trade_url: String,
+    cheaper_further_down: bool,
+) -> impl IntoElement {
     let host = trade_url
         .split('/')
         .nth(2)
         .unwrap_or("pathofexile.com")
         .to_owned();
-    let note = match extra {
-        ExtraSearch::Unneeded | ExtraSearch::Added(0) => None,
-        ExtraSearch::Added(count) => Some(tr!(
-            "+ {count} priced in exalted or divine: the trade site compares currencies at its \
-             own rates",
-            count = count
-        )),
-        ExtraSearch::Skipped => Some(
-            tr!(
-                "Cheaper ones may be further down: the trade site compares currencies at its own \
-                 rates"
-            )
-            .to_owned(),
-        ),
-    };
+    let note = cheaper_further_down.then(|| {
+        tr!(
+            "Cheaper ones may be further down: the trade site compares currencies at its own \
+             rates. Choose Exalted or Divine in the price currency beside Search to look"
+        )
+        .to_owned()
+    });
     div()
         .flex()
         .flex_col()

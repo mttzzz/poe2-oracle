@@ -68,7 +68,7 @@ use crate::settings::{
 };
 use crate::tr;
 use crate::trade_budget::{
-    Budget, Endpoint, FETCH_PAGE_SIZE, FETCH_PAGES, Held, Hold, Patience, RateLimitedFor,
+    Budget, Endpoint, FETCH_PAGE_SIZE, FETCH_PAGES, Held, Hold, RateLimitedFor,
 };
 use crate::ui::tour;
 use crate::unique_art;
@@ -235,31 +235,6 @@ pub enum BootstrapState {
     Failed(String),
 }
 
-/// What became of the one more search for the prices in exalted or divine
-/// (`results_sort::extra_search_needed`), which the note under "Found:" says.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ExtraSearch {
-    /// Not called for: nothing to say.
-    Unneeded,
-    /// Done: how many rows it added to the first page's. None added: nothing to say either.
-    Added(usize),
-    /// Called for, but skipped: the trade site's request limits would have had it wait, the pace
-    /// had no room to spare for the next checks' searches and fetches, or it failed. The table is
-    /// the first page alone, and cheaper listings may be further down.
-    Skipped,
-}
-
-impl ExtraSearch {
-    /// What the log line of a search says of it.
-    fn log_note(self) -> String {
-        match self {
-            ExtraSearch::Unneeded => String::new(),
-            ExtraSearch::Added(count) => format!(", the exalted/divine search added {count}"),
-            ExtraSearch::Skipped => ", the exalted/divine search was skipped".to_owned(),
-        }
-    }
-}
-
 /// The current pricing outcome for whatever item is currently parsed.
 pub enum SearchState {
     NotSearched,
@@ -278,8 +253,7 @@ pub enum SearchState {
     Matched {
         /// The search's own match count, listings beyond the fetched page included.
         total: u64,
-        /// The listings in the order the trade site gave them: the first page's, then the rows
-        /// the one more search added (`extra`).
+        /// The listings in the order the trade site gave them: the first page's.
         rows: Vec<ListingRow>,
         /// The rows' places in the table, from the top: indices into `rows`, sorted as the player
         /// chose (`PriceCheckApp::results_sort`). A click on a header sorts again without touching
@@ -294,8 +268,9 @@ pub enum SearchState {
         /// (`PriceCheckApp::search_one_fewer`): listings with at least `.0` of the `.1` stat rows
         /// asked for.
         relaxed: Option<(u32, u32)>,
-        /// What became of the one more search for exalted or divine prices.
-        extra: ExtraSearch,
+        /// Whether the note under "Found:" says cheaper listings in exalted or divine may be
+        /// further down (`results_sort::cheaper_may_be_further_down`).
+        cheaper_further_down: bool,
     },
     /// A Currency Exchange item, priced by GGG's record of the exchange: the exchange is an
     /// auction the trade site's listings don't reflect (`trade_client::SearchRoute::Market`).
@@ -3480,7 +3455,11 @@ pub async fn run_search(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
                 .relaxed
                 .map(|(least, of)| format!(" matching {least} of {of} stats"))
                 .unwrap_or_default(),
-            results.extra.log_note(),
+            if results.cheaper_further_down {
+                ", cheaper ones may be further down"
+            } else {
+                ""
+            },
             if from_cache { " (cached)" } else { "" }
         ),
         Err(err) if err.downcast_ref::<Abandoned>().is_some() => log::info!("  {err}"),
@@ -3506,7 +3485,7 @@ pub async fn run_search(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
                 rows: results.rows,
                 trade_url: results.trade_url,
                 relaxed: results.relaxed,
-                extra: results.extra,
+                cheaper_further_down: results.cheaper_further_down,
             },
             Err(err) if err.downcast_ref::<Abandoned>().is_some() => SearchState::NotSearched,
             Err(err) => SearchState::Failed(SearchFailure::of(&err, summed)),
@@ -3557,15 +3536,15 @@ fn trade_site_url(site: TradeSite, league: &str, query_id: &str) -> String {
 /// A trade search's listing rows, plus the search's own total and trade-site link.
 #[derive(Clone)]
 struct SearchResults {
-    /// In the order the site gave them, the one more search's last (`SearchState::Matched::rows`).
+    /// In the order the site gave them, as `SearchState::Matched::rows`.
     rows: Vec<ListingRow>,
     total: u64,
     trade_url: String,
     /// See `SearchState::Matched::relaxed`.
     relaxed: Option<(u32, u32)>,
-    /// What became of the one more search for the prices in exalted or divine: kept with the
-    /// rows, so a repeated search answered from the cache says it too.
-    extra: ExtraSearch,
+    /// Whether the note under "Found:" says cheaper listings in exalted or divine may be further
+    /// down: kept with the rows, so a repeated search answered from the cache says it too.
+    cheaper_further_down: bool,
 }
 
 /// What pricing an item produced: trade listings, an exchange item's market price, or -- for one
@@ -3586,69 +3565,6 @@ struct SearchTarget<'a> {
     generation: u64,
     /// The item's own name: what an exchange item neither market source prices is searched by.
     item_name: &'a str,
-}
-
-/// The query of a search, which the one more search for the prices in exalted or divine asks
-/// again (`fetch_listings`): the filtered route's scope and stat rows, or the exact route's type.
-#[derive(Clone, Copy)]
-enum Query<'a> {
-    Filtered {
-        scope: &'a SearchScope,
-        filters: &'a [stat_filters::SearchFilter],
-    },
-    Exact {
-        exact_type: &'a str,
-    },
-}
-
-impl Query<'_> {
-    /// The currency the player limited the prices to: none for an exact search, which has no
-    /// price filter, and which the one more search therefore counts as the player's `Any`.
-    fn price(self) -> PriceCurrency {
-        match self {
-            Query::Filtered { scope, .. } => scope.price,
-            Query::Exact { .. } => PriceCurrency::Any,
-        }
-    }
-
-    /// The same search with `trade_filters.filters.price` set to exalted or divine: the query
-    /// and nothing else changed.
-    async fn search_exalted_divine(
-        self,
-        target: &SearchTarget<'_>,
-        limiter: &mut RateLimiter,
-    ) -> Result<SearchOutcome> {
-        match self {
-            Query::Filtered { scope, filters } => {
-                let scope = SearchScope {
-                    price: PriceCurrency::ExaltedOrDivine,
-                    ..scope.clone()
-                };
-                trade_client::search_with_filters(
-                    target.client,
-                    target.site,
-                    target.league,
-                    &scope,
-                    filters,
-                    target.status,
-                    limiter,
-                )
-                .await
-            }
-            Query::Exact { exact_type } => {
-                trade_client::search_exact(
-                    target.client,
-                    target.site,
-                    target.league,
-                    exact_type,
-                    target.status,
-                    PriceCurrency::ExaltedOrDivine,
-                    limiter,
-                )
-                .await
-            }
-        }
-    }
 }
 
 async fn execute_route(
@@ -3693,8 +3609,7 @@ async fn execute_route(
             // One search, as the player asked for it: when it finds nothing the panel offers the
             // broader ones (`choose_profile`, `search_one_fewer`) rather than spending the trade
             // site's limit on them unasked.
-            let mut limiter =
-                limiter_for_request(view, cx, generation, Endpoint::Search, Patience::Wait).await?;
+            let mut limiter = limiter_for_request(view, cx, generation, Endpoint::Search).await?;
             let asked = Instant::now();
             let result = trade_client::search_with_filters(
                 client,
@@ -3708,11 +3623,7 @@ async fn execute_route(
             .await;
             check_clock::with(|check| check.searched(asked.elapsed()));
             store_limiter(view, cx, Endpoint::Search, limiter);
-            let query = Query::Filtered {
-                scope: &scope,
-                filters,
-            };
-            let mut results = fetch_listings(view, cx, target, result?, query).await?;
+            let mut results = fetch_listings(view, cx, target, result?, scope.price).await?;
             if let StatMatch::AtLeast(least) = scope.stat_match {
                 results.relaxed = Some((least, trade_client::enabled_stat_rows(filters)));
             }
@@ -3730,14 +3641,7 @@ async fn exact_listings(
     target: &SearchTarget<'_>,
     exact_type: &str,
 ) -> Result<RouteOutcome> {
-    let mut limiter = limiter_for_request(
-        view,
-        cx,
-        target.generation,
-        Endpoint::Search,
-        Patience::Wait,
-    )
-    .await?;
+    let mut limiter = limiter_for_request(view, cx, target.generation, Endpoint::Search).await?;
     let asked = Instant::now();
     let result = trade_client::search_exact(
         target.client,
@@ -3745,15 +3649,13 @@ async fn exact_listings(
         target.league,
         exact_type,
         target.status,
-        PriceCurrency::Any,
         &mut limiter,
     )
     .await;
     check_clock::with(|check| check.searched(asked.elapsed()));
     store_limiter(view, cx, Endpoint::Search, limiter);
-    let query = Query::Exact { exact_type };
     Ok(RouteOutcome::Listings(
-        fetch_listings(view, cx, target, result?, query).await?,
+        fetch_listings(view, cx, target, result?, PriceCurrency::Any).await?,
     ))
 }
 
@@ -3781,136 +3683,66 @@ fn search_key(
 }
 
 /// The first listings of a search -- the `Filtered` and `Exact` routes' shared second step --
-/// with a seller's repeated listings folded into one row, as EE2 shows them; and, where the page
-/// gives reason to think cheaper listings in exalted or divine lie beyond it, the listings of one
-/// more search for the prices in exalted or divine, merged into the rows
-/// (`results_sort::extra_search_needed`; `query` is what it asks again).
-///
-/// That search is the check's extra, never its failure and never its delay: it doesn't wait for
-/// the rate limits (`Patience::Never`), so where either of its two requests would have to wait at
-/// all it is skipped at once, the first page shown as it is. Nor does it take what the next checks
-/// need: it goes out only while, after its own two requests, the unpublished pace still holds five
-/// more checks' searches and fetches (`Patience::spare`). A refusal, any other failure, or the
-/// player leaving the check skips it too.
-/// The note under "Found:" then says cheaper listings may be further down
-/// (`ExtraSearch::Skipped`).
+/// with a seller's repeated listings folded into one row, as EE2 shows them. `price` is the
+/// currency the player limited the prices to (none for an exact search, which has no price
+/// filter): the note under "Found:" warns that cheaper listings in exalted or divine may be
+/// further down the trade site's order when the page gives reason to think so
+/// (`results_sort::cheaper_may_be_further_down`).
 async fn fetch_listings(
     view: &Entity<PriceCheckApp>,
     cx: &mut AsyncApp,
     target: &SearchTarget<'_>,
     outcome: SearchOutcome,
-    query: Query<'_>,
+    price: PriceCurrency,
 ) -> Result<SearchResults> {
     let trade_url = trade_site_url(target.site, target.league, &outcome.query_id);
-    let (listings, first_fetched) = fetch_page(view, cx, target, &outcome, Patience::Wait).await?;
+    let (listings, fetched) = fetch_page(view, cx, target, &outcome).await?;
     // Asked of the listings as the site gave them, not of the rows they fold into: a listing that
     // joined a seller's other row still shows how far the page reaches.
-    let extra_wanted = extra_search_wanted(view, cx, query.price(), &listings);
+    let cheaper_further_down = cheaper_further_down_wanted(view, cx, price, &listings);
     let mut groups = Vec::new();
     trade_client::group_listings(&mut groups, listings);
-    let first_rows = groups.len();
-    // The ids the first page's listings were asked for by: those among the one more search's
-    // listings are the page's already.
-    let first_page =
-        &outcome.listing_ids[..outcome.listing_ids.len().min(FETCH_PAGE_SIZE * FETCH_PAGES)];
-    // When the one more search's fetch went out, for the tokens of the rows it added.
-    let mut second_fetched = first_fetched;
-    let extra = if extra_wanted {
-        match extra_listings(view, cx, target, query).await {
-            Ok((listings, fetched)) => {
-                second_fetched = fetched;
-                ExtraSearch::Added(trade_client::merge_listings(
-                    &mut groups,
-                    first_page,
-                    listings,
-                ))
-            }
-            Err(err) => {
-                log::warn!("the exalted/divine search was skipped: {err:#}");
-                ExtraSearch::Skipped
-            }
-        }
-    } else {
-        ExtraSearch::Unneeded
-    };
     Ok(SearchResults {
         rows: groups
             .into_iter()
-            .enumerate()
-            .map(|(place, group)| {
-                let fetched = if place < first_rows {
-                    first_fetched
-                } else {
-                    second_fetched
-                };
-                ListingRow::new(group, fetched)
-            })
+            .map(|group| ListingRow::new(group, fetched))
             .collect(),
         total: outcome.total,
         trade_url,
         relaxed: None,
-        extra,
+        cheaper_further_down,
     })
 }
 
-/// Whether the first page's `listings` of a search call for the one more search for the prices in
-/// exalted or divine (`results_sort::extra_search_needed`), by the market as loaded now.
-fn extra_search_wanted(
+/// Whether the first page's `listings` of a search say that cheaper listings in exalted or divine
+/// may be further down (`results_sort::cheaper_may_be_further_down`), by the market as loaded now.
+fn cheaper_further_down_wanted(
     view: &Entity<PriceCheckApp>,
     cx: &mut AsyncApp,
     price: PriceCurrency,
     listings: &[FetchedItem],
 ) -> bool {
+    if price != PriceCurrency::Any {
+        return false;
+    }
     let market = view.read_with(cx, |state, _| {
         state.market.as_ref().map(|(market, _)| Arc::clone(market))
     });
     let page: Vec<RowKeys<'_>> = listings.iter().map(RowKeys::of).collect();
-    results_sort::extra_search_needed(price, &page, |currency| {
+    results_sort::cheaper_may_be_further_down(price, &page, |currency| {
         market.as_deref()?.value_in_divines(currency)
     })
-}
-
-/// The one more search -- `query` limited to prices in exalted or divine -- and the listings of its
-/// first page, with when their fetch went out. It waits for nothing (`Patience::Never`) and leaves
-/// the next checks their room in the pace: where either of its requests would have to wait, or
-/// would leave the pace short of that room, the `Err` is for `fetch_listings` to skip it by.
-async fn extra_listings(
-    view: &Entity<PriceCheckApp>,
-    cx: &mut AsyncApp,
-    target: &SearchTarget<'_>,
-    query: Query<'_>,
-) -> Result<(Vec<FetchedItem>, Instant)> {
-    // The fetch's limits are looked at before the search goes out: a search whose listings then
-    // couldn't be fetched at once would be one request spent for nothing.
-    let fetch_hold = view.read_with(cx, |state, _| {
-        state.budget.hold(Endpoint::Fetch, Patience::Never)
-    });
-    if let Hold::Stop(limited) = fetch_hold {
-        return Err(limited.into());
-    }
-    let mut limiter = limiter_for_request(
-        view,
-        cx,
-        target.generation,
-        Endpoint::Search,
-        Patience::Never,
-    )
-    .await?;
-    let result = query.search_exalted_divine(target, &mut limiter).await;
-    store_limiter(view, cx, Endpoint::Search, limiter);
-    fetch_page(view, cx, target, &result?, Patience::Never).await
 }
 
 /// The listings of a search's first page -- `FETCH_PAGES` fetches of up to `FETCH_PAGE_SIZE` -- and
 /// when the first fetch went out: the listings' tokens are timed from it (`ListingRow::new`).
 /// Unpriced listings are left out: they are dropped before grouping, so they can't decide which
-/// rows count as a seller's "last two". Each fetch waits for the rate limits as `patience` says.
+/// rows count as a seller's "last two".
 async fn fetch_page(
     view: &Entity<PriceCheckApp>,
     cx: &mut AsyncApp,
     target: &SearchTarget<'_>,
     outcome: &SearchOutcome,
-    patience: Patience,
 ) -> Result<(Vec<FetchedItem>, Instant)> {
     let mut listings = Vec::new();
     let mut fetched = None;
@@ -3919,8 +3751,7 @@ async fn fetch_page(
         .chunks(FETCH_PAGE_SIZE)
         .take(FETCH_PAGES)
     {
-        let mut limiter =
-            limiter_for_request(view, cx, target.generation, Endpoint::Fetch, patience).await?;
+        let mut limiter = limiter_for_request(view, cx, target.generation, Endpoint::Fetch).await?;
         fetched.get_or_insert_with(Instant::now);
         let asked = Instant::now();
         let result = trade_client::fetch(
@@ -3957,25 +3788,23 @@ const LIMIT_COUNTDOWN_STEP: Duration = Duration::from_secs(1);
 
 /// A copy of `endpoint`'s limiter for the next request, once the trade API's limits let it go
 /// (`Budget::hold`): a wait they ask for is sat out counting down in the panel, if this is still
-/// the current search, and a wait longer than the request sits out -- any, for `Patience::Never` --
-/// refuses it at once. A check the player has left -- they checked another item, or closed the
-/// panel -- sends no search, and nothing it would have had to wait for (`Abandoned`); the fetch of
-/// a search already sent still goes, paid for with it. The request is counted in the pace here.
-/// The network calls need `&mut RateLimiter` outside any `state.update` borrow, so each request
-/// works on this copy and `store_limiter` merges it back -- on failure too: a 429 teaches the
-/// limiter the restriction.
+/// the current search, and a wait longer than a request sits out refuses it at once. A check the
+/// player has left -- they checked another item, or closed the panel -- sends no search, and
+/// nothing it would have had to wait for (`Abandoned`); the fetch of a search already sent still
+/// goes, paid for with it. The request is counted in the pace here. The network calls need
+/// `&mut RateLimiter` outside any `state.update` borrow, so each request works on this copy and
+/// `store_limiter` merges it back -- on failure too: a 429 teaches the limiter the restriction.
 async fn limiter_for_request(
     view: &Entity<PriceCheckApp>,
     cx: &mut AsyncApp,
     generation: u64,
     endpoint: Endpoint,
-    patience: Patience,
 ) -> Result<RateLimiter> {
     let mut held = false;
     loop {
         let (hold, left) = view.read_with(cx, |state, _| {
             (
-                state.budget.hold(endpoint, patience),
+                state.budget.hold(endpoint),
                 state.search_generation != generation || !state.visible,
             )
         });

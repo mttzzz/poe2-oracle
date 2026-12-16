@@ -12,11 +12,8 @@ use trade_client::rate_limit::{Pace, RateLimiter};
 /// request per search. EE2 fetches a second page (listings 10-20, `trade-api.ts`), but two
 /// fetches a check made fetches the tighter budget (50 per 5 minutes is 25 checks, against 30
 /// searches), shared with the player's browser on the same IP: a refused fetch locked the owner
-/// out for ten minutes on 2026-09-23. The ten cheapest listings already show the price. A check
-/// spends more than that one search and one fetch only on the one more search a page asks for
-/// when it gives reason to think cheaper listings in exalted or divine lie beyond it
-/// (`price_check::fetch_listings`), and that one never waits for the limits and leaves the next
-/// checks their room in the pace (`Patience::Never`).
+/// out for ten minutes on 2026-09-23. The ten cheapest listings already show the price, and a
+/// check spends no request beyond that one search and one fetch.
 pub const FETCH_PAGE_SIZE: usize = 10;
 pub const FETCH_PAGES: usize = 1;
 
@@ -57,34 +54,10 @@ impl Endpoint {
     }
 }
 
-/// What a request does when the limits ask it to wait (`Budget::hold`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Patience {
-    /// Sits the wait out, saying so in the panel: a request the check can't do without.
-    Wait,
-    /// Doesn't wait at all: the request is the check's extra -- the one more search -- and is
-    /// skipped instead, so that the listings the check has are never held back for it. It leaves
-    /// the next checks their room in the pace, too (`Patience::spare`).
-    Never,
-}
-
-impl Patience {
-    /// How much of the pace must still be in hand after the request: none for a check's own; for
-    /// the one more search, five more checks' search and fetch. The extra listings yield to the
-    /// checks a player makes one after another, which would otherwise wait in their place.
-    fn spare(self) -> u32 {
-        match self {
-            Patience::Wait => 0,
-            Patience::Never => 5 * Endpoint::Search.paced(),
-        }
-    }
-}
-
 /// A request the app stops before sending (`Hold::Stop`): the wait the limits ask for outlasts
-/// what a request of its patience sits out -- for one that never waits, any wait at all.
-/// `refused`: the site itself restricted the IP (a `429`, on any endpoint); otherwise the app
-/// holds back. Player report #18 (2026-10-20): the app said the site had limited searches when
-/// only it had paused them.
+/// what a request sits out. `refused`: the site itself restricted the IP (a `429`, on any
+/// endpoint); otherwise the app holds back. Player report #18 (2026-10-20): the app said the site
+/// had limited searches when only it had paused them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RateLimitedFor {
     pub wait: Duration,
@@ -133,15 +106,14 @@ pub struct Budget {
 impl Budget {
     /// What the next request to `endpoint` does: go now; wait as long as the published limits of
     /// its family (its limiter) and the unpublished pace ask -- a search until its fetch's share
-    /// is in hand too, the one more search until it leaves the next checks their room
-    /// (`Patience::spare`), while a request the pace doesn't count asks nothing of it; or stop,
-    /// when that wait is longer than a request of this `patience` sits out (`MAX_HOLD_WAIT`, and
-    /// `MAX_REFUSAL_WAIT` once the site has refused a request).
-    pub fn hold(&self, endpoint: Endpoint, patience: Patience) -> Hold {
+    /// is in hand too, while a request the pace doesn't count asks nothing of it; or stop, when
+    /// that wait is longer than a request sits out (`MAX_HOLD_WAIT`, and `MAX_REFUSAL_WAIT` once
+    /// the site has refused a request).
+    pub fn hold(&self, endpoint: Endpoint) -> Hold {
         let published = self.limiters[endpoint as usize].required_wait();
         let paced = match endpoint.paced() {
             0 => None,
-            share => self.pace.wait_for_sparing(share, patience.spare()),
+            share => self.pace.wait_for(share),
         };
         let Some(wait) = published.max(paced) else {
             return Hold::Go;
@@ -156,7 +128,7 @@ impl Budget {
         } else {
             MAX_HOLD_WAIT
         };
-        if patience == Patience::Never || wait > longest {
+        if wait > longest {
             return Hold::Stop(RateLimitedFor { wait, refused });
         }
         Hold::Wait(Held {
@@ -201,21 +173,10 @@ mod tests {
     /// A check's own search as `price_check` makes it: waited for, then spent; its fetch, paid for
     /// by the search, goes out at once.
     fn check(budget: &mut Budget) {
-        assert_eq!(budget.hold(Endpoint::Search, Patience::Wait), Hold::Go);
+        assert_eq!(budget.hold(Endpoint::Search), Hold::Go);
         budget.spend(Endpoint::Search);
-        assert_eq!(budget.hold(Endpoint::Fetch, Patience::Wait), Hold::Go);
+        assert_eq!(budget.hold(Endpoint::Fetch), Hold::Go);
         budget.spend(Endpoint::Fetch);
-    }
-
-    /// The one more search of a check, where the budget lets it go at once. Whether it went.
-    fn one_more_search(budget: &mut Budget) -> bool {
-        let goes = budget.hold(Endpoint::Fetch, Patience::Never) == Hold::Go
-            && budget.hold(Endpoint::Search, Patience::Never) == Hold::Go;
-        if goes {
-            budget.spend(Endpoint::Search);
-            budget.spend(Endpoint::Fetch);
-        }
-        goes
     }
 
     /// A response to a request to `endpoint`: a `429` refusing it for `state` seconds, or one
@@ -240,12 +201,13 @@ mod tests {
     fn a_check_held_back_by_the_pace_waits_for_it_instead_of_stopping() {
         // Player report #25 (2026-12-15), "I keep hitting API limits constantly": after the
         // checks the pace lets through at once, the next one stopped and asked to be tried again
-        // in about a minute. It waits that minute now, counting down, and then searches.
+        // in about a minute. It waits that minute now, counting down, and then searches. Ten
+        // checks go out at once from a full pace, one search and one fetch each.
         let mut budget = Budget::default();
         for _ in 0..10 {
             check(&mut budget);
         }
-        let Hold::Wait(held) = budget.hold(Endpoint::Search, Patience::Wait) else {
+        let Hold::Wait(held) = budget.hold(Endpoint::Search) else {
             panic!("the eleventh check stopped instead of waiting");
         };
         assert!(held.paced, "{held:?}");
@@ -261,39 +223,18 @@ mod tests {
         for _ in 0..9 {
             check(&mut budget);
         }
-        assert_eq!(budget.hold(Endpoint::Search, Patience::Wait), Hold::Go);
+        assert_eq!(budget.hold(Endpoint::Search), Hold::Go);
         budget.spend(Endpoint::Search);
         assert!(matches!(
-            budget.hold(Endpoint::Search, Patience::Wait),
+            budget.hold(Endpoint::Search),
             Hold::Wait(Held { paced: true, .. })
         ));
-        assert_eq!(budget.hold(Endpoint::Fetch, Patience::Wait), Hold::Go);
-    }
-
-    #[test]
-    fn the_one_more_search_leaves_checks_in_a_row_their_room() {
-        // From a full pace, checks one after another: the one more search goes with the first two
-        // and then yields, and eight checks go out at once before one has to wait.
-        let mut budget = Budget::default();
-        let mut extras = 0;
-        for made in 1..=8 {
-            check(&mut budget);
-            if one_more_search(&mut budget) {
-                assert!(made <= 2, "the one more search of check {made} went out");
-                extras += 1;
-            }
-        }
-        assert_eq!(extras, 2);
-        assert!(matches!(
-            budget.hold(Endpoint::Search, Patience::Wait),
-            Hold::Wait(_)
-        ));
+        assert_eq!(budget.hold(Endpoint::Fetch), Hold::Go);
     }
 
     #[test]
     fn a_published_window_one_request_from_full_is_waited_out() {
-        // Four searches of five in ten seconds: the next one waits the window out, the one more
-        // search doesn't wait at all.
+        // Four searches of five in ten seconds: the next one waits the window out.
         let mut budget = Budget::default();
         learned(
             &mut budget,
@@ -301,15 +242,11 @@ mod tests {
             200,
             "4:10:0,4:60:0,4:300:0,4:21600:0",
         );
-        let Hold::Wait(held) = budget.hold(Endpoint::Search, Patience::Wait) else {
+        let Hold::Wait(held) = budget.hold(Endpoint::Search) else {
             panic!("the search didn't wait for the ten-second window");
         };
         assert!(!held.paced, "{held:?}");
         assert!((9..=10).contains(&held.wait.as_secs()), "{held:?}");
-        assert!(matches!(
-            budget.hold(Endpoint::Search, Patience::Never),
-            Hold::Stop(RateLimitedFor { refused: false, .. })
-        ));
         // A five-minute window one request from full is past what a check waits for.
         learned(
             &mut budget,
@@ -318,7 +255,7 @@ mod tests {
             "1:10:0,1:60:0,29:300:0,29:21600:0",
         );
         assert!(matches!(
-            budget.hold(Endpoint::Search, Patience::Wait),
+            budget.hold(Endpoint::Search),
             Hold::Stop(RateLimitedFor { refused: false, .. })
         ));
     }
@@ -329,14 +266,14 @@ mod tests {
         let mut budget = Budget::default();
         learned(&mut budget, Endpoint::Fetch, 429, "259");
         assert!(matches!(
-            budget.hold(Endpoint::Search, Patience::Wait),
+            budget.hold(Endpoint::Search),
             Hold::Stop(RateLimitedFor { refused: true, .. })
         ));
         // A refusal of a few seconds is waited out, and isn't put down to the pace.
         let mut budget = Budget::default();
         learned(&mut budget, Endpoint::Search, 429, "5");
         assert!(matches!(
-            budget.hold(Endpoint::Search, Patience::Wait),
+            budget.hold(Endpoint::Search),
             Hold::Wait(Held { paced: false, .. })
         ));
     }

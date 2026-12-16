@@ -1,7 +1,7 @@
 //! How the price panel's results table is ordered: by what each price is worth at the Currency
 //! Exchange's rates, or by the column header the player clicked -- and when the first page of
-//! listings is reason enough for one more search. Pure, so the native test pass covers it;
-//! `price_check` applies it to its rows and `ui::panel::results` draws the headers.
+//! listings says cheaper ones may be further down. Pure, so the native test pass covers it;
+//! `price_check` applies it to its rows and `ui::panel::results` draws the headers and the note.
 //!
 //! The trade site sorts a search by price across currencies at rates it doesn't publish, and they
 //! disagree with the exchange's: in Forbidden Rites (2026-11-29) it counted 1 Vaal Orb as 1.25 to
@@ -19,8 +19,10 @@
 //! Inscribed Ultimatum's first 30 listings were 1 alch and 4 to 5 vaal (29 to 36 exalted), not one
 //! in exalted. So the dearest exalted or divine listing on the page is the bound it shows for those
 //! two; where the page's rows in other currencies are worth more than it -- or it has none in
-//! exalted or divine, no bound at all -- one more search for the prices in exalted or divine alone
-//! goes looking for what lies beyond ([`extra_search_needed`]).
+//! exalted or divine, and they are worth more than one exalted orb -- cheaper listings in those
+//! currencies may lie beyond ([`cheaper_may_be_further_down`]). The panel says so under "Found:"
+//! and sends nothing about it: the player can search those currencies alone by choosing Exalted or
+//! Divine in the price currency beside Search.
 
 use std::cmp::Ordering;
 
@@ -189,10 +191,13 @@ fn compare(a: Option<f64>, b: Option<f64>, direction: SortDirection) -> Ordering
     }
 }
 
-/// Whether `currency` (a trade id) is exalted or divine: the two the one more search asks for, and
-/// the ones a cheap listing is priced in.
+/// The two currencies a cheap listing is priced in.
+const EXALTED: &str = "exalted";
+const DIVINE: &str = "divine";
+
+/// Whether `currency` (a trade id) is exalted or divine.
 fn is_exalted_or_divine(currency: &str) -> bool {
-    matches!(currency, "exalted" | "divine")
+    matches!(currency, EXALTED | DIVINE)
 }
 
 /// What a page has priced in one kind of currency: exalted or divine, or any other.
@@ -217,24 +222,25 @@ impl PricedIn {
     }
 }
 
-/// Whether a search whose first page is `page` is followed by one more, limited to prices in
-/// exalted or divine: when the page gives reason to think that listings in exalted or divine, worth
-/// less than some of its rows, lie beyond the price bound the site gave it. All of these hold:
+/// Whether a search whose first page is `page` gives reason to think that cheaper listings in
+/// exalted or divine lie beyond the price bound the site gave it -- the note under "Found:" says
+/// so. All of these hold:
 /// - `price`, the player's price currency, is [`PriceCurrency::Any`]: any other choice narrows the
-///   search as the player wants already. An exact search has no price filter, so it asks with
+///   search as the player wants already. An exact search has no price filter, so it counts as
 ///   `Any`;
-/// - the page has a price in a currency other than exalted or divine: a page of those two alone is
-///   what the one more search would find;
+/// - the page has a price in a currency other than exalted or divine, worth something by the
+///   exchange's rates;
 /// - and either
-///   - the page has no price in exalted or divine at all: it shows no bound for them, so the
-///     search goes to look -- with a market loaded or not;
+///   - the page has no price in exalted or divine at all: the cheapest listing those currencies
+///     can show is one Exalted Orb, so the page gives reason only when a row in another currency
+///     is worth more than that -- a page of cheap alchemy listings is below it;
 ///   - or the dearest of the page's rows in other currencies is worth more than the dearest in
 ///     exalted or divine, both by the exchange's rates (`value_in_divines`, which prices exalted
 ///     and divine too): a listing in exalted or divine priced between the two is beyond the bound
 ///     and worth less than that row. A row in a currency the market has no price for can't be
 ///     compared and counts for nothing here, and with no market loaded `value_in_divines` knows no
-///     currency at all: this alone spends no search on a guess.
-pub fn extra_search_needed(
+///     currency at all: the page says nothing then.
+pub fn cheaper_may_be_further_down(
     price: PriceCurrency,
     page: &[RowKeys<'_>],
     value_in_divines: impl Fn(&str) -> Option<f64>,
@@ -251,12 +257,11 @@ pub fn extra_search_needed(
         };
         priced.take(value_in_divines(currency).map(|divines| amount * divines));
     }
-    other.any
-        && (!cheap.any
-            || other
-                .dearest
-                .zip(cheap.dearest)
-                .is_some_and(|(other, cheap)| other > cheap))
+    match (cheap.dearest, other.dearest) {
+        (Some(cheap), Some(other)) => other > cheap,
+        (None, Some(other)) => value_in_divines(EXALTED).is_some_and(|exalted| other > exalted),
+        _ => false,
+    }
 }
 
 #[cfg(test)]
@@ -493,10 +498,11 @@ mod tests {
         assert_eq!(sort.arrow(SortColumn::Price), None);
     }
 
-    /// Whether a search with `price` and a first page of `rows` gets one more, by `rates`.
+    /// Whether a search with `price` and a first page of `rows` says cheaper ones may be further
+    /// down, by `rates`.
     fn needed(price: PriceCurrency, rows: &[FetchedItem], rates: fn(&str) -> Option<f64>) -> bool {
         let page: Vec<_> = rows.iter().map(RowKeys::of).collect();
-        extra_search_needed(price, &page, rates)
+        cheaper_may_be_further_down(price, &page, rates)
     }
 
     /// The rates of the live check of 2026-11-29: a vaal worth 7.425 exalted, so that 4 of them
@@ -520,7 +526,7 @@ mod tests {
     }
 
     #[test]
-    fn a_page_of_exalted_then_dearer_vaal_gets_one_more_search_in_the_markets_order_too() {
+    fn a_page_of_exalted_then_dearer_vaal_says_cheaper_ones_may_be_further_down() {
         // The live page of 2026-11-29: 5 exalted, then nine listings of 4 vaal, about 29.7 exalted
         // each by the market. Its order is the market's, yet a search for exalted and divine alone
         // found 5, 20, 20, 25 and 28: four listings worth less than all nine, none on the page.
@@ -539,9 +545,11 @@ mod tests {
     }
 
     #[test]
-    fn a_page_with_nothing_in_exalted_or_divine_gets_one_more_search() {
-        // The live Inscribed Ultimatum page: 1 alch, then 4 to 5 vaal, and not one price in
-        // exalted: nothing shows how far the page reaches for those.
+    fn a_page_with_nothing_in_exalted_or_divine_says_so_only_when_a_row_is_worth_more_than_one_exalted()
+     {
+        // The live Inscribed Ultimatum page: 1 alch, then 4 to 5 vaal (29 to 36 exalted), and not
+        // one price in exalted: the page shows no bound for those, and a listing of 1 exalted or
+        // more could be hidden while worth less than the vaal listings.
         let page = [
             listing("alch", 1.0, "alch"),
             listing("v4a", 4.0, "vaal"),
@@ -549,11 +557,19 @@ mod tests {
             listing("v5", 5.0, "vaal"),
         ];
         assert!(needed(PriceCurrency::Any, &page, market));
-        // With no market loaded the page still has nothing in exalted or divine to be asked about.
-        assert!(needed(PriceCurrency::Any, &page, no_market), "no market");
-        // A price the market has no value for is no price in exalted or divine either.
+        // With no market loaded there is no worth to compare: nothing is said.
+        assert!(!needed(PriceCurrency::Any, &page, no_market), "no market");
+        // A page of alchemy listings alone is worth less than the cheapest listing in exalted
+        // that could lie beyond it: nothing cheaper is hidden, so nothing is said.
+        let cheap = [listing("a1", 1.0, "alch"), listing("a2", 2.0, "alch")];
+        assert!(!needed(PriceCurrency::Any, &cheap, market));
+        // One vaal orb, worth 7.3 exalted, is past one exalted: said.
+        let vaal = [listing("v1", 1.0, "vaal")];
+        assert!(needed(PriceCurrency::Any, &vaal, market));
+        // A price the market has no value for is no worth to compare, and no price in exalted or
+        // divine either.
         let unknown = [listing("chance", 1.0, "chance")];
-        assert!(needed(PriceCurrency::Any, &unknown, market));
+        assert!(!needed(PriceCurrency::Any, &unknown, market));
     }
 
     #[test]
@@ -583,7 +599,7 @@ mod tests {
     }
 
     #[test]
-    fn a_row_worth_what_the_dearest_in_exalted_or_divine_is_needs_no_more_search() {
+    fn a_row_worth_what_the_dearest_in_exalted_or_divine_is_gives_no_note() {
         // Two chaos are worth a divine at these rates: not more than it, so nothing lies beyond
         // that is worth less; three are.
         let page = |chaos: f64| [listing("d1", 1.0, "divine"), listing("c", chaos, "chaos")];
@@ -609,9 +625,9 @@ mod tests {
     }
 
     #[test]
-    fn no_further_search_without_a_market_when_the_page_has_exalted_or_divine() {
+    fn no_note_without_a_market_when_the_page_has_exalted_or_divine() {
         // With a market 3 vaal are worth more than 5 exalted; with none there is no worth to
-        // compare, and the page has a price in exalted to go by.
+        // compare, and the page has a price in exalted to go by: no note.
         let page = [
             listing("v3", 3.0, "vaal"),
             listing("e5", 5.0, "exalted"),
@@ -622,10 +638,10 @@ mod tests {
     }
 
     #[test]
-    fn no_further_search_with_a_price_currency_chosen() {
+    fn no_note_with_a_price_currency_chosen() {
         let beyond_the_bound = [listing("e5", 5.0, "exalted"), listing("v4", 4.0, "vaal")];
         let none_in_exalted = [listing("v4", 4.0, "vaal"), listing("v5", 5.0, "vaal")];
-        // Either page gets one more with the price currency left on any.
+        // Either page says so with the price currency left on any.
         assert!(needed(PriceCurrency::Any, &beyond_the_bound, market));
         assert!(needed(PriceCurrency::Any, &none_in_exalted, market));
         for chosen in [
@@ -640,8 +656,8 @@ mod tests {
     }
 
     #[test]
-    fn no_further_search_for_a_page_of_exalted_and_divine_alone() {
-        // Nothing but the two the one more search would ask for.
+    fn no_note_for_a_page_of_exalted_and_divine_alone() {
+        // Nothing but the two the note would ask about.
         let page = [listing("d1", 1.0, "divine"), listing("e5", 5.0, "exalted")];
         assert!(!needed(PriceCurrency::Any, &page, market));
         assert!(!needed(PriceCurrency::Any, &page, no_market), "no market");
