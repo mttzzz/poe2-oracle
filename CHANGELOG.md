@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.0.3] - 2026-12-16
+
+### Changed
+
+- **A price check no longer sends that second search for prices in Exalted or Divine Orbs.** It
+  spent two more requests on every page that gave reason to think cheaper listings in those two
+  currencies, compared by the trade site at its own rates, lay beyond its first page — and the
+  requests are what the trade site's limit counts. A check now always costs one search and one
+  request for its listings: ten checks in a row go through before the pace holds the next one back,
+  where with the second search eight did. When the first page gives reason to think such listings
+  lie beyond it, the panel says so under **Found: N** and names the way to look: Exalted or Divine
+  in the price currency beside **Search** searches those listings alone, one search on your press.
+
 ## [1.0.2] - 2026-12-16
 
 ### Fixed
@@ -541,6 +554,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.0.3]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.3
 [1.0.2]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.2
 [1.0.1]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.1
 [1.0.0]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.0
