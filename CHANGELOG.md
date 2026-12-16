@@ -16,10 +16,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   spent two more requests on every page that gave reason to think cheaper listings in those two
   currencies, compared by the trade site at its own rates, lay beyond its first page — and the
   requests are what the trade site's limit counts. A check now always costs one search and one
-  request for its listings: ten checks in a row go through before the pace holds the next one back,
-  where with the second search eight did. When the first page gives reason to think such listings
-  lie beyond it, the panel says so under **Found: N** and names the way to look: Exalted or Divine
-  in the price currency beside **Search** searches those listings alone, one search on your press.
+  request for its listings. When the first page gives reason to think such listings lie beyond it,
+  the panel says so under **Found: N** and names the way to look: Exalted or Divine in the price
+  currency beside **Search** searches those listings alone, one search on your press.
+- **No pauses the app invents itself.** PoE2 Oracle used to hold checks back on its own after
+  several in a row, to stay under a limit the trade site never publishes. Now a check goes out at
+  once, and the app pauses only when the site itself says so: when it refuses a request (429) and
+  names the seconds to wait, the panel counts them down and the request is sent again by itself
+  once the wait ends (up to two retries, then it says when to try again). Checks in a row are no
+  longer slowed down by a guess; the trade site's ten-minute wait is served when it is actually
+  given.
 
 ## [1.0.2] - 2026-12-16
 
