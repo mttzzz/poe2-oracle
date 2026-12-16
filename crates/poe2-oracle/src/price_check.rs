@@ -67,8 +67,10 @@ use crate::settings::{
     self, Hotkey, LeagueChoice, QuickAction, QuickActionKind, SavedRegex, Settings, WaystoneMark,
 };
 use crate::tr;
+use std::future::Future;
+
 use crate::trade_budget::{
-    Budget, Endpoint, FETCH_PAGE_SIZE, FETCH_PAGES, Held, Hold, RateLimitedFor,
+    Budget, Endpoint, FETCH_PAGE_SIZE, FETCH_PAGES, Held, Hold, MAX_REFUSALS, RateLimitedFor,
 };
 use crate::ui::tour;
 use crate::unique_art;
@@ -241,8 +243,6 @@ pub enum SearchState {
     /// Sitting out the trade API's limits before the next request, counting down.
     RateLimiting {
         wait_secs: u64,
-        /// The app's own pace holds it (`trade_budget::Held::paced`).
-        paced: bool,
     },
     Searching,
     Failed(SearchFailure),
@@ -346,8 +346,8 @@ impl Problem {
 pub enum SearchFailure {
     /// The trade site restricted this IP: the seconds until it takes requests again, if it said.
     RateLimited(Option<u64>),
-    /// The app holds the search back: the trade site's limit is all but used up, and one more
-    /// request could get the IP restricted. The seconds until it searches again.
+    /// The wait the trade site's own answers ask for is longer than a request sits out
+    /// (`trade_budget::MAX_HOLD_WAIT`): the seconds until it may go again.
     Paused(u64),
     /// The trade API refused the request, with its HTTP status and message.
     Refused { status: u16, message: String },
@@ -401,9 +401,8 @@ impl SearchFailure {
         match self {
             SearchFailure::RateLimited(retry_after_secs) => rate_limit_message(*retry_after_secs),
             SearchFailure::Paused(secs) => tr!(
-                "PoE2 Oracle is holding the search back: one more request in this pace could \
-                 have the trade site limit searches for a while. Try again {when}.\n\nCurrency \
-                 Exchange prices still work.",
+                "The trade site's own limit asks for a long wait before the next search. Try \
+                 again {when}.\n\nCurrency Exchange prices still work.",
                 when = tr!("in {wait}", wait = i18n::duration_secs(*secs))
             ),
             SearchFailure::Refused { status, message } => tr!(
@@ -3609,21 +3608,30 @@ async fn execute_route(
             // One search, as the player asked for it: when it finds nothing the panel offers the
             // broader ones (`choose_profile`, `search_one_fewer`) rather than spending the trade
             // site's limit on them unasked.
-            let mut limiter = limiter_for_request(view, cx, generation, Endpoint::Search).await?;
-            let asked = Instant::now();
-            let result = trade_client::search_with_filters(
-                client,
-                site,
-                league,
-                &scope,
-                filters,
-                status,
-                &mut limiter,
+            let scope_ref = &scope;
+            let result = send_when_allowed(
+                view,
+                cx,
+                generation,
+                Endpoint::Search,
+                |mut limiter| async move {
+                    let asked = Instant::now();
+                    let result = trade_client::search_with_filters(
+                        client,
+                        site,
+                        league,
+                        scope_ref,
+                        filters,
+                        status,
+                        &mut limiter,
+                    )
+                    .await;
+                    check_clock::with(|check| check.searched(asked.elapsed()));
+                    (result, limiter)
+                },
             )
-            .await;
-            check_clock::with(|check| check.searched(asked.elapsed()));
-            store_limiter(view, cx, Endpoint::Search, limiter);
-            let mut results = fetch_listings(view, cx, target, result?, scope.price).await?;
+            .await?;
+            let mut results = fetch_listings(view, cx, target, result, scope.price).await?;
             if let StatMatch::AtLeast(least) = scope.stat_match {
                 results.relaxed = Some((least, trade_client::enabled_stat_rows(filters)));
             }
@@ -3641,21 +3649,29 @@ async fn exact_listings(
     target: &SearchTarget<'_>,
     exact_type: &str,
 ) -> Result<RouteOutcome> {
-    let mut limiter = limiter_for_request(view, cx, target.generation, Endpoint::Search).await?;
-    let asked = Instant::now();
-    let result = trade_client::search_exact(
-        target.client,
-        target.site,
-        target.league,
-        exact_type,
-        target.status,
-        &mut limiter,
+    let result = send_when_allowed(
+        view,
+        cx,
+        target.generation,
+        Endpoint::Search,
+        |mut limiter| async move {
+            let asked = Instant::now();
+            let result = trade_client::search_exact(
+                target.client,
+                target.site,
+                target.league,
+                exact_type,
+                target.status,
+                &mut limiter,
+            )
+            .await;
+            check_clock::with(|check| check.searched(asked.elapsed()));
+            (result, limiter)
+        },
     )
-    .await;
-    check_clock::with(|check| check.searched(asked.elapsed()));
-    store_limiter(view, cx, Endpoint::Search, limiter);
+    .await?;
     Ok(RouteOutcome::Listings(
-        fetch_listings(view, cx, target, result?, PriceCurrency::Any).await?,
+        fetch_listings(view, cx, target, result, PriceCurrency::Any).await?,
     ))
 }
 
@@ -3751,20 +3767,30 @@ async fn fetch_page(
         .chunks(FETCH_PAGE_SIZE)
         .take(FETCH_PAGES)
     {
-        let mut limiter = limiter_for_request(view, cx, target.generation, Endpoint::Fetch).await?;
-        fetched.get_or_insert_with(Instant::now);
-        let asked = Instant::now();
-        let result = trade_client::fetch(
-            target.client,
-            target.site,
-            ids,
-            &outcome.query_id,
-            &mut limiter,
+        let result = send_when_allowed(
+            view,
+            cx,
+            target.generation,
+            Endpoint::Fetch,
+            |mut limiter| {
+                fetched.get_or_insert_with(Instant::now);
+                async move {
+                    let asked = Instant::now();
+                    let result = trade_client::fetch(
+                        target.client,
+                        target.site,
+                        ids,
+                        &outcome.query_id,
+                        &mut limiter,
+                    )
+                    .await;
+                    check_clock::with(|check| check.fetched(asked.elapsed()));
+                    (result, limiter)
+                }
+            },
         )
-        .await;
-        check_clock::with(|check| check.fetched(asked.elapsed()));
-        store_limiter(view, cx, Endpoint::Fetch, limiter);
-        listings.extend(result?.into_iter().filter(|item| item.price.is_some()));
+        .await?;
+        listings.extend(result.into_iter().filter(|item| item.price.is_some()));
     }
     Ok((listings, fetched.unwrap_or_else(Instant::now)))
 }
@@ -3786,12 +3812,54 @@ impl std::error::Error for Abandoned {}
 /// again (`limiter_for_request`).
 const LIMIT_COUNTDOWN_STEP: Duration = Duration::from_secs(1);
 
+/// Sends one request to `endpoint` -- a search or a fetch -- waiting out what the trade site's
+/// answers ask for (`limiter_for_request`) and sending it again when the site refuses it: a
+/// refusal (`429`) teaches the limiter its `Retry-After`, so the next go round the loop waits
+/// that wait out, counting down in the panel, and then resends. The app itself never spaces
+/// requests out: only the site's own word holds one. After `MAX_REFUSALS` resends the refusal is
+/// returned, for the panel to say when to try again.
+async fn send_when_allowed<T, F, Fut>(
+    view: &Entity<PriceCheckApp>,
+    cx: &mut AsyncApp,
+    generation: u64,
+    endpoint: Endpoint,
+    mut send: F,
+) -> Result<T>
+where
+    F: FnMut(RateLimiter) -> Fut,
+    Fut: Future<Output = (Result<T>, RateLimiter)>,
+{
+    let mut refusals = 0;
+    loop {
+        let limiter = limiter_for_request(view, cx, generation, endpoint).await?;
+        let (result, limiter) = send(limiter).await;
+        store_limiter(view, cx, endpoint, limiter);
+        match result {
+            Err(err) if is_refusal(&err) && refusals < MAX_REFUSALS => {
+                refusals += 1;
+                log::info!(
+                    "trade API refused a {endpoint:?} request; waiting its wait out and sending \
+                     it again ({refusals}/{MAX_REFUSALS})"
+                );
+            }
+            other => return other,
+        }
+    }
+}
+
+/// Whether the request's error is the trade API refusing it for its rate limit (HTTP `429`, or
+/// the `Rate limit exceeded` envelope), rather than a network problem or a bad query.
+fn is_refusal(err: &anyhow::Error) -> bool {
+    err.downcast_ref::<TradeApiError>()
+        .is_some_and(|api| api.is_rate_limited())
+}
+
 /// A copy of `endpoint`'s limiter for the next request, once the trade API's limits let it go
 /// (`Budget::hold`): a wait they ask for is sat out counting down in the panel, if this is still
 /// the current search, and a wait longer than a request sits out refuses it at once. A check the
 /// player has left -- they checked another item, or closed the panel -- sends no search, and
 /// nothing it would have had to wait for (`Abandoned`); the fetch of a search already sent still
-/// goes, paid for with it. The request is counted in the pace here. The network calls need
+/// goes. The network calls need
 /// `&mut RateLimiter` outside any `state.update` borrow, so each request works on this copy and
 /// `store_limiter` merges it back -- on failure too: a 429 teaches the limiter the restriction.
 async fn limiter_for_request(
@@ -3811,7 +3879,7 @@ async fn limiter_for_request(
         match hold {
             Hold::Go if !left || endpoint != Endpoint::Search => break,
             Hold::Stop(limited) if !left => return Err(limited.into()),
-            Hold::Wait(Held { wait, paced }) if !left => {
+            Hold::Wait(Held { wait }) if !left => {
                 held = true;
                 show_search_state(
                     view,
@@ -3819,7 +3887,6 @@ async fn limiter_for_request(
                     generation,
                     SearchState::RateLimiting {
                         wait_secs: wait.as_secs_f64().ceil() as u64,
-                        paced,
                     },
                 );
                 cx.background_executor()

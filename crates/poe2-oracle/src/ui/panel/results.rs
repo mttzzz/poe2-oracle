@@ -606,22 +606,7 @@ fn render_search_outcome(
             status(tr!("Loading exchange prices…").into(), TEXT_DIM)
         }
         SearchState::Searching => status(tr!("Searching…").into(), TEXT_DIM),
-        SearchState::RateLimiting {
-            wait_secs,
-            paced: true,
-        } => status(
-            tr!(
-                "PoE2 Oracle spaces its searches out to stay under the trade site's limit — \
-                 searching in {secs}s…",
-                secs = wait_secs
-            )
-            .into(),
-            TEXT_DIM,
-        ),
-        SearchState::RateLimiting {
-            wait_secs,
-            paced: false,
-        } => status(
+        SearchState::RateLimiting { wait_secs } => status(
             tr!(
                 "Trade API request limit — waiting {secs}s…",
                 secs = wait_secs

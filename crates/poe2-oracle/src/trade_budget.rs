@@ -1,12 +1,15 @@
 //! How a price check spends the trade API's request limits: one `RateLimiter` per endpoint family
-//! the site limits on its own (`Endpoint`), the site's unpublished limit on searches and fetches
-//! together (`Pace`), and what the next request does about the wait they ask for -- go, sit it
-//! out, or stop (`Budget::hold`). `price_check` sends the requests, waits and tells the player
-//! why; the rules are here, plain data, so that their tests run on every target.
+//! the site limits on its own (`Endpoint`), and what the next request does about the wait the
+//! site's answers ask for -- go, sit it out, or stop (`Budget::hold`). The app never spaces
+//! requests out on its own: a request goes out at once and pauses only when the site says so --
+//! in a response's rate-limit headers, or by refusing the request with a `429` and its
+//! `Retry-After`, which is then waited out and the request sent again by itself.
+//! `price_check` sends the requests, waits and tells the player why; the rules are here, plain
+//! data, so that their tests run on every target.
 
 use std::time::{Duration, Instant};
 
-use trade_client::rate_limit::{Pace, RateLimiter};
+use trade_client::rate_limit::RateLimiter;
 
 /// Up to 10 listings per `fetch` request -- the trade API's own per-request limit -- and one
 /// request per search. EE2 fetches a second page (listings 10-20, `trade-api.ts`), but two
@@ -17,18 +20,16 @@ use trade_client::rate_limit::{Pace, RateLimiter};
 pub const FETCH_PAGE_SIZE: usize = 10;
 pub const FETCH_PAGES: usize = 1;
 
-/// Longest wait a request sits out once the trade site has refused one (a `429`): the site
-/// restricts the whole IP then, often for minutes (a live refusal carried `Retry-After: 259`), and
-/// the search says so and when to try again instead of hanging that long.
-pub const MAX_REFUSAL_WAIT: Duration = Duration::from_secs(15);
+/// Longest wait a request sits out, counting down in the panel, and then goes out (or goes out
+/// again after a refusal): long enough for the ten-minute refusal the trade site's unpublished
+/// limit gives (`Retry-After: 600`, measured live 2026-12-16). A longer wait stops the request
+/// with when to try again.
+pub const MAX_HOLD_WAIT: Duration = Duration::from_secs(900);
 
-/// Longest wait a check's request sits out while the app holds it back -- for its own pace, or for
-/// a published window one request from full -- counting down in the panel and searching by
-/// itself after: a check's search and fetch refill in 67 s from an empty pace, and a one-minute
-/// window's wait is its period. A longer one (a five-minute window's) stops the search with when
-/// to try again. Player report #25 (2026-12-15): such a check stopped after 15 s and asked to be
-/// tried again, so a player checking items one after another kept hitting the limit.
-pub const MAX_HOLD_WAIT: Duration = Duration::from_secs(70);
+/// How many times one request is sent again after the site refused it (`send_when_allowed` in
+/// `price_check`): it waits the site's own wait out and tries again, but a request refused again
+/// and again ends in the message that says when to try again, not in another wait.
+pub const MAX_REFUSALS: u32 = 2;
 
 /// The trade API's endpoint families, each under a rate-limit policy of its own: one
 /// `RateLimiter` each, indexing `Budget::limiters`.
@@ -40,24 +41,9 @@ pub enum Endpoint {
     Whisper,
 }
 
-impl Endpoint {
-    /// How much of the unpublished pace a request to this family takes as it goes out. A search
-    /// takes its fetches' share too: once it has gone out, its listings are fetched without
-    /// waiting on the pace, and no other check can take their room in between and leave the
-    /// search spent for nothing. A fetch is paid for by its search; the listing buttons aren't
-    /// under the pace.
-    fn paced(self) -> u32 {
-        match self {
-            Endpoint::Search => 1 + FETCH_PAGES as u32,
-            Endpoint::Fetch | Endpoint::Whisper => 0,
-        }
-    }
-}
-
-/// A request the app stops before sending (`Hold::Stop`): the wait the limits ask for outlasts
-/// what a request sits out. `refused`: the site itself restricted the IP (a `429`, on any
-/// endpoint); otherwise the app holds back. Player report #18 (2026-10-20): the app said the site
-/// had limited searches when only it had paused them.
+/// A request the app stops before sending (`Hold::Stop`): the wait the site's answers ask for
+/// outlasts what a request sits out. `refused`: the site itself restricted the IP (a `429`, on
+/// any endpoint); otherwise a published window's wait was the long one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RateLimitedFor {
     pub wait: Duration,
@@ -77,13 +63,11 @@ impl std::fmt::Display for RateLimitedFor {
 
 impl std::error::Error for RateLimitedFor {}
 
-/// A wait a request sits out (`Hold::Wait`).
+/// A wait a request sits out (`Hold::Wait`): the site's answers ask for it -- a window one
+/// request from full, an active restriction, or a refusal's `Retry-After`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Held {
     pub wait: Duration,
-    /// The app's own pace asks for it, not a published window or a refusal: the panel says that
-    /// PoE2 Oracle spaces its searches out, not that the site limited them.
-    pub paced: bool,
 }
 
 /// What the next request does about the trade API's limits (`Budget::hold`).
@@ -99,23 +83,15 @@ pub enum Hold {
 pub struct Budget {
     /// One per `Endpoint`, indexed by it.
     limiters: [RateLimiter; 3],
-    /// The trade site's unpublished limit on searches and fetches together.
-    pace: Pace,
 }
 
 impl Budget {
-    /// What the next request to `endpoint` does: go now; wait as long as the published limits of
-    /// its family (its limiter) and the unpublished pace ask -- a search until its fetch's share
-    /// is in hand too, while a request the pace doesn't count asks nothing of it; or stop, when
-    /// that wait is longer than a request sits out (`MAX_HOLD_WAIT`, and `MAX_REFUSAL_WAIT` once
-    /// the site has refused a request).
+    /// What the next request to `endpoint` does: go now, when nothing learned from the site
+    /// stands in its way; wait as long as its family's latest answer asks (`RateLimiter::
+    /// required_wait`); or stop, when that wait is longer than a request sits out
+    /// (`MAX_HOLD_WAIT`).
     pub fn hold(&self, endpoint: Endpoint) -> Hold {
-        let published = self.limiters[endpoint as usize].required_wait();
-        let paced = match endpoint.paced() {
-            0 => None,
-            share => self.pace.wait_for(share),
-        };
-        let Some(wait) = published.max(paced) else {
+        let Some(wait) = self.limiters[endpoint as usize].required_wait() else {
             return Hold::Go;
         };
         let now = Instant::now();
@@ -123,25 +99,16 @@ impl Budget {
             .limiters
             .iter()
             .any(|limiter| limiter.refused_until().is_some_and(|until| until > now));
-        let longest = if refused {
-            MAX_REFUSAL_WAIT
-        } else {
-            MAX_HOLD_WAIT
-        };
-        if wait > longest {
+        if wait > MAX_HOLD_WAIT {
             return Hold::Stop(RateLimitedFor { wait, refused });
         }
-        Hold::Wait(Held {
-            wait,
-            paced: !refused && paced == Some(wait),
-        })
+        Hold::Wait(Held { wait })
     }
 
-    /// A request to `endpoint` goes out now: its share of the pace is taken, and it gets a copy of
-    /// its family's limiter, which the network call teaches the response's limits outside any
-    /// borrow of the app and `learn` merges back.
+    /// A request to `endpoint` goes out now: it gets a copy of its family's limiter, which the
+    /// network call teaches the response's limits outside any borrow of the app and `learn`
+    /// merges back.
     pub fn spend(&mut self, endpoint: Endpoint) -> RateLimiter {
-        self.pace.take(endpoint.paced());
         self.limiters[endpoint as usize].clone()
     }
 
@@ -170,8 +137,8 @@ mod tests {
 
     use super::*;
 
-    /// A check's own search as `price_check` makes it: waited for, then spent; its fetch, paid for
-    /// by the search, goes out at once.
+    /// A check's own search as `price_check` makes it: waited for, then spent; its fetch goes out
+    /// at once.
     fn check(budget: &mut Budget) {
         assert_eq!(budget.hold(Endpoint::Search), Hold::Go);
         budget.spend(Endpoint::Search);
@@ -198,38 +165,14 @@ mod tests {
     }
 
     #[test]
-    fn a_check_held_back_by_the_pace_waits_for_it_instead_of_stopping() {
-        // Player report #25 (2026-12-15), "I keep hitting API limits constantly": after the
-        // checks the pace lets through at once, the next one stopped and asked to be tried again
-        // in about a minute. It waits that minute now, counting down, and then searches. Ten
-        // checks go out at once from a full pace, one search and one fetch each.
+    fn nothing_learned_means_every_check_goes_out_at_once() {
+        // The app holds nothing back on its own. The trade site's unpublished limit (about 22
+        // requests at once, then a refusal with `Retry-After: 600`, measured live 2026-12-16) is
+        // met by waiting the refusal out when it comes, not by guessing it in advance.
         let mut budget = Budget::default();
-        for _ in 0..10 {
+        for _ in 0..30 {
             check(&mut budget);
         }
-        let Hold::Wait(held) = budget.hold(Endpoint::Search) else {
-            panic!("the eleventh check stopped instead of waiting");
-        };
-        assert!(held.paced, "{held:?}");
-        assert!((60..=67).contains(&held.wait.as_secs()), "{held:?}");
-    }
-
-    #[test]
-    fn a_search_that_went_out_has_its_listings_fetched_without_waiting() {
-        // Two checks a moment apart with room for one: the first search takes its fetch's room
-        // with it, so the second check waits before its search instead of the first one's fetch
-        // being held back after its search was spent.
-        let mut budget = Budget::default();
-        for _ in 0..9 {
-            check(&mut budget);
-        }
-        assert_eq!(budget.hold(Endpoint::Search), Hold::Go);
-        budget.spend(Endpoint::Search);
-        assert!(matches!(
-            budget.hold(Endpoint::Search),
-            Hold::Wait(Held { paced: true, .. })
-        ));
-        assert_eq!(budget.hold(Endpoint::Fetch), Hold::Go);
     }
 
     #[test]
@@ -245,36 +188,49 @@ mod tests {
         let Hold::Wait(held) = budget.hold(Endpoint::Search) else {
             panic!("the search didn't wait for the ten-second window");
         };
-        assert!(!held.paced, "{held:?}");
         assert!((9..=10).contains(&held.wait.as_secs()), "{held:?}");
-        // A five-minute window one request from full is past what a check waits for.
+        // A five-minute window one request from full is waited out too.
         learned(
             &mut budget,
             Endpoint::Search,
             200,
             "1:10:0,1:60:0,29:300:0,29:21600:0",
         );
-        assert!(matches!(
-            budget.hold(Endpoint::Search),
-            Hold::Stop(RateLimitedFor { refused: false, .. })
-        ));
+        let Hold::Wait(held) = budget.hold(Endpoint::Search) else {
+            panic!("the search didn't wait for the five-minute window");
+        };
+        assert!((299..=300).contains(&held.wait.as_secs()), "{held:?}");
     }
 
     #[test]
-    fn a_refusal_stops_every_request_but_a_short_one() {
-        // The site refused a fetch for 259 s: searches stop too, saying the site restricted them.
+    fn a_refusal_is_waited_out_and_holds_every_endpoint() {
+        // The unpublished limit's refusal (`Retry-After: 600`): the request waits it out and is
+        // sent again, and so does a request of another family -- the restriction is on the whole
+        // IP (live 2026-09-23 a refused fetch was followed by a refused search).
         let mut budget = Budget::default();
-        learned(&mut budget, Endpoint::Fetch, 429, "259");
-        assert!(matches!(
-            budget.hold(Endpoint::Search),
-            Hold::Stop(RateLimitedFor { refused: true, .. })
-        ));
-        // A refusal of a few seconds is waited out, and isn't put down to the pace.
+        learned(&mut budget, Endpoint::Fetch, 429, "600");
+        for endpoint in [Endpoint::Search, Endpoint::Fetch] {
+            let Hold::Wait(held) = budget.hold(endpoint) else {
+                panic!("a {endpoint:?} request didn't wait the refusal out");
+            };
+            assert!((599..=600).contains(&held.wait.as_secs()), "{held:?}");
+        }
+        // A refusal of a few seconds is waited out too.
         let mut budget = Budget::default();
         learned(&mut budget, Endpoint::Search, 429, "5");
         assert!(matches!(
             budget.hold(Endpoint::Search),
-            Hold::Wait(Held { paced: false, .. })
+            Hold::Wait(Held { .. })
+        ));
+    }
+
+    #[test]
+    fn a_wait_past_what_a_request_sits_out_says_when_to_try_again() {
+        let mut budget = Budget::default();
+        learned(&mut budget, Endpoint::Search, 429, "3600");
+        assert!(matches!(
+            budget.hold(Endpoint::Search),
+            Hold::Stop(RateLimitedFor { refused: true, .. })
         ));
     }
 }

@@ -17,6 +17,11 @@ use std::time::{Duration, Instant};
 
 use http_client::http::{HeaderMap, header::RETRY_AFTER};
 
+/// How long a refusal (`429`) without a `Retry-After` header holds the next request: the refusal
+/// is real even when it says nothing about its length. The trade site's own refusals were always
+/// seen to carry one (`retry-after: 259` live 2026-09-22, `600` live 2026-12-16).
+const DEFAULT_REFUSAL_WAIT_SECS: u64 = 60;
+
 /// One `<hits>:<period_secs>:<restrict_secs>` triple, the format both headers share. In a policy
 /// header: at most `hits` requests per rolling `period_secs`-second window, exceeding which
 /// restricts the caller for `restrict_secs` seconds. In a `-State` header: `hits` requests made
@@ -66,7 +71,12 @@ impl RateLimiter {
     }
 
     fn record_response_at(&mut self, status: u16, headers: &HeaderMap, now: Instant) {
-        if let Some(wait_secs) = response_wait_secs(status, headers) {
+        let wait_secs = match response_wait_secs(status, headers) {
+            Some(wait_secs) => Some(wait_secs),
+            None if status == 429 => Some(DEFAULT_REFUSAL_WAIT_SECS),
+            None => None,
+        };
+        if let Some(wait_secs) = wait_secs {
             // `checked_add`: the seconds are server-controlled, and an absurd value must not
             // panic -- it just fails to arm the limiter.
             self.ready_at = now.checked_add(Duration::from_secs(wait_secs));
@@ -113,75 +123,6 @@ impl RateLimiter {
     pub fn merge(&mut self, other: &RateLimiter) {
         self.ready_at = self.ready_at.max(other.ready_at);
         self.refused_until = self.refused_until.max(other.refused_until);
-    }
-}
-
-/// GGG's limit on how often one client may call the trade API, which no response header shows: a
-/// bucket of about 22 requests, searches and fetches together, refilling about 1.8 a minute, past
-/// which the site refuses the next request with `429` and `Retry-After: 600`. The market
-/// collector measured it on 2026-09-29; player report #18 (2026-10-20) met it: the 33rd search or
-/// fetch in 5 min 50 s was refused for 600 s while every published window stood at a third of its
-/// cap or less. `Pace` keeps under it with a bucket of 20 refilling 1.8 a minute; the caller takes
-/// a request's share from it as the request goes out -- a search its fetch's too, so that no other
-/// request can take that room before the fetch goes.
-#[derive(Debug, Clone)]
-pub struct Pace {
-    /// The requests in hand at `at`.
-    tokens: f64,
-    /// When `tokens` was counted; `None` while the bucket is full and untouched.
-    at: Option<Instant>,
-}
-
-impl Default for Pace {
-    fn default() -> Self {
-        Self {
-            tokens: Self::CAPACITY,
-            at: None,
-        }
-    }
-}
-
-impl Pace {
-    const CAPACITY: f64 = 20.0;
-    const PER_SEC: f64 = 1.8 / 60.0;
-
-    /// How long from now until `requests` more may go out; `None` if they may now.
-    pub fn wait_for(&self, requests: u32) -> Option<Duration> {
-        self.wait_for_at(requests, Instant::now())
-    }
-
-    /// How long from now until `requests` may go out and `spare` more still be in hand after
-    /// them; `None` if that is so now. A request a check can do without asks with the next
-    /// check's requests as `spare`: it goes out only while it leaves that check its room, so it
-    /// never makes it wait.
-    pub fn wait_for_sparing(&self, requests: u32, spare: u32) -> Option<Duration> {
-        self.wait_for(requests + spare)
-    }
-
-    fn wait_for_at(&self, requests: u32, now: Instant) -> Option<Duration> {
-        let short = f64::from(requests) - self.tokens_at(now);
-        (short > 0.0).then(|| Duration::from_secs_f64(short / Self::PER_SEC))
-    }
-
-    /// Counts `requests` going out now -- or held for one that follows at once, as a search's
-    /// fetch is.
-    pub fn take(&mut self, requests: u32) {
-        self.take_at(requests, Instant::now());
-    }
-
-    fn take_at(&mut self, requests: u32, now: Instant) {
-        self.tokens = self.tokens_at(now) - f64::from(requests);
-        self.at = Some(now);
-    }
-
-    fn tokens_at(&self, now: Instant) -> f64 {
-        match self.at {
-            None => self.tokens,
-            Some(at) => {
-                let refilled = now.saturating_duration_since(at).as_secs_f64() * Self::PER_SEC;
-                (self.tokens + refilled).min(Self::CAPACITY)
-            }
-        }
     }
 }
 
@@ -471,67 +412,16 @@ mod tests {
     }
 
     #[test]
-    fn the_pace_lets_twenty_requests_through_then_one_every_33_seconds() {
-        let start = Instant::now();
-        let mut pace = Pace::default();
-        assert_eq!(pace.wait_for_at(20, start), None);
-        pace.take_at(19, start);
-        // One left: a check's search and fetch need two, a lone fetch one.
-        assert_eq!(pace.wait_for_at(1, start), None);
-        let two = pace.wait_for_at(2, start).expect("a check waits");
-        assert_eq!(two.as_secs(), 33);
-        pace.take_at(1, start);
-        // Empty, it refills 1.8 a minute: one request per 33⅓ s.
-        assert!(pace.wait_for_at(1, start + secs(33)).is_some());
-        assert_eq!(pace.wait_for_at(1, start + secs(34)), None);
-        // An hour idle fills it again, and no more than full.
-        assert_eq!(pace.wait_for_at(20, start + secs(3600)), None);
-        assert!(pace.wait_for_at(21, start + secs(3600)).is_some());
-    }
-
-    #[test]
-    fn a_request_sparing_room_goes_only_while_that_room_stays_in_hand() {
-        // A request the caller can do without asks for its own share and the room it must leave:
-        // two requests sparing two more need four in hand.
-        let mut pace = Pace::default();
-        assert_eq!(pace.wait_for_sparing(2, 2), None);
-        pace.take(16);
-        // Four left: it may go, and two stay in hand after it.
-        assert_eq!(pace.wait_for_sparing(2, 2), None);
-        pace.take(1);
-        // Three left: two may still go, but not while sparing two -- that needs the fourth,
-        // which the pace refills in 33 s.
-        assert_eq!(pace.wait_for(2), None);
-        let wait = pace
-            .wait_for_sparing(2, 2)
-            .expect("the request that spares room gives way");
-        assert!((32..=33).contains(&wait.as_secs()), "{wait:?}");
-        // A request that spares nothing asks no more than its own.
-        assert_eq!(pace.wait_for_sparing(2, 0), None);
-    }
-
-    #[test]
-    fn the_pace_waits_before_the_request_the_site_refused_in_report_18() {
-        // Player report #18 (2026-10-20): 33 searches and fetches from 18:56:38, in ms from the
-        // first. The site refused the last one, a search, for 600 s, while every published
-        // window stood at a third of its cap or less.
-        const RUN: [u64; 33] = [
-            0, 314, 2632, 2948, 27164, 27481, 34805, 35116, 48468, 48775, 55491, 55805, 94058,
-            94384, 96829, 97143, 100208, 100533, 270002, 270331, 274295, 274608, 289760, 290092,
-            293678, 293998, 318902, 319219, 326742, 327079, 342607, 342935, 350160,
-        ];
-        let start = Instant::now();
-        let mut pace = Pace::default();
-        let first_wait = RUN.iter().enumerate().position(|(i, &ms)| {
-            let at = start + Duration::from_millis(ms);
-            // Searches and fetches alternate, a search first; a search waits for its fetch too.
-            let wait = pace.wait_for_at(if i % 2 == 0 { 2 } else { 1 }, at);
-            pace.take_at(1, at);
-            wait.is_some()
-        });
-        assert!(
-            first_wait.is_some_and(|at| at < RUN.len() - 1),
-            "the pace let the refused request out: first wait at {first_wait:?}"
-        );
+    fn a_refusal_without_retry_after_still_holds_the_next_request() {
+        let t0 = Instant::now();
+        let mut limiter = RateLimiter::new();
+        limiter.record_response_at(429, &HeaderMap::new(), t0);
+        assert_eq!(limiter.required_wait_at(t0), Some(secs(60)));
+        assert_eq!(limiter.required_wait_at(t0 + secs(59)), Some(secs(1)));
+        assert_eq!(limiter.required_wait_at(t0 + secs(60)), None);
+        assert_eq!(limiter.refused_until(), Some(t0 + secs(60)));
+        // A later all-clear still lifts it.
+        limiter.record_response_at(200, &search_headers("1:10:0,1:60:0,1:300:0"), t0 + secs(5));
+        assert_eq!(limiter.required_wait_at(t0 + secs(5)), None);
     }
 }
