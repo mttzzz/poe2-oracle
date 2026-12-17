@@ -1,0 +1,28 @@
+Item Class: Waystones
+Rarity: Rare
+Twisted Vector
+Waystone (Tier 14)
+--------
+Monster Level: 78
+Revives Available: 2 (augmented)
+Item Rarity: +52% (augmented)
+Pack Size: +9% (augmented)
+Monster Rarity: +23% (augmented)
+Waystone Drop Chance: +95% (augmented)
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Tough" (Tier: 1) }
+20(20-25)% more Monster Life
+{ Prefix Modifier "Fleeting" (Tier: 1) }
+Monsters have 10(10-15)% increased Attack, Cast and Movement Speed
+{ Prefix Modifier "Profane" (Tier: 1) }
+Monsters deal 17(15-19)% of Damage as Extra Chaos
+{ Suffix Modifier "of the Prism" (Tier: 1) }
++31(30-34)% Monster Elemental Resistances
+{ Suffix Modifier "of Erosion" (Tier: 1) }
+Players are periodically Cursed with Elemental Weakness — Unscalable Value
+{ Suffix Modifier "of Hexwarding" (Tier: 1) }
+40(50-40)% less effect of Curses on Monsters
+--------
+Can be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.

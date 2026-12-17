@@ -547,6 +547,44 @@ fn rare_map_waystone_properties() {
 }
 
 #[test]
+fn waystone_with_its_monster_level_line_keeps_its_properties_and_modifiers() {
+    // Since patch 1.0.0.5 (2026-12-17) the game prints a waystone's monster level first in its
+    // property block, before `Revives Available:`; Exiled Exchange 2, which knew the block by
+    // that first line, lost the tier and the modifiers of every waystone (its 4650bea29). The
+    // text is EE2's own copy of a 1.0.0.5 waystone (`renderer/specs/Parser/items.ts`).
+    let item = parse("rare_waystone_monster_level_en.txt", ItemLanguage::English);
+    assert_eq!(item.base_type.as_deref(), Some("Waystone (Tier 14)"));
+    assert_eq!(
+        item.category.as_ref().map(|c| c.id.as_str()),
+        Some("map.waystone")
+    );
+    assert_eq!(item.item_level, Some(82));
+    let waystone = item.waystone.expect("waystone properties");
+    assert_eq!(waystone.tier, Some(14));
+    assert_eq!(waystone.revives, Some(2));
+    assert_eq!(waystone.item_rarity, Some(52));
+    assert_eq!(waystone.pack_size, Some(9));
+    assert_eq!(waystone.monster_rarity, Some(23));
+    assert_eq!(waystone.drop_chance, Some(95));
+    let names: Vec<_> = item
+        .mods
+        .iter()
+        .filter_map(|m| m.info.name.as_deref())
+        .collect();
+    assert_eq!(
+        names,
+        [
+            "Tough",
+            "Fleeting",
+            "Profane",
+            "of the Prism",
+            "of Erosion",
+            "of Hexwarding"
+        ]
+    );
+}
+
+#[test]
 fn two_implicit_item_min_max_swap_and_split_implicits() {
     let item = parse("two_implicit_item_en.txt", ItemLanguage::English);
     assert_eq!(
