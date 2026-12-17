@@ -4,7 +4,9 @@
 //! a stat one direction whatever its domain. Taken on 2026-09-23 from EE2's
 //! `renderer/public/data/en/stats.ndjson` (commit 0c9c9ba017b1b9b0a3779fe7f8700255753e2e39, MIT:
 //! see `crates/poe2-oracle/assets/data/NOTICE`): 15 of its 21 `NegativeRoll` hashes and its 10
-//! `NotComparable` ones, of 2526 stats.
+//! `NotComparable` ones, of 2526 stats. `You take #% of damage from Blocked Hits while Blocking`
+//! joined them from commit 10711b2289affef214e59d428c82c3834fcffdc7 (2026-12-17), where EE2 first
+//! rolls it the other way round, as it always did `You take #% of damage from Blocked Hits`.
 //!
 //! EE2 rolls a stat in the game's own terms, this crate in the trade catalog's: the parser reads
 //! an item line against the catalog's text (`item-parser`'s `catalog_match`), negating only a
@@ -18,7 +20,7 @@ use crate::RollBound;
 
 /// Stats a lower roll is better on (`NegativeRoll`). "Require 4 fewer enemies to be Surrounded"
 /// is `Require # additional enemies to be Surrounded` at -4, and a listing at -2 is worse.
-const LOWER: [&str; 15] = [
+const LOWER: [&str; 16] = [
     "stat_3423694372", // #% chance to be inflicted with Bleeding when Hit
     "stat_3639275092", // #% increased Attribute Requirements
     "stat_388617051",  // #% increased Charges per use
@@ -34,6 +36,7 @@ const LOWER: [&str; 15] = [
     "stat_2282052746", // Rerolling Favours at Ritual Altars in Map costs #% increased Tribute
     "stat_396200591",  // Skills have # seconds to Cooldown
     "stat_2905515354", // You take #% of damage from Blocked Hits
+    "stat_3694078435", // You take #% of damage from Blocked Hits while Blocking
 ];
 
 /// Stats whose number compares to nothing (`NotComparable`): it names something -- a timeless

@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [Unreleased]
+
+### Fixed
+
+- **Damage taken from blocked hits while blocking.** A "You take #% of damage from Blocked Hits
+  while Blocking" modifier is searched as a maximum now: less damage taken is the better roll, as
+  it already was for "You take #% of damage from Blocked Hits".
+
 ## [1.0.3] - 2026-12-16
 
 ### Changed
