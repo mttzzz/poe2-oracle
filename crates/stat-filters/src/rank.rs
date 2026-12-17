@@ -165,7 +165,8 @@ fn weights(category: &str) -> &'static [(Tag, f64)] {
         "accessory.ring" => RING,
         "accessory.belt" | "armour.chest" | "armour.helmet" => DEFENSIVE,
         "armour.boots" => BOOTS,
-        "armour.buckler" | "armour.shield" => SHIELD,
+        "armour.buckler" | "armour.shield" | "armour.towershield" | "armour.targe"
+        | "armour.crestshield" => SHIELD,
         "armour.focus" => CASTER,
         "armour.gloves" => GLOVES,
         "armour.quiver" => QUIVER,

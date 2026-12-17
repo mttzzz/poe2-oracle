@@ -1398,13 +1398,13 @@ fn every_item_class_the_game_names_resolves_in_both_clients() {
 
 #[test]
 fn the_shield_and_trap_classes_of_1_0_search_their_trade_categories() {
-    // 1.0 split `Shields` into three classes, which the trade site still lists under its one
-    // shield category, and gave traps a category of their own (`weapon.trap`); a shield copied
-    // before 1.0 still says `Shields`.
+    // 1.0 split `Shields` into three classes, which the trade site lists apart since 2026-12-17,
+    // and gave traps a category of their own (`weapon.trap`); a shield copied before 1.0 still
+    // says `Shields` and searches the site's Any Shield.
     for (class, ru_class, category) in [
-        ("Tower Shields", "Ростовые щиты", "armour.shield"),
-        ("Targes", "Тарджеты", "armour.shield"),
-        ("Crest Shields", "Гербовые щиты", "armour.shield"),
+        ("Tower Shields", "Ростовые щиты", "armour.towershield"),
+        ("Targes", "Тарджеты", "armour.targe"),
+        ("Crest Shields", "Гербовые щиты", "armour.crestshield"),
         ("Shields", "Щиты", "armour.shield"),
         ("Traps", "Ловушки", "weapon.trap"),
     ] {

@@ -31,10 +31,11 @@
 //! trade site does list, each checked against where the live `/data/items` and `/data/static`
 //! catalogs file the class's items: every relic size to `sanctum.relic`, Vault Keys (Reliquary
 //! Keys, which `/data/items` files under Currency) and the Uncut Gem classes to `currency`,
-//! `Augment` (runes and soul cores) to `currency.socketable`, Trial Coins (Barya) to `map.barya`,
-//! and 1.0's Tower Shields, Targes and Crest Shields, which split the one `Shields` class, to
-//! `armour.shield`: the site still has one shield category, and `/data/items` files all three
-//! kinds' bases under Armour.
+//! `Augment` (runes and soul cores) to `currency.socketable`, Trial Coins (Barya) to `map.barya`.
+//! 1.0's Tower Shields, Targes and Crest Shields, which split the one `Shields` class, have a
+//! category each since 2026-12-17 (`armour.towershield`, `armour.targe`, `armour.crestshield`);
+//! `armour.shield`, the one shield category before, is the site's Any Shield now, where a shield
+//! copied before 1.0 (`Shields`) still searches.
 
 use crate::ItemLanguage;
 
@@ -98,7 +99,7 @@ pub static ITEM_CLASSES: &[ItemClass] = &[
     class("Body Armours", "Нательные доспехи", Some("armour.chest")),
     class("Helmets", "Шлемы", Some("armour.helmet")),
     // `TowerShield`: the row `Shield` was until 1.0.
-    class("Tower Shields", "Ростовые щиты", Some("armour.shield")),
+    class("Tower Shields", "Ростовые щиты", Some("armour.towershield")),
     class("Small Relics", "Малые реликвии", Some("sanctum.relic")),
     class("Medium Relics", "Средние реликвии", Some("sanctum.relic")),
     class("Large Relics", "Большие реликвии", Some("sanctum.relic")),
@@ -193,8 +194,8 @@ pub static ITEM_CLASSES: &[ItemClass] = &[
     ),
     class("Transcendent Arm", "Вознесённая рука", None),
     class("Transcendent Leg", "Вознесённая нога", None),
-    class("Targes", "Тарджеты", Some("armour.shield")),
-    class("Crest Shields", "Гербовые щиты", Some("armour.shield")),
+    class("Targes", "Тарджеты", Some("armour.targe")),
+    class("Crest Shields", "Гербовые щиты", Some("armour.crestshield")),
     class("Wombgifts", "Дары утробы", None),
     class("Pinnacle Keys", "Верховные ключи", Some("map.bosskey")),
     // `AssassinCoin`: Prospero's Coin.

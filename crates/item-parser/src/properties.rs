@@ -318,7 +318,8 @@ fn base_rune_sockets(category: &str) -> u32 {
         "armour.chest" | "weapon.twoaxe" | "weapon.twomace" | "weapon.twosword"
         | "weapon.crossbow" | "weapon.bow" | "weapon.warstaff" | "weapon.staff"
         | "weapon.talisman" | "weapon.trap" => 2,
-        "armour.helmet" | "armour.shield" | "armour.gloves" | "armour.boots" | "weapon.oneaxe"
+        "armour.helmet" | "armour.shield" | "armour.towershield" | "armour.targe"
+        | "armour.crestshield" | "armour.gloves" | "armour.boots" | "weapon.oneaxe"
         | "weapon.onemace" | "weapon.onesword" | "weapon.claw" | "weapon.dagger"
         | "armour.focus" | "weapon.spear" | "weapon.flail" | "weapon.wand" | "armour.buckler"
         | "weapon.sceptre" => 1,

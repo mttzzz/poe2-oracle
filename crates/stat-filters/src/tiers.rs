@@ -226,6 +226,7 @@ pub fn printed(stat: &ParsedStat) -> (f64, f64, f64) {
 /// ordinary mod, which the client prints as desecrated too). `None` for a mod no family has: an
 /// implicit, a unique's, one with a line the parser could not resolve.
 pub(crate) fn family(modifier: &ParsedModifier, category: &str) -> Option<&'static Family> {
+    let category = table_category(category);
     let slot = modifier.info.generation?;
     let mut hashes = Vec::with_capacity(modifier.stats.len());
     for stat in &modifier.stats {
@@ -244,6 +245,18 @@ pub(crate) fn family(modifier: &ParsedModifier, category: &str) -> Option<&'stat
             family.slot == slot && family.category == category && family.pool == pool
         })
     })
+}
+
+/// The category the table files `category`'s mods under. The trade site lists 1.0's three shield
+/// kinds apart since 2026-12-17 (`armour.towershield`, `armour.targe`, `armour.crestshield`); the
+/// table keeps them together under `armour.shield`, the one shield category before (see
+/// `packaging/data/generate_mod_tiers.py`), so a data pack's table still reads in an app that
+/// searches every shield as `armour.shield` (1.0.3 and before).
+fn table_category(category: &str) -> &str {
+    match category {
+        "armour.towershield" | "armour.targe" | "armour.crestshield" => "armour.shield",
+        category => category,
+    }
 }
 
 /// How far a roll may print outside its tier's range and still be read as in it: the ranges are
@@ -556,6 +569,22 @@ mod tests {
 
     fn family_of(stat_id: &str, modifier_type: ModifierType) -> Option<&'static Family> {
         family(&life_prefix(stat_id, modifier_type), "armour.chest")
+    }
+
+    #[test]
+    fn every_shield_kind_has_the_shields_families() {
+        // The trade site lists Tower Shields, Targes and Crest Shields apart since 2026-12-17;
+        // the table keeps their mods under `armour.shield`, where each kind finds them.
+        let armour = |category| {
+            family(
+                &life_prefix("explicit.stat_1062208444", ModifierType::Explicit),
+                category,
+            )
+        };
+        let shields = armour("armour.shield").expect("the shields' armour family");
+        for kind in ["armour.towershield", "armour.targe", "armour.crestshield"] {
+            assert!(std::ptr::eq(armour(kind).expect(kind), shields), "{kind}");
+        }
     }
 
     /// A mod of printed `tier` in `generation` whose lines roll `stats` (trade id, value).

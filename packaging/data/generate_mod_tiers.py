@@ -69,7 +69,10 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parents[2] / "crates/stat-filters/data/mod-tiers.tsv"
 
 # RePoE's item class ids (`base_items.json`'s `item_class`) with the trade category
-# `item_parser::categories` files each under.
+# `item_parser::categories` files each under -- but 1.0's three shield kinds, which have a trade
+# category each since 2026-12-17, stay together under `armour.shield`, the one shield category
+# before: `stat_filters::tiers` reads a kind's mods there, and an app of 1.0.3 or before, which
+# searches every shield as `armour.shield`, keeps reading a newer pack's table.
 CATEGORIES = {
     "Amulet": "accessory.amulet",
     "Ring": "accessory.ring",
