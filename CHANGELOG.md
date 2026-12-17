@@ -8,7 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
-## [Unreleased]
+## [1.0.4] - 2026-12-17
+
+### Changed
+
+- **Shields are searched among their own kind.** The trade site lists Tower Shields, Targes and
+  Crest Shields apart since 17 December, and PoE2 Oracle now searches a shield among the shields
+  of its kind instead of among all shields. A shield copied before 1.0 still searches every shield.
 
 ### Fixed
 
@@ -568,6 +574,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.0.4]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.4
 [1.0.3]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.3
 [1.0.2]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.2
 [1.0.1]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.1
