@@ -283,6 +283,13 @@ impl ListingStatus {
             ListingStatus::Any => "any",
         }
     }
+
+    /// The status an empty search widens to, the nothing-found panel's one search: an instant
+    /// buyout search widens to sellers in person too (`Available`). The other statuses are
+    /// left as the player set them.
+    pub fn widened(self) -> Option<ListingStatus> {
+        (self == ListingStatus::Securable).then_some(ListingStatus::Available)
+    }
 }
 
 /// The rarities a filtered search admits (`query.filters.type_filters.filters.rarity`), among the
@@ -3202,6 +3209,30 @@ mod route_search_tests {
             SearchRoute::Market { .. } => "Market",
             SearchRoute::Exact { .. } => "Exact",
             SearchRoute::Filtered { .. } => "Filtered",
+        }
+    }
+}
+
+#[cfg(test)]
+mod listing_status_tests {
+    use super::*;
+
+    #[test]
+    fn an_empty_instant_buyout_search_widens_to_sellers_in_person() {
+        // Player report #26, 2026-12-17: Hyrri's Draw, a 1.0 lineage support gem, had no
+        // instant-buyout listing and 8 for buyout or in person. Only the instant-buyout status
+        // widens; the others already include in-person sellers or are the player's own choice.
+        assert_eq!(
+            ListingStatus::Securable.widened(),
+            Some(ListingStatus::Available)
+        );
+        for status in [
+            ListingStatus::Available,
+            ListingStatus::OnlineLeague,
+            ListingStatus::Online,
+            ListingStatus::Any,
+        ] {
+            assert_eq!(status.widened(), None, "{status:?}");
         }
     }
 }

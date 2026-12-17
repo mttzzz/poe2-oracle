@@ -1808,6 +1808,15 @@ impl PriceCheckApp {
         self.spawn_search(cx);
     }
 
+    /// Searches again among sellers in person too, for this item only, the nothing-found
+    /// panel's button (`ListingStatus::widened`): an instant-buyout search that found nothing
+    /// may still have listings for buyout or in person (player report #26).
+    pub fn search_in_person_too(&mut self, cx: &mut Context<Self>) {
+        self.listing_status = self.listing_status.widened().unwrap_or(self.listing_status);
+        self.spawn_search(cx);
+        cx.notify();
+    }
+
     /// Builds the item's rows again as a signed-out search does (`stat_filters::Session`), in the
     /// same profile: the mods the sums added up are rows of their own then, picked on their
     /// scores. Whether there were rows to build: an item searched by its exact type or priced by

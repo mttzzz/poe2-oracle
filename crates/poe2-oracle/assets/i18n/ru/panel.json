@@ -154,6 +154,7 @@
   "Nothing found": "Ничего не найдено",
   "Nothing found — not even with {least} of {of} selected stats": "Ничего не найдено — даже с {least} из {of} выбранных свойств",
   "Search the same checked stats with minimums 10% below your rolls. One search on the trade site.": "Искать те же отмеченные свойства с минимумами на 10 % ниже ваших значений. Один поиск на сайте торговли.",
+  "Search this item among sellers in person too, not only instant buyouts. One search on the trade site.": "Искать этот предмет и у продавцов онлайн, не только с мгновенным выкупом. Один поиск на сайте торговли.",
   "Match {least} of {of}": "Совпадение {least} из {of}",
   "Search for listings with at least {least} of {of} checked modifiers; checked item properties such as defences and the “sum” rows stay required. One search on the trade site.": "Искать лоты хотя бы с {least} из {of} отмеченных модификаторов; отмеченные характеристики вещи вроде защиты и строки «сумма» остаются обязательными. Один поиск на сайте торговли.",
   "Found:": "Найдено:",

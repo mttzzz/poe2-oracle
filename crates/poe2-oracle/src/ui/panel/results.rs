@@ -707,6 +707,7 @@ fn render_nothing_found(
         .profile
         .filter(|_| relaxed.is_none())
         .and_then(|_| trade_client::one_fewer_match(&state.filters));
+    let in_person = state.listing_status.widened().is_some();
     div()
         .mt(rems_from_px(12.))
         .flex()
@@ -714,7 +715,7 @@ fn render_nothing_found(
         .items_center()
         .gap(rems_from_px(8.))
         .child(div().text_center().text_color(rgb(TEXT_DIM)).child(text))
-        .when(broad || one_fewer.is_some(), |this| {
+        .when(broad || one_fewer.is_some() || in_person, |this| {
             this.child(
                 div()
                     .flex()
@@ -747,7 +748,19 @@ fn render_nothing_found(
                             PriceCheckApp::search_one_fewer,
                             cx,
                         )
-                    })),
+                    }))
+                    .when(in_person, |this| {
+                        this.child(action_button(
+                            "nothing-found-in-person",
+                            tr!("Buyout or In Person"),
+                            tr!(
+                                "Search this item among sellers in person too, not only instant \
+                                 buyouts. One search on the trade site."
+                            ),
+                            PriceCheckApp::search_in_person_too,
+                            cx,
+                        ))
+                    }),
             )
         })
 }

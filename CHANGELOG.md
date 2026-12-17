@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.0.5] - 2026-12-17
+
+### Fixed
+
+- **A price check finds listings for buyout or in person when the instant-buyout search finds
+  nothing.** The nothing-found panel offers one more search, "Buyout or In Person", for the same
+  item among sellers in person too; it costs one trade search and only when pressed. Support gems
+  like Hyrri's Draw had no instant-buyout listing and eight for buyout or in person (report #26).
+
 ## [1.0.4] - 2026-12-17
 
 ### Changed
@@ -574,6 +583,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.0.5]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.5
 [1.0.4]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.4
 [1.0.3]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.3
 [1.0.2]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.2

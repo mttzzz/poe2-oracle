@@ -59,7 +59,7 @@ With no item under the cursor, pressing the hotkey does nothing at all; that is 
 |---|---|
 | "Loading trade site data…" | The first start downloads the trade site's data. Wait a few seconds. |
 | "No data from the trade site — no internet connection, or the site is down. Retrying automatically." | Check that pathofexile.com opens in your browser and that your firewall or antivirus lets PoE2 Oracle connect. The app tries again by itself, and again every time you press the hotkey. |
-| "Nothing found" | No listing matches. The buttons under the message search more broadly, one trade search each: **Broad −10%** searches the same ticked rows with each **min** 10% below your roll, **Match N of M** finds listings with all the ticked rows but one. You can also untick some filter rows, lower some **min** values, switch **Base: …** to **Class: …** or let other sellers in with the sellers choice beside **Search**, which shows only its current value, such as **Instant Buyout**. See [When nothing matches exactly](price-check.md#when-nothing-matches-exactly). |
+| "Nothing found" | No listing matches. The buttons under the message search more broadly, one trade search each: **Broad −10%** searches the same ticked rows with each **min** 10% below your roll, **Match N of M** finds listings with all the ticked rows but one, and under **Instant Buyout**, **Buyout or In Person** also takes sellers in person. You can also untick some filter rows, lower some **min** values, switch **Base: …** to **Class: …** or let other sellers in with the sellers choice beside **Search**, which shows only its current value, such as **Instant Buyout**. See [When nothing matches exactly](price-check.md#when-nothing-matches-exactly). |
 
 ## "Can't reach the trade site" message
 

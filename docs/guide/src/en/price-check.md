@@ -419,7 +419,7 @@ The modifiers you search for are marked:
 
 ### When nothing matches exactly
 
-When a search finds nothing, the panel says **Nothing found** and offers two broader searches. Each
+When a search finds nothing, the panel says **Nothing found** and offers broader searches. Each
 costs one search on the trade site, and only when you press it:
 
 - **Broad −10%**: the same ticked rows, each **min** 10% below the item's roll. Not offered when
@@ -427,6 +427,9 @@ costs one search on the trade site, and only when you press it:
 - **Match N of M**: listings that have at least N of the M ticked rows, that is, all of them but
   one. Item properties such as defences, and **sum** rows, are not counted and always stay
   required. Offered only when at least two ticked rows count.
+- **Buyout or In Person**: the same search among sellers in person too, not only instant buyouts.
+  Offered only while the sellers choice is **Instant Buyout**. The choice changes back for the next
+  item.
 
 After **Match N of M**, the results say "No exact matches — showing items with at least N of M
 selected stats", and each row shows how many of the selected rows it has, for example `3/4`, when
@@ -545,7 +548,7 @@ trade site."
 | "The trade site finds this search too complex: uncheck some rows and search again. Signed in, the site allows more." | The search has more rows than the trade site takes. Untick some rows and search again, or sign in to pathofexile.com in the [settings](settings.md#account). |
 | "Search failed: …" | Any other search error. |
 | "Cheaper ones may be further down: the trade site compares currencies at its own rates. Choose Exalted or Divine in the price currency beside Search to look" | Under **Found**: the first 10 listings give reason to think that listings in Exalted or Divine Orbs, worth less than some of them by the exchange's rates, lie beyond the page. No search is made for them: choose Exalted or Divine in the price currency beside **Search** to search those listings alone. See [Listings in Exalted or Divine Orbs](#listings-in-exalted-or-divine-orbs). |
-| "Nothing found" | No listings match. Buttons under it offer broader searches, one trade search each: **Broad −10%** and **Match N of M**. "Nothing found — not even with N of M selected stats" means that **Match N of M** found nothing either. See [When nothing matches exactly](#when-nothing-matches-exactly). |
+| "Nothing found" | No listings match. Buttons under it offer broader searches, one trade search each: **Broad −10%**, **Match N of M** and, under **Instant Buyout**, **Buyout or In Person**. "Nothing found — not even with N of M selected stats" means that **Match N of M** found nothing either. See [When nothing matches exactly](#when-nothing-matches-exactly). |
 | "Nobody traded this item on the Currency Exchange in … in the last hours." | This exchange item has not been traded in your league in the last hours; poe2scout's price or the trade site's listings are shown instead. See [When the exchange has no recent trades](#when-the-exchange-has-no-recent-trades). |
 | "GGG's Currency Exchange data is unavailable right now." | GGG's exchange data could not be reached; poe2scout's price or the trade site's listings are shown instead. |
 | "No listings on the trade site" | The trade site has no listings of this exchange item. |
