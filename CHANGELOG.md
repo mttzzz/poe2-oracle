@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.0.6] - 2026-12-20
+
+### Fixed
+
+- **A price check of an item with unrevealed modifiers searches how many of them it has.** The trade
+  site counts unrevealed modifiers in one total; the price check searched none of them, so a Heart of
+  the Well with five unrevealed desecrated modifiers was priced against every Heart, revealed ones
+  with other modifiers too (report #28).
+
 ## [1.0.5] - 2026-12-17
 
 ### Fixed
@@ -583,6 +592,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.0.6]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.6
 [1.0.5]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.5
 [1.0.4]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.4
 [1.0.3]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.3

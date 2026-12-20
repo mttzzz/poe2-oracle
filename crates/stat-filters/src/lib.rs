@@ -290,6 +290,10 @@ impl Rows {
             filters.push(row);
             sources.push(Vec::new());
         }
+        if let Some(row) = unrevealed_modifier_count(item, catalog) {
+            filters.push(row);
+            sources.push(Vec::new());
+        }
         filters.extend(mod_rows);
         sources.extend(mod_sources);
         for row in empty_affix_filters(item, catalog) {
@@ -537,6 +541,48 @@ fn waystone_modifier_count(item: &ParsedItem, catalog: &StatCatalog) -> Option<S
             bound: RollBound::AtLeast,
         }),
         enabled: false,
+        hidden: false,
+        generation: None,
+        inverted: false,
+        score: None,
+        tier_info: None,
+        weighted_sum: false,
+        none_of: false,
+        fractured_ids: Vec::new(),
+    })
+}
+
+/// The trade site's count of an item's unrevealed modifiers, and its English template.
+const UNREVEALED_COUNT: (&str, &str) = (
+    "pseudo.pseudo_number_of_unrevealed_mods",
+    "# Unrevealed Modifiers",
+);
+
+/// A veiled item's count of its unrevealed modifiers, searched as at least as many as it has: the
+/// site lists those mods as veiled ones and counts them in one total. Player report #28
+/// (2026-12-19): a Heart of the Well with five unrevealed desecrated mods was priced against every
+/// Heart, most of them revealed and with other mods. `None` on an item with no veiled mod.
+fn unrevealed_modifier_count(item: &ParsedItem, catalog: &StatCatalog) -> Option<SearchFilter> {
+    let count = item
+        .mods
+        .iter()
+        .filter(|modifier| modifier.info.modifier_type == ModifierType::Veiled)
+        .count();
+    let (trade_id, english) = UNREVEALED_COUNT;
+    (count > 0).then(|| SearchFilter {
+        trade_ids: vec![trade_id.to_owned()],
+        stat_ref: english.to_owned(),
+        display_text: catalog_text(catalog, trade_id, english).to_owned(),
+        tag: FilterTag::Pseudo,
+        tier: None,
+        roll: Some(SearchFilterRoll {
+            value: count as f64,
+            min: None,
+            max: None,
+            dp: false,
+            bound: RollBound::AtLeast,
+        }),
+        enabled: true,
         hidden: false,
         generation: None,
         inverted: false,
@@ -1636,6 +1682,53 @@ mod tests {
             ring.mods.push(explicit(generation, trade_id));
         }
         assert_eq!(free_slots(&ring), [(Some(Prefix), 1.0)]);
+    }
+
+    /// A veiled item's unrevealed modifiers, counted by the site as one total: player report #28
+    /// (2026-12-19), a Heart of the Well with five unrevealed desecrated mods, was priced against
+    /// every Heart, the site's listings of its kind counting theirs too.
+    #[test]
+    fn a_veiled_item_searches_how_many_of_its_mods_are_unrevealed() {
+        let mut prefix = modifier(ModifierType::Veiled, None, Vec::new());
+        prefix.info.generation = Some(Prefix);
+        let mut suffix = modifier(ModifierType::Veiled, None, Vec::new());
+        suffix.info.generation = Some(Suffix);
+        let mut jewel = item(
+            ItemRarity::Unique,
+            "jewel",
+            vec![
+                prefix.clone(),
+                prefix,
+                suffix.clone(),
+                suffix.clone(),
+                suffix,
+            ],
+        );
+        jewel.is_veiled = true;
+
+        let filters = build_filters(
+            &jewel,
+            SearchProfile::ExactMatch,
+            &StatCatalog::default(),
+            Session::SignedIn,
+        );
+
+        let unrevealed = row(&filters, "pseudo.pseudo_number_of_unrevealed_mods");
+        assert!(unrevealed.enabled);
+        let roll = unrevealed.roll.as_ref().expect("unrevealed count roll");
+        assert_eq!((roll.value, roll.bound), (5.0, RollBound::AtLeast));
+        assert!(
+            build_filters(
+                &item(ItemRarity::Unique, "jewel", Vec::new()),
+                SearchProfile::ExactMatch,
+                &StatCatalog::default(),
+                Session::SignedIn,
+            )
+            .iter()
+            .all(|filter| filter.trade_ids.first().map(String::as_str)
+                != Some("pseudo.pseudo_number_of_unrevealed_mods")),
+            "an item with no unrevealed mod searches no count of them"
+        );
     }
 
     #[test]
