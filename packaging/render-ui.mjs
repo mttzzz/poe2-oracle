@@ -201,7 +201,13 @@ try {
     if (exceptionDetails) throw new Error(exceptionDetails.text)
     return result.value
   }
-  await evaluate('window.oracleUiReady.then(() => document.fonts.ready).then(() => true)')
+  // A picture that has loaded isn't drawn until it's decoded, which `decoding=async` leaves for later: shot too early,
+  // the XP overlay's plates came out without the game behind them.
+  await evaluate(`(async () => {
+    await window.oracleUiReady;
+    await document.fonts.ready;
+    await Promise.all([...document.images].map((image) => image.decode()));
+  })()`)
   const segoe = await evaluate(`(() => {
         const context = document.createElement("canvas").getContext("2d");
         const width = (font) => ((context.font = font), context.measureText("Price check 1,234 Проверка").width);
