@@ -34,7 +34,7 @@ name: Release
 # then the job fails, and "Re-run failed jobs" submits the request again.
 on:
   push:
-    tags: ["v*"]
+    tags: ['v*']
 
 permissions: {}
 
@@ -43,7 +43,7 @@ permissions: {}
 # switch the lane, CI and the web service's image too: a release just must not change compilers
 # because a runner image moved on. RUSTUP_TOOLCHAIN overrides a runner's default toolchain.
 env:
-  RUSTUP_TOOLCHAIN: "1.98.1"
+  RUSTUP_TOOLCHAIN: '1.98.1'
 
 jobs:
   # First, and quick: a tag whose version CHANGELOG.md doesn't describe stops before the build.

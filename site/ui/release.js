@@ -5,10 +5,10 @@
 // asking counts nothing.
 
 /** The latest version, "0.1.4", or null when the service names none: no release yet, or no answer. */
-export const latestVersion = fetch("/api/v1/releases/latest")
-    .then((answer) => (answer.ok ? answer.json() : null))
-    .then((release) => {
-        const version = String(release?.tag_name ?? "").replace(/^v/, "");
-        return /^\d+\.\d+\.\d+/.test(version) ? version : null;
-    })
-    .catch(() => null);
+export const latestVersion = fetch('/api/v1/releases/latest')
+  .then((answer) => (answer.ok ? answer.json() : null))
+  .then((release) => {
+    const version = String(release?.tag_name ?? '').replace(/^v/, '')
+    return /^\d+\.\d+\.\d+/.test(version) ? version : null
+  })
+  .catch(() => null)

@@ -1,49 +1,99 @@
 <!doctype html>
 <html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Политика подписи кода · PoE2 Oracle</title>
-<meta name="description" content="Как собираются и подписываются выпуски PoE2 Oracle, кто их одобряет и как проверить скачанный файл.">
-<link rel="canonical" href="https://oracle.pushka.biz/ru/code-signing.html">
-<link rel="alternate" hreflang="en" href="https://oracle.pushka.biz/code-signing.html">
-<link rel="alternate" hreflang="ru" href="https://oracle.pushka.biz/ru/code-signing.html">
-<link rel="alternate" hreflang="x-default" href="https://oracle.pushka.biz/code-signing.html">
-<link rel="icon" type="image/png" href="../favicon.png">
-<link rel="stylesheet" href="../style.css">
-</head>
-<body>
-<a class="skip-link" href="#main">К содержанию</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <title>Политика подписи кода · PoE2 Oracle</title>
+    <meta
+      name="description"
+      content="Как собираются и подписываются выпуски PoE2 Oracle, кто их одобряет и как проверить скачанный файл."
+    />
+    <link
+      rel="canonical"
+      href="https://oracle.pushka.biz/ru/code-signing.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://oracle.pushka.biz/code-signing.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="ru"
+      href="https://oracle.pushka.biz/ru/code-signing.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://oracle.pushka.biz/code-signing.html"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      href="../favicon.png"
+    />
+    <link
+      rel="stylesheet"
+      href="../style.css"
+    />
+  </head>
+  <body>
+    <a
+      class="skip-link"
+      href="#main"
+      >К содержанию</a
+    >
 
-<header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="./"><img src="../brand.png" alt="" width="32" height="32">PoE2 Oracle</a>
-    <nav aria-label="Основное меню">
-      <ul class="topnav">
-        <li><a href="../guide/ru/introduction.html">Руководство</a></li>
-        <li class="lang-switch" aria-label="Язык">
-          <a href="../code-signing.html" lang="en" hreflang="en" title="English">EN</a>
-          <span aria-current="page">RU</span>
-        </li>
-      </ul>
-    </nav>
-  </div>
-</header>
+    <header class="topbar">
+      <div class="wrap">
+        <a
+          class="brand"
+          href="./"
+          ><img
+            src="../brand.png"
+            alt=""
+            width="32"
+            height="32"
+          />PoE2 Oracle</a
+        >
+        <nav aria-label="Основное меню">
+          <ul class="topnav">
+            <li><a href="../guide/ru/introduction.html">Руководство</a></li>
+            <li
+              class="lang-switch"
+              aria-label="Язык"
+            >
+              <a
+                href="../code-signing.html"
+                lang="en"
+                hreflang="en"
+                title="English"
+                >EN</a
+              >
+              <span aria-current="page">RU</span>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
 
-<main id="main">
-  <section class="section">
-    <div class="wrap narrow policy">
-      <h1 class="page-title">Политика подписи кода</h1>
-      <p class="intro">Как собираются выпуски PoE2 Oracle, кто их одобряет и как проверить скачанный
-        файл.</p>
+    <main id="main">
+      <section class="section">
+        <div class="wrap narrow policy">
+          <h1 class="page-title">Политика подписи кода</h1>
+          <p class="intro">Как собираются выпуски PoE2 Oracle, кто их одобряет и как проверить скачанный файл.</p>
 
-      <!-- UNSIGNED: пока без подписи кода (владелец, 2026-10-18). Если подпись появится (например,
+          <!-- UNSIGNED: пока без подписи кода (владелец, 2026-10-18). Если подпись появится (например,
            от SignPath Foundation), заменить эту заметку блоком SIGNED ниже. -->
-      <p class="note"><strong>Пока без подписи.</strong> Установщик и сама программа пока не
-        подписаны цифровой подписью, поэтому Windows может о них предупреждать. Сверяйте скачанный
-        файл с контрольными суммами, как описано ниже.</p>
+          <p class="note">
+            <strong>Пока без подписи.</strong> Установщик и сама программа пока не подписаны цифровой подписью, поэтому
+            Windows может о них предупреждать. Сверяйте скачанный файл с контрольными суммами, как описано ниже.
+          </p>
 
-      <!-- SIGNED: указание SignPath Foundation, которого требуют её условия на этой странице.
+          <!-- SIGNED: указание SignPath Foundation, которого требуют её условия на этой странице.
            Включить после одобрения: удалить первую и последнюю строки этого комментария и заметку
            UNSIGNED выше.
       <p class="note"><span lang="en">Free code signing provided by
@@ -57,95 +107,136 @@
         затем <em>Цифровые подписи</em>.</p>
       -->
 
-      <h2>Как собираются выпуски</h2>
-      <ul>
-        <li>Каждый выпуск собирается из исходного кода в открытом репозитории
-          <a href="https://github.com/mttzzz/poe2-oracle">github.com/mttzzz/poe2-oracle</a> —
-          средствами GitHub Actions на машинах GitHub, когда сопровождающий ставит тег версии.
-          Сценарий сборки,
-          <a href="https://github.com/mttzzz/poe2-oracle/blob/main/.github/workflows/release.yml">release.yml</a>,
-          лежит в том же репозитории: как собирается выпуск, может прочитать любой.</li>
-        <li>Из прошлых сборок ничего не переносится: кэша сборки нет, версия компилятора Rust
-          закреплена, и каждый выпуск компилируется заново из исходников с его тегом.</li>
-        <li>Сборка, подпись и публикация — отдельные шаги, и каждый ключ доступен только тому шагу,
-          которому он нужен. Выпуск сначала появляется черновиком: сопровождающий ставит и проверяет
-          его, а публикует вручную.</li>
-      </ul>
+          <h2>Как собираются выпуски</h2>
+          <ul>
+            <li>
+              Каждый выпуск собирается из исходного кода в открытом репозитории
+              <a href="https://github.com/mttzzz/poe2-oracle">github.com/mttzzz/poe2-oracle</a> — средствами GitHub
+              Actions на машинах GitHub, когда сопровождающий ставит тег версии. Сценарий сборки,
+              <a href="https://github.com/mttzzz/poe2-oracle/blob/main/.github/workflows/release.yml">release.yml</a>,
+              лежит в том же репозитории: как собирается выпуск, может прочитать любой.
+            </li>
+            <li>
+              Из прошлых сборок ничего не переносится: кэша сборки нет, версия компилятора Rust закреплена, и каждый
+              выпуск компилируется заново из исходников с его тегом.
+            </li>
+            <li>
+              Сборка, подпись и публикация — отдельные шаги, и каждый ключ доступен только тому шагу, которому он нужен.
+              Выпуск сначала появляется черновиком: сопровождающий ставит и проверяет его, а публикует вручную.
+            </li>
+          </ul>
 
-      <h2>Кто одобряет</h2>
-      <p>У PoE2 Oracle один сопровождающий — <a href="https://github.com/mttzzz">mttzzz</a>, и все
-        три роли у него:</p>
-      <ul>
-        <li><strong>Авторы</strong> (committers) меняют исходный код без проверки: mttzzz.</li>
-        <li><strong>Проверяющие</strong> (reviewers) проверяют каждое изменение от других людей,
-          например pull request, прежде чем его принять: mttzzz.</li>
-        <li><strong>Одобряющие</strong> (approvers) одобряют каждый выпуск перед публикацией: mttzzz.</li>
-      </ul>
-      <p>Для входа в GitHub он использует многофакторную аутентификацию.</p>
+          <h2>Кто одобряет</h2>
+          <p>
+            У PoE2 Oracle один сопровождающий — <a href="https://github.com/mttzzz">mttzzz</a>, и все три роли у него:
+          </p>
+          <ul>
+            <li><strong>Авторы</strong> (committers) меняют исходный код без проверки: mttzzz.</li>
+            <li>
+              <strong>Проверяющие</strong> (reviewers) проверяют каждое изменение от других людей, например pull
+              request, прежде чем его принять: mttzzz.
+            </li>
+            <li><strong>Одобряющие</strong> (approvers) одобряют каждый выпуск перед публикацией: mttzzz.</li>
+          </ul>
+          <p>Для входа в GitHub он использует многофакторную аутентификацию.</p>
 
-      <h2>Как проверить скачанный файл</h2>
-      <p>К каждому выпуску приложены ещё два файла: <code>SHA256SUMS</code> с контрольной суммой
-        SHA-256 установщика и <code>SHA256SUMS.sig</code> — подпись Ed25519 под этим файлом, сделанная
-        ключом выпусков PoE2 Oracle. Пользоваться ключом может только сценарий выпуска, а его
-        открытая половина вшита в программу: прежде чем поставить обновление, программа проверяет и
-        подпись, и сумму и отказывается от обновления, которое не прошло хотя бы одну проверку.</p>
-      <p>Чтобы проверить скачанный установщик:</p>
-      <ol>
-        <li>Возьмите <code>SHA256SUMS</code> и <code>SHA256SUMS.sig</code> выпуска: с
-          <code>https://oracle.pushka.biz/download/v&lt;версия&gt;/</code>, пока это последний
-          выпуск, или со страницы выпуска на
-          <a href="https://github.com/mttzzz/poe2-oracle/releases">GitHub</a>.</li>
-        <li>В PowerShell, в папке с установщиком, выполните
-          <code>Get-FileHash .\PoE2-Oracle-Setup-&lt;версия&gt;.exe</code>. Сумма должна совпасть
-          со строкой установщика в <code>SHA256SUMS</code>; регистр букв не важен.</li>
-        <li>Чтобы убедиться, что <code>SHA256SUMS</code> подписан ключом выпусков, выполните в копии
-          исходного кода, с установленным Rust:
-          <pre><code>cargo run -p release-sign -- verify SHA256SUMS SHA256SUMS.sig "$(cat crates/auto-update/release-signing-key.pub)"</code></pre></li>
-      </ol>
-      <p>Подробнее — в
-        <a href="https://github.com/mttzzz/poe2-oracle/blob/main/SECURITY.md#русский">политике
-        безопасности</a> репозитория.</p>
+          <h2>Как проверить скачанный файл</h2>
+          <p>
+            К каждому выпуску приложены ещё два файла: <code>SHA256SUMS</code> с контрольной суммой SHA-256 установщика
+            и <code>SHA256SUMS.sig</code> — подпись Ed25519 под этим файлом, сделанная ключом выпусков PoE2 Oracle.
+            Пользоваться ключом может только сценарий выпуска, а его открытая половина вшита в программу: прежде чем
+            поставить обновление, программа проверяет и подпись, и сумму и отказывается от обновления, которое не прошло
+            хотя бы одну проверку.
+          </p>
+          <p>Чтобы проверить скачанный установщик:</p>
+          <ol>
+            <li>
+              Возьмите <code>SHA256SUMS</code> и <code>SHA256SUMS.sig</code> выпуска: с
+              <code>https://oracle.pushka.biz/download/v&lt;версия&gt;/</code>, пока это последний выпуск, или со
+              страницы выпуска на <a href="https://github.com/mttzzz/poe2-oracle/releases">GitHub</a>.
+            </li>
+            <li>
+              В PowerShell, в папке с установщиком, выполните
+              <code>Get-FileHash .\PoE2-Oracle-Setup-&lt;версия&gt;.exe</code>. Сумма должна совпасть со строкой
+              установщика в <code>SHA256SUMS</code>; регистр букв не важен.
+            </li>
+            <li>
+              Чтобы убедиться, что <code>SHA256SUMS</code> подписан ключом выпусков, выполните в копии исходного кода, с
+              установленным Rust:
+              <pre><code>cargo run -p release-sign -- verify SHA256SUMS SHA256SUMS.sig "$(cat crates/auto-update/release-signing-key.pub)"</code></pre>
+            </li>
+          </ol>
+          <p>
+            Подробнее — в
+            <a href="https://github.com/mttzzz/poe2-oracle/blob/main/SECURITY.md#русский">политике безопасности</a>
+            репозитория.
+          </p>
 
-      <h2>Конфиденциальность</h2>
-      <p>Никаких личных данных: только анонимная статистика, и её можно отключить. PoE2 Oracle
-        обращается к сайту торговли Path of Exile, серверу GGG с картинками и данными биржи, poe2scout
-        и к oracle.pushka.biz — за обновлениями и с этой статистикой. Статистика — это числа под
-        случайным идентификатором установки, который никого не называет: сколько времени программа
-        была открыта, пока шла игра, сколько проверок цены вы сделали и какими функциями
-        пользуетесь. Сообщение разработчику уходит, только когда вы его отправляете. Установщик
-        говорит об этом на первой странице, где галочки «Отправлять анонимную статистику» и
-        «Обновлять автоматически» выключают статистику и обновления; позже это можно поменять в
-        настройках. Что и куда уходит, подробно —
-        в <a href="../guide/ru/privacy.html">политике конфиденциальности</a>; что считается — в
-        разделе <a href="../guide/ru/privacy.html#что-считает-сервис">«Что считает сервис»</a>.</p>
-      <p>У сервисов, к которым обращается программа, свои политики конфиденциальности:
-        у <a href="https://ru.pathofexile.com/legal/terms-of-use-and-privacy-policy">Grinding Gear
-        Games</a> — для сайта торговли и сервера GGG, и у
-        <a href="https://poe2scout.com/privacy">poe2scout</a>.</p>
-    </div>
-  </section>
-</main>
+          <h2>Конфиденциальность</h2>
+          <p>
+            Никаких личных данных: только анонимная статистика, и её можно отключить. PoE2 Oracle обращается к сайту
+            торговли Path of Exile, серверу GGG с картинками и данными биржи, poe2scout и к oracle.pushka.biz — за
+            обновлениями и с этой статистикой. Статистика — это числа под случайным идентификатором установки, который
+            никого не называет: сколько времени программа была открыта, пока шла игра, сколько проверок цены вы сделали
+            и какими функциями пользуетесь. Сообщение разработчику уходит, только когда вы его отправляете. Установщик
+            говорит об этом на первой странице, где галочки «Отправлять анонимную статистику» и «Обновлять
+            автоматически» выключают статистику и обновления; позже это можно поменять в настройках. Что и куда уходит,
+            подробно — в <a href="../guide/ru/privacy.html">политике конфиденциальности</a>; что считается — в разделе
+            <a href="../guide/ru/privacy.html#что-считает-сервис">«Что считает сервис»</a>.
+          </p>
+          <p>
+            У сервисов, к которым обращается программа, свои политики конфиденциальности: у
+            <a href="https://ru.pathofexile.com/legal/terms-of-use-and-privacy-policy">Grinding Gear Games</a> — для
+            сайта торговли и сервера GGG, и у <a href="https://poe2scout.com/privacy">poe2scout</a>.
+          </p>
+        </div>
+      </section>
+    </main>
 
-<footer class="footer">
-  <div class="wrap">
-    <ul class="footer-links">
-      <li><a href="../guide/ru/introduction.html">Руководство</a></li>
-      <li><a href="../guide/ru/changelog.html">Что нового</a></li>
-      <li><a href="report.html">Сообщить о проблеме</a></li>
-      <li><a href="code-signing.html" aria-current="page">Политика подписи кода</a></li>
-      <li><a href="https://github.com/mttzzz/poe2-oracle">Исходный код</a></li>
-      <li><a href="../code-signing.html" lang="en" hreflang="en">In English</a></li>
-    </ul>
-    <p>PoE2 Oracle — фанатский инструмент. Он никак не связан с Grinding Gear Games и не одобрен ею.
-      Path of Exile — товарный знак Grinding Gear Games.</p>
-    <p>PoE2 Oracle распространяется по лицензии <a href="../LICENSE-MIT.txt">MIT</a> или
-      <a href="../LICENSE-APACHE.txt">Apache-2.0</a> — на ваш выбор; тексты обеих лицензий
-      устанавливаются вместе с программой. Сайт использует шрифты Alegreya SC и Philosopher по лицензии
-      SIL Open Font License 1.1
-      (<a href="../fonts/OFL-AlegreyaSC.txt">Alegreya SC</a>, <a href="../fonts/OFL-Philosopher.txt">Philosopher</a>).</p>
-  </div>
-</footer>
-<script type="module" src="../lang.js"></script>
-<script type="module" src="../from.js"></script>
-</body>
+    <footer class="footer">
+      <div class="wrap">
+        <ul class="footer-links">
+          <li><a href="../guide/ru/introduction.html">Руководство</a></li>
+          <li><a href="../guide/ru/changelog.html">Что нового</a></li>
+          <li><a href="report.html">Сообщить о проблеме</a></li>
+          <li>
+            <a
+              href="code-signing.html"
+              aria-current="page"
+              >Политика подписи кода</a
+            >
+          </li>
+          <li><a href="https://github.com/mttzzz/poe2-oracle">Исходный код</a></li>
+          <li>
+            <a
+              href="../code-signing.html"
+              lang="en"
+              hreflang="en"
+              >In English</a
+            >
+          </li>
+        </ul>
+        <p>
+          PoE2 Oracle — фанатский инструмент. Он никак не связан с Grinding Gear Games и не одобрен ею. Path of Exile —
+          товарный знак Grinding Gear Games.
+        </p>
+        <p>
+          PoE2 Oracle распространяется по лицензии <a href="../LICENSE-MIT.txt">MIT</a> или
+          <a href="../LICENSE-APACHE.txt">Apache-2.0</a> — на ваш выбор; тексты обеих лицензий устанавливаются вместе с
+          программой. Сайт использует шрифты Alegreya SC и Philosopher по лицензии SIL Open Font License 1.1 (<a
+            href="../fonts/OFL-AlegreyaSC.txt"
+            >Alegreya SC</a
+          >, <a href="../fonts/OFL-Philosopher.txt">Philosopher</a>).
+        </p>
+      </div>
+    </footer>
+    <script
+      type="module"
+      src="../lang.js"
+    ></script>
+    <script
+      type="module"
+      src="../from.js"
+    ></script>
+  </body>
 </html>

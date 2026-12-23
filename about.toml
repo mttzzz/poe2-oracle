@@ -13,16 +13,16 @@
 # are never needed, so they are not here. A new dependency under any other license stops the
 # generation -- and with it the release build -- instead of shipping unnoticed.
 accepted = [
-    "MIT",
-    "Apache-2.0",
-    "ISC",
-    "BSD-3-Clause",
-    "BSD-2-Clause",
-    "Zlib",
-    "Unicode-3.0",
-    "MPL-2.0",
-    "CDLA-Permissive-2.0",
-    "bzip2-1.0.6",
+  "MIT",
+  "Apache-2.0",
+  "ISC",
+  "BSD-3-Clause",
+  "BSD-2-Clause",
+  "Zlib",
+  "Unicode-3.0",
+  "MPL-2.0",
+  "CDLA-Permissive-2.0",
+  "bzip2-1.0.6",
 ]
 
 # The exe's only target: crates that only other platforms pull in (macOS, Linux, wasm) are not in

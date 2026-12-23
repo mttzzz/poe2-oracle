@@ -1,21 +1,21 @@
 {
-    "columns": [
-        [
-            {
-                "part": "panel",
-                "scale": 0.8,
-                "listings": 7
-            }
-        ],
-        [
-            {
-                "part": "market",
-                "scale": 0.8
-            },
-            {
-                "part": "xp",
-                "scale": 0.85
-            }
-        ]
+  "columns": [
+    [
+      {
+        "part": "panel",
+        "scale": 0.8,
+        "listings": 7
+      }
+    ],
+    [
+      {
+        "part": "market",
+        "scale": 0.8
+      },
+      {
+        "part": "xp",
+        "scale": 0.85
+      }
     ]
+  ]
 }

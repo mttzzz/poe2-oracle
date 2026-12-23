@@ -1,6 +1,6 @@
 name: Item
 description: "An item the app can't read, or reads or prices wrong. / Предмет не читается, или программа читает либо оценивает его неверно."
-labels: ["item"]
+labels: ['item']
 body:
   - type: markdown
     attributes:
@@ -14,15 +14,15 @@ body:
     id: version
     attributes:
       label: App version
-      description: "Settings → Help → About shows it. / Версия программы: «Настройки» → «Помощь» → «О программе»."
-      placeholder: "0.1.0"
+      description: 'Settings → Help → About shows it. / Версия программы: «Настройки» → «Помощь» → «О программе».'
+      placeholder: '0.1.0'
     validations:
       required: true
   - type: dropdown
     id: game-language
     attributes:
       label: Game client language
-      description: "/ Язык клиента игры"
+      description: '/ Язык клиента игры'
       options:
         - English
         - Russian / Русский
@@ -32,7 +32,7 @@ body:
     id: item-text
     attributes:
       label: Item text
-      description: "In the game, point at the item, press Ctrl+Alt+C and paste the text here. / В игре наведите курсор на предмет, нажмите Ctrl+Alt+C и вставьте текст сюда."
+      description: 'In the game, point at the item, press Ctrl+Alt+C and paste the text here. / В игре наведите курсор на предмет, нажмите Ctrl+Alt+C и вставьте текст сюда.'
       render: text
     validations:
       required: true
@@ -40,6 +40,6 @@ body:
     id: what-wrong
     attributes:
       label: What is wrong?
-      description: "What the panel showed and what you expected: the right filter, or a price you saw on the trade site. A screenshot of the panel helps. / Что показала панель и чего вы ожидали: какой фильтр верный или какую цену вы видели на сайте торговли. Скриншот панели поможет."
+      description: 'What the panel showed and what you expected: the right filter, or a price you saw on the trade site. A screenshot of the panel helps. / Что показала панель и чего вы ожидали: какой фильтр верный или какую цену вы видели на сайте торговли. Скриншот панели поможет.'
     validations:
       required: true

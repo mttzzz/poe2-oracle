@@ -1,6 +1,6 @@
 name: Problem
 description: "Something in PoE2 Oracle doesn't work as it should. / Что-то в PoE2 Oracle работает не так, как должно."
-labels: ["bug"]
+labels: ['bug']
 body:
   - type: markdown
     attributes:
@@ -14,15 +14,15 @@ body:
     id: version
     attributes:
       label: App version
-      description: "Settings → Help → About shows it. / Версия программы: «Настройки» → «Помощь» → «О программе»."
-      placeholder: "0.1.0"
+      description: 'Settings → Help → About shows it. / Версия программы: «Настройки» → «Помощь» → «О программе».'
+      placeholder: '0.1.0'
     validations:
       required: true
   - type: dropdown
     id: game-language
     attributes:
       label: Game client language
-      description: "/ Язык клиента игры"
+      description: '/ Язык клиента игры'
       options:
         - English
         - Russian / Русский
@@ -32,14 +32,14 @@ body:
     id: what-happened
     attributes:
       label: What happened?
-      description: "What you did, what you expected and what happened instead. A screenshot helps. / Что вы сделали, чего ожидали и что произошло на самом деле. Скриншот поможет."
+      description: 'What you did, what you expected and what happened instead. A screenshot helps. / Что вы сделали, чего ожидали и что произошло на самом деле. Скриншот поможет.'
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
       label: How can it be repeated?
-      description: "If it happens again and again, the steps that lead to it. / Если это повторяется — шаги, которые к этому приводят."
+      description: 'If it happens again and again, the steps that lead to it. / Если это повторяется — шаги, которые к этому приводят.'
       placeholder: |
         1.
         2.
@@ -50,6 +50,6 @@ body:
     id: diagnostics
     attributes:
       label: Diagnostics report (optional)
-      description: "Settings → Help → **Collect report** saves a zip to your desktop, with your Windows user name and folders hidden. Look inside before you attach it here: this page is public. / «Настройки» → «Помощь» → «Собрать отчёт» сохраняет архив на рабочий стол, имя пользователя Windows и папки в нём скрыты. Посмотрите, что внутри, прежде чем прикладывать: эта страница видна всем."
+      description: 'Settings → Help → **Collect report** saves a zip to your desktop, with your Windows user name and folders hidden. Look inside before you attach it here: this page is public. / «Настройки» → «Помощь» → «Собрать отчёт» сохраняет архив на рабочий стол, имя пользователя Windows и папки в нём скрыты. Посмотрите, что внутри, прежде чем прикладывать: эта страница видна всем.'
     validations:
       required: false

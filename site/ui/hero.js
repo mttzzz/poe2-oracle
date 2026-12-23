@@ -11,52 +11,50 @@
 //                            plates -- or { "heading": true } for the title and tagline.
 // }
 
-import { h } from "./dom.js";
+import { h } from './dom.js'
 
-const here = new URL(".", import.meta.url);
+const here = new URL('.', import.meta.url)
 
 async function part(spec, lang) {
-    const name = spec.part;
-    const [module, data] = await Promise.all([
-        import(new URL(`${name}.js`, here).href),
-        fetch(new URL(`data/${spec.set ?? name}.${lang}.json`, here)).then((answer) => answer.json()),
-    ]);
-    if (spec.listings && Array.isArray(data.listings)) data.listings = data.listings.slice(0, spec.listings);
-    if (spec.plates && Array.isArray(data.plates)) data.plates = data.plates.slice(0, spec.plates);
-    return h(
-        "div",
-        { class: `oui-hero-part oui-hero-${name}`, "--part": spec.scale ?? 1 },
-        await module.render(data, lang),
-    );
+  const name = spec.part
+  const [module, data] = await Promise.all([
+    import(new URL(`${name}.js`, here).href),
+    fetch(new URL(`data/${spec.set ?? name}.${lang}.json`, here)).then((answer) => answer.json()),
+  ])
+  if (spec.listings && Array.isArray(data.listings)) data.listings = data.listings.slice(0, spec.listings)
+  if (spec.plates && Array.isArray(data.plates)) data.plates = data.plates.slice(0, spec.plates)
+  return h(
+    'div',
+    { class: `oui-hero-part oui-hero-${name}`, '--part': spec.scale ?? 1 },
+    await module.render(data, lang),
+  )
 }
 
 function heading(data) {
-    return h(
-        "div",
-        "oui-hero-heading",
-        h("div", "oui-hero-title oui-display", data.title),
-        data.tagline && h("div", "oui-hero-tagline", data.tagline),
-    );
+  return h(
+    'div',
+    'oui-hero-heading',
+    h('div', 'oui-hero-title oui-display', data.title),
+    data.tagline && h('div', 'oui-hero-tagline', data.tagline),
+  )
 }
 
 export async function render(data, lang) {
-    const columns = await Promise.all(
-        data.columns.map(async (column) =>
-            h(
-                "div",
-                "oui-hero-column",
-                await Promise.all(column.map((item) => (item.heading ? heading(data) : part(item, lang)))),
-            ),
-        ),
-    );
-    return h(
-        "div",
-        {
-            class: "oui-hero",
-            style: data.width
-                ? { width: `calc(${data.width} * var(--u))`, height: `calc(${data.height} * var(--u))` }
-                : null,
-        },
-        columns,
-    );
+  const columns = await Promise.all(
+    data.columns.map(async (column) =>
+      h(
+        'div',
+        'oui-hero-column',
+        await Promise.all(column.map((item) => (item.heading ? heading(data) : part(item, lang)))),
+      ),
+    ),
+  )
+  return h(
+    'div',
+    {
+      class: 'oui-hero',
+      style: data.width ? { width: `calc(${data.width} * var(--u))`, height: `calc(${data.height} * var(--u))` } : null,
+    },
+    columns,
+  )
 }

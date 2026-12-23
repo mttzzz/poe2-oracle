@@ -14,18 +14,18 @@ on:
   push:
     branches: [main]
     paths:
-      - "crates/oracle-web/**"
-      - "crates/oracle-protocol/**"
-      - "site/**"
-      - "docs/guide/**"
-      - "CHANGELOG.md"
-      - "CHANGELOG.ru.md"
-      - "Dockerfile"
-      - ".dockerignore"
-      - "deploy/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - ".github/workflows/deploy.yml"
+      - 'crates/oracle-web/**'
+      - 'crates/oracle-protocol/**'
+      - 'site/**'
+      - 'docs/guide/**'
+      - 'CHANGELOG.md'
+      - 'CHANGELOG.ru.md'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'deploy/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 permissions:
@@ -40,7 +40,7 @@ jobs:
       app_name: oracle-pushka-biz
       helm_chart: app
       # deploy/values.yaml uses httpRoute.extraRules, which the chart's schema accepts from 1.3.0.
-      chart_version: "^1.3.0"
+      chart_version: '^1.3.0'
       # max keeps the Dockerfile's intermediate layers too -- the compiled dependencies above all;
       # min would cache only the runtime image's layers, and every deploy would rebuild the
       # dependencies from scratch.

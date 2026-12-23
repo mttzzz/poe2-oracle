@@ -1,474 +1,803 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PoE2 Oracle: price check and XP tracker for Path of Exile 2</title>
-<meta name="description" content="Free Windows app for Path of Exile 2: press Ctrl+E on an item to see what it sells for on the official trade site, and track your XP right on the game's HUD. Light: one process in Task Manager, no browser inside; the graphics card draws its windows.">
-<link rel="canonical" href="https://oracle.pushka.biz/">
-<link rel="alternate" hreflang="en" href="https://oracle.pushka.biz/">
-<link rel="alternate" hreflang="ru" href="https://oracle.pushka.biz/ru/">
-<link rel="alternate" hreflang="x-default" href="https://oracle.pushka.biz/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="PoE2 Oracle">
-<meta property="og:description" content="A helper that stays out of your game's way: price check on a hotkey and an XP overlay right on the game's HUD. Free, for Windows.">
-<meta property="og:url" content="https://oracle.pushka.biz/">
-<meta property="og:image" content="https://oracle.pushka.biz/images/en/og.jpg">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="ui/bench.css">
-</head>
-<body>
-<a class="skip-link" href="#main">Skip to content</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <title>PoE2 Oracle: price check and XP tracker for Path of Exile 2</title>
+    <meta
+      name="description"
+      content="Free Windows app for Path of Exile 2: press Ctrl+E on an item to see what it sells for on the official trade site, and track your XP right on the game's HUD. Light: one process in Task Manager, no browser inside; the graphics card draws its windows."
+    />
+    <link
+      rel="canonical"
+      href="https://oracle.pushka.biz/"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://oracle.pushka.biz/"
+    />
+    <link
+      rel="alternate"
+      hreflang="ru"
+      href="https://oracle.pushka.biz/ru/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://oracle.pushka.biz/"
+    />
+    <meta
+      property="og:type"
+      content="website"
+    />
+    <meta
+      property="og:title"
+      content="PoE2 Oracle"
+    />
+    <meta
+      property="og:description"
+      content="A helper that stays out of your game's way: price check on a hotkey and an XP overlay right on the game's HUD. Free, for Windows."
+    />
+    <meta
+      property="og:url"
+      content="https://oracle.pushka.biz/"
+    />
+    <meta
+      property="og:image"
+      content="https://oracle.pushka.biz/images/en/og.jpg"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      href="favicon.png"
+    />
+    <link
+      rel="stylesheet"
+      href="style.css"
+    />
+    <link
+      rel="stylesheet"
+      href="ui/bench.css"
+    />
+  </head>
+  <body>
+    <a
+      class="skip-link"
+      href="#main"
+      >Skip to content</a
+    >
 
-<div class="stickybar" data-stickybar>
-  <div class="wrap">
-    <a class="brand" href="#top"><img src="brand.png" alt="" width="32" height="32"><span class="stickybar-name">PoE2 Oracle</span></a>
-    <p class="stickybar-note">Free&nbsp;· Windows&nbsp;10 and&nbsp;11</p>
-    <div class="cta" data-cta>
-      <a class="button button-primary" href="download/latest" data-download>Download for Windows</a>
-    </div>
-  </div>
-</div>
-
-<header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="./"><img src="brand.png" alt="" width="32" height="32">PoE2 Oracle</a>
-    <nav aria-label="Main">
-      <ul class="topnav">
-        <li class="topnav-section"><a href="#how">How it works</a></li>
-        <li class="topnav-section"><a href="#features">Features</a></li>
-        <li class="topnav-section"><a href="#fast">Comparison</a></li>
-        <li class="topnav-section"><a href="#faq">FAQ</a></li>
-        <li class="lang-switch" aria-label="Language">
-          <span aria-current="page">EN</span>
-          <a href="ru/" lang="ru" hreflang="ru" title="Русский">RU</a>
-        </li>
-      </ul>
-    </nav>
-  </div>
-</header>
-
-<main id="main">
-  <section class="hero" id="top">
-    <div class="wrap">
-      <h1 class="hero-title">
-        <span class="hero-brand"><img src="favicon.png" alt="" width="256" height="256"><span class="hero-name">PoE2 Oracle</span></span><span class="visually-hidden">: </span>
-        <span class="hero-claim">A helper that stays out of your game's way</span>
-      </h1>
-      <p class="lead">Price check on <span class="keys"><kbd>Ctrl</kbd>+<kbd>E</kbd></span> and an XP
-        overlay right on the HUD of Path&nbsp;of&nbsp;Exile&nbsp;2, in one regular Windows app. Works with the
-        English and Russian clients.</p>
-      <div class="cta" data-cta>
-        <div class="actions">
-          <a class="button button-primary" href="download/latest" data-download>Download for Windows</a>
-          <a class="button button-quiet" href="#how">How it works</a>
-          <a class="button button-quiet" href="https://youtu.be/7KKJsgSsi7o">Watch the demo on YouTube</a>
+    <div
+      class="stickybar"
+      data-stickybar
+    >
+      <div class="wrap">
+        <a
+          class="brand"
+          href="#top"
+          ><img
+            src="brand.png"
+            alt=""
+            width="32"
+            height="32"
+          /><span class="stickybar-name">PoE2 Oracle</span></a
+        >
+        <p class="stickybar-note">Free&nbsp;· Windows&nbsp;10 and&nbsp;11</p>
+        <div
+          class="cta"
+          data-cta
+        >
+          <a
+            class="button button-primary"
+            href="download/latest"
+            data-download
+            >Download for Windows</a
+          >
         </div>
-        <p class="cta-note">Free&nbsp;· no ads&nbsp;· no account needed</p>
-        <p class="cta-note">Windows&nbsp;10 and&nbsp;11, 64&#8209;bit&nbsp;· <span data-bench="installer"></span></p>
-        <p class="cta-note" data-release hidden>Version&nbsp;<span data-release-version></span>&nbsp;· <a href="guide/en/changelog.html">what's new</a></p>
-      </div>
-      <figure class="shot">
-        <div data-oracle="hero" data-lang="en" data-fit data-alt="The PoE2 Oracle price panel with a rare helmet's filters and listings, a currency's market card and both XP overlay plates, above the game's flask and skill panels"></div>
-      </figure>
-      <ul class="proof">
-        <li><b data-bench="memory"></b> of memory after launch</li>
-        <li><b data-bench="processes"></b> process in Task Manager, and nothing else starts with it</li>
-        <li><b data-bench="cpu_less"></b> less CPU load while you play than other such apps</li>
-        <li><b data-bench="ready"></b> from launch to ready to price</li>
-      </ul>
-      <p class="proof-more"><a href="#fast">How it compares with other price checkers</a></p>
-    </div>
-  </section>
-
-  <section class="section section-alt" id="how">
-    <div class="wrap">
-      <h2>How it works</h2>
-      <ol class="how">
-        <li>
-          <h3>Install it</h3>
-          <p>Download and run the installer. Windows doesn't know it yet and may say “Windows protected
-            your PC”: click “More info”, then “Run anyway”. No administrator rights needed.</p>
-        </li>
-        <li>
-          <h3>Point at an item and press <span class="keys"><kbd>Ctrl</kbd>+<kbd>E</kbd></span></h3>
-          <p>In your inventory, your stash or a vendor's window. The game must be in Windowed or Windowed
-            Fullscreen mode: over exclusive Fullscreen, Windows shows no other programs.</p>
-        </li>
-        <li>
-          <h3>See the price over the game</h3>
-          <p>A panel opens next to your inventory or stash: the cheapest similar items on the official
-            trade site, and for currency, the price from trades on the game's exchange. <kbd>Esc</kbd>
-            closes it.</p>
-        </li>
-      </ol>
-      <p class="how-needs">You need Windows 10 or 11 (64-bit), Path of Exile 2 with the English or
-        Russian client, and an internet connection. <a href="guide/en/install.html">Full install guide</a></p>
-    </div>
-  </section>
-
-  <section class="section" id="features">
-    <div class="wrap">
-      <h2>What it does</h2>
-      <p class="intro">PoE2 Oracle runs in the background. The price panel opens over the game only when
-        you press the hotkey. The XP overlay is always in view: it shows right on the game's HUD, looks
-        like part of it, and can be turned off in the settings. To see prices, you don't need to sign in
-        to pathofexile.com or open a browser.</p>
-
-      <article class="feature">
-        <div class="feature-text">
-          <h3><span class="feature-name">Price check</span><span class="visually-hidden">: </span>Know the
-            price without leaving the game</h3>
-          <p>Point at an item and press <span class="keys"><kbd>Ctrl</kbd>+<kbd>E</kbd></span>: the panel
-            shows the cheapest similar listings on the official trade site, with their price, seller and
-            age. The item's modifiers become search filters with their tiers: pick how strictly to search
-            and adjust the minimum and maximum.</p>
-          <ul>
-            <li>Searches the English or the Russian trade site, to match your client</li>
-            <li>Hover a listing to see it in a tooltip like the game's, its modifiers compared with yours</li>
-            <li>If you need to deal with the seller in the game, a click on the listing copies a message
-              for them: paste it into chat and send it. Instant Buyout listings, which the check searches
-              by default, are bought with no messages</li>
-          </ul>
-        </div>
-        <figure class="feature-media">
-          <div data-oracle="panel" data-lang="en" data-fit data-alt="The price panel with filters and listings for a rare item"></div>
-        </figure>
-      </article>
-
-      <article class="feature">
-        <div class="feature-text">
-          <h3><span class="feature-name">Currency market</span><span class="visually-hidden">: </span>Currency
-            priced from real exchange trades</h3>
-          <p>Currency, omens, runes, essences and everything else traded on the game's Currency Exchange
-            are priced from the trades made on the exchange itself, which GGG publishes. The price shows
-            at once, with no wait for the trade site.</p>
-          <ul>
-            <li>The price in divine, exalted and chaos orbs from the latest hour of trading (up to three
-              hours for something rarely traded), the hourly volume and what your whole stack is worth</li>
-            <li>Beside it, a seven-day price chart from poe2scout</li>
-            <li>Unique items, and exchange items nobody traded in the last hours, are priced from
-              poe2scout</li>
-          </ul>
-        </div>
-        <figure class="feature-media">
-          <div data-oracle="market" data-lang="en" data-fit data-alt="The market card with a seven-day price chart for a currency item"></div>
-        </figure>
-      </article>
-
-      <article class="feature" id="craft-of-exile">
-        <div class="feature-text">
-          <h3><span class="feature-name">Craft of Exile</span><span class="visually-hidden">: </span>Your
-            item in Craft of&nbsp;Exile in one click, from&nbsp;either&nbsp;client</h3>
-          <p>The <strong>Craft of Exile ↗</strong> link on the price panel opens the item in Craft of
-            Exile's crafting simulator with its base, item level, rarity, implicits and mods already set.
-            Craft of Exile itself reads only the English client's text, so PoE2 Oracle sends the game's
-            own codes instead of text: they're the same in every language, so an item from the Russian
-            client arrives just as one from the English client does.</p>
-          <ul>
-            <li>Normal, magic and rare gear, flasks, charms, jewels and waystones get the link. Uniques,
-              currency, gems, relics, tablets and unidentified items don't</li>
-            <li>If the app doesn't know for sure which mod it is in the game, it leaves it out rather
-              than guess</li>
-            <li>If the app speaks Russian, Craft of Exile opens in Russian too</li>
-          </ul>
-        </div>
-        <figure class="feature-media">
-          <div data-oracle="craft" data-lang="en" data-fit data-alt="The top of the price panel for a rare ring copied in the Russian client, its Craft of Exile link lit, with a note on what it opens"></div>
-        </figure>
-      </article>
-
-      <article class="feature">
-        <div class="feature-text">
-          <h3><span class="feature-name">XP overlay</span><span class="visually-hidden">: </span>Levelling
-            speed and a map timer right on the game's HUD</h3>
-          <p>Two plates right on the game's HUD, in its own frames and colours. Above the flask panel: how
-            fast you gain experience and when the next level comes at that speed. Above the skill panel:
-            a timer for the current map.</p>
-          <ul>
-            <li>Time and experience of the current map, and your average time per map</li>
-            <li>Time in towns and hideouts stays out of the speed: there the line dims and shows only how
-              much of the level you have</li>
-            <li>The app takes experience from the XP bar on screen and from the log file the game keeps</li>
-          </ul>
-        </div>
-        <figure class="feature-media">
-          <div data-oracle="xp" data-lang="en" data-fit data-notes data-alt="The XP overlay's plates above the game's flask and skill panels, each value with a note on what it means"></div>
-        </figure>
-      </article>
-
-      <article class="feature">
-        <div class="feature-text">
-          <h3><span class="feature-name">Settings and quick actions</span><span class="visually-hidden">: </span>Make
-            it yours, and send /hideout with one&nbsp;key</h3>
-          <p>Pick the league, the hotkey, which sellers to search by default (Instant Buyout, online or
-            all) and the interface scale. Quick actions send a chat command such as <code>/hideout</code>,
-            or type a stash search, on a key of your choice: one press, one command. The regular
-            expressions you search your stash with are saved in the same window, each with a key of
-            its own.</p>
-        </div>
-        <figure class="feature-media">
-          <div data-oracle="settings" data-lang="en" data-fit data-alt="The PoE2 Oracle settings window"></div>
-        </figure>
-      </article>
-
-      <article class="feature">
-        <div class="feature-text">
-          <h3><span class="feature-name">Regular expressions</span><span class="visually-hidden">: </span>Your
-            stash searches, saved and one key away</h3>
-          <p>Save the regular expressions you search your stash with — the ones poe2.re builds, for one —
-            and give each a key. Press the key and the text goes into the game's search box by itself:
-            the search is typed, the items match, and the game keeps playing.</p>
-          <ul>
-            <li>The search string and a name of your own, up to 64 of them</li>
-            <li>The key works only while the game is in front, like every other key of the app</li>
-            <li>Without a key, <strong>Copy to clipboard</strong> puts the search string into the
-              clipboard, and you paste it where you want it</li>
-          </ul>
-        </div>
-        <figure class="feature-media">
-          <div data-oracle="settings" data-set="settings.regexes" data-lang="en" data-fit data-alt="The PoE2 Oracle settings window, the Regular expressions section with two saved searches, one of them with a key"></div>
-        </figure>
-      </article>
-    </div>
-  </section>
-
-  <section class="section section-alt" id="fast">
-    <div class="wrap">
-      <h2>Fast and light</h2>
-      <p class="intro">PoE2 Oracle is an ordinary Windows program with no browser built in, and its
-        whole interface is drawn by the graphics card. After launch it runs as one process and uses less
-        memory than other price checkers, and while you play it puts less load on the CPU.</p>
-      <ul class="claims">
-        <li><b data-bench="memory_less"></b> less memory after launch than other price checkers</li>
-        <li><b data-bench="cpu_less"></b> less CPU load while you play</li>
-        <li><b data-bench="processes"></b> process instead of <span data-bench="others_processes"></span></li>
-      </ul>
-      <figure class="bench">
-        <div data-bench-chart="compare"></div>
-        <figcaption>Measured on one PC on <span data-bench="measured"></span>. Memory, as Task Manager
-          shows it, and processes: a few minutes after launch, while the program waits for a price
-          check, each program on its own. CPU load: while playing, with all four programs running at
-          once. <a href="guide/en/performance.html">How it was measured, in detail</a></figcaption>
-      </figure>
-      <p class="bench-note">PoE Overlay II runs only on Overwolf, whose processes count as its own, and
-        it shows banner ads with an offer of Premium to remove them; the other apps showed none.</p>
-
-      <h3 class="fast-heading">Quick to start, quick to price</h3>
-      <ul class="facts">
-        <li><b data-bench="ready"></b> from launch to ready to price</li>
-        <li><b data-bench="panel"></b> from <span class="keys"><kbd>Ctrl</kbd>+<kbd>E</kbd></span> to the panel; currency and
-          other exchange items are priced at once, with no wait for the trade site</li>
-        <li><b data-bench="listings"></b> to listings from the trade site, most of it waiting for
-          pathofexile.com</li>
-        <li><b data-bench="installer"></b> installer, and nothing else to install</li>
-      </ul>
-      <p class="fineprint facts-note">From PoE2 Oracle's own log on the same PC,
-        <span data-bench="facts_measured"></span>.</p>
-
-      <div class="cta cta-band" data-cta>
-        <p class="cta-band-title">See for yourself: it's free</p>
-        <div class="actions">
-          <a class="button button-primary" href="download/latest" data-download>Download for Windows</a>
-        </div>
-        <p class="cta-note">Windows&nbsp;10 and&nbsp;11&nbsp;· no ads&nbsp;· no account needed</p>
       </div>
     </div>
-  </section>
 
-  <section class="section" id="trust">
-    <div class="wrap">
-      <h2>Why you can trust it</h2>
-      <ul class="trust">
-        <li>
-          <h3>No ads</h3>
-          <p>The whole app is free: no banners, no paid features, no subscription.</p>
-        </li>
-        <li>
-          <h3>No account</h3>
-          <p>Prices need no sign-up and no sign-in to pathofexile.com. Signing in is up to you, for
-            private leagues for example.</p>
-        </li>
-        <li>
-          <h3>Updates itself</h3>
-          <p>New versions of the app and new data about the game's items install by themselves, and only
-            checked ones: the app makes sure the developer made them and they arrived whole. While the
-            price panel, the report window or the sign-in window is open, the update waits; after the
-            restart, a plate over the game says so, and an open settings window comes back.</p>
-          <p><a href="guide/en/updates.html">How it works</a></p>
-        </li>
-        <li>
-          <h3>No personal data: only anonymous statistics, and you can turn them off</h3>
-          <p>The app sends numbers only, under a random id that names no one: how long it was open while
-            the game ran, how many price checks you made and which features you use. Turn that off in
-            the settings or in the installer, and none of those numbers is sent. Online, the app talks
-            only to the Path of Exile trade site, GGG's server of pictures and exchange data, the
-            poe2scout site and oracle.pushka.biz: for updates, for those statistics and to deliver
-            your messages. <a href="guide/en/privacy.html#what-the-service-counts">Exactly what is
-            counted</a></p>
-          <p><a href="guide/en/privacy.html">Details</a></p>
-        </li>
-        <li>
-          <h3>A direct line to the developer</h3>
-          <p>Write to the developer right from the app: it sends your text and, if you like, the item's
-            text or details of how the app ran that help find a bug. After a crash, the message window
-            opens by itself on the next start. No account needed.</p>
-          <p><a href="guide/en/report.html">How it works</a></p>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="section section-alt" id="faq">
-    <div class="wrap">
-      <h2>Questions</h2>
-      <div class="faq">
-        <details>
-          <summary>Does it change the game or read its memory? Can I get banned?</summary>
-          <div class="faq-answer">
-            <p>No, it changes neither the game nor its files, and it doesn't read the game's memory.
-              PoE2 Oracle copies an item's text with the game's own
-              <span class="keys"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd></span>, as you would, and
-              draws its own windows over the game. The log file the game keeps, it only reads, for the XP
-              overlay; GGG's rules for developers allow that.</p>
-            <p>The same rules ask macros for one action per key press, and one chat message or command
-              counts as one action. That's how the quick actions work: one press, one command.</p>
-            <p>But GGG officially approves no third-party tool, this one included, so no one can promise
-              you won't be banned. <a href="https://www.pathofexile.com/developer/docs#policy">GGG's
-              rules for developers</a></p>
-          </div>
-        </details>
-        <details>
-          <summary>Is it really free? Any ads?</summary>
-          <div class="faq-answer">
-            <p>Yes, it's free, and there are no ads: no banners, no paid features, no subscription.</p>
-          </div>
-        </details>
-        <details>
-          <summary>Does it work with the Russian client?</summary>
-          <div class="faq-answer">
-            <p>Yes. PoE2 Oracle reads items from the English and Russian clients and searches the English
-              or the Russian trade site to match. The Craft of Exile link works from the Russian client
-              too.</p>
-            <p>The app speaks English and Russian: your game client's language, or Windows' until the
-              game has run once.
-              <a href="guide/en/settings.html#interface-language">Interface language</a> in the settings
-              changes it.</p>
-          </div>
-        </details>
-        <details>
-          <summary>Is it heavy on my PC? Will the game slow down?</summary>
-          <div class="faq-answer">
-            <p>Hardly: while you play, PoE2 Oracle puts <span data-bench="cpu_less"></span> less load on
-              the CPU than other price checkers, uses <span data-bench="memory"></span> of memory after
-              launch and runs as one process. <a href="#fast">The comparison and how it was measured</a></p>
-          </div>
-        </details>
-        <details>
-          <summary>Windows says “Windows protected your PC”. Is it a virus?</summary>
-          <div class="faq-answer">
-            <p>No. Windows warns about new programs without a digital signature this way, and PoE2
-              Oracle's installer doesn't have one yet. Click “More info”, then “Run anyway”. No
-              administrator rights needed.</p>
-            <p>How releases are built and approved: the <a href="code-signing.html">code signing
-              policy</a>. How to check that the file came through whole: see the
-              <a href="guide/en/install.html#download">install guide</a>.</p>
-          </div>
-        </details>
-        <details>
-          <summary>Do I need an account or to sign in to pathofexile.com?</summary>
-          <div class="faq-answer">
-            <p>No. Prices need no sign-up and no sign-in: the app searches the trade site as any visitor
-              does. Signing in is up to you, for private leagues for example; the app never sees your
-              password.</p>
-          </div>
-        </details>
-        <details>
-          <summary>Does it collect data about me? What does it send over the internet?</summary>
-          <div class="faq-answer">
-            <p>No personal data: only anonymous statistics, and you can turn them off. They are
-              numbers, sent under a random id of the installation that names no one: how long the app
-              was open while the game ran, how many price checks you made and which features you use.
-              The switch is <strong>Send anonymous statistics</strong> in the settings, right under
-              <strong>Update automatically</strong>, and a box on the installer's privacy page. Off,
-              none of those numbers is sent.</p>
-            <p>Online, the app talks only to the Path of Exile trade site, GGG's server of pictures
-              and exchange data, the poe2scout site and oracle.pushka.biz: for updates, for those
-              statistics and to deliver your messages to the developer. Without signing in, nothing in
-              those requests names you; the service sees your IP address, as any server does, and
-              doesn't keep it with the numbers.
-              <a href="guide/en/privacy.html#what-the-service-counts">Exactly what is counted</a> ·
-              <a href="guide/en/privacy.html">Privacy in detail</a></p>
-          </div>
-        </details>
-        <details>
-          <summary>Does it work in Fullscreen mode?</summary>
-          <div class="faq-answer">
-            <p>No: over exclusive Fullscreen, Windows shows no other programs' windows. In the game's
-              graphics options, choose Windowed Fullscreen: the game still fills the whole screen.</p>
-          </div>
-        </details>
+    <header class="topbar">
+      <div class="wrap">
+        <a
+          class="brand"
+          href="./"
+          ><img
+            src="brand.png"
+            alt=""
+            width="32"
+            height="32"
+          />PoE2 Oracle</a
+        >
+        <nav aria-label="Main">
+          <ul class="topnav">
+            <li class="topnav-section"><a href="#how">How it works</a></li>
+            <li class="topnav-section"><a href="#features">Features</a></li>
+            <li class="topnav-section"><a href="#fast">Comparison</a></li>
+            <li class="topnav-section"><a href="#faq">FAQ</a></li>
+            <li
+              class="lang-switch"
+              aria-label="Language"
+            >
+              <span aria-current="page">EN</span>
+              <a
+                href="ru/"
+                lang="ru"
+                hreflang="ru"
+                title="Русский"
+                >RU</a
+              >
+            </li>
+          </ul>
+        </nav>
       </div>
-      <p class="faq-more">Didn't find your answer? See the <a href="guide/en/troubleshooting.html">guide</a>
-        or <a href="report.html">write to the developer</a>.</p>
-    </div>
-  </section>
+    </header>
 
-  <section class="section final" id="download">
-    <div class="wrap">
-      <h2>Get PoE2 Oracle, free</h2>
-      <p class="final-lead">No ads and no account. Nothing else to install, and no administrator rights
-        needed.</p>
-      <div class="cta" data-cta>
-        <div class="actions">
-          <a class="button button-primary" href="download/latest" data-download>Download for Windows</a>
+    <main id="main">
+      <section
+        class="hero"
+        id="top"
+      >
+        <div class="wrap">
+          <h1 class="hero-title">
+            <span class="hero-brand"
+              ><img
+                src="favicon.png"
+                alt=""
+                width="256"
+                height="256"
+              /><span class="hero-name">PoE2 Oracle</span></span
+            ><span class="visually-hidden">: </span>
+            <span class="hero-claim">A helper that stays out of your game's way</span>
+          </h1>
+          <p class="lead">
+            Price check on <span class="keys"><kbd>Ctrl</kbd>+<kbd>E</kbd></span> and an XP overlay right on the HUD of
+            Path&nbsp;of&nbsp;Exile&nbsp;2, in one regular Windows app. Works with the English and Russian clients.
+          </p>
+          <div
+            class="cta"
+            data-cta
+          >
+            <div class="actions">
+              <a
+                class="button button-primary"
+                href="download/latest"
+                data-download
+                >Download for Windows</a
+              >
+              <a
+                class="button button-quiet"
+                href="#how"
+                >How it works</a
+              >
+              <a
+                class="button button-quiet"
+                href="https://youtu.be/7KKJsgSsi7o"
+                >Watch the demo on YouTube</a
+              >
+            </div>
+            <p class="cta-note">Free&nbsp;· no ads&nbsp;· no account needed</p>
+            <p class="cta-note">
+              Windows&nbsp;10 and&nbsp;11, 64&#8209;bit&nbsp;· <span data-bench="installer"></span>
+            </p>
+            <p
+              class="cta-note"
+              data-release
+              hidden
+            >
+              Version&nbsp;<span data-release-version></span>&nbsp;· <a href="guide/en/changelog.html">what's new</a>
+            </p>
+          </div>
+          <figure class="shot">
+            <div
+              data-oracle="hero"
+              data-lang="en"
+              data-fit
+              data-alt="The PoE2 Oracle price panel with a rare helmet's filters and listings, a currency's market card and both XP overlay plates, above the game's flask and skill panels"
+            ></div>
+          </figure>
+          <ul class="proof">
+            <li><b data-bench="memory"></b> of memory after launch</li>
+            <li><b data-bench="processes"></b> process in Task Manager, and nothing else starts with it</li>
+            <li><b data-bench="cpu_less"></b> less CPU load while you play than other such apps</li>
+            <li><b data-bench="ready"></b> from launch to ready to price</li>
+          </ul>
+          <p class="proof-more"><a href="#fast">How it compares with other price checkers</a></p>
         </div>
-        <p class="cta-note">Windows&nbsp;10 and&nbsp;11, 64&#8209;bit&nbsp;· <span data-bench="installer"></span></p>
-        <p class="cta-note" data-release hidden>Version&nbsp;<span data-release-version></span>&nbsp;· <a href="guide/en/changelog.html">what's new</a></p>
+      </section>
+
+      <section
+        class="section section-alt"
+        id="how"
+      >
+        <div class="wrap">
+          <h2>How it works</h2>
+          <ol class="how">
+            <li>
+              <h3>Install it</h3>
+              <p>
+                Download and run the installer. Windows doesn't know it yet and may say “Windows protected your PC”:
+                click “More info”, then “Run anyway”. No administrator rights needed.
+              </p>
+            </li>
+            <li>
+              <h3>
+                Point at an item and press <span class="keys"><kbd>Ctrl</kbd>+<kbd>E</kbd></span>
+              </h3>
+              <p>
+                In your inventory, your stash or a vendor's window. The game must be in Windowed or Windowed Fullscreen
+                mode: over exclusive Fullscreen, Windows shows no other programs.
+              </p>
+            </li>
+            <li>
+              <h3>See the price over the game</h3>
+              <p>
+                A panel opens next to your inventory or stash: the cheapest similar items on the official trade site,
+                and for currency, the price from trades on the game's exchange. <kbd>Esc</kbd> closes it.
+              </p>
+            </li>
+          </ol>
+          <p class="how-needs">
+            You need Windows 10 or 11 (64-bit), Path of Exile 2 with the English or Russian client, and an internet
+            connection. <a href="guide/en/install.html">Full install guide</a>
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="section"
+        id="features"
+      >
+        <div class="wrap">
+          <h2>What it does</h2>
+          <p class="intro">
+            PoE2 Oracle runs in the background. The price panel opens over the game only when you press the hotkey. The
+            XP overlay is always in view: it shows right on the game's HUD, looks like part of it, and can be turned off
+            in the settings. To see prices, you don't need to sign in to pathofexile.com or open a browser.
+          </p>
+
+          <article class="feature">
+            <div class="feature-text">
+              <h3>
+                <span class="feature-name">Price check</span><span class="visually-hidden">: </span>Know the price
+                without leaving the game
+              </h3>
+              <p>
+                Point at an item and press <span class="keys"><kbd>Ctrl</kbd>+<kbd>E</kbd></span
+                >: the panel shows the cheapest similar listings on the official trade site, with their price, seller
+                and age. The item's modifiers become search filters with their tiers: pick how strictly to search and
+                adjust the minimum and maximum.
+              </p>
+              <ul>
+                <li>Searches the English or the Russian trade site, to match your client</li>
+                <li>Hover a listing to see it in a tooltip like the game's, its modifiers compared with yours</li>
+                <li>
+                  If you need to deal with the seller in the game, a click on the listing copies a message for them:
+                  paste it into chat and send it. Instant Buyout listings, which the check searches by default, are
+                  bought with no messages
+                </li>
+              </ul>
+            </div>
+            <figure class="feature-media">
+              <div
+                data-oracle="panel"
+                data-lang="en"
+                data-fit
+                data-alt="The price panel with filters and listings for a rare item"
+              ></div>
+            </figure>
+          </article>
+
+          <article class="feature">
+            <div class="feature-text">
+              <h3>
+                <span class="feature-name">Currency market</span><span class="visually-hidden">: </span>Currency priced
+                from real exchange trades
+              </h3>
+              <p>
+                Currency, omens, runes, essences and everything else traded on the game's Currency Exchange are priced
+                from the trades made on the exchange itself, which GGG publishes. The price shows at once, with no wait
+                for the trade site.
+              </p>
+              <ul>
+                <li>
+                  The price in divine, exalted and chaos orbs from the latest hour of trading (up to three hours for
+                  something rarely traded), the hourly volume and what your whole stack is worth
+                </li>
+                <li>Beside it, a seven-day price chart from poe2scout</li>
+                <li>Unique items, and exchange items nobody traded in the last hours, are priced from poe2scout</li>
+              </ul>
+            </div>
+            <figure class="feature-media">
+              <div
+                data-oracle="market"
+                data-lang="en"
+                data-fit
+                data-alt="The market card with a seven-day price chart for a currency item"
+              ></div>
+            </figure>
+          </article>
+
+          <article
+            class="feature"
+            id="craft-of-exile"
+          >
+            <div class="feature-text">
+              <h3>
+                <span class="feature-name">Craft of Exile</span><span class="visually-hidden">: </span>Your item in
+                Craft of&nbsp;Exile in one click, from&nbsp;either&nbsp;client
+              </h3>
+              <p>
+                The <strong>Craft of Exile ↗</strong> link on the price panel opens the item in Craft of Exile's
+                crafting simulator with its base, item level, rarity, implicits and mods already set. Craft of Exile
+                itself reads only the English client's text, so PoE2 Oracle sends the game's own codes instead of text:
+                they're the same in every language, so an item from the Russian client arrives just as one from the
+                English client does.
+              </p>
+              <ul>
+                <li>
+                  Normal, magic and rare gear, flasks, charms, jewels and waystones get the link. Uniques, currency,
+                  gems, relics, tablets and unidentified items don't
+                </li>
+                <li>
+                  If the app doesn't know for sure which mod it is in the game, it leaves it out rather than guess
+                </li>
+                <li>If the app speaks Russian, Craft of Exile opens in Russian too</li>
+              </ul>
+            </div>
+            <figure class="feature-media">
+              <div
+                data-oracle="craft"
+                data-lang="en"
+                data-fit
+                data-alt="The top of the price panel for a rare ring copied in the Russian client, its Craft of Exile link lit, with a note on what it opens"
+              ></div>
+            </figure>
+          </article>
+
+          <article class="feature">
+            <div class="feature-text">
+              <h3>
+                <span class="feature-name">XP overlay</span><span class="visually-hidden">: </span>Levelling speed and a
+                map timer right on the game's HUD
+              </h3>
+              <p>
+                Two plates right on the game's HUD, in its own frames and colours. Above the flask panel: how fast you
+                gain experience and when the next level comes at that speed. Above the skill panel: a timer for the
+                current map.
+              </p>
+              <ul>
+                <li>Time and experience of the current map, and your average time per map</li>
+                <li>
+                  Time in towns and hideouts stays out of the speed: there the line dims and shows only how much of the
+                  level you have
+                </li>
+                <li>The app takes experience from the XP bar on screen and from the log file the game keeps</li>
+              </ul>
+            </div>
+            <figure class="feature-media">
+              <div
+                data-oracle="xp"
+                data-lang="en"
+                data-fit
+                data-notes
+                data-alt="The XP overlay's plates above the game's flask and skill panels, each value with a note on what it means"
+              ></div>
+            </figure>
+          </article>
+
+          <article class="feature">
+            <div class="feature-text">
+              <h3>
+                <span class="feature-name">Settings and quick actions</span><span class="visually-hidden">: </span>Make
+                it yours, and send /hideout with one&nbsp;key
+              </h3>
+              <p>
+                Pick the league, the hotkey, which sellers to search by default (Instant Buyout, online or all) and the
+                interface scale. Quick actions send a chat command such as <code>/hideout</code>, or type a stash
+                search, on a key of your choice: one press, one command. The regular expressions you search your stash
+                with are saved in the same window, each with a key of its own.
+              </p>
+            </div>
+            <figure class="feature-media">
+              <div
+                data-oracle="settings"
+                data-lang="en"
+                data-fit
+                data-alt="The PoE2 Oracle settings window"
+              ></div>
+            </figure>
+          </article>
+
+          <article class="feature">
+            <div class="feature-text">
+              <h3>
+                <span class="feature-name">Regular expressions</span><span class="visually-hidden">: </span>Your stash
+                searches, saved and one key away
+              </h3>
+              <p>
+                Save the regular expressions you search your stash with — the ones poe2.re builds, for one — and give
+                each a key. Press the key and the text goes into the game's search box by itself: the search is typed,
+                the items match, and the game keeps playing.
+              </p>
+              <ul>
+                <li>The search string and a name of your own, up to 64 of them</li>
+                <li>The key works only while the game is in front, like every other key of the app</li>
+                <li>
+                  Without a key, <strong>Copy to clipboard</strong> puts the search string into the clipboard, and you
+                  paste it where you want it
+                </li>
+              </ul>
+            </div>
+            <figure class="feature-media">
+              <div
+                data-oracle="settings"
+                data-set="settings.regexes"
+                data-lang="en"
+                data-fit
+                data-alt="The PoE2 Oracle settings window, the Regular expressions section with two saved searches, one of them with a key"
+              ></div>
+            </figure>
+          </article>
+        </div>
+      </section>
+
+      <section
+        class="section section-alt"
+        id="fast"
+      >
+        <div class="wrap">
+          <h2>Fast and light</h2>
+          <p class="intro">
+            PoE2 Oracle is an ordinary Windows program with no browser built in, and its whole interface is drawn by the
+            graphics card. After launch it runs as one process and uses less memory than other price checkers, and while
+            you play it puts less load on the CPU.
+          </p>
+          <ul class="claims">
+            <li><b data-bench="memory_less"></b> less memory after launch than other price checkers</li>
+            <li><b data-bench="cpu_less"></b> less CPU load while you play</li>
+            <li><b data-bench="processes"></b> process instead of <span data-bench="others_processes"></span></li>
+          </ul>
+          <figure class="bench">
+            <div data-bench-chart="compare"></div>
+            <figcaption>
+              Measured on one PC on <span data-bench="measured"></span>. Memory, as Task Manager shows it, and
+              processes: a few minutes after launch, while the program waits for a price check, each program on its own.
+              CPU load: while playing, with all four programs running at once.
+              <a href="guide/en/performance.html">How it was measured, in detail</a>
+            </figcaption>
+          </figure>
+          <p class="bench-note">
+            PoE Overlay II runs only on Overwolf, whose processes count as its own, and it shows banner ads with an
+            offer of Premium to remove them; the other apps showed none.
+          </p>
+
+          <h3 class="fast-heading">Quick to start, quick to price</h3>
+          <ul class="facts">
+            <li><b data-bench="ready"></b> from launch to ready to price</li>
+            <li>
+              <b data-bench="panel"></b> from <span class="keys"><kbd>Ctrl</kbd>+<kbd>E</kbd></span> to the panel;
+              currency and other exchange items are priced at once, with no wait for the trade site
+            </li>
+            <li>
+              <b data-bench="listings"></b> to listings from the trade site, most of it waiting for pathofexile.com
+            </li>
+            <li><b data-bench="installer"></b> installer, and nothing else to install</li>
+          </ul>
+          <p class="fineprint facts-note">
+            From PoE2 Oracle's own log on the same PC, <span data-bench="facts_measured"></span>.
+          </p>
+
+          <div
+            class="cta cta-band"
+            data-cta
+          >
+            <p class="cta-band-title">See for yourself: it's free</p>
+            <div class="actions">
+              <a
+                class="button button-primary"
+                href="download/latest"
+                data-download
+                >Download for Windows</a
+              >
+            </div>
+            <p class="cta-note">Windows&nbsp;10 and&nbsp;11&nbsp;· no ads&nbsp;· no account needed</p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="section"
+        id="trust"
+      >
+        <div class="wrap">
+          <h2>Why you can trust it</h2>
+          <ul class="trust">
+            <li>
+              <h3>No ads</h3>
+              <p>The whole app is free: no banners, no paid features, no subscription.</p>
+            </li>
+            <li>
+              <h3>No account</h3>
+              <p>
+                Prices need no sign-up and no sign-in to pathofexile.com. Signing in is up to you, for private leagues
+                for example.
+              </p>
+            </li>
+            <li>
+              <h3>Updates itself</h3>
+              <p>
+                New versions of the app and new data about the game's items install by themselves, and only checked
+                ones: the app makes sure the developer made them and they arrived whole. While the price panel, the
+                report window or the sign-in window is open, the update waits; after the restart, a plate over the game
+                says so, and an open settings window comes back.
+              </p>
+              <p><a href="guide/en/updates.html">How it works</a></p>
+            </li>
+            <li>
+              <h3>No personal data: only anonymous statistics, and you can turn them off</h3>
+              <p>
+                The app sends numbers only, under a random id that names no one: how long it was open while the game
+                ran, how many price checks you made and which features you use. Turn that off in the settings or in the
+                installer, and none of those numbers is sent. Online, the app talks only to the Path of Exile trade
+                site, GGG's server of pictures and exchange data, the poe2scout site and oracle.pushka.biz: for updates,
+                for those statistics and to deliver your messages.
+                <a href="guide/en/privacy.html#what-the-service-counts">Exactly what is counted</a>
+              </p>
+              <p><a href="guide/en/privacy.html">Details</a></p>
+            </li>
+            <li>
+              <h3>A direct line to the developer</h3>
+              <p>
+                Write to the developer right from the app: it sends your text and, if you like, the item's text or
+                details of how the app ran that help find a bug. After a crash, the message window opens by itself on
+                the next start. No account needed.
+              </p>
+              <p><a href="guide/en/report.html">How it works</a></p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section
+        class="section section-alt"
+        id="faq"
+      >
+        <div class="wrap">
+          <h2>Questions</h2>
+          <div class="faq">
+            <details>
+              <summary>Does it change the game or read its memory? Can I get banned?</summary>
+              <div class="faq-answer">
+                <p>
+                  No, it changes neither the game nor its files, and it doesn't read the game's memory. PoE2 Oracle
+                  copies an item's text with the game's own
+                  <span class="keys"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd></span
+                  >, as you would, and draws its own windows over the game. The log file the game keeps, it only reads,
+                  for the XP overlay; GGG's rules for developers allow that.
+                </p>
+                <p>
+                  The same rules ask macros for one action per key press, and one chat message or command counts as one
+                  action. That's how the quick actions work: one press, one command.
+                </p>
+                <p>
+                  But GGG officially approves no third-party tool, this one included, so no one can promise you won't be
+                  banned. <a href="https://www.pathofexile.com/developer/docs#policy">GGG's rules for developers</a>
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>Is it really free? Any ads?</summary>
+              <div class="faq-answer">
+                <p>Yes, it's free, and there are no ads: no banners, no paid features, no subscription.</p>
+              </div>
+            </details>
+            <details>
+              <summary>Does it work with the Russian client?</summary>
+              <div class="faq-answer">
+                <p>
+                  Yes. PoE2 Oracle reads items from the English and Russian clients and searches the English or the
+                  Russian trade site to match. The Craft of Exile link works from the Russian client too.
+                </p>
+                <p>
+                  The app speaks English and Russian: your game client's language, or Windows' until the game has run
+                  once. <a href="guide/en/settings.html#interface-language">Interface language</a> in the settings
+                  changes it.
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>Is it heavy on my PC? Will the game slow down?</summary>
+              <div class="faq-answer">
+                <p>
+                  Hardly: while you play, PoE2 Oracle puts <span data-bench="cpu_less"></span> less load on the CPU than
+                  other price checkers, uses <span data-bench="memory"></span> of memory after launch and runs as one
+                  process. <a href="#fast">The comparison and how it was measured</a>
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>Windows says “Windows protected your PC”. Is it a virus?</summary>
+              <div class="faq-answer">
+                <p>
+                  No. Windows warns about new programs without a digital signature this way, and PoE2 Oracle's installer
+                  doesn't have one yet. Click “More info”, then “Run anyway”. No administrator rights needed.
+                </p>
+                <p>
+                  How releases are built and approved: the <a href="code-signing.html">code signing policy</a>. How to
+                  check that the file came through whole: see the
+                  <a href="guide/en/install.html#download">install guide</a>.
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>Do I need an account or to sign in to pathofexile.com?</summary>
+              <div class="faq-answer">
+                <p>
+                  No. Prices need no sign-up and no sign-in: the app searches the trade site as any visitor does.
+                  Signing in is up to you, for private leagues for example; the app never sees your password.
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>Does it collect data about me? What does it send over the internet?</summary>
+              <div class="faq-answer">
+                <p>
+                  No personal data: only anonymous statistics, and you can turn them off. They are numbers, sent under a
+                  random id of the installation that names no one: how long the app was open while the game ran, how
+                  many price checks you made and which features you use. The switch is
+                  <strong>Send anonymous statistics</strong> in the settings, right under
+                  <strong>Update automatically</strong>, and a box on the installer's privacy page. Off, none of those
+                  numbers is sent.
+                </p>
+                <p>
+                  Online, the app talks only to the Path of Exile trade site, GGG's server of pictures and exchange
+                  data, the poe2scout site and oracle.pushka.biz: for updates, for those statistics and to deliver your
+                  messages to the developer. Without signing in, nothing in those requests names you; the service sees
+                  your IP address, as any server does, and doesn't keep it with the numbers.
+                  <a href="guide/en/privacy.html#what-the-service-counts">Exactly what is counted</a> ·
+                  <a href="guide/en/privacy.html">Privacy in detail</a>
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>Does it work in Fullscreen mode?</summary>
+              <div class="faq-answer">
+                <p>
+                  No: over exclusive Fullscreen, Windows shows no other programs' windows. In the game's graphics
+                  options, choose Windowed Fullscreen: the game still fills the whole screen.
+                </p>
+              </div>
+            </details>
+          </div>
+          <p class="faq-more">
+            Didn't find your answer? See the <a href="guide/en/troubleshooting.html">guide</a> or
+            <a href="report.html">write to the developer</a>.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="section final"
+        id="download"
+      >
+        <div class="wrap">
+          <h2>Get PoE2 Oracle, free</h2>
+          <p class="final-lead">No ads and no account. Nothing else to install, and no administrator rights needed.</p>
+          <div
+            class="cta"
+            data-cta
+          >
+            <div class="actions">
+              <a
+                class="button button-primary"
+                href="download/latest"
+                data-download
+                >Download for Windows</a
+              >
+            </div>
+            <p class="cta-note">
+              Windows&nbsp;10 and&nbsp;11, 64&#8209;bit&nbsp;· <span data-bench="installer"></span>
+            </p>
+            <p
+              class="cta-note"
+              data-release
+              hidden
+            >
+              Version&nbsp;<span data-release-version></span>&nbsp;· <a href="guide/en/changelog.html">what's new</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div
+        class="after-download"
+        data-after-download
+        hidden
+      >
+        <p class="after-title">Your download has started</p>
+        <ol class="after-steps">
+          <li>Open the downloaded file, <b>PoE2-Oracle-Setup</b>, from your browser's downloads.</li>
+          <li>
+            If Windows says “Windows protected your PC”, click “More info”, then “Run anyway”. No administrator rights
+            needed.
+          </li>
+          <li>On the installer's last page, keep “Run PoE2 Oracle” ticked: the settings open with a welcome.</li>
+        </ol>
+        <p class="after-note">
+          Your browser may warn that the file is not commonly downloaded; keep it. Didn't start?
+          <a href="download/latest">Download again</a>
+        </p>
+        <button
+          class="after-close"
+          type="button"
+          data-after-close
+          aria-label="Close the tip"
+        >
+          ×
+        </button>
       </div>
-    </div>
-  </section>
 
-  <div class="after-download" data-after-download hidden>
-    <p class="after-title">Your download has started</p>
-    <ol class="after-steps">
-      <li>Open the downloaded file, <b>PoE2-Oracle-Setup</b>, from your browser's downloads.</li>
-      <li>If Windows says “Windows protected your PC”, click “More info”, then “Run anyway”. No
-        administrator rights needed.</li>
-      <li>On the installer's last page, keep “Run PoE2 Oracle” ticked: the settings open with a
-        welcome.</li>
-    </ol>
-    <p class="after-note">Your browser may warn that the file is not commonly downloaded; keep it.
-      Didn't start? <a href="download/latest">Download again</a></p>
-    <button class="after-close" type="button" data-after-close aria-label="Close the tip">×</button>
-  </div>
+      <p
+        class="visually-hidden"
+        aria-live="polite"
+        data-live
+      ></p>
+    </main>
 
-  <p class="visually-hidden" aria-live="polite" data-live></p>
-</main>
-
-<footer class="footer">
-  <div class="wrap">
-    <ul class="footer-links">
-      <li><a href="guide/en/introduction.html">Guide</a></li>
-      <li><a href="guide/en/changelog.html">What's new</a></li>
-      <li><a href="report.html">Report a problem</a></li>
-      <li><a href="code-signing.html">Code signing policy</a></li>
-      <li><a href="https://github.com/mttzzz/poe2-oracle">Source code</a></li>
-      <li><a href="ru/" lang="ru" hreflang="ru">По-русски</a></li>
-    </ul>
-    <p>PoE2 Oracle is a fan-made tool. This product isn't affiliated with or endorsed by Grinding
-      Gear Games in any way. Path of Exile is a trademark of Grinding Gear Games.</p>
-    <p>PoE2 Oracle is licensed under <a href="LICENSE-MIT.txt">MIT</a> or
-      <a href="LICENSE-APACHE.txt">Apache-2.0</a>, at your option; both texts come with the app.
-      This site uses the Alegreya SC and Philosopher fonts under the SIL Open Font License 1.1
-      (<a href="fonts/OFL-AlegreyaSC.txt">Alegreya SC</a>, <a href="fonts/OFL-Philosopher.txt">Philosopher</a>).</p>
-  </div>
-</footer>
-<script type="module" src="lang.js"></script>
-<script type="module" src="from.js"></script>
-<script type="module" src="ui/oracle-ui.js"></script>
-<script type="module" src="ui/bench.js"></script>
-<script type="module" src="ui/download.js"></script>
-</body>
+    <footer class="footer">
+      <div class="wrap">
+        <ul class="footer-links">
+          <li><a href="guide/en/introduction.html">Guide</a></li>
+          <li><a href="guide/en/changelog.html">What's new</a></li>
+          <li><a href="report.html">Report a problem</a></li>
+          <li><a href="code-signing.html">Code signing policy</a></li>
+          <li><a href="https://github.com/mttzzz/poe2-oracle">Source code</a></li>
+          <li>
+            <a
+              href="ru/"
+              lang="ru"
+              hreflang="ru"
+              >По-русски</a
+            >
+          </li>
+        </ul>
+        <p>
+          PoE2 Oracle is a fan-made tool. This product isn't affiliated with or endorsed by Grinding Gear Games in any
+          way. Path of Exile is a trademark of Grinding Gear Games.
+        </p>
+        <p>
+          PoE2 Oracle is licensed under <a href="LICENSE-MIT.txt">MIT</a> or
+          <a href="LICENSE-APACHE.txt">Apache-2.0</a>, at your option; both texts come with the app. This site uses the
+          Alegreya SC and Philosopher fonts under the SIL Open Font License 1.1 (<a href="fonts/OFL-AlegreyaSC.txt"
+            >Alegreya SC</a
+          >, <a href="fonts/OFL-Philosopher.txt">Philosopher</a>).
+        </p>
+      </div>
+    </footer>
+    <script
+      type="module"
+      src="lang.js"
+    ></script>
+    <script
+      type="module"
+      src="from.js"
+    ></script>
+    <script
+      type="module"
+      src="ui/oracle-ui.js"
+    ></script>
+    <script
+      type="module"
+      src="ui/bench.js"
+    ></script>
+    <script
+      type="module"
+      src="ui/download.js"
+    ></script>
+  </body>
 </html>

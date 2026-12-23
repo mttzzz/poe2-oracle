@@ -1,6 +1,6 @@
 name: Idea
 description: "Something you'd like PoE2 Oracle to do. / Что бы вы хотели, чтобы PoE2 Oracle умела."
-labels: ["enhancement"]
+labels: ['enhancement']
 body:
   - type: markdown
     attributes:
@@ -12,20 +12,20 @@ body:
     id: need
     attributes:
       label: What do you want to do?
-      description: "What you do in the game and what gets in the way today. / Что вы делаете в игре и что сейчас мешает."
+      description: 'What you do in the game and what gets in the way today. / Что вы делаете в игре и что сейчас мешает.'
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
       label: How could PoE2 Oracle help?
-      description: "What the app would do or show. A sketch or a screenshot of another tool helps. / Что программа делала бы или показывала. Поможет набросок или скриншот другой программы."
+      description: 'What the app would do or show. A sketch or a screenshot of another tool helps. / Что программа делала бы или показывала. Поможет набросок или скриншот другой программы.'
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
       label: How do you do it now?
-      description: "Other tools or workarounds you use. / Другие программы или обходные пути."
+      description: 'Other tools or workarounds you use. / Другие программы или обходные пути.'
     validations:
       required: false
