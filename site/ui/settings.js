@@ -4,28 +4,8 @@
 // each a heading over a card of rows: a label, the notes under it and a control on the right. The
 // app scrolls a page longer than its window and draws a scrollbar beside it (ui/scrollbar.rs); a
 // drawing shows the page at its top, with the bar while the groups outgrow it, unless its data
-// stretches the window to the page (`height`).
-//
-// Data (data/settings.<lang>.json):
-//   window    the title bar's word after the app's name ("Settings")
-//   sections  the sidebar's seven section names; `section` the index of the one shown
-//   summary   the shown section's line under its title
-//   version   the sidebar's last line ("version {version}")
-//   app_version  what {version} in `version` and in a row's label becomes when the service names
-//             no release (release.js); the latest release's version when it does
-//   height    "page": the window is as tall as its page, so a page longer than the app's 720 px shows
-//             whole, as in a window the player has stretched; left out, 720 px and a scrolled page
-//   groups    [{ title, rows: [{ label, note?, control }] }]
-//     note    a line under the label, or several; a line is a string (dim) or
-//             { text, tone: "dim" | "text" | "warning" }
-//     control one control, or several side by side:
-//             { type: "select", value }                a select showing `value`
-//             { type: "segmented", options, picked }  choices side by side, `picked` lit
-//             { type: "stepper", value, canDecrease?, canIncrease? }   false dims that end
-//             { type: "switch", on }
-//             { type: "keys", keys, empty? }           a hotkey recorder: keycaps, or `empty`
-//             { type: "button", label, kind? }         kind: primary | secondary | danger
-//             { type: "field", value?, placeholder?, width? }   a text field, 250 px wide
+// stretches the window to the page (`height`). The data (data/settings.<lang>.json) is SettingsData
+// below.
 
 import {
   button,
@@ -43,17 +23,68 @@ import {
 } from './dom.js'
 import { latestVersion } from './release.js'
 
+/**
+ * A hotkey recorder shows `keys` as keycaps, or `empty`; a stepper dims an end that can't move; a field is 250 px wide
+ * unless it names its width.
+ * @typedef {{ type: 'select', value: string }
+ *   | { type: 'segmented', options: string[], picked: number }
+ *   | { type: 'stepper', value: string, canDecrease?: boolean, canIncrease?: boolean }
+ *   | { type: 'switch', on: boolean }
+ *   | { type: 'keys', keys?: string[], empty?: string }
+ *   | { type: 'button', label: string, kind?: 'primary' | 'secondary' | 'danger' }
+ *   | { type: 'field', value?: string, placeholder?: string, width?: number }} Control
+ */
+
+/** @typedef {string | { text: string, tone?: 'dim' | 'text' | 'warning' }} Note a line under a row's label */
+
+/**
+ * `note` is one line or several, `control` one control or several side by side.
+ * @typedef {{ label: string, note?: Note | Note[], control: Control | Control[] }} Row
+ * @typedef {{ title: string, rows: Row[] }} Group
+ */
+
+/** @typedef {{ name?: string, text: string, keys?: string[] }} Regex */
+
+/**
+ * A section that is a list: the regular expressions.
+ * @typedef {{
+ *   intro: string,
+ *   name_placeholder: string,
+ *   empty_key: string,
+ *   copy: string,
+ *   add: string,
+ *   rows: Regex[],
+ * }} List
+ */
+
+/**
+ * @typedef {object} SettingsData
+ * @property {string} window the title bar's word after the app's name ("Settings")
+ * @property {string[]} sections the sidebar's section names
+ * @property {number} section the index of the one shown
+ * @property {string} summary the shown section's line under its title
+ * @property {string} version the sidebar's last line ("version {version}")
+ * @property {string} app_version what {version} in `version` and in a row's label becomes when the service names no
+ *   release (release.js); the latest release's version when it does
+ * @property {'page'} [height] the window is as tall as its page, so a page longer than the app's 720 px shows whole,
+ *   as in a window the player has stretched; left out, 720 px and a scrolled page
+ * @property {Group[]} [groups]
+ * @property {List} [list]
+ */
+
 const APP_NAME = 'PoE2 Oracle'
 
+/** @param {SettingsData} data */
 export async function render(data) {
   const version = (await latestVersion) ?? data.app_version
+  /** @param {string} text */
   const named = (text) => text.replaceAll('{version}', version)
   const shown = {
     ...data,
     version: named(data.version),
-    groups: (data.groups ?? []).map((group) => ({
-      ...group,
-      rows: group.rows.map((row) => ({ ...row, label: named(row.label) })),
+    groups: (data.groups ?? []).map(({ title, rows }) => ({
+      title,
+      rows: rows.map((row) => ({ ...row, label: named(row.label) })),
     })),
   }
   return h(
@@ -65,6 +96,7 @@ export async function render(data) {
   )
 }
 
+/** @param {string} word */
 function titleBar(word) {
   return h(
     'div',
@@ -81,6 +113,7 @@ function titleBar(word) {
   )
 }
 
+/** @param {SettingsData} data */
 function sidebar(data) {
   return h(
     'div',
@@ -103,6 +136,7 @@ function sidebar(data) {
   )
 }
 
+/** @param {SettingsData & { groups: Group[] }} data */
 function page(data) {
   const groups = h('div', 'oui-settings-page', data.list ? list(data.list) : data.groups.map(group))
   const thumb = h('span', 'oui-settings-thumb')
@@ -126,6 +160,7 @@ function page(data) {
 /**
  * A list section -- the regular expressions: what they are and how they get in, then a row each
  * (its name, its search string, its key, the copy button and the ×) and the button that adds one.
+ * @param {List} section
  */
 function list({ intro, name_placeholder, empty_key, copy, add, rows }) {
   return h(
@@ -144,7 +179,11 @@ function list({ intro, name_placeholder, empty_key, copy, add, rows }) {
   )
 }
 
-/** A regular expression's row: its name, its search string, its key, the copy button and the ×. */
+/**
+ * A regular expression's row: its name, its search string, its key, the copy button and the ×.
+ * @param {Regex} regex
+ * @param {Pick<List, 'name_placeholder' | 'empty_key' | 'copy'>} words
+ */
 function regexRow({ name, text, keys }, { name_placeholder, empty_key, copy }) {
   return h(
     'div',
@@ -165,18 +204,25 @@ function regexRow({ name, text, keys }, { name_placeholder, empty_key, copy }) {
  * Sizes the scrollbar once the page is laid out, and again as its size or the fonts change: the
  * thumb is the share of the groups that the page shows, as in the app, and the bar is there only
  * while they overflow it. It stays hidden for a page that fits.
+ * @param {HTMLElement} groups
+ * @param {HTMLElement} bar
+ * @param {HTMLElement} thumb
  */
 function showOverflow(groups, bar, thumb) {
   const size = () => {
     const overflow = groups.scrollHeight > groups.clientHeight
     bar.hidden = !overflow
-    if (overflow) thumb.style.setProperty('--share', groups.clientHeight / groups.scrollHeight)
+    if (overflow) thumb.style.setProperty('--share', String(groups.clientHeight / groups.scrollHeight))
   }
   new ResizeObserver(size).observe(groups)
-  document.fonts.ready.then(size)
+  // Only measures once more; nothing here waits for it.
+  void document.fonts.ready.then(size)
 }
 
-/** A group: its heading over a card of its rows, an inset hairline between them. */
+/**
+ * A group: its heading over a card of its rows, an inset hairline between them.
+ * @param {Group} group
+ */
 function group({ title, rows }) {
   return h(
     'div',
@@ -186,6 +232,7 @@ function group({ title, rows }) {
   )
 }
 
+/** @param {Row} row */
 function settingRow({ label, note, control }) {
   const notes = [note ?? []].flat()
   return h(
@@ -205,6 +252,7 @@ function settingRow({ label, note, control }) {
   )
 }
 
+/** @param {Control} control */
 function controlFor(control) {
   switch (control.type) {
     case 'select':
@@ -213,8 +261,8 @@ function controlFor(control) {
       return segmented(control.options, control.picked)
     case 'stepper': {
       const element = stepper(control.value)
-      if (control.canDecrease === false) element.firstChild.classList.add('oui-settings-end')
-      if (control.canIncrease === false) element.lastChild.classList.add('oui-settings-end')
+      if (control.canDecrease === false) element.firstElementChild?.classList.add('oui-settings-end')
+      if (control.canIncrease === false) element.lastElementChild?.classList.add('oui-settings-end')
       return element
     }
     case 'switch':
@@ -234,6 +282,6 @@ function controlFor(control) {
         control.value ? h('span', null, control.value) : h('span', 'oui-settings-muted', control.placeholder),
       )
     default:
-      throw new Error(`settings: no control of type ${control.type}`)
+      throw new Error(`settings: no such control: ${JSON.stringify(control)}`)
   }
 }

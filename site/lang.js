@@ -2,7 +2,9 @@
 // remember the choice in the `lang` cookie: oracle-web sends / and /guide/ to the language in it,
 // and without it goes by the browser's languages. The guide's own switch sets the same cookie
 // (docs/guide/theme/guide.js).
-for (const link of document.querySelectorAll('a[hreflang]')) {
+/** @type {NodeListOf<HTMLAnchorElement>} */
+const languageLinks = document.querySelectorAll('a[hreflang]')
+for (const link of languageLinks) {
   link.addEventListener('click', () => {
     const lang = link.hreflang
     if (lang !== 'en' && lang !== 'ru') {

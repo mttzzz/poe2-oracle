@@ -4,7 +4,10 @@
 // /api/v1/releases/latest, what the updater asks, which counts only the app's own checks, so a page
 // asking counts nothing.
 
-/** The latest version, "0.1.4", or null when the service names none: no release yet, or no answer. */
+/**
+ * The latest version, "0.1.4", or null when the service names none: no release yet, or no answer.
+ * @type {Promise<string | null>}
+ */
 export const latestVersion = fetch('/api/v1/releases/latest')
   .then((answer) => (answer.ok ? answer.json() : null))
   .then((release) => {

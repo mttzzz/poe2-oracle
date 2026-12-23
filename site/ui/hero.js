@@ -13,8 +13,24 @@
 
 import { h } from './dom.js'
 
+/**
+ * @typedef {{ part: string, set?: string, scale?: number, listings?: number, plates?: number }} Part
+ * @typedef {{ heading: true }} Heading
+ * @typedef {{
+ *   width?: number,
+ *   height?: number,
+ *   title?: string,
+ *   tagline?: string,
+ *   columns: (Part | Heading)[][],
+ * }} HeroData
+ */
+
 const here = new URL('.', import.meta.url)
 
+/**
+ * @param {Part} spec
+ * @param {string} lang
+ */
 async function part(spec, lang) {
   const name = spec.part
   const [module, data] = await Promise.all([
@@ -30,6 +46,7 @@ async function part(spec, lang) {
   )
 }
 
+/** @param {HeroData} data */
 function heading(data) {
   return h(
     'div',
@@ -39,13 +56,17 @@ function heading(data) {
   )
 }
 
+/**
+ * @param {HeroData} data
+ * @param {string} lang
+ */
 export async function render(data, lang) {
   const columns = await Promise.all(
     data.columns.map(async (column) =>
       h(
         'div',
         'oui-hero-column',
-        await Promise.all(column.map((item) => (item.heading ? heading(data) : part(item, lang)))),
+        await Promise.all(column.map(async (item) => ('heading' in item ? heading(data) : await part(item, lang)))),
       ),
     ),
   )

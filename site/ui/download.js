@@ -7,17 +7,24 @@
 // [data-release] names the latest version (release.js) once the service names it, and stays hidden
 // when it doesn't.
 
+import { find } from '../find.js'
 import { latestVersion } from './release.js'
 
-const after = document.querySelector('[data-after-download]')
-const live = document.querySelector('[data-live]')
+const after = find(document, '[data-after-download]', HTMLElement)
+const live = find(document, '[data-live]', HTMLElement)
 const bar = document.querySelector('[data-stickybar]')
 const buttons = [...document.querySelectorAll('main a[data-download]')]
 
-/** The button whose press opened the hint, for the focus to go back to when the hint closes. */
+/**
+ * The button whose press opened the hint, for the focus to go back to when the hint closes.
+ * @type {HTMLAnchorElement | null}
+ */
 let opener = null
 
-/** Says `text` to a screen reader, again when it's what was said last. */
+/**
+ * Says `text` to a screen reader, again when it's what was said last.
+ * @param {string} text
+ */
 function say(text) {
   live.textContent = ''
   setTimeout(() => {
@@ -25,13 +32,16 @@ function say(text) {
   }, 50)
 }
 
-/** Shows the hint under the group of the pressed `button`. */
+/**
+ * Shows the hint under the group of the pressed `button`.
+ * @param {HTMLAnchorElement} button
+ */
 function open(button) {
-  button.closest('[data-cta]').append(after)
+  button.closest('[data-cta]')?.append(after)
   after.hidden = false
   opener = button
   showBar()
-  say(after.querySelector('.after-title').textContent)
+  say(find(after, '.after-title', HTMLElement).textContent)
 }
 
 function close() {
@@ -41,10 +51,11 @@ function close() {
   showBar()
 }
 
-document.addEventListener('click', (event) => {
-  const button = event.target.closest('a[data-download]')
-  if (button) open(button)
-  else if (event.target.closest('[data-after-close]')) close()
+document.addEventListener('click', ({ target }) => {
+  if (!(target instanceof Element)) return
+  const button = target.closest('a[data-download]')
+  if (button instanceof HTMLAnchorElement) open(button)
+  else if (target.closest('[data-after-close]')) close()
 })
 
 document.addEventListener('keydown', (event) => {
@@ -53,6 +64,7 @@ document.addEventListener('keydown', (event) => {
 
 // The bar: shown once the hero's button is above the screen, unless another of the page's download
 // buttons is in view, and while the hint opened from it is open.
+/** @type {Set<Element>} */
 const inView = new Set()
 let pastHero = false
 
@@ -76,10 +88,12 @@ if (bar && buttons.length) {
   for (const button of buttons) watch.observe(button)
 }
 
-latestVersion.then((version) => {
-  if (!version) return
-  for (const place of document.querySelectorAll('[data-release]')) {
-    place.querySelector('[data-release-version]').textContent = version
+const version = await latestVersion
+if (version) {
+  /** @type {NodeListOf<HTMLElement>} */
+  const places = document.querySelectorAll('[data-release]')
+  for (const place of places) {
+    find(place, '[data-release-version]', HTMLElement).textContent = version
     place.hidden = false
   }
-})
+}

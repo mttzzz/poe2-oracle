@@ -11,6 +11,7 @@
 const here = new URL('.', import.meta.url)
 const loaded = new Set()
 
+/** @param {string} name */
 function stylesheet(name) {
   const href = new URL(name, here).href
   if (loaded.has(href)) return
@@ -22,14 +23,16 @@ function stylesheet(name) {
 }
 
 async function stylesheetsReady() {
-  const links = [...document.querySelectorAll('link[rel="stylesheet"]')].filter((link) => loaded.has(link.href))
+  /** @type {NodeListOf<HTMLLinkElement>} */
+  const links = document.querySelectorAll('link[rel="stylesheet"]')
   await Promise.all(
-    links.map((link) =>
-      link.sheet ? null : new Promise((done) => link.addEventListener('load', done, { once: true })),
-    ),
+    [...links]
+      .filter((link) => loaded.has(link.href) && !link.sheet)
+      .map((link) => new Promise((done) => link.addEventListener('load', done, { once: true }))),
   )
 }
 
+/** @param {HTMLElement} element */
 async function draw(element) {
   const component = element.dataset.oracle
   const lang = element.dataset.lang || document.documentElement.lang || 'en'
@@ -54,48 +57,57 @@ async function draw(element) {
     picture.setAttribute('role', 'img')
     picture.setAttribute('aria-label', element.dataset.alt)
   }
-  if ('fit' in element.dataset) fitWidth(element, Number(element.dataset.scale ?? 1))
-  await Promise.all(
-    [...element.querySelectorAll('img')].map((image) =>
-      image.complete
-        ? null
-        : new Promise((done) => {
-            image.addEventListener('load', done, { once: true })
-            image.addEventListener('error', done, { once: true })
-          }),
-    ),
-  )
+  const loading = [...element.querySelectorAll('img')]
+    .filter((image) => !image.complete)
+    .map(
+      (image) =>
+        new Promise((done) => {
+          image.addEventListener('load', done, { once: true })
+          image.addEventListener('error', done, { once: true })
+        }),
+    )
+  if ('fit' in element.dataset) loading.push(fitWidth(element, Number(element.dataset.scale ?? 1)))
+  await Promise.all(loading)
 }
 
-/** Shrinks `element`'s drawing, drawn at `scale`, to the width its container gives it -- as a
+/**
+ * Shrinks `element`'s drawing, drawn at `scale`, to the width its container gives it -- as a
  * screenshot would shrink -- and follows the container as it resizes. The drawing's own width is
- * measured once, and again when the web fonts have loaded: measuring forces a layout, while a
- * resize only rescales it by the room ResizeObserver has already laid out. */
-function fitWidth(element, scale) {
+ * measured once, and again when the web fonts have loaded, which settles the promise: measuring
+ * forces a layout, while a resize only rescales it by the room ResizeObserver has already laid out.
+ * @param {HTMLElement} element
+ * @param {number} scale
+ */
+async function fitWidth(element, scale) {
   const room = element.parentElement
+  if (!room) return
   const measure = () => {
-    element.style.setProperty('--oui-scale', scale)
+    element.style.setProperty('--oui-scale', String(scale))
     // Its width unconstrained: a drawing that wraps (the XP lines) would shrink to the room.
     element.style.width = 'max-content'
-    const width = element.firstElementChild?.offsetWidth ?? 0
+    const drawing = element.firstElementChild
+    const width = drawing instanceof HTMLElement ? drawing.offsetWidth : 0
     element.style.width = ''
     return width
   }
-  const fit = (width) => {
-    element.style.setProperty('--oui-scale', natural > width && width > 0 ? (scale * width) / natural : scale)
-  }
   let natural = measure()
-  new ResizeObserver(() => fit(room.clientWidth)).observe(room)
-  document.fonts.ready.then(() => {
-    natural = measure()
-    fit(room.clientWidth)
-  })
+  const fit = () => {
+    const width = room.clientWidth
+    element.style.setProperty('--oui-scale', String(natural > width && width > 0 ? (scale * width) / natural : scale))
+  }
+  new ResizeObserver(fit).observe(room)
+  await document.fonts.ready
+  natural = measure()
+  fit()
 }
 
-window.oracleUiReady = Promise.all(
-  [...document.querySelectorAll('[data-oracle]')].map((element) =>
+/** @type {NodeListOf<HTMLElement>} */
+const places = document.querySelectorAll('[data-oracle]')
+const oracleUiReady = Promise.all(
+  [...places].map((element) =>
     draw(element).catch((error) => {
       console.error('oracle-ui:', element.dataset.oracle, error)
     }),
   ),
 )
+Object.assign(window, { oracleUiReady })

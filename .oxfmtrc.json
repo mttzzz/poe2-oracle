@@ -27,9 +27,8 @@
     "target",
     ".tmp",
     ".lane",
-    // Copies of a shared configuration, compared with the original byte for byte.
+    // A copy of a shared configuration, compared with the original byte for byte.
     "oxlint.base.json",
-    "oxlint.program.json",
     // Rust: `cargo fmt` formats it. The JSON there is answers of the trade site and poe2scout saved as they
     // came (fixtures) and the item library that item-synth writes itself.
     "crates",

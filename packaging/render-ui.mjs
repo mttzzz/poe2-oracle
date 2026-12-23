@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const output = path.join(root, 'docs/guide/src/images')
+/** @type {Record<string, string>} */
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -36,22 +37,34 @@ const types = {
   '.ttf': 'font/ttf',
 }
 
-function serve() {
-  const server = http.createServer(async (request, response) => {
-    const file = path.join(root, decodeURIComponent(new URL(request.url, 'http://x').pathname))
-    if (!file.startsWith(root + path.sep)) {
-      response.writeHead(403).end()
-      return
-    }
-    try {
-      const body = await readFile(file)
-      response.writeHead(200, { 'content-type': types[path.extname(file)] ?? 'application/octet-stream' })
-      response.end(body)
-    } catch {
-      response.writeHead(404).end()
-    }
-  })
-  return new Promise((done) => server.listen(0, '127.0.0.1', () => done(server)))
+/**
+ * Answers a request with the repository's file at its path.
+ * @param {http.IncomingMessage} request
+ * @param {http.ServerResponse} response
+ */
+async function answer(request, response) {
+  const file = path.join(root, decodeURIComponent(new URL(request.url ?? '/', 'http://x').pathname))
+  if (!file.startsWith(root + path.sep)) {
+    response.writeHead(403).end()
+    return
+  }
+  try {
+    const body = await readFile(file)
+    response.writeHead(200, { 'content-type': types[path.extname(file)] ?? 'application/octet-stream' })
+    response.end(body)
+  } catch {
+    response.writeHead(404).end()
+  }
+}
+
+/** Serves the repository on a free port of this machine: the server and that port. */
+async function serve() {
+  // Its errors are the response's.
+  const server = http.createServer((request, response) => void answer(request, response))
+  await new Promise((done) => server.listen(0, '127.0.0.1', () => done(null)))
+  const address = server.address()
+  if (address === null || typeof address === 'string') throw new Error('the server has no port')
+  return { server, port: address.port }
 }
 
 function chromePath() {
@@ -67,6 +80,7 @@ function chromePath() {
   throw new Error('no Chrome found: set CHROME to its path')
 }
 
+/** @param {string} profile */
 async function launch(profile) {
   const chrome = spawn(
     chromePath(),
@@ -89,55 +103,79 @@ async function launch(profile) {
     ],
     { stdio: ['ignore', 'ignore', 'pipe'] },
   )
+  /** @type {string} */
   const url = await new Promise((done, fail) => {
     let text = ''
     chrome.stderr.on('data', (chunk) => {
       text += chunk
-      const found = text.match(/DevTools listening on (ws:\/\/\S+)/)
-      if (found) done(found[1])
+      const found = text.match(/DevTools listening on (?<url>ws:\/\/\S+)/)
+      if (found?.groups) done(found.groups.url)
     })
     chrome.on('exit', (code) => fail(new Error(`Chrome exited (${code}): ${text}`)))
   })
   return { chrome, port: new URL(url).port }
 }
 
-/** A DevTools protocol session with one page. */
-async function connect(port) {
-  const target = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' }).then((r) => r.json())
+/**
+ * A DevTools protocol session with one page. What the protocol answers is as its documentation has it
+ * (https://chromedevtools.github.io/devtools-protocol/), so `any` here.
+ * @param {string} debugPort
+ */
+async function connect(debugPort) {
+  const opened = await fetch(`http://127.0.0.1:${debugPort}/json/new?about:blank`, { method: 'PUT' })
+  const target = JSON.parse(await opened.text())
   const socket = new WebSocket(target.webSocketDebuggerUrl)
   await new Promise((done) => socket.addEventListener('open', done, { once: true }))
   let next = 0
+  /** @type {Map<number, { done: (result: any) => void, fail: (error: Error) => void }>} */
   const pending = new Map()
-  const waiters = []
+  /** @type {((message: { method: string, params: any }) => void)[]} */
+  let waiters = []
   socket.addEventListener('message', ({ data }) => {
     const message = JSON.parse(data)
-    if (message.id && pending.has(message.id)) {
-      const { done, fail } = pending.get(message.id)
+    const call = pending.get(message.id)
+    if (call) {
       pending.delete(message.id)
-      message.error ? fail(new Error(message.error.message)) : done(message.result)
+      if (message.error) call.fail(new Error(message.error.message))
+      else call.done(message.result)
     } else if (message.method) {
-      for (const waiter of waiters.splice(0)) waiter(message)
+      const told = waiters
+      waiters = []
+      for (const waiter of told) waiter(message)
     }
   })
+  /**
+   * @param {string} method
+   * @param {object} [params]
+   * @returns {Promise<any>}
+   */
   const send = (method, params = {}) =>
     new Promise((done, fail) => {
       const id = ++next
       pending.set(id, { done, fail })
       socket.send(JSON.stringify({ id, method, params }))
     })
+  /**
+   * @param {string} name
+   * @returns {Promise<any>}
+   */
   const event = (name) =>
     new Promise((done) => {
-      const wait = (message) => (message.method === name ? done(message.params) : waiters.push(wait))
+      /** @param {{ method: string, params: any }} message */
+      const wait = (message) => {
+        if (message.method === name) done(message.params)
+        else waiters.push(wait)
+      }
       waiters.push(wait)
     })
   return { send, event, close: () => socket.close() }
 }
 
-const server = await serve()
+const { server, port } = await serve()
 const profile = await mkdtemp(path.join(tmpdir(), 'render-ui-'))
-const { chrome, port } = await launch(profile)
+const { chrome, port: debugPort } = await launch(profile)
 try {
-  const page = await connect(port)
+  const page = await connect(debugPort)
   await page.send('Page.enable')
   await page.send('Emulation.setDeviceMetricsOverride', {
     width: 1400,
@@ -147,9 +185,13 @@ try {
   })
   const loaded = page.event('Page.loadEventFired')
   await page.send('Page.navigate', {
-    url: `http://127.0.0.1:${server.address().port}/site/ui/shots.html`,
+    url: `http://127.0.0.1:${port}/site/ui/shots.html`,
   })
   await loaded
+  /**
+   * @param {string} expression
+   * @returns {Promise<any>}
+   */
   const evaluate = async (expression) => {
     const { result, exceptionDetails } = await page.send('Runtime.evaluate', {
       expression,

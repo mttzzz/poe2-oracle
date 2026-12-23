@@ -1,37 +1,8 @@
 // The price-check panel (crates/poe2-oracle/src/ui/panel/) drawn from data, top to bottom: the
 // title bar (title_bar.rs), the nameplate and the info chips (nameplate.rs), the profile row, the
 // filter sections (filters.rs), the search row, the Found line and the listings (results.rs), all
-// in the game frame.
-//
-// The data (data/panel.<lang>.json), every word already in the interface language and every
-// number already written as the app writes it there:
-//   height    the panel's height, px at 100 % scale (the app's panel is as tall as the game);
-//             none for just its content
-//   icons     currency id -> icon URL, for `rate`, `search.currency` and `listings`
-//   league    the league select's choice
-//   rate      Exalted Orbs per Divine Orb, or none
-//   item      { art, name, base, rarity: normal|magic|rare|unique|currency|gem, lang: the client
-//             language the item was copied in, which sets its name's face }
-//   links     the nameplate's links, arrows included
-//   chips     [{ label, value, toggle: the edged ↔ kind, select: the ▾ kind, color: "value"|"warning" }]
-//   profile   { label, choice }, or none
-//   bounds    the min and max boxes' placeholders { min, max }
-//   sections  [{ title, rows, chips }]: a row { checked, tier, source: { kind: desecrated|
-//             fractured|enchant|crafted|augment, label }, sum: its "sum" badge, text: the stat
-//             with # where the roll goes, value, min, max, slider: { at, roll, max } (0-1 along
-//             the track: the thumb and the item's own roll; `max` where lower is better), free:
-//             an empty affix slot, note: said under a row the search can't use, which has no
-//             checkbox or boxes }; a chip { text, value }, an unchecked property folded under
-//             its section's rows
-//   folded    the line that unfolds the rows kept out of sight, or none
-//   search    { button, sellers, currency: a string, or strings and { icon: id } in a row }
-//   found     { label, count }
-//   trade     the trade site link
-//   table     the column headings { price, level, seller (none: the column hidden), listed, sorted:
-//             { column: price|level|listed, arrow: ▲ or ▼ } the column the table is sorted by }
-//   listings  [{ amount, currency: an icon id or a name, about + unit: what it comes to (≈),
-//             marker: "× 3" or "?", level, seller, status: online|afk|offline (none for an
-//             instant buyout), listed }], or none before a search
+// in the game frame. The data (data/panel.<lang>.json) is PanelData below: every word already in
+// the interface language and every number already written as the app writes it there.
 
 import {
   checkbox,
@@ -44,8 +15,106 @@ import {
   ornamentRule,
   sectionHeading,
   select,
+  svg,
   toggleChip,
 } from './dom.js'
+
+/** @typedef {import('./dom.js').Child} Child */
+/** @typedef {Record<string, string>} Icons currency id -> icon URL */
+
+/**
+ * What the title bar shows.
+ * @typedef {object} PanelTop
+ * @property {Icons} icons
+ * @property {string} league the league select's choice
+ * @property {string} [rate] Exalted Orbs per Divine Orb
+ */
+
+/**
+ * @typedef {object} Item
+ * @property {string} [art]
+ * @property {string} name
+ * @property {string} [base]
+ * @property {'normal' | 'magic' | 'rare' | 'unique' | 'currency' | 'gem'} rarity
+ * @property {string} [lang] the client language the item was copied in, which sets its name's face
+ */
+
+/**
+ * An info chip: `toggle` is the edged ↔ kind, `select` the ▾ kind.
+ * @typedef {{ label?: string, value: string, toggle?: boolean, select?: boolean, color?: 'value' | 'warning' }} Fact
+ */
+
+/**
+ * A filter row.
+ * @typedef {object} Row
+ * @property {boolean} [checked]
+ * @property {number} [tier]
+ * @property {{ kind: 'desecrated' | 'fractured' | 'enchant' | 'crafted' | 'augment', label: string }} [source]
+ * @property {string} [sum] its "sum" badge
+ * @property {string} text the stat, with # where the roll goes
+ * @property {string} [value]
+ * @property {string} [min]
+ * @property {string} [max]
+ * @property {Slider} [slider]
+ * @property {boolean} [free] an empty affix slot
+ * @property {string} [note] said under a row the search can't use, which has no checkbox or boxes
+ */
+
+/**
+ * The thumb and the item's own roll, 0-1 along the track; `max` where lower is better.
+ * @typedef {{ at: number, roll?: number, max?: boolean }} Slider
+ */
+
+/** @typedef {{ min: string, max: string }} Bounds the min and max boxes' placeholders */
+
+/**
+ * `chips` are unchecked properties, folded under the section's rows.
+ * @typedef {{ title: string, rows?: Row[], chips?: { text: string, value?: string }[] }} Section
+ */
+
+/**
+ * `currency`: a string, or strings and icons in a row.
+ * @typedef {{ button: string, sellers: string, currency: string | (string | { icon: string })[] }} Search
+ */
+
+/** @typedef {'price' | 'level' | 'listed'} SortColumn */
+
+/**
+ * The column headings, `sorted` the column the table is sorted by; without `seller` its column is hidden.
+ * @typedef {Record<SortColumn, string> & { seller?: string, sorted?: { column: SortColumn, arrow: '▲' | '▼' } }} Table
+ */
+
+/**
+ * @typedef {object} Listing
+ * @property {string} amount
+ * @property {string} currency an icon id or a name
+ * @property {string} [about] what it comes to (≈), in `unit`
+ * @property {string} [unit]
+ * @property {string} [marker] "× 3" or "?"
+ * @property {string} level
+ * @property {string} [seller]
+ * @property {'online' | 'afk' | 'offline'} [status] none for an instant buyout
+ * @property {string} listed
+ */
+
+/**
+ * @typedef {object} PanelParts
+ * @property {number} [height] px at 100 % scale (the app's panel is as tall as the game); none for just its content
+ * @property {Item} item
+ * @property {string[]} [links] the nameplate's links, arrows included
+ * @property {Fact[]} [chips]
+ * @property {{ label: string, choice: string }} [profile]
+ * @property {Bounds} bounds
+ * @property {Section[]} [sections]
+ * @property {string} [folded] the line that unfolds the rows kept out of sight
+ * @property {Search} search
+ * @property {{ label: string, count: string }} found
+ * @property {string} trade the trade site link
+ * @property {Table} table
+ * @property {Listing[]} [listings] none before a search
+ */
+
+/** @typedef {PanelTop & PanelParts} PanelData */
 
 const NAME_COLORS = {
   normal: 'var(--rarity-normal)',
@@ -58,6 +127,10 @@ const NAME_COLORS = {
 
 const CHIP_COLORS = { value: 'var(--text-value)', warning: 'var(--text-warning)' }
 
+/**
+ * @param {PanelData} data
+ * @param {string} lang
+ */
 export function render(data, lang) {
   const panel = h(
     'div',
@@ -78,7 +151,7 @@ export function render(data, lang) {
               ? select([fact.label && h('span', 'oui-label', fact.label), h('span', null, fact.value)], true)
               : fact.toggle
                 ? toggleChip(fact.label, fact.value)
-                : chip(fact.label, fact.value, CHIP_COLORS[fact.color]),
+                : chip(fact.label, fact.value, fact.color && CHIP_COLORS[fact.color]),
           ),
         ),
         data.profile &&
@@ -100,7 +173,7 @@ export function render(data, lang) {
         ),
         searchRow(data.search, data.icons),
         data.listings && h('div', 'oui-panel-ornament', ornamentRule()),
-        data.listings && results(data),
+        data.listings && results(data, data.listings),
       ),
     ),
     gameFrame(),
@@ -111,7 +184,10 @@ export function render(data, lang) {
   return panel
 }
 
-/** The league select, the divine rate, the ⚙ and the ×. */
+/**
+ * The league select, the divine rate, the ⚙ and the ×.
+ * @param {PanelTop} data
+ */
 export function titleBar(data) {
   return h(
     'div',
@@ -141,16 +217,10 @@ export function titleBar(data) {
  * has.
  */
 function gear() {
-  const ns = 'http://www.w3.org/2000/svg'
-  const node = (tag, attrs) => {
-    const element = document.createElementNS(ns, tag)
-    for (const [name, value] of Object.entries(attrs)) element.setAttribute(name, value)
-    return element
-  }
-  const drawing = node('svg', { class: 'oui-panel-gear', viewBox: '0 0 16 16', 'aria-hidden': 'true' })
+  const drawing = svg('svg', { class: 'oui-panel-gear', viewBox: '0 0 16 16', 'aria-hidden': 'true' })
   for (let turn = 0; turn < 8; turn++) {
     drawing.append(
-      node('rect', {
+      svg('rect', {
         x: 6,
         y: 0.2,
         width: 4,
@@ -162,8 +232,8 @@ function gear() {
     )
   }
   drawing.append(
-    node('circle', { cx: 8, cy: 8, r: 4.35, fill: 'none', stroke: '#b4acbc', 'stroke-width': 4.1 }),
-    node('circle', { cx: 8, cy: 8, r: 3.85, fill: 'none', stroke: '#998ea4', 'stroke-width': 0.9 }),
+    svg('circle', { cx: 8, cy: 8, r: 4.35, fill: 'none', stroke: '#b4acbc', 'stroke-width': 4.1 }),
+    svg('circle', { cx: 8, cy: 8, r: 3.85, fill: 'none', stroke: '#998ea4', 'stroke-width': 0.9 }),
   )
   return drawing
 }
@@ -171,6 +241,9 @@ function gear() {
 /**
  * The item's art, its name and base in its rarity's colour and its own client's face on the
  * banner that colour tints, its links, and the rule under it all.
+ * @param {Item} item
+ * @param {string[] | undefined} links
+ * @param {string} lang
  */
 export function nameplate(item, links, lang) {
   const color = NAME_COLORS[item.rarity] ?? NAME_COLORS.normal
@@ -198,7 +271,11 @@ export function nameplate(item, links, lang) {
   )
 }
 
-/** A section: its heading, its rows, and its unchecked properties folded into chips. */
+/**
+ * A section: its heading, its rows, and its unchecked properties folded into chips.
+ * @param {Section} section
+ * @param {Bounds} bounds
+ */
 function filterSection(section, bounds) {
   return h(
     'div',
@@ -219,6 +296,8 @@ function filterSection(section, bounds) {
 /**
  * A filter row: the checkbox, the tier and source badges, the stat with its roll, the min and
  * max boxes -- and, for a checked mod the tier table knows, its roll slider.
+ * @param {Row} row
+ * @param {Bounds} bounds
  */
 function filterRow(row, bounds) {
   const searchable = !row.note
@@ -252,7 +331,12 @@ function filterRow(row, bounds) {
   )
 }
 
-/** The stat with its roll where the `#` is, the roll in the game's blue -- `stat_text`. */
+/**
+ * The stat with its roll where the `#` is, the roll in the game's blue -- `stat_text`.
+ * @param {string} template
+ * @param {string} [value]
+ * @returns {Child}
+ */
 function statLine(template, value) {
   const pieces = template.split('#')
   if (value === undefined || pieces.length === 1) return template
@@ -261,15 +345,25 @@ function statLine(template, value) {
   return [template, ': ≈', roll]
 }
 
-/** A min or max box: its bound, or its placeholder dimmed. */
+/**
+ * A min or max box: its bound, or its placeholder dimmed.
+ * @param {string | undefined} value
+ * @param {string} placeholder
+ */
 function boundBox(value, placeholder) {
   return value
     ? h('div', 'oui-panel-bound', h('span', null, value))
     : h('div', 'oui-panel-bound oui-panel-bound--empty', placeholder)
 }
 
-/** A track from the stat's lowest roll to its highest, the item's own roll marked, the thumb at
-    the search's bound and the part of the track the search admits lit. */
+/** @param {number} fraction */
+const pct = (fraction) => `${fraction * 100}%`
+
+/**
+ * A track from the stat's lowest roll to its highest, the item's own roll marked, the thumb at
+ * the search's bound and the part of the track the search admits lit.
+ * @param {Slider} slider
+ */
 function rollSlider({ at, roll, max }) {
   const [from, to] = max ? [0, at] : [at, 1]
   return h(
@@ -285,9 +379,11 @@ function rollSlider({ at, roll, max }) {
   )
 }
 
-const pct = (fraction) => `${fraction * 100}%`
-
-/** The «Поиск» plate, and the sellers and currency selects beside it. */
+/**
+ * The «Поиск» plate, and the sellers and currency selects beside it.
+ * @param {Search} search
+ * @param {Icons} icons
+ */
 function searchRow(search, icons) {
   const choice = (Array.isArray(search.currency) ? search.currency : [search.currency]).map((part) =>
     typeof part === 'string' ? h('span', null, part) : currency(icons, part.icon, 14),
@@ -305,8 +401,12 @@ function searchRow(search, icons) {
   )
 }
 
-/** The Found line -- the count and the trade site link -- and the table. */
-function results(data) {
+/**
+ * The Found line -- the count and the trade site link -- and the table.
+ * @param {PanelData} data
+ * @param {Listing[]} listings
+ */
+function results(data, listings) {
   const { found, table } = data
   return h(
     'div',
@@ -328,7 +428,7 @@ function results(data) {
         h('div', 'oui-panel-seller', table.seller),
         sortHeading(table, 'listed', 'oui-panel-listed'),
       ),
-      data.listings.map((listing) => listingRow(listing, data.icons)),
+      listings.map((listing) => listingRow(listing, data.icons)),
     ),
   )
 }
@@ -336,13 +436,20 @@ function results(data) {
 /**
  * A sortable column's heading (results.rs's `sort_header`): its label and, on the column the table
  * is sorted by, the arrow of the direction in gold.
+ * @param {Table} table
+ * @param {SortColumn} column
+ * @param {string} className
  */
 function sortHeading(table, column, className) {
   const arrow = table.sorted?.column === column && h('span', 'oui-panel-sort', table.sorted.arrow)
   return h('div', `${className} oui-panel-sortable`, table[column], arrow)
 }
 
-/** A listing: its price and what that is worth, the item level, the seller, how long ago. */
+/**
+ * A listing: its price and what that is worth, the item level, the seller, how long ago.
+ * @param {Listing} listing
+ * @param {Icons} icons
+ */
 function listingRow(listing, icons) {
   const marker =
     listing.marker && h('span', listing.marker === '?' ? 'oui-panel-unsure' : 'oui-panel-times', listing.marker)
@@ -373,7 +480,12 @@ function listingRow(listing, icons) {
   )
 }
 
-/** A currency by its icon, or by its name where there's none: every price in the panel reads so. */
+/**
+ * A currency by its icon, or by its name where there's none: every price in the panel reads so.
+ * @param {Icons} icons
+ * @param {string | undefined} id
+ * @param {number} size
+ */
 function currency(icons, id, size) {
-  return icons?.[id] ? icon(icons[id], size) : h('span', 'oui-panel-currency-name', id)
+  return id && icons[id] ? icon(icons[id], size) : h('span', 'oui-panel-currency-name', id)
 }

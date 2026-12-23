@@ -7,9 +7,40 @@
 // MarketPrice), written here as the app writes them (crate::i18n); the words are the app's, with
 // the Russian of its catalog (assets/i18n/ru/panel.json).
 
-import { h, chip, gameFrame, icon, link, ornamentRule, select } from './dom.js'
+import { h, chip, gameFrame, icon, link, ornamentRule, select, svg } from './dom.js'
+
+/**
+ * @typedef {{ exaltedPerDivine: number, chaosPerDivine: number }} Market
+ * @typedef {{
+ *   id: string,
+ *   name: string,
+ *   site: string,
+ *   rarity: string,
+ *   art?: string,
+ *   class?: string,
+ *   stack?: number,
+ *   links: string[],
+ * }} Item
+ * @typedef {{
+ *   category: string,
+ *   divineValue: number,
+ *   volumeDivine: number,
+ *   mostTradedWith: string,
+ *   mostTradedRate: number,
+ *   change7d?: number | null,
+ *   sparkline?: (number | null)[],
+ *   hours: { day?: number, month?: number, from: string, to: string },
+ *   poe2scout?: boolean,
+ * }} Price
+ * @typedef {{ league: string, market: Market, icons: Record<string, string>, item: Item, price: Price }} MarketData
+ */
+
+/** @typedef {(text: string, args?: Record<string, string | number>) => string} Say the app's word for `text` */
+/** @typedef {(id: string, size: number) => HTMLElement} Currency a currency's icon */
+/** @typedef {(amount: string, id: string, size?: number) => HTMLElement} AmountIn an amount with its currency */
 
 // The app's words in Russian; English is the key.
+/** @type {Record<string, string>} */
 const RUSSIAN = {
   'wiki ↗': 'вики ↗',
   'report a problem': 'сообщить о проблеме',
@@ -38,9 +69,11 @@ const RUSSIAN = {
 }
 
 // The trade site's exchange groups by id, named as the site names them (market.rs category_name).
+/** @type {Record<string, string>} */
 const CATEGORIES = { Abyss: 'Abyssal Bones', UncutGems: 'Uncut Gems', LineageSupportGems: 'Lineage Support Gems' }
 
 // A name's colour by the item's rarity, or by its kind where it has none (nameplate.rs name_color).
+/** @type {Record<string, string>} */
 const NAME_COLORS = {
   normal: 'var(--rarity-normal)',
   magic: 'var(--rarity-magic)',
@@ -58,13 +91,20 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 // Numbers the sparklines' gradients, unique on a page that draws several cards.
 let fades = 0
 
-/** Draws the panel for `data` (see data/market.en.json) in `lang`, "en" or "ru". */
+/**
+ * Draws the panel for `data` (see data/market.en.json) in `lang`, "en" or "ru".
+ * @param {MarketData} data
+ * @param {string} lang
+ */
 export function render(data, lang) {
+  /** @type {Say} */
   const say = (text, args = {}) =>
-    (lang === 'ru' ? (RUSSIAN[text] ?? text) : text).replace(/\{(\w+)\}/g, (_, name) => args[name])
+    (lang === 'ru' ? (RUSSIAN[text] ?? text) : text).replace(/\{(?<name>\w+)\}/g, (_, name) => String(args[name]))
   const numbers = formats(lang)
   const icons = data.icons
+  /** @type {Currency} */
   const currency = (id, size) => icon(icons[id], size, id)
+  /** @type {AmountIn} */
   const amountIn = (amount, id, size = 14) => h('span', 'oui-market-amount', amount, currency(id, size))
 
   return h(
@@ -77,7 +117,12 @@ export function render(data, lang) {
   )
 }
 
-// The league select, the divine rate, the gear and the × (title_bar.rs render_title_bar).
+/**
+ * The league select, the divine rate, the gear and the × (title_bar.rs render_title_bar).
+ * @param {MarketData} data
+ * @param {ReturnType<typeof formats>} numbers
+ * @param {Currency} currency
+ */
 function titleBar(data, { compact }, currency) {
   return h(
     'div',
@@ -120,17 +165,24 @@ function gear() {
   return root
 }
 
-// The item's art, its name in its colour and its client's face, the links, the rule under them
-// (nameplate.rs render_nameplate).
+/**
+ * The item's art, its name in its colour and its client's face, the links, the rule under them
+ * (nameplate.rs render_nameplate).
+ * @param {Item} item
+ * @param {Record<string, string>} icons
+ * @param {Say} say
+ */
 function nameplate(item, icons, say) {
   const color = NAME_COLORS[item.rarity] ?? item.rarity ?? NAME_COLORS.normal
   const art = item.art ?? icons[item.id]
-  const links = item.links.map((key) =>
-    link(
-      { poe2db: 'poe2db ↗', wiki: say('wiki ↗'), craft: 'Craft of Exile ↗', report: say('report a problem') }[key] ??
-        key,
-    ),
-  )
+  /** @type {Record<string, string>} */
+  const names = {
+    poe2db: 'poe2db ↗',
+    wiki: say('wiki ↗'),
+    craft: 'Craft of Exile ↗',
+    report: say('report a problem'),
+  }
+  const links = item.links.map((key) => link(names[key] ?? key))
   return h(
     'div',
     { class: 'oui-market-nameplate', '--mk-name': color },
@@ -147,7 +199,11 @@ function nameplate(item, icons, say) {
   )
 }
 
-// The item's class and its stack (nameplate.rs render_chips, as it reads for an exchange item).
+/**
+ * The item's class and its stack (nameplate.rs render_chips, as it reads for an exchange item).
+ * @param {Item} item
+ * @param {Say} say
+ */
 function chips(item, say) {
   return h(
     'div',
@@ -157,22 +213,38 @@ function chips(item, say) {
   )
 }
 
+/**
+ * A line of the card: what it is, then its value.
+ * @param {string} label
+ * @param {HTMLElement} content
+ */
+const line = (label, content) => h('div', 'oui-market-line', h('span', null, label), content)
+
+/**
+ * @param {MarketData} data
+ * @param {ReturnType<typeof formats>} numbers
+ * @param {Say} say
+ * @param {Currency} currency
+ * @param {AmountIn} amountIn
+ */
 function marketCard(data, numbers, say, currency, amountIn) {
   const { number, compact, percent, dayMonth } = numbers
   const { market, price, item } = data
   const divines = price.divineValue
   const [value, unit] = valueNotInItself(market, item.id, divines)
   // The other core currencies it's worth: "= 0,0024 [div] · 0,019 [chaos]".
-  const equivalents = [
+  /** @type {[number, string][]} */
+  const worth = [
     [divines, 'divine'],
     [divines * market.exaltedPerDivine, 'exalted'],
     [divines * market.chaosPerDivine, 'chaos'],
   ]
+  const equivalents = worth
     .filter(([, id]) => id !== unit && id !== item.id)
     .flatMap(([amount, id], index) => [index > 0 && '·', amountIn(number(amount), id)])
   const change = price.change7d
   const falling = change !== null && change !== undefined && change < 0
-  const stack = item.stack > 1 ? item.stack : null
+  const { stack } = item
 
   const top = h(
     'div',
@@ -204,14 +276,14 @@ function marketCard(data, numbers, say, currency, amountIn) {
     sparkline(price.sparkline ?? [], falling ? 'fall' : 'rise'),
   )
 
-  const line = (label, content) => h('div', 'oui-market-line', h('span', null, label), content)
   const [currencyAmount, itemAmount] =
     price.mostTradedRate >= 1 ? [1, price.mostTradedRate] : [1 / price.mostTradedRate, 1]
-  const stackLine = () => {
-    const [total, totalUnit] = valueNotInItself(market, item.id, divines * stack)
+  /** @param {number} count */
+  const stackLine = (count) => {
+    const [total, totalUnit] = valueNotInItself(market, item.id, divines * count)
     return line(
       say('Your stack'),
-      h('span', 'oui-market-stack', say('×{count} ≈', { count: stack }), amountIn(number(total), totalUnit)),
+      h('span', 'oui-market-stack', say('×{count} ≈', { count }), amountIn(number(total), totalUnit)),
     )
   }
   const lines = h(
@@ -229,11 +301,11 @@ function marketCard(data, numbers, say, currency, amountIn) {
         currency(item.id, 14),
       ),
     ),
-    stack && stackLine(),
+    stack !== undefined && stack > 1 && stackLine(stack),
   )
 
   const hours = price.hours
-  const when = `${hours.day ? `${dayMonth(hours.day, hours.month)} ` : ''}${hours.from}–${hours.to}`
+  const when = `${hours.day && hours.month ? `${dayMonth(hours.day, hours.month)} ` : ''}${hours.from}–${hours.to}`
   const category = say(CATEGORIES[price.category] ?? price.category)
   const footer = h(
     'div',
@@ -245,19 +317,33 @@ function marketCard(data, numbers, say, currency, amountIn) {
   return h('div', 'oui-market-card', top, week, lines, footer)
 }
 
-// `divines` in the unit that reads best for it -- but a core currency is never priced in itself:
-// a Divine Orb reads in exalted, an Exalted Orb in divines (market.rs value_not_in_itself).
+/**
+ * `divines` in the unit that reads best for it -- but a core currency is never priced in itself:
+ * a Divine Orb reads in exalted, an Exalted Orb in divines (market.rs value_not_in_itself).
+ * @param {Market} market
+ * @param {string} id
+ * @param {number} divines
+ * @returns {[number, string]}
+ */
 function valueNotInItself(market, id, divines) {
+  /** @type {[number, string]} */
   const shown = divines <= DIVINE_UNIT_CUTOVER ? [divines * market.exaltedPerDivine, 'exalted'] : [divines, 'divine']
   if (shown[1] === 'divine' && id === 'divine') return [divines * market.exaltedPerDivine, 'exalted']
   if (shown[1] === 'exalted' && id === 'exalted') return [divines, 'divine']
   return shown
 }
 
-// poe2scout's week: each day's change against its first, as a line over a fading area in the
-// colour of the week's change -- evenly spaced days, the line broken where a day had no price,
-// a y axis spanning at least -5..+5 % (market.rs render_sparkline). Drawn in the card's px (the
-// app's at 100 % scale), 2 px in from the edges, the line 1.5 px wide.
+/** @param {number[]} point */
+const xy = ([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`
+
+/**
+ * poe2scout's week: each day's change against its first, as a line over a fading area in the
+ * colour of the week's change -- evenly spaced days, the line broken where a day had no price,
+ * a y axis spanning at least -5..+5 % (market.rs render_sparkline). Drawn in the card's px (the
+ * app's at 100 % scale), 2 px in from the edges, the line 1.5 px wide.
+ * @param {(number | null)[]} points
+ * @param {'rise' | 'fall'} tone
+ */
 function sparkline(points, tone) {
   const width = 464
   const height = 48
@@ -266,6 +352,10 @@ function sparkline(points, tone) {
   const low = Math.min(-5, ...values)
   const high = Math.max(5, ...values)
   const step = (width - inset * 2) / Math.max(points.length - 1, 1)
+  /**
+   * @param {number} index
+   * @param {number} value
+   */
   const at = (index, value) => [inset + step * index, inset + (height - inset * 2) * ((high - value) / (high - low))]
   const root = svg('svg', {
     class: `oui-market-sparkline oui-market-change--${tone}`,
@@ -274,13 +364,15 @@ function sparkline(points, tone) {
     'aria-hidden': 'true',
   })
   // Each run of trading days is its own line.
-  const runs = [[]]
-  points.forEach((value, index) => {
-    if (value === null || value === undefined) runs.push([])
-    else runs.at(-1).push(at(index, value))
-  })
-  const xy = ([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`
-  for (const run of runs.filter((run) => run.length >= 2)) {
+  /** @type {number[][]} */
+  let run = []
+  const runs = [run]
+  for (const [index, value] of points.entries()) {
+    if (value === null || value === undefined) runs.push((run = []))
+    else run.push(at(index, value))
+  }
+  for (const days of runs) {
+    if (days.length < 2) continue
     fades += 1
     const id = `oui-market-fade-${fades}`
     const fade = svg('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 })
@@ -288,13 +380,13 @@ function sparkline(points, tone) {
       svg('stop', { offset: 0, 'stop-color': 'currentColor', 'stop-opacity': 0.35 }),
       svg('stop', { offset: 1, 'stop-color': 'currentColor', 'stop-opacity': 0 }),
     )
-    const line = run.map(xy).join(' L')
-    const [first, last] = [run[0][0].toFixed(2), run.at(-1)[0].toFixed(2)]
+    const path = days.map(xy).join(' L')
+    const [first, last] = [days[0][0].toFixed(2), days[days.length - 1][0].toFixed(2)]
     root.append(
       fade,
-      svg('path', { d: `M${first} ${height} L${line} L${last} ${height} Z`, fill: `url(#${id})` }),
+      svg('path', { d: `M${first} ${height} L${path} L${last} ${height} Z`, fill: `url(#${id})` }),
       svg('path', {
-        d: `M${line}`,
+        d: `M${path}`,
         fill: 'none',
         stroke: 'currentColor',
         'stroke-width': 1.5,
@@ -305,24 +397,25 @@ function sparkline(points, tone) {
   return root
 }
 
-/** An SVG element: `tag` with `attrs`. */
-function svg(tag, attrs) {
-  const element = document.createElementNS('http://www.w3.org/2000/svg', tag)
-  for (const [name, value] of Object.entries(attrs)) element.setAttribute(name, value)
-  return element
-}
-
-// `+3`, `-14`: a whole percent with its sign, as Rust's `{:+.0}` writes it.
+/**
+ * `+3`, `-14`: a whole percent with its sign, as Rust's `{:+.0}` writes it.
+ * @param {number} value
+ */
 function signed(value) {
   const text = value.toFixed(0)
   return text.startsWith('-') ? text : `+${text}`
 }
 
-// The app's number formats (crate::i18n) in `lang`.
+/**
+ * The app's number formats (crate::i18n) in `lang`.
+ * @param {string} lang
+ */
 function formats(lang) {
+  /** @param {string} text */
   const separated = (text) => (lang === 'ru' ? text.replace('.', ',') : text)
   // Two decimals under 10, one under 100, none above, trailing zeros dropped; two significant
   // digits below 1.
+  /** @param {number} value */
   const number = (value) => {
     let places
     if (value >= 100) places = 0
@@ -333,9 +426,15 @@ function formats(lang) {
     if (fixed.includes('.')) fixed = fixed.replace(/0+$/, '').replace(/\.$/, '')
     return separated(fixed)
   }
+  /** @param {number} value */
   const compact = (value) =>
     value >= 1e6 ? `${number(value / 1e6)}M` : value >= 1e3 ? `${number(value / 1e3)}k` : number(value)
+  /** @param {string} text */
   const percent = (text) => (lang === 'ru' ? `${text} %` : `${text}%`)
+  /**
+   * @param {number} day
+   * @param {number} month
+   */
   const dayMonth = (day, month) =>
     lang === 'ru' ? `${String(day).padStart(2, '0')}.${String(month).padStart(2, '0')}` : `${MONTHS[month - 1]} ${day}`
   return { number, compact, percent, dayMonth }

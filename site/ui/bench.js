@@ -27,18 +27,56 @@
 import { h } from './dom.js'
 import { latestVersion } from './release.js'
 
+/**
+ * Text given once for both languages, or per language.
+ * @typedef {string | { en: string, ru: string }} Text
+ * @typedef {{ processes: number, memory: number, label?: Text }} State
+ * @typedef {{ measured: string, states: State[] }} Background
+ * @typedef {{ measured: string, minutes: number[], label?: Text }} Play
+ * @typedef {{ id: string, name: string, version: string, background?: Background, play?: Play }} App
+ * @typedef {App & { background: Background, play: Play }} MeasuredApp
+ * @typedef {{
+ *   measured: string[],
+ *   ready_s: number,
+ *   panel_ms: number[],
+ *   listings_ms: number[],
+ *   installer_bytes: number,
+ * }} Facts
+ */
+
+/**
+ * @typedef {{
+ *   app: string,
+ *   caption: string,
+ *   memory: string,
+ *   cpu: string,
+ *   processes: string,
+ *   units: { mb: string, s: string },
+ *   times: (number: string, whole: number | null) => string,
+ *   less: (span: string, high: number) => string,
+ *   least: string,
+ *   notMore: string,
+ *   upTo: (value: string, state: string) => string,
+ *   date: (dayMonth: string, year: number) => string,
+ * }} Words
+ */
+
 const lang = document.documentElement.lang === 'ru' ? 'ru' : 'en'
 const locale = lang === 'ru' ? 'ru-RU' : 'en-GB'
 const nbsp = '\u00a0'
 
-/** «раз» or «раза» after a number of times: a fraction and 2-4 take «раза» («в 3,4 раза», «в 4
- * раза»), the rest «раз» («в 5 раз», «в 21 раз»). `whole` is the number when it is whole. */
+/**
+ * «раз» or «раза» after a number of times: a fraction and 2-4 take «раза» («в 3,4 раза», «в 4
+ * раза»), the rest «раз» («в 5 раз», «в 21 раз»). `whole` is the number when it is whole.
+ * @param {number | null} whole
+ */
 const timesWord = (whole) => {
   const form = whole === null ? 'other' : new Intl.PluralRules('ru').select(whole)
   return form === 'few' || form === 'other' ? 'раза' : 'раз'
 }
 
-const words = {
+/** @type {Record<'en' | 'ru', Words>} */
+const LANGUAGES = {
   en: {
     app: 'App',
     caption: 'Memory after launch, CPU load while playing and processes of PoE2 Oracle and other price checkers',
@@ -68,55 +106,95 @@ const words = {
     upTo: (value, state) => `${state} — до ${value}`,
     date: (dayMonth, year) => `${dayMonth} ${year} года`,
   },
-}[lang]
+}
+const words = LANGUAGES[lang]
 
+/**
+ * @param {number} value
+ * @param {number} digits
+ */
 const format = (value, digits) =>
   new Intl.NumberFormat(locale, {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(value)
 
-/** A number and its unit, which never part at a line break. */
+/**
+ * A number and its unit, which never part at a line break.
+ * @param {string} number
+ * @param {'mb' | 's'} name
+ */
 const unit = (number, name) => `${number}${nbsp}${words.units[name]}`
 
+/**
+ * @param {number} value
+ * @param {number} digits
+ */
 const megabytes = (value, digits) => unit(format(value, digits), 'mb')
 
-/** The least and the most of `values` as the page writes them, or one value when they're the same. */
+/**
+ * The least and the most of `values` as the page writes them, or one value when they're the same.
+ * @param {number[]} values
+ * @param {number} digits
+ */
 const span = (values, digits) => {
   const [low, high] = [Math.min(...values), Math.max(...values)].map((value) => format(value, digits))
   return low === high ? low : `${low}–${high}`
 }
 
-/** Milliseconds from `low` to `high`, in seconds: to one decimal where that keeps the ends above
- * zero and apart, else to two. */
+/**
+ * Milliseconds from `low` to `high`, in seconds: to one decimal where that keeps the ends above
+ * zero and apart, else to two.
+ * @param {number[]} range
+ */
 function seconds([low, high]) {
   const oneDecimal = Math.round(low / 100) > 0 && Math.round(low / 100) !== Math.round(high / 100)
   return unit(span([low / 1000, high / 1000], oneDecimal ? 1 : 2), 's')
 }
 
-/** Text given once for both languages, or per language. */
-const text = (value) => (typeof value === 'string' ? value : value[lang])
+/**
+ * `value` in the page's language; nothing when there's none.
+ * @param {Text} [value]
+ */
+const text = (value = '') => (typeof value === 'string' ? value : value[lang])
 
+/** @param {number[]} values */
 const median = (values) => {
-  const sorted = [...values].sort((a, b) => a - b)
+  const sorted = values.toSorted((a, b) => a - b)
   const middle = sorted.length >> 1
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
 }
 
-/** An app's CPU while playing: its median minute. */
+/**
+ * An app's CPU while playing: its median minute.
+ * @param {MeasuredApp} app
+ */
 const playCpu = (app) => median(app.play.minutes)
 
-/** The app's state after launch it is shown in, the one that needs least memory, and the one that
- * needs most. */
+/**
+ * The app's state after launch it is shown in: the one that needs least memory.
+ * @param {MeasuredApp} app
+ */
 const launch = (app) => app.background.states.reduce((a, b) => (b.memory < a.memory ? b : a))
+/**
+ * The state that needs most.
+ * @param {MeasuredApp} app
+ */
 const heaviest = (app) => app.background.states.reduce((a, b) => (b.memory > a.memory ? b : a))
 
-/** The days of `isos` (ISO dates), the first to the last, as the page's language writes them. */
+/** @param {Date} day */
+const year = (day) => day.getUTCFullYear()
+
+/**
+ * The days of `isos` (ISO dates), the first to the last, as the page's language writes them.
+ * @param {string[]} isos
+ */
 function period(isos) {
-  const days = [...new Set(isos)].sort().map((iso) => new Date(`${iso}T00:00:00Z`))
+  const days = [...new Set(isos)]
+    .map((iso) => new Date(`${iso}T00:00:00Z`))
+    .toSorted((a, b) => a.getTime() - b.getTime())
   const [first, last] = [days[0], days[days.length - 1]]
   const dayMonth = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' })
-  const year = (day) => day.getUTCFullYear()
   if (days.length === 1) return words.date(dayMonth.format(first), year(first))
   if (year(first) !== year(last)) {
     return `${words.date(dayMonth.format(first), year(first))} – ${words.date(dayMonth.format(last), year(last))}`
@@ -125,7 +203,11 @@ function period(isos) {
   return words.date(`${from}${dayMonth.format(last)}`, year(last))
 }
 
-/** How many times `ours` `value` is, to one decimal; null when that rounds to 1 or less. */
+/**
+ * How many times `ours` `value` is, to one decimal; null when that rounds to 1 or less.
+ * @param {number} value
+ * @param {number} ours
+ */
 function times(value, ours) {
   const rounded = Math.round((value / ours) * 10) / 10
   if (rounded <= 1) return null
@@ -133,18 +215,28 @@ function times(value, ours) {
   return words.times(format(rounded, whole ? 0 : 1), whole ? rounded : null)
 }
 
-/** The apps measured both ways: PoE2 Oracle first, then the others from the least memory after
- * launch to the most. */
+/**
+ * The apps measured both ways: PoE2 Oracle first, then the others from the least memory after
+ * launch to the most.
+ * @param {App[]} apps
+ */
 function compared(apps) {
-  const measured = apps.filter((app) => app.background && app.play)
+  const measured = apps.flatMap(({ background, play, ...app }) =>
+    background && play ? [{ ...app, background, play }] : [],
+  )
   const ours = measured.find((app) => app.id === 'oracle')
   if (!ours) throw new Error("PoE2 Oracle isn't measured both ways")
   const others = measured.filter((app) => app !== ours)
-  return [ours, ...others.sort((a, b) => launch(a).memory - launch(b).memory)]
+  return [ours, ...others.toSorted((a, b) => launch(a).memory - launch(b).memory)]
 }
 
-/** The comparison's table. The roles keep it a table for screen readers where a phone's layout
- * makes its rows blocks: a browser drops the implicit ones with `display`. */
+/**
+ * The comparison's table. The roles keep it a table for screen readers where a phone's layout
+ * makes its rows blocks: a browser drops the implicit ones with `display`.
+ * @param {string} caption
+ * @param {string[]} headings
+ * @param {HTMLElement[]} rows
+ */
 function table(caption, headings, rows) {
   return h(
     'table',
@@ -163,6 +255,7 @@ function table(caption, headings, rows) {
   )
 }
 
+/** @param {App} app */
 const appCell = (app) =>
   h(
     'th',
@@ -170,8 +263,16 @@ const appCell = (app) =>
     h('span', 'bench-name', app.name, h('span', 'bench-version', ` ${app.version}`)),
   )
 
-/** A bar `share` of the column's most long with its value beside it, and under them how many times
- * PoE2 Oracle's the value is and the app's states, a line each, where they are known. */
+/**
+ * A bar `share` of the column's most long with its value beside it, and under them how many times
+ * PoE2 Oracle's the value is and the app's states, a line each, where they are known.
+ * @param {string} kind
+ * @param {string} label
+ * @param {number} share
+ * @param {string | false} value
+ * @param {string | null} ratio
+ * @param {string[]} [states]
+ */
 const barCell = (kind, label, share, value, ratio, states = []) =>
   h(
     'td',
@@ -186,6 +287,10 @@ const barCell = (kind, label, share, value, ratio, states = []) =>
     states.map((state) => h('span', 'bench-state', state)),
   )
 
+/**
+ * @param {string} label
+ * @param {number} count
+ */
 const processesCell = (label, count) =>
   h(
     'td',
@@ -198,8 +303,11 @@ const processesCell = (label, count) =>
     format(count, 0),
   )
 
-/** One row per app: its memory after launch, the bars scaled to the most; its CPU while playing as
- * how many times PoE2 Oracle's it is, the bars scaled the same way; and its processes. */
+/**
+ * One row per app: its memory after launch, the bars scaled to the most; its CPU while playing as
+ * how many times PoE2 Oracle's it is, the bars scaled the same way; and its processes.
+ * @param {App[]} apps
+ */
 function compareChart(apps) {
   const entries = compared(apps)
   const [ours, ...others] = entries
@@ -242,11 +350,16 @@ function compareChart(apps) {
   )
 }
 
+/** @type {Record<string, (apps: App[]) => HTMLElement>} */
 const charts = { compare: compareChart }
 
-/** How many times less PoE2 Oracle needs of `what` than the others, `ratios` being theirs over
+/**
+ * How many times less PoE2 Oracle needs of `what` than the others, `ratios` being theirs over
  * its: whole times, the least to the most. Empty, and said in the console, when one of them is under
- * twice: the claim would need other words. */
+ * twice: the claim would need other words.
+ * @param {string} what
+ * @param {number[]} ratios
+ */
 function less(what, ratios) {
   if (ratios.some((ratio) => ratio < 2)) {
     console.error(`bench: another app needs less than twice PoE2 Oracle's ${what}; reword the claim`)
@@ -256,8 +369,12 @@ function less(what, ratios) {
   return words.less(span(whole, 0), Math.max(...whole))
 }
 
-/** The others' process counts, the least to the most; empty, and said in the console, unless each
- * runs more processes than PoE2 Oracle. */
+/**
+ * The others' process counts, the least to the most; empty, and said in the console, unless each
+ * runs more processes than PoE2 Oracle.
+ * @param {number} ours
+ * @param {MeasuredApp[]} others
+ */
 function othersProcesses(ours, others) {
   const counts = others.map((app) => launch(app).processes)
   if (counts.some((count) => count <= ours)) {
@@ -267,7 +384,13 @@ function othersProcesses(ours, others) {
   return span(counts, 0)
 }
 
-function values(apps, facts) {
+/**
+ * What each [data-bench] shows, by its name.
+ * @param {App[]} apps
+ * @param {Facts} facts
+ * @returns {Record<string, string>}
+ */
+function figures(apps, facts) {
   const entries = compared(apps)
   const [ours, ...others] = entries
   const state = launch(ours)
@@ -295,22 +418,28 @@ function values(apps, facts) {
 async function draw() {
   const [answer, latest] = await Promise.all([fetch(new URL('data/bench.json', import.meta.url)), latestVersion])
   if (!answer.ok) throw new Error(`bench.json: HTTP ${answer.status}`)
+  /** @type {{ apps: App[], facts: Facts }} */
   const { apps, facts } = await answer.json()
   const ours = apps.find((app) => app.id === 'oracle')
   if (ours && latest) ours.version = latest
-  const filled = values(apps, facts)
-  for (const slot of document.querySelectorAll('[data-bench]')) {
-    const value = filled[slot.dataset.bench]
+  const filled = figures(apps, facts)
+  /** @type {NodeListOf<HTMLElement>} */
+  const slots = document.querySelectorAll('[data-bench]')
+  for (const slot of slots) {
+    const value = filled[slot.dataset.bench ?? '']
     if (value === undefined) console.error(`bench: no value named "${slot.dataset.bench}"`)
     else slot.textContent = value
   }
-  for (const place of document.querySelectorAll('[data-bench-chart]')) {
-    const chart = charts[place.dataset.benchChart]
+  /** @type {NodeListOf<HTMLElement>} */
+  const places = document.querySelectorAll('[data-bench-chart]')
+  for (const place of places) {
+    const chart = charts[place.dataset.benchChart ?? '']
     if (chart) place.replaceChildren(chart(apps))
     else console.error(`bench: no chart named "${place.dataset.benchChart}"`)
   }
 }
 
-window.benchReady = draw().catch((error) => {
+const benchReady = draw().catch((error) => {
   console.error('bench:', error)
 })
+Object.assign(window, { benchReady })

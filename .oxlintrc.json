@@ -2,5 +2,19 @@
   "extends": ["./oxlint.base.json"],
   "options": { "reportUnusedDisableDirectives": "error" },
   "env": { "browser": true, "es2025": true },
-  "ignorePatterns": ["node_modules", "target", ".tmp", ".lane", "**/*.md"]
+  "ignorePatterns": ["node_modules", "target", ".tmp", ".lane", "**/*.md"],
+  "overrides": [
+    {
+      // A drawing that fails, or a number the text beside it no longer bears out, leaves its place empty: the console
+      // is where a page can say why. Only its errors.
+      "files": ["site/ui/oracle-ui.js", "site/ui/bench.js"],
+      "rules": { "no-console": ["error", { "allow": ["error"] }] }
+    },
+    {
+      // A command-line program: it prints what it wrote, and draws one picture after another.
+      "files": ["packaging/*.mjs"],
+      "env": { "browser": false, "node": true },
+      "rules": { "no-console": "off", "no-await-in-loop": "off" }
+    }
+  ]
 }

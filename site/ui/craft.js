@@ -20,6 +20,22 @@ import { callouts } from './callout.js'
 import { gameFrame, h } from './dom.js'
 import { nameplate, titleBar } from './panel.js'
 
+/**
+ * @typedef {{ i: string, l: number, r: string, ip: number[][], m: { k: string, v: number[] }[] }} Export
+ * @typedef {{
+ *   panel: import('./panel.js').PanelTop & { item: import('./panel.js').Item, links: string[] },
+ *   craft: number,
+ *   callout: string,
+ *   carried: { title: string, lead: string, labels: Record<keyof Export, string> & { language?: string } },
+ *   export: Export,
+ *   language?: string,
+ * }} CraftData
+ */
+
+/**
+ * @param {CraftData} data
+ * @param {string} lang
+ */
 export function render(data, lang) {
   const panel = h(
     'div',
@@ -34,17 +50,23 @@ export function render(data, lang) {
   return h('div', 'oui-craft', callouts(panel, [{ text: data.callout, target: link, side: 'below' }]), carried(data))
 }
 
-/** What the link carries, row by row: the export's keys, then the site's language if it asks one. */
+/** @param {number[]} values */
+const rolls = (values) => h('span', 'oui-craft-rolls', `[${values.join(', ')}]`)
+
+/**
+ * What the link carries, row by row: the export's keys, then the site's language if it asks one.
+ * @param {CraftData} data
+ */
 function carried({ carried: { title, lead, labels }, export: item, language }) {
-  const rolls = (values) => h('span', 'oui-craft-rolls', `[${values.join(', ')}]`)
+  /** @type {[string | undefined, import('./dom.js').Child][]} */
   const rows = [
     [labels.i, item.i],
     [labels.l, String(item.l)],
     [labels.r, item.r],
     [labels.ip, item.ip.map(rolls)],
     [labels.m, item.m.map((mod) => h('span', null, mod.k, ' ', rolls(mod.v)))],
-    language && [labels.language, language],
-  ].filter(Boolean)
+  ]
+  if (language) rows.push([labels.language, language])
   return h(
     'div',
     'oui-craft-carried',

@@ -11,10 +11,16 @@
 // plate it explains, by that word's text, or at "gear" -- none for a word the wording left out.
 
 import { callouts } from './callout.js'
-import { diamond, h } from './dom.js'
+import { diamond, h, svg, textMeasure } from './dom.js'
+
+/** @typedef {'dot' | { value?: string, rate?: string, label?: string }} Word a word in its tone, or the dot */
+/** @typedef {(Word | 'diamond')[]} Wording what a plate says, a "diamond" between its parts */
+/** @typedef {{ rail: 'flask' | 'skill', words: Wording, shorter?: Wording[], dimmed?: boolean }} Plate */
+/** @typedef {{ at: string, text: string, side?: import('./callout.js').Side }} Note */
 
 // Each capture at 840 px (a 2x screen at the figure's 420 CSS px) and halved to 420 px, which a
 // 1x screen or a phone, where the figure shrinks to a fraction of the page, is given instead.
+/** @param {string} name */
 const capture = (name) => ({
   full: new URL(`img/${name}.webp`, import.meta.url).href,
   half: new URL(`img/${name}-420.webp`, import.meta.url).href,
@@ -33,12 +39,18 @@ const ROOM = { flask: 210 - 2 * 7, skill: 234.5 - 2 * 7 }
 const WORD_GAP = 3
 const PART_GAP = 2 * 5 + 4
 // The plates' typeface: the interface language's game-styled one (fonts.rs interface_font).
+/** @type {Record<string, string>} */
 const FONTS = { en: '500 12px "Alegreya SC"', ru: '700 12px "Philosopher"' }
 
-/** Draws `data.plates` (see data/xp.en.json) in `lang`, "en" or "ru", and `data.notes` round them
- * when `options` (the page's `data-*`) has `notes`. */
+/**
+ * Draws `data.plates` (see data/xp.en.json) in `lang`, "en" or "ru", and `data.notes` round them
+ * when `options` (the page's `data-*`) has `notes`.
+ * @param {{ plates: Plate[], notes?: Note[] }} data
+ * @param {string} lang
+ * @param {DOMStringMap} [options]
+ */
 export function render(data, lang, options = {}) {
-  const plates = ['flask', 'skill'].map((rail) => data.plates.find((plate) => plate.rail === rail)).filter(Boolean)
+  const plates = ['flask', 'skill'].flatMap((rail) => data.plates.find((plate) => plate.rail === rail) ?? [])
   const drawing = h(
     'div',
     'oui-xp',
@@ -62,17 +74,27 @@ export function render(data, lang, options = {}) {
   return 'notes' in options && data.notes ? annotate(drawing, data.notes) : drawing
 }
 
+/**
+ * @param {HTMLElement} drawing
+ * @param {Note[]} notes
+ */
 function annotate(drawing, notes) {
-  const words = [...drawing.querySelectorAll('.oui-xp-part > span')]
-  const target = (at) =>
-    at === 'gear' ? drawing.querySelector('.oui-xp-gear') : words.find((word) => word.textContent === at)
+  const drawn = [...drawing.querySelectorAll('.oui-xp-part > span')]
   return callouts(
     drawing,
-    notes.map((note) => ({ text: note.text, side: note.side, target: target(note.at) })).filter((note) => note.target),
+    notes.flatMap(({ at, text: note, side }) => {
+      const target =
+        at === 'gear' ? drawing.querySelector('.oui-xp-gear') : drawn.find((word) => word.textContent === at)
+      return target ? [{ text: note, side, target }] : []
+    }),
   )
 }
 
-// The level plate's words, and its gear with the line between them.
+/**
+ * The level plate's words, and its gear with the line between them.
+ * @param {Plate} plate
+ * @param {string} lang
+ */
 function levelPlate(plate, lang) {
   return [
     h('div', plateClass('level', plate), words(fit(plate, ROOM.flask, lang))),
@@ -80,21 +102,35 @@ function levelPlate(plate, lang) {
   ]
 }
 
-// The map plate's words.
+/**
+ * The map plate's words.
+ * @param {Plate} plate
+ * @param {string} lang
+ */
 function mapPlate(plate, lang) {
   return h('div', plateClass('map', plate), words(fit(plate, ROOM.skill, lang)))
 }
 
+/**
+ * @param {string} kind
+ * @param {Plate} plate
+ */
 function plateClass(kind, plate) {
   return `oui-xp-plate oui-xp-plate--${kind}${plate.dimmed ? ' oui-xp-plate--dim' : ''}`
 }
 
-// The longest wording that fits `room`, the last if none does (xp_overlay.rs Fit::choose), as
-// parts of words.
+/**
+ * The longest wording that fits `room`, the last if none does (xp_overlay.rs Fit::choose), as
+ * parts of words.
+ * @param {Plate} plate
+ * @param {number} room
+ * @param {string} lang
+ */
 function fit(plate, room, lang) {
   const wordings = [plate.words, ...(plate.shorter ?? [])].map(parts)
-  const context = document.createElement('canvas').getContext('2d')
+  const context = textMeasure()
   context.font = FONTS[lang] ?? FONTS.en
+  /** @param {Word[][]} wording */
   const width = (wording) =>
     wording.reduce(
       (total, part, index) =>
@@ -103,27 +139,34 @@ function fit(plate, room, lang) {
         part.reduce((sum, word, at) => sum + (at > 0 ? WORD_GAP : 0) + context.measureText(text(word)).width, 0),
       0,
     )
-  return wordings.find((wording) => width(wording) <= room) ?? wordings.at(-1)
+  return wordings.find((wording) => width(wording) <= room) ?? wordings[wordings.length - 1]
 }
 
-// A wording's words split into its parts at each "diamond".
-function parts(words) {
-  return words.reduce(
-    (all, word) => {
-      if (word === 'diamond') all.push([])
-      else all.at(-1).push(word)
-      return all
-    },
-    [[]],
-  )
+/**
+ * A wording's words split into its parts at each "diamond".
+ * @param {Wording} wording
+ */
+function parts(wording) {
+  /** @type {Word[]} */
+  let part = []
+  const all = [part]
+  for (const word of wording) {
+    if (word === 'diamond') all.push((part = []))
+    else part.push(word)
+  }
+  return all
 }
 
+/** @param {Word} word */
 function text(word) {
-  return word === 'dot' ? '·' : (word.value ?? word.rate ?? word.label)
+  return word === 'dot' ? '·' : (word.value ?? word.rate ?? word.label ?? '')
 }
 
-// Each word in its tone: a value, the rate, or a label -- and the dot between a part's groups,
-// which reads as a label.
+/**
+ * Each word in its tone: a value, the rate, or a label -- and the dot between a part's groups,
+ * which reads as a label.
+ * @param {Word[][]} wording
+ */
 function words(wording) {
   return h(
     'div',
@@ -145,11 +188,6 @@ function words(wording) {
 // The gear glyph Segoe UI Symbol draws for ⚙, which the app sets there: a ring with eight square
 // teeth round a dot, in em hundredths.
 function gear() {
-  const svg = (tag, attrs) => {
-    const element = document.createElementNS('http://www.w3.org/2000/svg', tag)
-    for (const [name, value] of Object.entries(attrs)) element.setAttribute(name, value)
-    return element
-  }
   const root = svg('svg', { class: 'oui-xp-gear', viewBox: '-50 -50 100 100', 'aria-hidden': 'true' })
   const teeth = svg('g', { fill: 'currentColor' })
   for (let tooth = 0; tooth < 8; tooth += 1) {

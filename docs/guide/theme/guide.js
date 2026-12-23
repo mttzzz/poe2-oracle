@@ -17,13 +17,6 @@
   const page = location.pathname.startsWith(root.pathname) ? location.pathname.slice(root.pathname.length) : null
   const href = page === null || page.includes('/') ? otherRoot : otherRoot + page
 
-  // The same cookie the site's language links set (site/lang.js): oracle-web sends / and /guide/
-  // to the language in it.
-  const remember = (code) => {
-    const secure = location.protocol === 'https:' ? '; Secure' : ''
-    document.cookie = `lang=${code}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`
-  }
-
   const languages = document.createElement('div')
   languages.className = 'lang-switch'
   languages.setAttribute('role', 'group')
@@ -39,7 +32,12 @@
       item.lang = code
       item.hreflang = code
       item.title = code === 'ru' ? 'Русский' : 'English'
-      item.addEventListener('click', () => remember(code))
+      // The same cookie the site's language links set (site/lang.js): oracle-web sends / and /guide/
+      // to the language in it.
+      item.addEventListener('click', () => {
+        const secure = location.protocol === 'https:' ? '; Secure' : ''
+        document.cookie = `lang=${code}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`
+      })
     }
     item.textContent = code.toUpperCase()
     languages.append(item)
@@ -89,7 +87,9 @@
 
   const tag = landingTag()
   if (tag !== null) {
-    for (const link of document.querySelectorAll('a[href]')) {
+    /** @type {NodeListOf<HTMLAnchorElement>} */
+    const links = document.querySelectorAll('a[href]')
+    for (const link of links) {
       if (link.origin === location.origin && link.pathname === '/download/latest') {
         const query = new URLSearchParams(link.search)
         query.set('from', tag)

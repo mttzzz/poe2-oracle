@@ -4,27 +4,47 @@
 // languages share this script. Without JavaScript the form stays hidden and a <noscript> note
 // says why.
 
+import { find } from './find.js'
+
 const ENDPOINT = '/api/v1/reports'
 // Report::check's limits: the text, trimmed, is at most 8000 characters, the contact 200.
 const MAX_TEXT = 8000
 const MAX_CONTACT = 200
 
-const form = document.getElementById('report')
-const sent = document.getElementById('report-sent')
-const words = form.dataset
-const { text, contact, website } = form.elements
-const send = form.querySelector('button[type=submit]')
-const counter = document.getElementById('text-count')
+const form = find(document, '#report', HTMLFormElement)
+const text = find(form, '#text', HTMLTextAreaElement)
+const contact = find(form, '#contact', HTMLInputElement)
+const website = find(form, '#website', HTMLInputElement)
+/** @type {NodeListOf<HTMLInputElement>} */
+const kinds = form.querySelectorAll('input[name=kind]')
+const send = find(form, 'button[type=submit]', HTMLButtonElement)
+const counter = find(form, '#text-count', HTMLElement)
+const status = find(form, '.status', HTMLElement)
+const sent = find(document, '#report-sent', HTMLElement)
+const sentStatus = find(sent, '.status', HTMLElement)
+const another = find(sent, 'button', HTMLButtonElement)
 let busy = false
-const status = form.querySelector('.status')
 
-function fill(template, values) {
-  return template.replace(/\{(\w+)\}/g, (whole, key) => values[key] ?? whole)
+/**
+ * The page's own words: the form's data-* attribute `name`, its `{key}`s filled in from `values`.
+ * @param {string} name
+ * @param {Record<string, string | number>} [values]
+ */
+function words(name, values = {}) {
+  return (form.dataset[name] ?? '').replace(/\{(?<key>\w+)\}/g, (whole, key) => String(values[key] ?? whole))
 }
 
-/** Characters as the service counts them: Unicode scalar values, not UTF-16 units. */
+/** What the message is about: "bug" or "idea". */
+function kind() {
+  return [...kinds].find((radio) => radio.checked)?.value
+}
+
+/**
+ * Characters as the service counts them: Unicode scalar values, not UTF-16 units.
+ * @param {string} value
+ */
 function length(value) {
-  return [...value].length
+  return Array.from(value).length
 }
 
 function valid() {
@@ -38,50 +58,56 @@ function refresh() {
 }
 
 function kindChanged() {
-  text.placeholder = text.dataset[`placeholder${form.elements.kind.value === 'idea' ? 'Idea' : 'Bug'}`]
+  text.placeholder = text.dataset[`placeholder${kind() === 'idea' ? 'Idea' : 'Bug'}`] ?? ''
 }
 
-/** Why the service refused the report, in the app window's words and by its rules. */
+/**
+ * Why the service refused the report, in the app window's words and by its rules.
+ * @param {Response} answer
+ */
 function reason(answer) {
   switch (answer.status) {
     case 400:
-      return words.invalid
+      return words('invalid')
     case 413:
-      return words.tooLarge
+      return words('tooLarge')
     case 429: {
       // Seconds; without them, an hour, as the app assumes.
       const seconds = Number.parseInt(answer.headers.get('Retry-After') ?? '', 10)
       const minutes = Number.isFinite(seconds) ? Math.max(1, Math.ceil(seconds / 60)) : 60
-      return fill(words.rateLimited, { minutes })
+      return words('rateLimited', { minutes })
     }
     default:
-      return words.unavailable
+      return words('unavailable')
   }
 }
 
+/**
+ * Lets the form send again, saying what went wrong: `message`, or '' when nothing did.
+ * @param {string} message
+ */
 function settle(message) {
   busy = false
-  send.textContent = words.send
-  status.textContent = message ? fill(words.failed, { reason: message }) : ''
+  send.textContent = words('send')
+  status.textContent = message ? words('failed', { reason: message }) : ''
   status.classList.toggle('error', Boolean(message))
   refresh()
 }
 
-form.addEventListener('submit', async (event) => {
-  event.preventDefault()
+async function submit() {
   if (busy || !valid()) return
   busy = true
   send.disabled = true
-  send.textContent = words.sending
+  send.textContent = words('sending')
   status.textContent = ''
   const report = {
-    kind: form.elements.kind.value,
+    kind: kind(),
     source: 'site',
     text: text.value.trim(),
     website: website.value,
+    // JSON leaves an undefined key out.
+    contact: contact.value.trim() || undefined,
   }
-  const reply = contact.value.trim()
-  if (reply) report.contact = reply
 
   let answer
   try {
@@ -91,7 +117,7 @@ form.addEventListener('submit', async (event) => {
       body: JSON.stringify(report),
     })
   } catch {
-    settle(fill(words.noConnection, { host: location.host }))
+    settle(words('noConnection', { host: location.host }))
     return
   }
   if (!answer.ok) {
@@ -102,11 +128,17 @@ form.addEventListener('submit', async (event) => {
   settle('')
   form.hidden = true
   sent.hidden = false
-  sent.querySelector('.status').textContent = id ? fill(words.sent, { id }) : words.sentNoId
-  sent.querySelector('button').focus()
+  sentStatus.textContent = id ? words('sent', { id }) : words('sentNoId')
+  another.focus()
+}
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault()
+  // Says on the page itself how it went.
+  void submit()
 })
 
-sent.querySelector('button').addEventListener('click', () => {
+another.addEventListener('click', () => {
   form.reset()
   kindChanged()
   refresh()
@@ -115,7 +147,7 @@ sent.querySelector('button').addEventListener('click', () => {
   text.focus()
 })
 
-for (const radio of form.elements.kind) radio.addEventListener('change', kindChanged)
+for (const radio of kinds) radio.addEventListener('change', kindChanged)
 text.addEventListener('input', refresh)
 contact.addEventListener('input', refresh)
 

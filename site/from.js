@@ -24,7 +24,9 @@ function landingTag() {
 
 const tag = landingTag()
 if (tag !== null) {
-  for (const link of document.querySelectorAll('a[href]')) {
+  /** @type {NodeListOf<HTMLAnchorElement>} */
+  const links = document.querySelectorAll('a[href]')
+  for (const link of links) {
     if (link.origin === location.origin && link.pathname === '/download/latest') {
       const query = new URLSearchParams(link.search)
       query.set('from', tag)
