@@ -4,13 +4,18 @@
 # воркспейсу. Свой образ на базе rust:1-bookworm вместо этого:
 # mingw-w64 (кросс-компиляция приложения под x86_64-pc-windows-gnu — его единственную платформу;
 # сервер oracle-web собирается под Linux этим же тулчейном) плюс
-# компоненты rustfmt/clippy для CI-гейта (шаг 9 архитектурного плана). Более ранняя ревизия этого
+# компоненты rustfmt/clippy для CI-гейта (шаг 9 архитектурного плана) и Bun — формат, линт и типы
+# JavaScript сайта. Более ранняя ревизия этого
 # файла упоминала Xvfb + Mesa lavapipe для Linux/X11-спайка; тот спайк и его платформенный модуль
 # удалены тем же днём — приложение целится только в Windows, второй платформенный бэкенд не
 # поддерживается.
 #
-# Нет [install]: у Cargo нет отдельного шага установки зависимостей — они тянутся при первом
-# `cargo build`/`cargo run --example`.
+# [install] ставит типы Node для проверки packaging/render-ui.mjs (package.json); у Cargo отдельного
+# шага установки нет — зависимости тянутся при первом `cargo build`/`cargo run --example`.
+
+[install]
+cmd = "bun install --frozen-lockfile"
+marker = "node_modules"
 
 [image]
 ref = "build:lanes/runner.Dockerfile"

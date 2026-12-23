@@ -1,0 +1,11 @@
+{
+  // render-ui.mjs, which runs on Node.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"]
+  },
+  "include": ["*.mjs"]
+}

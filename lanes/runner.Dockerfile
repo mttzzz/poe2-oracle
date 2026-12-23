@@ -30,6 +30,11 @@ RUN archive="sccache-${SCCACHE_VERSION}-x86_64-unknown-linux-musl" \
  && tar -xzf "/tmp/$archive.tar.gz" -C /usr/local/bin --strip-components=1 "$archive/sccache" \
  && rm "/tmp/$archive.tar.gz"
 
+# Bun for the site's JavaScript: its formatter, linter and type checker (package.json). CI builds this
+# image too, so both run the same release.
+COPY --from=oven/bun:1.5.0-debian@sha256:5093ee12bc622d7a9bff71ead39a6f248e68d4161646ed6a208daa9464464709 \
+     /usr/local/bin/bun /usr/local/bin/bun
+
 RUN useradd -m -u 1000 -s /bin/bash runner
 USER runner
 ENV HOME=/home/runner

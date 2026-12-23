@@ -1,0 +1,17 @@
+{
+  "name": "poe2-oracle",
+  "private": true,
+  "description": "Checks of the repository's JavaScript: the site, the guide's script and the picture renderer. The app itself is the Cargo workspace.",
+  "license": "MIT OR Apache-2.0",
+  "scripts": {
+    "fmt": "bun fmt --no-script",
+    "fmt:check": "bun fmt --no-script --check",
+    "lint": "bun lint --no-script --type-aware -f unix",
+    "lint:fix": "bun lint --no-script --fix --type-aware --type-check -f unix",
+    "typecheck": "bun check --no-script -p tsconfig.json && bun check --no-script -p packaging/tsconfig.json",
+    "check": "bun run fmt:check && bun run lint && bun run typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0"
+  }
+}

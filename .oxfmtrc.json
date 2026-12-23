@@ -1,0 +1,45 @@
+{
+  "printWidth": 120,
+  "tabWidth": 2,
+  "useTabs": false,
+  "semi": false,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "bracketSpacing": true,
+  "arrowParens": "always",
+  "endOfLine": "lf",
+  "singleAttributePerLine": true,
+  "vueIndentScriptAndStyle": false,
+  "htmlWhitespaceSensitivity": "css",
+  "sortImports": {
+    "newlinesBetween": true,
+    "internalPattern": ["~/", "~~/", "@/", "#"]
+  },
+  "sortPackageJson": { "sortScripts": false },
+  "overrides": [
+    {
+      "files": ["*.json", "*.jsonc"],
+      "options": { "printWidth": 80, "tabWidth": 2 }
+    }
+  ],
+  "ignorePatterns": [
+    "node_modules",
+    "target",
+    ".tmp",
+    ".lane",
+    // Copies of a shared configuration, compared with the original byte for byte.
+    "oxlint.base.json",
+    "oxlint.program.json",
+    // Rust: `cargo fmt` formats it. The JSON there is answers of the trade site and poe2scout saved as they
+    // came (fixtures) and the item library that item-synth writes itself.
+    "crates",
+    // Cargo edits the manifest itself.
+    "Cargo.toml",
+    // Templates of the manifests in microsoft/winget-pkgs, laid out as that repository lays them out.
+    "packaging/winget",
+    // A Handlebars template: not HTML until cargo-about has filled it in.
+    "about.hbs",
+    // Prose: the formatter pads every table to its widest cell.
+    "**/*.md"
+  ]
+}

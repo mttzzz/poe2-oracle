@@ -1,0 +1,70 @@
+/* Общее у проектов на этом пакете, для `extends`. `env`, `ignorePatterns` и `options.reportUnusedDisableDirectives` через `extends` не
+   приезжают: их пишут в самом проекте, это сверяет гард `lintConfig`. */
+{
+  "plugins": ["typescript", "unicorn", "oxc", "import", "node", "promise"],
+  "options": {
+    "denyWarnings": true,
+    "typeAware": true
+  },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error",
+    "pedantic": "off",
+    "style": "off"
+  },
+  "rules": {
+    "no-undef": "off",
+    "no-console": "error",
+    "no-unused-vars": [
+      "error",
+      {
+        "caughtErrors": "none",
+        "varsIgnorePattern": "^_",
+        "argsIgnorePattern": "^_"
+      }
+    ],
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/await-thenable": "error",
+    "typescript/no-import-type-side-effects": "error",
+    "typescript/no-unnecessary-type-conversion": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/non-nullable-type-assertion-style": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-inferrable-types": "error",
+    "typescript/no-redundant-type-constituents": "error",
+    "typescript/no-duplicate-type-constituents": "error",
+    "unicorn/no-array-for-each": "error",
+    "unicorn/no-length-as-slice-end": "error",
+    "unicorn/no-useless-error-capture-stack-trace": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/no-typeof-undefined": "error",
+    "unicorn/no-array-sort": "error",
+    "unicorn/prefer-single-call": "error",
+    "oxc/no-barrel-file": "error",
+    "oxc/no-const-enum": "error",
+    /* Советует `Object.assign(item, …)` вместо `{ ...item, … }`: дешевле на копию, но меняет исходный объект. */
+    "oxc/no-map-spread": "off",
+    "import/no-cycle": "error",
+    "no-param-reassign": "error",
+    "no-use-before-define": ["error", { "functions": false }],
+    "prefer-named-capture-group": "error"
+  },
+  /* Тесты и скрипты линтуются, как остальной код. Снято только то, что в них норма: шаги по очереди, заготовки с приведением типа,
+     помощник рядом со случаем, метод подделки в `expect`, `({}, use)` у Playwright, печать в консоль. */
+  "overrides": [
+    {
+      "files": ["**/test/**", "**/tests/**", "**/scripts/**", "**/*.test.ts"],
+      "rules": {
+        "no-await-in-loop": "off",
+        "no-console": "off",
+        "no-empty-pattern": "off",
+        "no-underscore-dangle": "off",
+        "typescript/no-unsafe-type-assertion": "off",
+        "typescript/unbound-method": "off",
+        "unicorn/consistent-function-scoping": "off"
+      }
+    }
+  ]
+}
