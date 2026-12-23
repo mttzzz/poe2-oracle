@@ -258,9 +258,10 @@ cargo run -p item-synth -- stand-in unidentified-unique-diamond --lang ru --out 
 ## Проверки (то, что запускает CI)
 
 CI (`.github/workflows/ci.yml`) работает в Linux, в контейнере из `lanes/runner.Dockerfile` (Rust
-с кросс-тулчейном `x86_64-pc-windows-gnu`, rustfmt и clippy). Кросс-сборка windows-gnu нужна только
-для проверки типов, выпускать её нельзя, а `oracle-web`, сервер для Linux, в неё не входит. Чтобы
-запустить ровно то же, что CI (Linux, macOS или WSL с Docker):
+с кросс-тулчейном `x86_64-pc-windows-gnu`, rustfmt и clippy, и Bun для JavaScript сайта).
+Кросс-сборка windows-gnu нужна только для проверки типов, выпускать её нельзя, а `oracle-web`,
+сервер для Linux, в неё не входит. Чтобы запустить ровно то же, что CI (Linux, macOS или WSL с
+Docker):
 
 ```sh
 docker build -f lanes/runner.Dockerfile -t poe2-oracle-runner .
@@ -268,6 +269,8 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/workspace -w /workspace \
   -e CARGO_HOME=/workspace/.ci-cargo-home -e HOME=/workspace/.ci-cargo-home \
   poe2-oracle-runner bash -c '
     set -euo pipefail
+    bun install --frozen-lockfile
+    bun run check
     cargo fmt --all -- --check
     cargo clippy --workspace --all-targets --exclude poe2-oracle -- -D warnings
     cargo clippy -p poe2-oracle --all-targets --target x86_64-pc-windows-gnu -- -D warnings
@@ -277,6 +280,14 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/workspace -w /workspace \
     cargo build --workspace --exclude oracle-web --target x86_64-pc-windows-gnu
   '
 ```
+
+`bun run check` проверяет JavaScript: страницы сайта (`site/`), скрипт руководства
+(`docs/guide/theme/guide.js`) и `packaging/render-ui.mjs`. С [Bun](https://bun.sh) 1.5 или новее он
+работает и без Docker, за секунду: формат (`bun run fmt` применяет его, в том числе к страницам, их
+стилям, данным и воркфлоу), линт (`bun run lint:fix` вносит безопасные правки) и типы. Браузер
+выполняет эти скрипты как есть, без сборки, поэтому типы записаны в комментариях JSDoc.
+`oxlint.base.json` — копия настроек линта, общих для нескольких проектов: её не правят, своё для
+этого проекта пишут в `.oxlintrc.json`.
 
 В `.ci-cargo-home` и `target` останутся кэш cargo и результаты сборки из контейнера; их можно
 удалить в любой момент. Сопровождающий запускает тот же контейнер как локальную «дорожку»
@@ -290,7 +301,7 @@ sccache большую часть собранных сторонних крей
 ## Стиль кода
 
 - `cargo fmt --all` с настройками rustfmt по умолчанию и clippy без предупреждений (`-D warnings`),
-  как в CI.
+  как в CI; для JavaScript — `bun run check`.
 - Пишите так же, как написан код вокруг. Комментарии объясняют «почему», а не «что», и называют
   источник факта (файл Exiled Exchange 2, живой ответ API и его дату), если код на него опирается.
 - Интерфейс программы на русском и английском. Новый текст интерфейса пишите по-английски внутри
@@ -909,7 +920,7 @@ cargo about generate -m crates/poe2-oracle/Cargo.toml about.hbs -o target/THIRD-
 прежде чем тратить время. Дальше:
 
 - [ ] Одно изменение на пулл-реквест.
-- [ ] `cargo fmt`, clippy и тесты проходят, как в разделе [Проверки](#проверки-то-что-запускает-ci).
+- [ ] `bun run check`, `cargo fmt`, clippy и тесты проходят, как в разделе [Проверки](#проверки-то-что-запускает-ci).
 - [ ] Новое поведение покрыто тестом, который провалит правдоподобная ошибка.
 - [ ] Изменения панели и оверлеев проверены в игре в Windows; к видимым изменениям приложен
       скриншот, а рисунки в `site/ui` исправлены вслед за ними.

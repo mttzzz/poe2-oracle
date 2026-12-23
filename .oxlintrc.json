@@ -2,7 +2,14 @@
   "extends": ["./oxlint.base.json"],
   "options": { "reportUnusedDisableDirectives": "error" },
   "env": { "browser": true, "es2025": true },
-  "ignorePatterns": ["node_modules", "target", ".tmp", ".lane", "**/*.md"],
+  "ignorePatterns": [
+    "node_modules",
+    "target",
+    ".ci-cargo-home",
+    ".tmp",
+    ".lane",
+    "**/*.md"
+  ],
   "overrides": [
     {
       // A drawing that fails, or a number the text beside it no longer bears out, leaves its place empty: the console

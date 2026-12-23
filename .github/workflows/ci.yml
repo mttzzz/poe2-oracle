@@ -51,7 +51,8 @@ jobs:
       # actions/checkout'd files here.
       #
       # Ordered fastest/cheapest-to-fail first: a trivial `cargo fmt` miss shouldn't burn CI time
-      # on the expensive cross-compile step. Clippy and test both run in two passes because
+      # on the expensive cross-compile step. The JavaScript's format, lint and types (package.json)
+      # take a second and go before all of it. Clippy and test both run in two passes because
       # `poe2-oracle`, the app, is mostly Windows-only code (its platform layer, UI and price
       # check are `#[cfg(target_os = "windows")]`): its clippy pass targets windows-gnu, where all
       # of it compiles. `cargo test` runs natively (Linux), not cross-compiled -- GPUI's gpui_linux
@@ -67,7 +68,7 @@ jobs:
       # tables and no incremental cache): CI builds each crate once and throws the result away, and
       # without it the debug builds take less disk and link faster. A failing test still names its
       # file and line: panic locations don't come from debug info.
-      - name: cargo fmt / clippy / test / build (windows-gnu)
+      - name: JavaScript checks, cargo fmt / clippy / test / build (windows-gnu)
         run: |
           docker run --rm \
             --user "$(id -u):$(id -g)" \
@@ -78,6 +79,8 @@ jobs:
             poe2-oracle-runner \
             bash -c '
               set -euo pipefail
+              bun install --frozen-lockfile
+              bun run check
               cargo fmt --all -- --check
               cargo clippy --workspace --all-targets --exclude poe2-oracle -- -D warnings
               cargo clippy -p poe2-oracle --all-targets --target x86_64-pc-windows-gnu -- -D warnings

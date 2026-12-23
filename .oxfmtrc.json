@@ -25,6 +25,7 @@
   "ignorePatterns": [
     "node_modules",
     "target",
+    ".ci-cargo-home",
     ".tmp",
     ".lane",
     // A copy of a shared configuration, compared with the original byte for byte.

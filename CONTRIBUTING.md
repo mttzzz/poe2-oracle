@@ -250,9 +250,9 @@ the files to stop; the art follows them within a second.
 
 CI (`.github/workflows/ci.yml`) runs on Linux, in the container built from
 `lanes/runner.Dockerfile` (Rust with the `x86_64-pc-windows-gnu` cross toolchain, rustfmt and
-clippy). The windows-gnu cross build is for type-checking only; it is not a binary to ship, and it
-leaves out `oracle-web`, a Linux server. To run exactly what CI runs (Linux, macOS or WSL with
-Docker):
+clippy, and Bun for the site's JavaScript). The windows-gnu cross build is for type-checking only;
+it is not a binary to ship, and it leaves out `oracle-web`, a Linux server. To run exactly what CI
+runs (Linux, macOS or WSL with Docker):
 
 ```sh
 docker build -f lanes/runner.Dockerfile -t poe2-oracle-runner .
@@ -260,6 +260,8 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/workspace -w /workspace \
   -e CARGO_HOME=/workspace/.ci-cargo-home -e HOME=/workspace/.ci-cargo-home \
   poe2-oracle-runner bash -c '
     set -euo pipefail
+    bun install --frozen-lockfile
+    bun run check
     cargo fmt --all -- --check
     cargo clippy --workspace --all-targets --exclude poe2-oracle -- -D warnings
     cargo clippy -p poe2-oracle --all-targets --target x86_64-pc-windows-gnu -- -D warnings
@@ -269,6 +271,14 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/workspace -w /workspace \
     cargo build --workspace --exclude oracle-web --target x86_64-pc-windows-gnu
   '
 ```
+
+`bun run check` covers the JavaScript -- the landing pages (`site/`), the guide's script
+(`docs/guide/theme/guide.js`) and `packaging/render-ui.mjs` -- and with [Bun](https://bun.sh) 1.5 or
+newer it runs without Docker, in a second: the format (`bun run fmt` applies it, to the pages, their
+styles and data and the workflows too), the lint (`bun run lint:fix` makes its safe fixes) and the
+types. The browser runs those scripts as they are, with no build step, so their types are JSDoc
+comments. `oxlint.base.json` is a copy of a lint configuration that several projects share: don't
+edit it, what is this project's own goes into `.oxlintrc.json`.
 
 `.ci-cargo-home` and `target` then hold the container's cargo cache and build output; delete them
 whenever you like. The maintainer runs the same container as a local "lane" (`lane exec -- cargo
@@ -282,7 +292,7 @@ stays).
 ## Code style
 
 - `cargo fmt --all` with the default rustfmt settings, and clippy clean with `-D warnings` as CI
-  runs it.
+  runs it; for the JavaScript, `bun run check`.
 - Match the code around your change. Comments say why, not what, and name the source of a fact
   (an Exiled Exchange 2 file, a live API answer and its date) when the code depends on it.
 - The interface speaks English and Russian. Write new interface text in English inside `tr!("…")`
@@ -878,7 +888,7 @@ Open an issue first, or write to the maintainer from the app (**Write to the dev
 agreed before you spend time on it. Then:
 
 - [ ] One change per pull request.
-- [ ] `cargo fmt`, clippy and the tests pass as in [Checks](#checks-what-ci-runs).
+- [ ] `bun run check`, `cargo fmt`, clippy and the tests pass as in [Checks](#checks-what-ci-runs).
 - [ ] New behaviour is covered by a test where a plausible bug would fail it.
 - [ ] Changes to the panel or the overlays were tried in the game on Windows; visible changes come
       with a screenshot, and the drawings in `site/ui` follow them.
