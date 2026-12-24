@@ -2,7 +2,7 @@ name: Deploy oracle.pushka.biz
 
 # Builds the root Dockerfile (oracle-web with the site and the guide) and rolls it out to the
 # DigitalOcean cluster through the shared deploy workflow: image <registry>/mttzzz/poe2-oracle,
-# Helm release oracle-pushka-biz of the app chart with deploy/values.yaml, then a Telegram note.
+# Helm release oracle-pushka-biz of the app chart with deploy/values.yaml, and a Telegram note if it fails.
 # oracle.pushka.biz took over from GitHub Pages, which can't publish a private repository.
 #
 # A push to main deploys only when it touches what the deployment is made of: the server's
@@ -35,7 +35,7 @@ jobs:
   deploy:
     # The shared workflow is pinned to a commit, as in ai.pushka.biz: a moving ref would change
     # this deploy without a commit here. Moving the pin is its own commit, after reading the diff.
-    uses: mttzzz/github-deploy-template-workflow/.github/workflows/app.yml@e35832fd7c5fde36631406fc6879b5cd58e2d91e
+    uses: mttzzz/github-deploy-template-workflow/.github/workflows/app.yml@5075f4602190302bcbe55224170562d3ddc80239
     with:
       app_name: oracle-pushka-biz
       helm_chart: app
