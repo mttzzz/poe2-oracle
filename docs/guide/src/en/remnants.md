@@ -29,6 +29,7 @@ rows is which.
 | **best**, on a gold plate | The dearest of the rows on screen |
 | **few trades** | Fewer than 20 of the item changed hands in the hours it was priced from, so the price is rough |
 | **not on the exchange** | The Currency Exchange doesn't trade this reward (uniques, skill gems and a few others), so there is no price |
+| **or no trades** | The runes can make two rewards, and the other one has no price: nobody traded it lately |
 | **no trades** | The exchange has this reward, but nobody traded it lately and poe2scout has no price either |
 | **the prices didn't load** | The exchange's record was out of reach; open the book again and they're asked for anew |
 

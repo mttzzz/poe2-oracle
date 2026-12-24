@@ -21,7 +21,8 @@
 //! (`rune_book::BookPlace::sign`, 198x60 pixels of a 4K screen) along with the lips, and while it
 //! is, the part of the page its runes are on (`BookPlace::page`, 820x1180) into a texture of its
 //! own, let go as the book closes. A page that comes back as it was isn't read again; one that
-//! changed takes some 2 ms.
+//! changed takes some 2 ms. The rails and the bar are the XP overlay's, the book is the prices':
+//! with only one of them on, only its part of the screen is copied.
 //!
 //! Each report wakes the UI thread, so a report goes only when a rail is seen or missed where it
 //! wasn't, at once ([`LipReport::Seen`]); the bar's reading, which changes as experience comes in,
@@ -115,11 +116,11 @@ pub enum LipReport {
     /// Whether each rail's lip shows in the latest look read, as `overlay_layout::rail_seen`
     /// reads it: sent at the first look, and whenever that changes.
     Seen(RailsSeen),
-    /// Not watching -- the game isn't in front, there is no game to watch, or the desktop can't
-    /// be duplicated -- so the sampler's look decides, and nobody looks at the book.
+    /// Not watching the rails any more -- the game isn't in front, there is no game to watch, or
+    /// the desktop can't be duplicated -- so the sampler's look decides.
     Idle,
-    /// The Runeshape Combinations book as it's open now, or `None` once it's closed: sent
-    /// whenever what it shows changes.
+    /// The Runeshape Combinations book as it's open now, or `None` once it's closed or nobody
+    /// looks at it: sent whenever what it shows changes.
     Book(Option<OpenBook>),
 }
 
@@ -201,7 +202,7 @@ impl LipWatch {
         self.fill.get()
     }
 
-    /// Watches the rails of a game whose client area is `game`, or nothing.
+    /// Watches the rails of a game whose client area is `game`, or no rails.
     pub fn watch(&self, game: Option<PhysicalRect>) {
         self.send(Order::Rails(game));
     }
@@ -233,6 +234,29 @@ impl Drop for LipWatch {
     fn drop(&mut self) {
         self.orders = None;
         let _ = unsafe { SetEvent(self.wake.0) };
+    }
+}
+
+/// What the XP overlay has looked at of a game: the lips of both rails, and the experience bar
+/// where it has one.
+struct Hud {
+    lips: [PhysicalRect; 2],
+    bar: Option<XpBarGeometry>,
+}
+
+impl Hud {
+    fn of(client: PhysicalRect) -> Hud {
+        let rails = hud_rails(client);
+        Hud {
+            lips: [rails.flask, rails.skill].map(|plate| rail_lip(plate, client.height)),
+            bar: XpBarGeometry::for_client(client),
+        }
+    }
+
+    fn rects(&self) -> impl Iterator<Item = &PhysicalRect> {
+        self.lips
+            .iter()
+            .chain(self.bar.as_ref().map(|bar| &bar.capture))
     }
 }
 
@@ -277,9 +301,6 @@ fn watch(
                 Order::Book(wanted) => {
                     book_wanted = wanted;
                     when.asked(window.is_some_and(game_window::in_front), now);
-                    if !wanted && book.take().is_some() {
-                        let _ = reports.try_send(LipReport::Book(None));
-                    }
                 }
                 // The report names the new foreground window, which `GetForegroundWindow` may not
                 // yet while it's delivered: the settle asks that.
@@ -296,11 +317,12 @@ fn watch(
             window = game_window::game_window();
             when.asked(window.is_some_and(game_window::in_front), now);
         }
-        // For the book alone, the game is where its window is now.
+        // For the book alone, the game is where its window is now; a minimised one has no size.
         let game = || {
             window
                 .filter(|_| book_wanted)
                 .and_then(game_window::client_rect_on_screen)
+                .filter(|client| client.width > 0 && client.height > 0)
         };
         let Some(client) = when.watching(now).then(|| rails.or_else(game)).flatten() else {
             // Nothing to look at: the duplication and its device go, and the thread sleeps till
@@ -309,26 +331,40 @@ fn watch(
                 log::debug!("lip watch: the duplication let go");
             }
             fill = None;
-            book = None;
             if reported.take().is_some() {
                 let _ = reports.try_send(LipReport::Idle);
             }
-            waiter.idle(when.idle_wait(now).map(|wait| now + wait));
+            if book.take().is_some() {
+                let _ = reports.try_send(LipReport::Book(None));
+            }
+            // A game in front whose window has no size yet: nothing reports when it gets one.
+            let sized = when
+                .watching(now)
+                .then_some(now + lip_schedule::RETRY_AFTER);
+            let decided = when.idle_wait(now).map(|wait| now + wait);
+            waiter.idle(sized.into_iter().chain(decided).min());
             continue;
         };
-        let lips = {
-            let rails = hud_rails(client);
-            [rails.flask, rails.skill].map(|plate| rail_lip(plate, client.height))
+        let hud = rails.map(|_| Hud::of(client));
+        let place = BookPlace::in_game(client).filter(|_| book_wanted);
+        // A game across two monitors, or partly off one: each is looked at only where the one
+        // duplicated, under the game's middle, shows it whole.
+        let shown = |open: &Duplication| {
+            let hud = hud.as_ref().filter(|hud| open.shows(hud.rects()));
+            let place = place
+                .filter(|place| open.shows([place.sign(rune_book::book()), place.page()].iter()));
+            (hud, place)
         };
-        let bar = XpBarGeometry::for_client(client);
-        let rects = || lips.iter().chain(bar.as_ref().map(|bar| &bar.capture));
-        if duplication.as_ref().is_none_or(|open| !open.shows(rects())) {
+        let of_use = |open: &Duplication| {
+            let (hud, place) = shown(open);
+            open.monitor.contains(client.middle()) && (hud.is_some() || place.is_some())
+        };
+        if !duplication.as_ref().is_some_and(of_use) {
             duplication = None;
-            // A game across two monitors: what's read must all be on the one duplicated, else
-            // the next round would open it again, and again.
+            // One of no use now would be opened again on the next round, and again.
             let opened = Duplication::open(client).and_then(|opened| {
-                if !opened.shows(rects()) {
-                    bail!("the rails and the bar aren't all on the game's monitor");
+                if !of_use(&opened) {
+                    bail!("the game's monitor shows nothing of what's looked at whole");
                 }
                 Ok(opened)
             });
@@ -338,7 +374,7 @@ fn watch(
                     if announced {
                         log::debug!("lip watch: duplicating the monitor at {monitor:?}");
                     } else {
-                        log::info!("lip watch: watching the rails frame by frame on {monitor:?}");
+                        log::info!("lip watch: watching the game frame by frame on {monitor:?}");
                         announced = true;
                     }
                     last_error.clear();
@@ -358,14 +394,22 @@ fn watch(
         let Some(open) = duplication.as_mut() else {
             continue;
         };
-        // The book is at the game's other edge from the skill rail: only where that is on the
-        // same monitor.
-        let place = BookPlace::in_game(client).filter(|place| {
-            book_wanted && open.shows([place.sign(rune_book::book()), place.page()].iter())
-        });
+        let (hud, place) = shown(open);
+        // What isn't looked at any more would never be reported gone.
+        if hud.is_none() && reported.take().is_some() {
+            fill = None;
+            let _ = reports.try_send(LipReport::Idle);
+        }
+        if place.is_none() {
+            open.forget_book();
+            if book.take().is_some() {
+                let _ = reports.try_send(LipReport::Book(None));
+            }
+        }
         let now = Instant::now();
         let collected = open.collect(now);
-        if let Some(seen) = open.take_book().filter(|_| book_wanted)
+        // A look from before may still tell of a book that isn't looked at now.
+        if let Some(seen) = open.take_book().filter(|_| place.is_some())
             && seen != book
         {
             book.clone_from(&seen);
@@ -373,16 +417,18 @@ fn watch(
         }
         match collected {
             Ok(Some(look)) => {
-                if let Some(read) = look.fill {
-                    fill = read;
-                }
-                // For the sampler, which reads it only while this watch's reports say it watches:
-                // stored before the first of them, so a watch's last reading, kept past its end,
-                // is never taken for the next one's.
-                slot.set(fill);
-                if reported != Some(look.rails) {
-                    reported = Some(look.rails);
-                    let _ = reports.try_send(LipReport::Seen(look.rails));
+                if let Some(rails) = look.rails.filter(|_| hud.is_some()) {
+                    if let Some(read) = look.fill {
+                        fill = read;
+                    }
+                    // For the sampler, which reads it only while this watch's reports say it
+                    // watches: stored before the first of them, so a watch's last reading, kept
+                    // past its end, is never taken for the next one's.
+                    slot.set(fill);
+                    if reported != Some(rails) {
+                        reported = Some(rails);
+                        let _ = reports.try_send(LipReport::Seen(rails));
+                    }
                 }
             }
             Ok(None) => {}
@@ -397,11 +443,11 @@ fn watch(
         // Whether nothing is waited for that comes or goes by itself: the latest look read showed
         // every rail, nothing over them, and the book -- which opens as the character gets to its
         // remnant -- isn't looked for.
-        let clear = !book_wanted && reported.is_some_and(|rails| rails.flask && rails.skill);
+        let clear = place.is_none() && reported.is_some_and(|rails| rails.flask && rails.skill);
         if open
             .next_look(now, last_input, clear)
             .is_some_and(|due| due <= now)
-            && let Err(err) = open.look(&lips, bar.as_ref(), place, window, now)
+            && let Err(err) = open.look(hud, place, window, now)
         {
             // Lost to a mode change, the secure desktop or another program's fullscreen: opened
             // anew on the next round.
@@ -430,7 +476,8 @@ struct Duplication {
     context: ID3D11DeviceContext,
     device: ID3D11Device,
     /// The textures the looks are copied into to be read -- the flask lip's rows, the skill lip's
-    /// under them, the bar's under those -- each with the look it holds until it's read.
+    /// under them, the bar's under those, the book's sign last, whichever of them are looked at --
+    /// each with the look it holds until it's read.
     staging: [Staging; STAGING],
     /// Their size, which has room for the bar whether it's copied or not.
     size: (u32, u32),
@@ -481,7 +528,8 @@ struct Page {
 struct Copied {
     /// Its place in the order the copies were made.
     number: u64,
-    lips: [PhysicalRect; 2],
+    /// The lips, if the rails are watched.
+    lips: Option<[PhysicalRect; 2]>,
     /// The bar if it was due a reading: copied if the game itself showed it, else `None`, which
     /// reads as covered.
     bar: Option<Option<XpBarGeometry>>,
@@ -492,7 +540,8 @@ struct Copied {
 /// What one look read.
 #[derive(Clone, Copy)]
 struct Look {
-    rails: RailsSeen,
+    /// What of the rails shows, if they're watched.
+    rails: Option<RailsSeen>,
     /// The bar's fill if the look read the bar: `Some(None)` when it was covered or unreadable.
     fill: Option<Option<f64>>,
     /// Whether the book is open, if the look looked for it.
@@ -502,7 +551,7 @@ struct Look {
 impl Duplication {
     /// Duplicates the monitor under the middle of the game's client area.
     fn open(client: PhysicalRect) -> Result<Duplication> {
-        let (x, y) = (client.x + client.width / 2, client.y + client.height / 2);
+        let middle = client.middle();
         let factory: IDXGIFactory1 =
             unsafe { CreateDXGIFactory1() }.context("CreateDXGIFactory1")?;
         let mut adapter_index = 0;
@@ -519,11 +568,7 @@ impl Duplication {
                     width: area.right - area.left,
                     height: area.bottom - area.top,
                 };
-                let under = x >= monitor.x
-                    && x < monitor.x + monitor.width
-                    && y >= monitor.y
-                    && y < monitor.y + monitor.height;
-                if !desc.AttachedToDesktop.as_bool() || !under {
+                if !desc.AttachedToDesktop.as_bool() || !monitor.contains(middle) {
                     continue;
                 }
                 if ![DXGI_MODE_ROTATION_IDENTITY, DXGI_MODE_ROTATION_UNSPECIFIED]
@@ -626,16 +671,15 @@ impl Duplication {
         }))
     }
 
-    /// Takes a look at `now`: queues the copy of `lips` out of the desktop's latest frame into a
-    /// free staging texture, and of `bar` if it's due a reading and the game itself shows it on
-    /// `game`'s window, to be read back once the GPU has made it ([`Duplication::collect`]). With
-    /// `book`, where the book is looked for, its sign is copied too, and its page while it's open.
-    /// Nothing is copied if no frame came since the last look, or one where only the pointer
-    /// moved: nothing on screen changed.
+    /// Takes a look at `now`: queues the copy of `hud`'s lips out of the desktop's latest frame
+    /// into a free staging texture, and of its bar if that's due a reading and the game itself
+    /// shows it on `game`'s window, to be read back once the GPU has made it
+    /// ([`Duplication::collect`]). With `book`, where the book is looked for, its sign is copied
+    /// too, and its page while it's open. One of the two is there. Nothing is copied if no frame
+    /// came since the last look, or one where only the pointer moved: nothing on screen changed.
     fn look(
         &mut self,
-        lips: &[PhysicalRect; 2],
-        bar: Option<&XpBarGeometry>,
+        hud: Option<&Hud>,
         book: Option<BookPlace>,
         game: Option<HWND>,
         now: Instant,
@@ -662,9 +706,9 @@ impl Duplication {
         self.framed = true;
         // A present time of zero: only the pointer moved.
         let copied = match resource {
-            Some(frame) if info.LastPresentTime != 0 => self
-                .copy(slot, &frame, lips, bar, book, game, now)
-                .map(Some),
+            Some(frame) if info.LastPresentTime != 0 => {
+                self.copy(slot, &frame, hud, book, game, now).map(Some)
+            }
             _ => Ok(None),
         };
         // Windows holds the next frame back until this one is released. The copies are queued
@@ -679,33 +723,28 @@ impl Duplication {
         Ok(())
     }
 
-    /// Queues the copy of `lips`, of `bar` if it's due a reading and shown, and of the `book`'s
-    /// sign if it's looked for, out of `frame` into staging texture `slot`: what's copied. The
-    /// open book's page goes into its own texture ([`Page`]).
-    #[allow(clippy::too_many_arguments)]
+    /// Queues the copy of `hud`'s lips, of its bar if that's due a reading and shown, and of the
+    /// `book`'s sign if it's looked for, out of `frame` into staging texture `slot`: what's
+    /// copied. The open book's page goes into its own texture ([`Page`]).
     fn copy(
         &mut self,
         slot: usize,
         frame: &IDXGIResource,
-        lips: &[PhysicalRect; 2],
-        bar: Option<&XpBarGeometry>,
+        hud: Option<&Hud>,
         book: Option<BookPlace>,
         game: Option<HWND>,
         now: Instant,
     ) -> Result<Copied> {
         let frame: ID3D11Texture2D = frame.cast().context("the frame as a texture")?;
         let sign = book.map(|place| place.sign(rune_book::book()));
-        let rects = || {
-            lips.iter()
-                .chain(bar.map(|bar| &bar.capture))
-                .chain(sign.as_ref())
-        };
+        let rects = || hud.into_iter().flat_map(Hud::rects).chain(sign.as_ref());
         let size = (
             rects().map(|rect| rect.width).max().unwrap_or(0) as u32,
             rects().map(|rect| rect.height).sum::<i32>() as u32,
         );
         if self.size != size {
-            // The game was resized: what the textures hold is of the old size.
+            // The game was resized, or something else is looked at: what the textures hold is of
+            // the old size.
             self.staging = Default::default();
             self.size = size;
         }
@@ -721,6 +760,7 @@ impl Duplication {
         // panel spans its middle -- would read as a wrong fill (see `xp_bar::shows_the_game`);
         // and not with the pointer on it, nor just off it (`xp_bar::bar_hovered`), which every
         // copy asks, so that its leaving is known to within a look.
+        let bar = hud.and_then(|hud| hud.bar.as_ref());
         let hovered = bar.is_some_and(|geometry| bar_hovered(geometry, now));
         let bar = bar
             .filter(|_| lip_schedule::bar_due(self.bar_read, now))
@@ -734,8 +774,9 @@ impl Duplication {
         let shown = bar.as_ref().and_then(Option::as_ref);
         // The lips first, then the bar, then the book's sign.
         let mut top = 0;
-        for rect in lips
-            .iter()
+        for rect in hud
+            .into_iter()
+            .flat_map(|hud| &hud.lips)
             .chain(shown.map(|bar| &bar.capture))
             .chain(sign.as_ref())
         {
@@ -749,7 +790,7 @@ impl Duplication {
         self.copies += 1;
         Ok(Copied {
             number: self.copies,
-            lips: *lips,
+            lips: hud.map(|hud| hud.lips),
             bar,
             book,
         })
@@ -800,6 +841,11 @@ impl Duplication {
     /// What was read of the book since this was last asked: `Some(None)` that it closed.
     fn take_book(&mut self) -> Option<Option<OpenBook>> {
         self.book.take()
+    }
+
+    /// The book isn't looked at any more: once it is again, its page is read anew.
+    fn forget_book(&mut self) {
+        self.page = None;
     }
 
     /// Takes a look's word on whether the book is open: its page is copied from the next look on,
@@ -956,10 +1002,10 @@ fn read_look(rows: &mut Vec<u8>, mapped: &D3D11_MAPPED_SUBRESOURCE, copied: &Cop
     let pitch = mapped.RowPitch as usize;
     let mut seen = [false; 2];
     let mut top = 0;
-    for (lip, seen) in copied.lips.iter().zip(&mut seen) {
+    for (lip, seen) in copied.lips.iter().flatten().zip(&mut seen) {
         let (width, height) = (lip.width as usize, lip.height as usize);
-        // SAFETY: the mapped texture is `pitch` bytes a row, as wide as the widest of the lips
-        // and the bar it was made for, and holds all their rows (`Duplication::copy`).
+        // SAFETY: the mapped texture is `pitch` bytes a row, as wide as the widest of the
+        // rects it was made for, and holds all their rows (`Duplication::copy`).
         unsafe { gather(rows, data, pitch, top, width, height) };
         *seen = rail_seen(rows, width);
         top += height;
@@ -1001,10 +1047,10 @@ fn read_look(rows: &mut Vec<u8>, mapped: &D3D11_MAPPED_SUBRESOURCE, copied: &Cop
         place.sees_book(book, rows)
     });
     Look {
-        rails: RailsSeen {
+        rails: copied.lips.map(|_| RailsSeen {
             flask: seen[0],
             skill: seen[1],
-        },
+        }),
         fill,
         book,
     }

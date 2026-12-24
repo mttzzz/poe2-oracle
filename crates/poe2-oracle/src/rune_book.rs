@@ -71,6 +71,9 @@ const WRONG_MATCH: f32 = 0.42;
 /// more; the three rows the game's table has no combination for came to 0.28 and 0.17 at most.
 const RUNE_MATCH: f32 = 0.35;
 const LEAD: f32 = 0.12;
+/// How bright the row is right after its last rune, to its first tile: its paper, from 0.92 to 1.19
+/// of it in 387 rows of 47 captures. Anything else there covers it.
+const PAPER_LIGHT: Range<f32> = 0.75..1.35;
 /// A drawing alone is taken for a rune, in what's logged of a row no combination fits, from here.
 const LONE_MATCH: f32 = 0.45;
 
@@ -139,6 +142,8 @@ struct Rune<'a> {
 pub struct Combination<'a> {
     /// Indices into [`RuneBook::runes`].
     runes: Vec<usize>,
+    /// Whether another combination starts with the same runes and goes on.
+    starts_longer: bool,
     /// Mostly one. Several for runes the game gives to two rewards at once -- their rows look
     /// alike but for the name -- and for a reward that goes with the area's level.
     pub rewards: Vec<Reward<'a>>,
@@ -226,6 +231,7 @@ pub fn read_table(table: &str) -> Result<RuneBook<'_>, String> {
                     Some(known) => known.rewards.push(reward),
                     None => combinations.push(Combination {
                         runes: sequence,
+                        starts_longer: false,
                         rewards: vec![reward],
                     }),
                 }
@@ -235,6 +241,12 @@ pub fn read_table(table: &str) -> Result<RuneBook<'_>, String> {
     }
     if combinations.is_empty() {
         return Err("no combinations".to_owned());
+    }
+    for index in 0..combinations.len() {
+        let runes = &combinations[index].runes;
+        combinations[index].starts_longer = combinations
+            .iter()
+            .any(|other| other.runes.len() > runes.len() && other.runes.starts_with(runes));
     }
     Ok(RuneBook {
         ornament: ornament.ok_or("no page")?,
@@ -518,8 +530,13 @@ struct Scaled {
     warmth: Vec<f32>,
 }
 
-/// How well each rune's drawing matches one tile.
-type TileScores = Vec<f32>;
+/// One place of a row, where a tile is or its paper goes on.
+struct Tile {
+    /// How well each rune's drawing matches it.
+    scores: Vec<f32>,
+    /// Its mean brightness.
+    light: f32,
+}
 
 impl Scaled {
     /// The tops of the drawings that may be a row's first.
@@ -559,13 +576,13 @@ impl Scaled {
 
     /// Every rune's match on each tile of the row whose first drawing's top is about `top`, up to
     /// and with the first place that has no tile; and where that top is.
-    fn tiles(&self, book: &RuneBook, top: usize) -> (Vec<TileScores>, usize) {
+    fn tiles(&self, book: &RuneBook, top: usize) -> (Vec<Tile>, usize) {
         let first = FIRST_RUNE_X - PAGE_X.0;
         // The first tile settles how the row lies against the scaled pixels; the rest are looked
         // for level with it.
         let mut lies = (0i32, 0i32);
         let mut best = -1.0f32;
-        let mut tiles: Vec<TileScores> = Vec::with_capacity(MAX_RUNES + 1);
+        let mut tiles: Vec<Tile> = Vec::with_capacity(MAX_RUNES + 1);
         let mut scores = vec![0.0f32; book.runes.len()];
         for down in -OUTLINE_OFF..=OUTLINE_OFF {
             for along in -1..=1 {
@@ -577,7 +594,8 @@ impl Scaled {
                 }
             }
         }
-        tiles.push(scores);
+        let light = self.light((first as i32 + lies.0, top as i32 + lies.1));
+        tiles.push(Tile { scores, light });
         for index in 1..=MAX_RUNES {
             let mut scores = vec![0.0f32; book.runes.len()];
             let left = (first + index as f32 * RUNE_STEP).round() as i32 + lies.0;
@@ -585,7 +603,8 @@ impl Scaled {
                 self.score(book, (left + along, top as i32 + lies.1), &mut scores);
             }
             let ends = scores.iter().all(|&score| score < RUNE_MATCH);
-            tiles.push(scores);
+            let light = self.light((left, top as i32 + lies.1));
+            tiles.push(Tile { scores, light });
             if ends {
                 break;
             }
@@ -593,15 +612,34 @@ impl Scaled {
         (tiles, top.saturating_add_signed(lies.1 as isize))
     }
 
+    /// The mean brightness of the drawing's size from `at` on; none past the edges.
+    fn light(&self, at: (i32, i32)) -> f32 {
+        let Some((left, top)) = self.whole(at) else {
+            return 0.0;
+        };
+        let sum: f32 = (top..top + RUNE_SIZE)
+            .map(|row| {
+                let start = row * self.width + left;
+                self.brightness[start..start + RUNE_SIZE]
+                    .iter()
+                    .sum::<f32>()
+            })
+            .sum();
+        sum / RUNE_PIXELS as f32
+    }
+
+    /// `at` as the top left corner of a drawing all of which is here.
+    fn whole(&self, at: (i32, i32)) -> Option<(usize, usize)> {
+        let (left, top) = (usize::try_from(at.0).ok()?, usize::try_from(at.1).ok()?);
+        (left + RUNE_SIZE <= self.width && top + RUNE_SIZE <= self.height).then_some((left, top))
+    }
+
     /// Raises each of `scores` to its rune's match on the drawing whose top left corner is at
     /// `at`, if that's better, and gives the best match there.
     fn score(&self, book: &RuneBook, at: (i32, i32), scores: &mut [f32]) -> f32 {
-        let (Ok(left), Ok(top)) = (usize::try_from(at.0), usize::try_from(at.1)) else {
+        let Some((left, top)) = self.whole(at) else {
             return 0.0;
         };
-        if left + RUNE_SIZE > self.width || top + RUNE_SIZE > self.height {
-            return 0.0;
-        }
         let mut look = [0.0f32; 2 * RUNE_PIXELS];
         for (plane, look) in [&self.brightness, &self.warmth]
             .into_iter()
@@ -628,13 +666,14 @@ impl Scaled {
 impl RuneBook<'_> {
     /// The combination whose runes `tiles` show, if one clearly fits best. A combination that
     /// stops where a rune still shows is held back by how clearly it shows: many combinations
-    /// start as another one ends.
-    fn fits(&self, tiles: &[TileScores]) -> Option<usize> {
+    /// start as another one ends. One that others go on from is only taken where the row's paper
+    /// goes on after it: with something over the runes there, it may be any of them.
+    fn fits(&self, tiles: &[Tile]) -> Option<usize> {
         let shows: Vec<f32> = tiles
             .iter()
-            .map(|scores| {
+            .map(|tile| {
                 let (mut best, mut next) = (0.0f32, 0.0f32);
-                for &score in scores {
+                for &score in &tile.scores {
                     if score > best {
                         (best, next) = (score, best);
                     } else {
@@ -653,7 +692,7 @@ impl RuneBook<'_> {
                 .runes
                 .iter()
                 .zip(tiles)
-                .map(|(&rune, scores)| scores[rune] - WRONG_MATCH)
+                .map(|(&rune, tile)| tile.scores[rune] - WRONG_MATCH)
                 .sum::<f32>()
                 - shows.get(combination.runes.len()).copied().unwrap_or(0.0);
             if fit > best.0 {
@@ -669,16 +708,21 @@ impl RuneBook<'_> {
             .runes
             .iter()
             .zip(tiles)
-            .all(|(&rune, scores)| scores[rune] >= RUNE_MATCH);
-        (all_match && fit - next >= LEAD).then_some(index)
+            .all(|(&rune, tile)| tile.scores[rune] >= RUNE_MATCH);
+        let ends = !combination.starts_longer
+            || tiles
+                .get(combination.runes.len())
+                .is_none_or(|after| PAPER_LIGHT.contains(&(after.light / tiles[0].light)));
+        (all_match && ends && fit - next >= LEAD).then_some(index)
     }
 
     /// The runes `tiles` show each on its own, up to the first that shows none.
-    fn lone_runes(&self, tiles: &[TileScores]) -> Vec<&str> {
+    fn lone_runes(&self, tiles: &[Tile]) -> Vec<&str> {
         tiles
             .iter()
-            .map_while(|scores| {
-                let (index, &score) = scores
+            .map_while(|tile| {
+                let (index, &score) = tile
+                    .scores
                     .iter()
                     .enumerate()
                     .max_by(|(_, a), (_, b)| a.total_cmp(b))?;
@@ -853,24 +897,29 @@ mod tests {
         // Fewer bytes than the capture has pixels: read as nothing.
         assert!(!place.sees_book(&book, &[0; 16]));
 
-        // A window over the last two runes of every row: what's left starts many combinations.
-        let (name, _) = SHOTS[1];
-        let mut covered = shot(name);
-        for (x, _, pixel) in covered.enumerate_pixels_mut() {
-            if x > 170 {
-                pixel.0 = [20, 20, 24, 255];
-            }
-        }
+        // Something over every row from its third rune on, a tooltip or a white window: the runes
+        // left of it are a shorter combination's too. Only a row whose two runes are all it has,
+        // and that no longer one starts with, can be told.
+        let (name, expected) = SHOTS[1];
         let game = self::game(2160, 0, 0);
         let place = BookPlace::in_game(game).unwrap();
-        let rows = place.read_rows(&book, &capture(&covered, game, place.page()));
-        let read = names(&book, &rows);
-        for guess in [
-            "Ancient Rune of Witchcraft",
-            "Rune of Reach",
-            "Rune of Renown",
-        ] {
-            assert!(!read.contains(&guess.to_owned()), "{read:?}");
+        for cover in [[20, 20, 24, 255], [250, 250, 250, 255]] {
+            let mut covered = shot(name);
+            for (x, _, pixel) in covered.enumerate_pixels_mut() {
+                if x > 170 {
+                    pixel.0 = cover;
+                }
+            }
+            let rows = place.read_rows(&book, &capture(&covered, game, place.page()));
+            for (row, name) in rows.rows.iter().zip(names(&book, &rows)) {
+                assert!(
+                    expected[4..]
+                        .iter()
+                        .any(|(told, middle)| *told == name && (row.middle - middle).abs() <= 4),
+                    "{name} at {}",
+                    row.middle
+                );
+            }
         }
     }
 

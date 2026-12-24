@@ -126,8 +126,7 @@ pub fn open(
                 // Only the latest look at the book counts.
                 let book = looks.iter().rev().find_map(|look| match look {
                     LipReport::Book(book) => Some(book.as_ref()),
-                    LipReport::Idle => Some(None),
-                    LipReport::Seen(_) => None,
+                    LipReport::Idle | LipReport::Seen(_) => None,
                 });
                 if let Some(book) = book {
                     prices.on_book(book.cloned(), cx);
@@ -283,7 +282,12 @@ impl RemnantPrices {
         let app = self.app.upgrade();
         let market = app.as_ref().and_then(|app| app.read(cx).market());
         let list = book.place.list();
-        let rows = book.rows.rows.iter();
+        // The name of a tall row at the list's end may be scrolled past it.
+        let rows = book
+            .rows
+            .rows
+            .iter()
+            .filter(|row| list.contains(&row.middle));
         let Some(market) = market else {
             let failed = self.market == Asked::Answered(false);
             return rows
@@ -302,12 +306,10 @@ impl RemnantPrices {
             Asked::Answered(level) => level,
             Asked::No | Asked::Waiting => None,
         };
-        rune_prices::price_rows(&book.rows, rune_book::book(), area_level, |item| {
+        rune_prices::price_rows(rows, rune_book::book(), area_level, |item| {
             rune_prices::sold(market, item)
         })
         .iter()
-        // The name of a tall row at the list's end may be scrolled past it.
-        .filter(|row| list.contains(&row.middle))
         .map(|row| (row.middle, rune_prices::plate_words(row, market)))
         .collect()
     }

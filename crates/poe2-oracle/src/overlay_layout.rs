@@ -51,6 +51,11 @@ impl PhysicalRect {
             && other.y < self.y + self.height
     }
 
+    /// The pixel in its middle.
+    pub fn middle(&self) -> (i32, i32) {
+        (self.x + self.width / 2, self.y + self.height / 2)
+    }
+
     /// Whether the pixel at `(x, y)` is in the rect: its left and top edges are, its right and
     /// bottom ones are not, as with Win32's `PtInRect` -- so a rect holds exactly `width` by
     /// `height` pixels, and one with no size holds none.

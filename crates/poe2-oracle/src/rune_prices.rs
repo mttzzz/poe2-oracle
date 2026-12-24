@@ -7,7 +7,8 @@
 //! - fourteen levels of the Thaumaturgic Flux, one for each span of area levels: the area's level
 //!   says which, as the game's log has it (`xp_tracker::entered_area_level`);
 //! - two different runes: the book has a row for each, alike but for the name, which isn't read.
-//!   Both rows then say what the two sell for, from the cheaper to the dearer.
+//!   Both rows then say what the two sell for, from the cheaper to the dearer, or that one of
+//!   them has no price.
 //!
 //! Pure, so it's tested on every target.
 
@@ -15,7 +16,7 @@ use trade_client::cx::{self, Market};
 use trade_client::rates::PriceUnit;
 
 use crate::i18n;
-use crate::rune_book::{BookRows, Reward, RuneBook};
+use crate::rune_book::{BookRow, Reward, RuneBook};
 use crate::tr;
 
 /// What one of an item sells for.
@@ -57,6 +58,8 @@ pub enum Worth {
         low: f64,
         high: f64,
         few_trades: bool,
+        /// One of the things it may be has no price: it may be worth anything.
+        or_unpriced: bool,
     },
     NoTrades,
     NotTraded,
@@ -72,17 +75,16 @@ pub struct PricedRow {
     pub best: bool,
 }
 
-/// `rows` with what each is worth, one of each item going for what `sold` says of its metadata
-/// id, in an area of level `area_level` if that's known.
-pub fn price_rows(
-    rows: &BookRows,
+/// `rows`, those on screen, with what each is worth, one of each item going for what `sold` says
+/// of its metadata id, in an area of level `area_level` if that's known.
+pub fn price_rows<'a>(
+    rows: impl IntoIterator<Item = &'a BookRow>,
     book: &RuneBook,
     area_level: Option<u32>,
     sold: impl Fn(&str) -> Sold,
 ) -> Vec<PricedRow> {
     let mut priced: Vec<PricedRow> = rows
-        .rows
-        .iter()
+        .into_iter()
         .filter_map(|row| {
             let combination = book.combination(row.combination)?;
             Some(PricedRow {
@@ -92,13 +94,18 @@ pub fn price_rows(
             })
         })
         .collect();
-    // A row that may be one of two things counts as the cheaper: that much it's worth for sure.
+    // A row that may be one of two things counts as the cheaper: that much it's worth for sure --
+    // if both have a price.
     let values: Vec<(usize, f64)> = priced
         .iter()
         .enumerate()
         .filter_map(|(index, row)| match row.worth {
-            Worth::Price { low, .. } => Some((index, low)),
-            Worth::NoTrades | Worth::NotTraded => None,
+            Worth::Price {
+                low,
+                or_unpriced: false,
+                ..
+            } => Some((index, low)),
+            _ => None,
         })
         .collect();
     if values.len() > 1
@@ -114,47 +121,32 @@ fn worth(rewards: &[Reward], area_level: Option<u32>, sold: impl Fn(&str) -> Sol
     let offered = |reward: &&Reward| {
         area_level.is_none_or(|level| (reward.levels.0..=reward.levels.1).contains(&level))
     };
-    let mut worth = Worth::NotTraded;
+    let mut price: Option<(f64, f64, bool)> = None;
+    let (mut no_trades, mut unpriced) = (false, false);
     for reward in rewards.iter().filter(offered) {
-        let one = reward.item.map_or(Sold::NotTraded, &sold);
-        worth = match (worth, one) {
-            (
-                Worth::Price {
-                    low,
-                    high,
-                    few_trades,
-                },
-                Sold::For {
-                    divines,
-                    few_trades: few,
-                },
-            ) => {
+        match reward.item.map_or(Sold::NotTraded, &sold) {
+            Sold::For {
+                divines,
+                few_trades,
+            } => {
                 let whole = divines * f64::from(reward.count);
-                Worth::Price {
-                    low: low.min(whole),
-                    high: high.max(whole),
-                    few_trades: few_trades || few,
-                }
+                let (low, high, few) = price.unwrap_or((whole, whole, false));
+                price = Some((low.min(whole), high.max(whole), few || few_trades));
             }
-            (
-                _,
-                Sold::For {
-                    divines,
-                    few_trades,
-                },
-            ) => {
-                let whole = divines * f64::from(reward.count);
-                Worth::Price {
-                    low: whole,
-                    high: whole,
-                    few_trades,
-                }
-            }
-            (Worth::NotTraded, Sold::NoTrades) => Worth::NoTrades,
-            (known, _) => known,
-        };
+            Sold::NoTrades => (no_trades, unpriced) = (true, true),
+            Sold::NotTraded => unpriced = true,
+        }
     }
-    worth
+    match price {
+        Some((low, high, few_trades)) => Worth::Price {
+            low,
+            high,
+            few_trades,
+            or_unpriced: unpriced,
+        },
+        None if no_trades => Worth::NoTrades,
+        None => Worth::NotTraded,
+    }
 }
 
 /// What a plate says.
@@ -168,11 +160,12 @@ pub struct PlateWords {
 
 /// What the plate of `row` says at `market`'s rates.
 pub fn plate_words(row: &PricedRow, market: &Market) -> PlateWords {
-    let (price, few_trades) = match row.worth {
+    let (price, few_trades, or_unpriced) = match row.worth {
         Worth::Price {
             low,
             high,
             few_trades,
+            or_unpriced,
         } => {
             let (amount, unit) = market.in_display_unit(low);
             // Both ends in the unit of the cheaper.
@@ -182,7 +175,7 @@ pub fn plate_words(row: &PricedRow, market: &Market) -> PlateWords {
             } else {
                 format!("{from}–{to}")
             };
-            (Some((amount, unit)), few_trades)
+            (Some((amount, unit)), few_trades, or_unpriced)
         }
         Worth::NoTrades => {
             return PlateWords {
@@ -202,6 +195,7 @@ pub fn plate_words(row: &PricedRow, market: &Market) -> PlateWords {
     let notes: Vec<&str> = [
         row.best.then(|| tr!("best")),
         few_trades.then(|| tr!("few trades")),
+        or_unpriced.then(|| tr!("or no trades")),
     ]
     .into_iter()
     .flatten()
@@ -232,7 +226,7 @@ mod tests {
     use crate::rune_book::{self, BookRow};
 
     /// The rows of the built-in table's combinations giving `names`, 95 pixels apart.
-    fn rows(names: &[&str]) -> BookRows {
+    fn rows(names: &[&str]) -> Vec<BookRow> {
         let book = rune_book::book();
         let giving = |name: &str| {
             (0..)
@@ -241,17 +235,14 @@ mod tests {
                 .unwrap_or_else(|| panic!("no combination gives {name}"))
                 .0
         };
-        BookRows {
-            rows: names
-                .iter()
-                .enumerate()
-                .map(|(index, name)| BookRow {
-                    combination: giving(name),
-                    middle: 300 + 95 * index as i32,
-                })
-                .collect(),
-            unknown: Vec::new(),
-        }
+        names
+            .iter()
+            .enumerate()
+            .map(|(index, name)| BookRow {
+                combination: giving(name),
+                middle: 300 + 95 * index as i32,
+            })
+            .collect()
     }
 
     fn sells(divines: f64) -> Sold {
@@ -266,6 +257,7 @@ mod tests {
             low: divines,
             high: divines,
             few_trades: false,
+            or_unpriced: false,
         }
     }
 
@@ -277,9 +269,7 @@ mod tests {
             "Metadata/Items/Currency/CurrencyRerollRare" => sells(0.125),
             _ => Sold::NoTrades,
         });
-        let chaos = rune_book::book()
-            .combination(rows.rows[1].combination)
-            .unwrap();
+        let chaos = rune_book::book().combination(rows[1].combination).unwrap();
         let count = f64::from(chaos.rewards[0].count);
         assert!(count > 2.0, "{chaos:?}");
         let worths: Vec<(Worth, bool)> = priced.iter().map(|row| (row.worth, row.best)).collect();
@@ -292,7 +282,7 @@ mod tests {
                 (Worth::NoTrades, false),
             ]
         );
-        assert_eq!(priced[2].middle, rows.rows[2].middle);
+        assert_eq!(priced[2].middle, rows[2].middle);
     }
 
     #[test]
@@ -307,7 +297,7 @@ mod tests {
         let book = rune_book::book();
         let rows = rows(&["Thaumaturgic Flux (Level 18)"]);
         let levels = |id: &str| -> f64 {
-            let flux = &book.combination(rows.rows[0].combination).unwrap().rewards;
+            let flux = &book.combination(rows[0].combination).unwrap().rewards;
             let of = flux.iter().find(|flux| flux.item == Some(id)).unwrap();
             f64::from(of.levels.0)
         };
@@ -320,7 +310,8 @@ mod tests {
             Worth::Price {
                 low: 13.0,
                 high: 77.0,
-                few_trades: false
+                few_trades: false,
+                or_unpriced: false,
             }
         );
     }
@@ -340,11 +331,36 @@ mod tests {
             Worth::Price {
                 low: 0.25,
                 high: 0.5,
-                few_trades: true
+                few_trades: true,
+                or_unpriced: false,
             }
         );
         // Worth 0.25 for sure, as much as the flux: the first of equals.
         assert!(priced[0].best);
+    }
+
+    #[test]
+    fn a_row_that_may_be_a_thing_without_a_price_is_not_called_the_best() {
+        let rows = rows(&["Mind Rune", "Void Flux", "Chaos Orb"]);
+        let priced = price_rows(&rows, rune_book::book(), Some(80), |id| {
+            match id.rsplit('/').next().unwrap() {
+                "CurrencyArcaneFluxChaos" => sells(0.25),
+                "CurrencyRerollRare" => sells(0.001),
+                rune if rune.contains("Ward") => Sold::NoTrades,
+                _ => sells(0.5),
+            }
+        });
+        assert_eq!(
+            priced[0].worth,
+            Worth::Price {
+                low: 0.5,
+                high: 0.5,
+                few_trades: false,
+                or_unpriced: true,
+            }
+        );
+        let best: Vec<bool> = priced.iter().map(|row| row.best).collect();
+        assert_eq!(best, [false, true, false]);
     }
 
     #[test]
