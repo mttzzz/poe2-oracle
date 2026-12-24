@@ -83,7 +83,7 @@
   "A click in the game outside the panel closes it, like Esc. The click itself still reaches the game": "Клик в игре вне панели закрывает её, как Esc. Сам клик тоже доходит до игры",
   "Remnants": "Реликты",
   "Runeshape combination prices": "Цены рунотворческих комбинаций",
-  "Beside each combination in a remnant's book: what its reward sells for on the Currency Exchange": "Рядом с каждой комбинацией в книге реликта: почём её награда идёт на валютной бирже",
+  "Left of each combination in a remnant's book: what its reward sells for on the Currency Exchange, or a skill gem on the trade site": "Слева от каждой комбинации в книге реликта: почём её награда идёт на валютной бирже, а камень умения — на сайте торговли",
   "No actions yet": "Действий пока нет",
   "Chat: the command goes to the game's chat — /hideout, /exit, @last thanks (a reply to the last player who whispered you). Stash: a search in the open stash or at a vendor, e.g. from poe2.re. The keys work while the game is in front.": "Чат: команда уходит в чат игры — /hideout, /exit, @last спасибо (ответ тому, кто писал последним). Тайник: строка поиска в открытом тайнике или у торговца, например с poe2.re. Клавиши действуют, пока игра впереди.",
   "Dangerous commands, such as /destroy and /clear_ignore_list, are never sent or saved.": "Опасные команды — например /destroy и /clear_ignore_list — не отправляются и не сохраняются.",

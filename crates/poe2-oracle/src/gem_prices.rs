@@ -10,12 +10,14 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result, ensure};
 use futures::AsyncReadExt as _;
-use http_client::{AsyncBody, HttpClient};
+use http_client::{AsyncBody, HttpClient, HttpRequestExt as _};
 use oracle_protocol::{GEM_PRICES_PATH, GemPrice, GemPrices};
 use trade_client::cache::load_or_fetch;
 
 /// How long a copy is used before the service is asked again. It has new ones once a day.
 const MAX_AGE: Duration = Duration::from_secs(6 * 60 * 60);
+/// How long the service has to answer: the rows of the open book wait for it, or for the last copy.
+const REQUEST_LIMIT: Duration = Duration::from_secs(4);
 /// Prices gathered longer ago say nothing of today's.
 const TOO_OLD: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 
@@ -33,19 +35,20 @@ pub async fn fetch(
 
 async fn download(client: &Arc<dyn HttpClient>) -> Result<GemPrices> {
     let url = oracle_protocol::url(GEM_PRICES_PATH);
-    let request = || format!("GET {url}");
-    let mut response = client
-        .get(&url, AsyncBody::default(), true)
-        .await
-        .with_context(request)?;
+    let what = || format!("GET {url}");
+    let request = http_client::Request::get(&url)
+        .timeout(REQUEST_LIMIT)
+        .body(AsyncBody::default())
+        .with_context(what)?;
+    let mut response = client.send(request).await.with_context(what)?;
     let status = response.status();
-    ensure!(status.is_success(), "{}: {status}", request());
+    ensure!(status.is_success(), "{}: {status}", what());
     let mut body = String::new();
     response
         .body_mut()
         .read_to_string(&mut body)
         .await
-        .with_context(request)?;
+        .with_context(what)?;
     serde_json::from_str(&body).context("parsing the gem prices")
 }
 

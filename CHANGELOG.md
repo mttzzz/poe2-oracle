@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
-## [Unreleased]
+## [1.1.0] - 2026-12-24
 
 ### Added
 
@@ -16,10 +16,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   open, a small plate on the page's left margin shows what each row's reward sells for: in Exalted
   Orbs, or in Divine Orbs from one Divine Orb up, the dearest row in gold. A grey **≈** marks a rough
   price. A skill gem's price comes from the trade site's listings, which PoE2 Oracle's server gathers
-  once a day, so none of your own trade-site requests are spent on it. Only a random reward, such as
-  any unique of a class, has no price of its own. There is no hotkey and nothing to calibrate, it
-  works at any resolution and with the client in any language, and it can be turned off in the
-  settings, section **Price check**.
+  once a day, so none of your own trade-site requests are spent on it. A random reward, such as any
+  unique of a class, has no price of its own and gets a **?**. There is no hotkey and nothing to
+  calibrate, it works at any resolution and with the client in any language, and it can be turned
+  off in the settings, section **Price check**.
+
+### Fixed
+
+- **Cheap exchange items are no longer overpriced by a few odd trades.** The Currency Exchange trades
+  in whole orbs, so a rune worth 4 Exalted Orbs bought for a Chaos Orb goes for the whole orb, worth
+  12. In a quiet hour a handful of such trades pulled the price up several times over; they are left
+  out now when the same item trades for a cheaper currency.
 
 ## [1.0.6] - 2026-12-20
 
@@ -605,6 +612,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.1.0]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.0
 [1.0.6]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.6
 [1.0.5]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.5
 [1.0.4]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.4

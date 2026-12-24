@@ -303,19 +303,34 @@ impl Win32Overlay {
     /// activating it. Call it from a spawned foreground task, never from inside `render`: the
     /// synchronous `WM_SIZE` this triggers re-enters GPUI's own window state, which is why
     /// `gpui_windows` defers its own `SetWindowPos` calls the same way (`window.rs`'s `resize`).
+    ///
+    /// A move to a monitor of another scale has Windows suggest a size for that scale
+    /// (`WM_DPICHANGED`), which GPUI gives the window before this returns; the window is then on
+    /// the monitor, and takes the size asked for the second time.
     pub fn set_bounds(&self, rect: PhysicalRect) -> Result<()> {
-        unsafe {
-            SetWindowPos(
-                self.hwnd,
-                Some(HWND_TOPMOST),
-                rect.x,
-                rect.y,
-                rect.width,
-                rect.height,
-                SWP_NOACTIVATE,
-            )
+        let place = || {
+            unsafe {
+                SetWindowPos(
+                    self.hwnd,
+                    Some(HWND_TOPMOST),
+                    rect.x,
+                    rect.y,
+                    rect.width,
+                    rect.height,
+                    SWP_NOACTIVATE,
+                )
+            }
+            .context("SetWindowPos(bounds) failed")
+        };
+        place()?;
+        let mut placed = RECT::default();
+        unsafe { GetWindowRect(self.hwnd, &mut placed) }.context("GetWindowRect failed")?;
+        let size = (placed.right - placed.left, placed.bottom - placed.top);
+        if size == (rect.width, rect.height) {
+            Ok(())
+        } else {
+            place()
         }
-        .context("SetWindowPos(bounds) failed")
     }
 
     /// Keeps the window above every window that isn't topmost -- the game's included -- or, with

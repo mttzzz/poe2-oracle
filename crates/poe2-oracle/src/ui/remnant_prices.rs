@@ -65,6 +65,8 @@ pub struct RemnantPrices {
     cover: Option<Cover>,
     /// The book as last read, while it's open.
     book: Option<OpenBook>,
+    /// The league the prices were asked for.
+    league: String,
     /// The level of the area the character is in, for the rows that go by it.
     area_level: Asked<Option<u32>>,
     /// Whether the market was asked for since the book opened, and whether it came.
@@ -81,7 +83,7 @@ pub struct RemnantPrices {
     logged: HashSet<String>,
 }
 
-/// Something asked for once while the book is open.
+/// Something asked for once while the book is open, and again for another league.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Asked<T> {
     No,
@@ -134,11 +136,22 @@ pub fn open(
             },
         )
         .detach();
+        if let Some(app) = app.upgrade() {
+            cx.observe(&app, |prices: &mut RemnantPrices, app, cx| {
+                // The player picked another league with the book open.
+                if prices.book.is_some() && prices.league != app.read(cx).league() {
+                    prices.ask(cx);
+                    prices.lay_out(cx);
+                }
+            })
+            .detach();
+        }
         RemnantPrices {
             app,
             screen,
             cover: None,
             book: None,
+            league: String::new(),
             area_level: Asked::No,
             market: Asked::No,
             gems: Asked::No,
@@ -197,20 +210,36 @@ impl RemnantPrices {
         }
         self.book = book;
         if self.book.is_some() {
-            self.ask_market(cx);
-            self.ask_area_level(cx);
-            self.ask_gems(cx);
+            self.ask(cx);
         }
         self.lay_out(cx);
     }
 
-    /// Asks for the league's exchange market, once while the book is open: the one at hand prices
-    /// the rows meanwhile, however old.
-    fn ask_market(&mut self, cx: &mut Context<Self>) {
-        let Some(app) = self.app.upgrade().filter(|_| self.market == Asked::No) else {
+    /// Asks for what the open book's rows are priced by and hasn't been asked for since it opened,
+    /// or since the league changed.
+    fn ask(&mut self, cx: &mut Context<Self>) {
+        let Some(app) = self.app.upgrade() else {
             return;
         };
+        let league = app.read(cx).league();
+        if self.league != league {
+            league.clone_into(&mut self.league);
+            self.market = Asked::No;
+            self.gems = Asked::No;
+        }
+        self.ask_market(&app, cx);
+        self.ask_area_level(cx);
+        self.ask_gems(&app, cx);
+    }
+
+    /// Asks for the league's exchange market: the one at hand prices the rows meanwhile, however
+    /// old.
+    fn ask_market(&mut self, app: &Entity<PriceCheckApp>, cx: &mut Context<Self>) {
+        if self.market != Asked::No {
+            return;
+        }
         self.market = Asked::Waiting;
+        let (app, league) = (app.clone(), self.league.clone());
         cx.spawn(async move |this, cx| {
             let loaded = price_check::load_market(&app, cx)
                 .await
@@ -218,7 +247,7 @@ impl RemnantPrices {
                 .is_ok();
             this.update(cx, |prices, cx| {
                 // The book may have closed meanwhile, and opened again.
-                if prices.market == Asked::Waiting {
+                if prices.market == Asked::Waiting && prices.league == league {
                     prices.market = Asked::Answered(loaded);
                     prices.lay_out(cx);
                 }
@@ -228,8 +257,7 @@ impl RemnantPrices {
         .detach();
     }
 
-    /// Reads the area's level off the game's log, once while the book is open, if one of its
-    /// rows goes by it.
+    /// Reads the area's level off the game's log, if one of the rows goes by it.
     fn ask_area_level(&mut self, cx: &mut Context<Self>) {
         let goes_by_level = |book: &OpenBook| {
             book.rows.rows.iter().any(|row| {
@@ -262,23 +290,21 @@ impl RemnantPrices {
         .detach();
     }
 
-    /// Asks for the skill gems' prices, once while the book is open, if one of its rows gives one.
-    fn ask_gems(&mut self, cx: &mut Context<Self>) {
+    /// Asks for the skill gems' prices, if one of the rows gives one.
+    fn ask_gems(&mut self, app: &Entity<PriceCheckApp>, cx: &mut Context<Self>) {
         let gives_gem = |book: &OpenBook| book.rows.rows.iter().any(gives_gem);
         if self.gems != Asked::No || !self.book.as_ref().is_some_and(gives_gem) {
             return;
         }
-        let Some(app) = self.app.upgrade() else {
-            return;
-        };
         self.gems = Asked::Waiting;
+        let (app, league) = (app.clone(), self.league.clone());
         cx.spawn(async move |this, cx| {
             let gems = price_check::load_gem_prices(&app, cx)
                 .await
                 .inspect_err(|err| log::warn!("remnant prices: {err:#}"))
                 .unwrap_or_default();
             this.update(cx, |prices, cx| {
-                if prices.gems == Asked::Waiting {
+                if prices.gems == Asked::Waiting && prices.league == league {
                     prices.gems = Asked::Answered(gems);
                     prices.lay_out(cx);
                 }

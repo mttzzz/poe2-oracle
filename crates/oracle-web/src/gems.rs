@@ -113,19 +113,18 @@ pub async fn prices(State(app): State<Arc<App>>, request: Request) -> Response {
         .await
 }
 
-/// Whether `json` is a document the app can use at `now`: a [`GemPrices`] with a gem in some
-/// league, every price a positive number, gathered no more than [`AHEAD_SECS`] ahead of `now`.
-/// What it holds in one line, or what is wrong with it.
+/// Whether `json` is a document the app can use at `now`: a [`GemPrices`] with at least one price,
+/// every price a positive number, gathered no more than [`AHEAD_SECS`] ahead of `now`. One without
+/// a single price would only replace a good one. What it holds in one line, or what is wrong with
+/// it.
 pub fn check(json: &str, now: i64) -> Result<String, String> {
     let prices: GemPrices = serde_json::from_str(json)
         .map_err(|problem| format!("not a gem prices document: {problem}"))?;
-    if prices.leagues.values().all(Vec::is_empty) {
-        return Err("no league with a gem".to_owned());
-    }
     if !i64::try_from(prices.gathered).is_ok_and(|gathered| gathered <= now + AHEAD_SECS) {
         return Err(format!("gathered in the future, at {}", prices.gathered));
     }
     let mut leagues = Vec::with_capacity(prices.leagues.len());
+    let mut any_priced = false;
     for (league, gems) in &prices.leagues {
         let mut priced = 0;
         for gem in gems {
@@ -140,7 +139,11 @@ pub fn check(json: &str, now: i64) -> Result<String, String> {
             }
             priced += 1;
         }
+        any_priced |= priced > 0;
         leagues.push(format!("{league}: {} gems, {priced} priced", gems.len()));
+    }
+    if !any_priced {
+        return Err("not a single gem has a price".to_owned());
     }
     Ok(leagues.join("; "))
 }
@@ -259,6 +262,7 @@ mod tests {
             "{}",
             r#"{"gathered":1790413200,"leagues":{}}"#,
             r#"{"gathered":1790413200,"leagues":{"Conquerors of Wraeclast":[]}}"#,
+            r#"{"gathered":1790413200,"leagues":{"Conquerors of Wraeclast":[{"name":"Leylines","level":0,"listed":0,"price":null}]}}"#,
             &document(NOON, 0.0),
             &document(NOON, -2.0),
             &document(NOON, 40.0).replace("40", "1e999"),

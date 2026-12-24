@@ -1899,8 +1899,8 @@ impl SettingsView {
                     "remnant-prices",
                     tr!("Runeshape combination prices"),
                     Some(tr!(
-                        "Beside each combination in a remnant's book: what its reward sells for on \
-                         the Currency Exchange"
+                        "Left of each combination in a remnant's book: what its reward sells for \
+                         on the Currency Exchange, or a skill gem on the trade site"
                     )),
                     settings.remnant_prices,
                     |settings| &mut settings.remnant_prices,

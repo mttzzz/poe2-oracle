@@ -28,7 +28,7 @@ from one Divine Orb up.
 |---|---|
 | A gold plate | The dearest of the rows on screen |
 | **≈** before a grey number | A rough price: fewer than 20 of the item changed hands in the hours it was priced from, or it is the price of a [skill gem](#skill-gems), which comes from the trade site's listings, not from deals |
-| **—** | No price: nobody traded or sells the reward lately. If the prices didn't load at all, every row says so; open the book again and they're asked for anew |
+| **—** | No price: nobody traded or sells the reward lately, or it can't be sold, like a quest item. If the prices didn't load, every row says so, or every skill gem; open the book again and they're asked for anew |
 | **?** | The reward is random (any unique of a class, random currency, an uncut gem without a level), so it has no price of its own |
 | **0.8–2.5** | The same runes make two rewards: the book has a row for each, and the app can't tell which of the rows is which, so both say both prices |
 | **0.8–?** | Two rewards again, and the other one has no price |
@@ -47,9 +47,13 @@ The Currency Exchange doesn't trade cut skill gems and no price site lists them,
 comes from the listings on the trade site: what sellers ask, not what was paid, hence the **≈**. It
 is the asking price of the fifth cheapest seller, or of the middle one when there are fewer: the very
 cheapest listings are often a mistake or bait. PoE2 Oracle's server asks the trade site about every
-gem a remnant can give once a day, for all players at once, and the app asks
-[oracle.pushka.biz](privacy.md#what-is-sent-where) for these prices while an open book shows a gem,
-at most every few hours. So your own limit of requests to the trade site isn't spent on gems.
+gem a remnant can give once a day, for all players at once; the app asks
+[oracle.pushka.biz](privacy.md#what-is-sent-where) for these prices when an open book shows a gem, and
+keeps the answer for six hours. So your own limit of requests to the trade site isn't spent on gems.
+
+The gems' prices are gathered in the current league and its hardcore version. In Standard and
+Hardcore every gem gets a **—**; in a private league the prices are those of the league it was made
+from, like the exchange's.
 
 ## What it needs
 

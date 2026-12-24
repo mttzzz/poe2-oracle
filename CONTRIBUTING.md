@@ -901,8 +901,8 @@ of fewer (`GemPrice` in `oracle-protocol` says what each field holds).
 
 `oracle-web gems set` (`gems.rs`) reads one `GemPrices` document as JSON from stdin and keeps it, as
 it came, in Redis under `oracle:gems` for 14 days (`gems::KEEP_SECS`): a server that stops gathering
-leaves the app without gem prices rather than with ever older ones. It takes a document with a gem in
-some league, every price a positive number and `gathered` no more than an hour ahead, prints what it
+leaves the app without gem prices rather than with ever older ones. It takes a document with at least
+one price, every price a positive number and `gathered` no more than an hour ahead, prints what it
 holds in one line, and exits with 2 on anything else, as on another argument or no `REDIS_URL`, and
 with 1 when Redis doesn't take it. `GET /api/v1/gem-prices` (`GEM_PRICES_PATH`) answers the document
 with a strong `ETag` and `Cache-Control: no-cache`, `304` to a request that names that `ETag` in
