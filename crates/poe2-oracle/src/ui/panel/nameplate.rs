@@ -4,8 +4,8 @@
 //! are: rarity reads before the name does.
 
 use gpui::{
-    AnyElement, Context, IntoElement, MouseDownEvent, ObjectFit, SharedString, Window, div, img,
-    linear_color_stop, linear_gradient, prelude::*, rgb,
+    AnyElement, Context, Div, IntoElement, MouseDownEvent, ObjectFit, SharedString, Window, div,
+    img, linear_color_stop, linear_gradient, prelude::*, rgb,
 };
 
 use oracle_protocol::UsageCount;
@@ -41,14 +41,21 @@ const CHIP_MENU_WIDTH: f32 = 200.;
 /// pages (`item_refs`), when the item database knows it, to the item in Craft of Exile
 /// (`craft_link`, the site in the interface language), when the site crafts it, and to the report
 /// window about the item read or priced wrong (`PriceCheckApp::report_item`).
+///
+/// An unidentified unique is named after its base but drawn as itself, here as in the game: its
+/// art and pages are the unique's once it's told which one it is, and until then the art's place
+/// is empty.
 pub(super) fn render_nameplate(
+    state: &PriceCheckApp,
     item: &ParsedItem,
-    site: TradeSite,
     cx: &Context<PriceCheckApp>,
 ) -> impl IntoElement {
+    let site = state.trade_site();
     let name_font = fonts::name_font(site);
-    let refs = item_refs::refs_for(item);
-    let art = refs.and_then(|found| found.icon_url());
+    let told = state.told_unique();
+    let refs = item_refs::refs_told(item, told);
+    let untold = told.is_none() && state.unique.is_some();
+    let art = refs.filter(|_| !untold).and_then(|found| found.icon_url());
     let color = name_color(item);
     let names = div()
         .flex()
@@ -126,16 +133,16 @@ pub(super) fn render_nameplate(
                 .pb(rems_from_px(4.))
                 // The art sits on the left, as on the trade site; an empty column of its width on
                 // the right keeps the name centred.
-                .children(art.clone().map(|url| {
-                    img(url)
-                        .flex_none()
-                        .size(rems_from_px(ART_SIZE))
-                        .object_fit(ObjectFit::Contain)
-                }))
+                .when(art.is_some() || untold, |this| {
+                    this.child(
+                        art_place().children(
+                            art.clone()
+                                .map(|url| img(url).size_full().object_fit(ObjectFit::Contain)),
+                        ),
+                    )
+                })
                 .child(names)
-                .when(art.is_some(), |this| {
-                    this.child(div().flex_none().size(rems_from_px(ART_SIZE)))
-                }),
+                .when(art.is_some() || untold, |this| this.child(art_place())),
         )
         .child(links)
         .child(
@@ -144,6 +151,11 @@ pub(super) fn render_nameplate(
                 .pb(rems_from_px(2.))
                 .child(ornament_rule(blend(BG_NAMEPLATE, color, BANNER_EDGE))),
         )
+}
+
+/// The column of the item's art, and its twin across the name.
+fn art_place() -> Div {
+    div().flex_none().size(rems_from_px(ART_SIZE))
 }
 
 fn name_color(item: &ParsedItem) -> u32 {

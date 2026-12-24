@@ -21,6 +21,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **`Esc` closes the panel right after a click in a min or max box.** For about two seconds after the
   click it did nothing, with the XP overlay or the remnant prices on.
+- **An unidentified unique has its own picture.** Pale Sovereign's Demand was recognised and searched
+  for, but shown and linked as a plain Diamond. The panel now draws the unique itself, as the game
+  does, and **poe2db** and **wiki** open its pages.
 
 ## [1.1.0] - 2026-12-24
 

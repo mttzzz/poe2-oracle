@@ -759,6 +759,9 @@ pub struct PriceCheckApp {
     /// Which unique an unidentified unique item is, where its base has several. Reset for every
     /// new item.
     pub unique: Option<UniqueChoice>,
+    /// The unique an unidentified unique item is where its base has only the one: nothing to pick.
+    /// Named in the trade site's language, reset for every new item.
+    pub only_unique: Option<String>,
     /// The rarity a non-unique item's search admits, where the player can pick it.
     pub rarity: Option<RarityChoice>,
     /// The player asked for an exchange item's trade listings where poe2scout priced it
@@ -850,6 +853,7 @@ impl PriceCheckApp {
             fracture: None,
             identification: None,
             unique: None,
+            only_unique: None,
             rarity: None,
             listings_wanted: false,
             one_fewer_next: false,
@@ -2150,6 +2154,15 @@ impl PriceCheckApp {
 }
 
 impl PriceCheckApp {
+    /// Which unique the unidentified unique item is, once that's known: told by its art, picked by
+    /// the player, or the only one of its base. In the trade site's language.
+    pub fn told_unique(&self) -> Option<&str> {
+        match &self.unique {
+            Some(choice) => choice.picked_name(),
+            None => self.only_unique.as_deref(),
+        }
+    }
+
     fn catalog(&self, site: TradeSite) -> &SiteCatalog {
         match site {
             TradeSite::International => &self.international,
@@ -3140,22 +3153,30 @@ async fn run_price_check(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
                 };
                 // An unidentified unique: which of its base's uniques it is, where there are
                 // several (`UniqueChoice`).
-                let unique = match &route {
+                let uniques: Vec<String> = match &route {
                     SearchRoute::Filtered { scope }
                         if item.rarity == Some(ItemRarity::Unique) && item.is_unidentified =>
                     {
-                        let names = scope
+                        scope
                             .base_type
                             .as_deref()
                             .map(|base| uniques_of_base(&catalog.item_types, base))
-                            .unwrap_or_default();
-                        (names.len() > 1).then(|| UniqueChoice {
-                            names: names.into_iter().map(str::to_owned).collect(),
-                            picked: None,
-                            recognition: Recognition::Looking,
-                        })
+                            .unwrap_or_default()
+                            .into_iter()
+                            .map(str::to_owned)
+                            .collect()
                     }
-                    _ => None,
+                    _ => Vec::new(),
+                };
+                let (unique, only_unique) = if uniques.len() > 1 {
+                    let choice = UniqueChoice {
+                        names: uniques,
+                        picked: None,
+                        recognition: Recognition::Looking,
+                    };
+                    (Some(choice), None)
+                } else {
+                    (None, uniques.into_iter().next())
                 };
                 state.filter_ui = filters
                     .iter()
@@ -3193,6 +3214,7 @@ async fn run_price_check(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
                 };
                 state.scope = scope;
                 state.unique = unique;
+                state.only_unique = only_unique;
                 state.item = Some(item);
                 state.problem = None;
                 state.show_hidden = false;

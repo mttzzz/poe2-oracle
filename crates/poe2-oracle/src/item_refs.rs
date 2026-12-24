@@ -288,6 +288,13 @@ pub fn refs_for(item: &ParsedItem) -> Option<ItemRef> {
         .or_else(|| magic_base(item))
 }
 
+/// [`refs_for`] the item, or the unique `told` for an unidentified one, whose text names only its
+/// base (`PriceCheckApp::told_unique`).
+pub fn refs_told(item: &ParsedItem, told: Option<&str>) -> Option<ItemRef> {
+    told.and_then(|name| lookup(RefKind::Unique, name))
+        .or_else(|| refs_for(item))
+}
+
 /// A magic item's base: its name wraps the base in affixes ("Crackling Temple Maul of the
 /// Brute", "Копьеносный Изумруд пригвождения"), so the base is the longest run of whole words
 /// naming an item, the earliest of the longest -- EE2's `magicBasetype`, which `trade_client`
@@ -392,6 +399,25 @@ mod tests {
         assert_eq!(gem.map(|found| found.ref_name), Some("Herald of Ice"));
         // Nothing to link for a name the database doesn't know.
         assert_eq!(refs_for(&item(None, "currency", "Не предмет", None)), None);
+    }
+
+    #[test]
+    fn an_unidentified_unique_goes_by_itself_once_told() {
+        // Its text names only its base.
+        let diamond = item(Some(ItemRarity::Unique), "jewel", "Алмаз", None);
+        let untold = refs_told(&diamond, None).expect("a known base");
+        assert_eq!(untold.ref_name, "Diamond");
+        let told = refs_told(&diamond, Some("Наказ Бледного владыки")).expect("a known unique");
+        assert_eq!(told.ref_name, "Pale Sovereign's Demand");
+        assert!(
+            told.icon_url()
+                .is_some_and(|url| url.ends_with("/ConquerorsDemand.png")),
+            "{:?}",
+            told.icon_url()
+        );
+        // One the table doesn't know leaves the base.
+        let unknown = refs_told(&diamond, Some("Not a unique")).expect("a known base");
+        assert_eq!(unknown.ref_name, "Diamond");
     }
 
     #[test]

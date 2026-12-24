@@ -63,7 +63,9 @@ panel.
 
 At the top of the panel:
 
-- the item's picture, when the item is in the app's item table;
+- the item's picture, when the item is in the app's item table. An unidentified unique has its own,
+  as in the game, once the app or you have [told which one it is](#the-chip-row), and the links below
+  open that unique's pages;
 - the name in the game's rarity colour, and the base type under it for rare and unique items;
 - links **poe2db ↗** (the item's page on poe2db.tw, in Russian for items from a Russian client) and
   **wiki ↗** (the English Path of Exile 2 wiki, poe2wiki.net), for items in the app's item table.

@@ -94,7 +94,7 @@ impl Piece {
         let drawn = match (self, item) {
             (Piece::TitleBar, _) => Some(render_title_bar(state, window, cx).into_any_element()),
             (Piece::Nameplate, Some(item)) => {
-                Some(render_nameplate(item, state.trade_site(), cx).into_any_element())
+                Some(render_nameplate(state, item, cx).into_any_element())
             }
             (Piece::Chips, Some(item)) => {
                 Some(render_chips(state, item, window, cx).into_any_element())
