@@ -445,18 +445,13 @@ pub enum LogEvent {
 /// client's language, and `(unknown)` is the scene at client start and at character select --
 /// and, for a moment, now and then in the world.
 pub fn parse_log_line(line: &str) -> Option<LogEvent> {
-    let (_, rest) = line.split_once(" [")?;
-    let (header, message) = rest.split_once("] ")?;
-    if !header.contains(" Client ") {
-        return None;
-    }
+    let message = client_message(line)?;
     // System messages start with ": "; chat lines start with the speaker's name or a channel
     // sigil, so a player can't fake a level-up.
     if let Some(system) = message.strip_prefix(": ") {
         return parse_level_up(system);
     }
-    if let Some(generating) = message.strip_prefix("Generating level ") {
-        let (_, area) = generating.split_once(" area \"")?;
+    if let Some((_, area)) = generated_area(message) {
         let (area, seed) = area.split_once("\" with seed ")?;
         return Some(LogEvent::AreaEntered {
             area: area.to_owned(),
@@ -472,6 +467,27 @@ pub fn parse_log_line(line: &str) -> Option<LogEvent> {
         scene if TRIAL_SCENES.contains(&scene) => Some(LogEvent::TrialEntered),
         _ => Some(LogEvent::SceneNamed),
     }
+}
+
+/// The level of the area a `Client.txt` line says the character enters, as [`parse_log_line`]
+/// reads the area itself.
+pub fn entered_area_level(line: &str) -> Option<u32> {
+    let (level, _) = generated_area(client_message(line)?)?;
+    level.parse().ok()
+}
+
+/// What a line of the client's says, past its time and its header.
+fn client_message(line: &str) -> Option<&str> {
+    let (_, rest) = line.split_once(" [")?;
+    let (header, message) = rest.split_once("] ")?;
+    header.contains(" Client ").then_some(message)
+}
+
+/// The level in an area line's message, and what follows it from the area's id on.
+fn generated_area(message: &str) -> Option<(&str, &str)> {
+    message
+        .strip_prefix("Generating level ")?
+        .split_once(" area \"")
 }
 
 /// [`parse_log_line`], with when the line was written: its third field, the client's
@@ -2562,6 +2578,7 @@ mod tests {
                 }),
                 "{area}"
             );
+            assert_eq!(entered_area_level(&line), Some(77), "{area}");
             assert_eq!(is_town(area), town, "{area}");
         }
         // Live Russian trial scenes; the English client names them as RePoE does.

@@ -84,6 +84,9 @@ pub struct Settings {
     /// A click in the game outside the price panel closes it, as Esc does; the click still reaches
     /// the game. Off -- the default -- leaves Esc and the panel's × as the only ways to close it.
     pub close_on_click_outside: bool,
+    /// While a remnant's book of rune combinations is open, plates beside its rows say what each
+    /// reward sells for on the Currency Exchange.
+    pub remnant_prices: bool,
     /// Overlay size factor, [`MIN_UI_SCALE`] to [`MAX_UI_SCALE`].
     pub ui_scale: f32,
     /// The experience-rate / level-ETA overlay.
@@ -149,6 +152,7 @@ impl Default for Settings {
             listing_status: ListingStatusChoice::default(),
             show_seller_column: true,
             close_on_click_outside: false,
+            remnant_prices: true,
             ui_scale: 1.0,
             xp_overlay: true,
             xp_show_percent: false,
@@ -914,6 +918,7 @@ mod tests {
             listing_status: ListingStatusChoice::Any,
             show_seller_column: false,
             close_on_click_outside: true,
+            remnant_prices: false,
             ui_scale: 1.25,
             xp_overlay: false,
             xp_show_percent: true,
@@ -963,6 +968,10 @@ mod tests {
         assert!(
             !load_from(&path).close_on_click_outside,
             "a file from before the setting keeps Esc and × as the only ways to close the panel"
+        );
+        assert!(
+            load_from(&path).remnant_prices,
+            "a file from before the setting shows the prices beside a remnant's book"
         );
     }
 

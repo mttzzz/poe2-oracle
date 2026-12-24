@@ -89,15 +89,15 @@ use gpui::{
 use windows::Win32::System::SystemInformation::GetTickCount64;
 
 use crate::i18n::{self, Lang};
-use crate::overlay_layout::{PhysicalRect, hud_rails};
+use crate::overlay_layout::{Cover, PhysicalRect, hud_rails};
 use crate::paths;
 use crate::plate_art::{self, ArtSlice, Fill, PlateArt};
 use crate::platform::client_log::{self, ClientLog};
-use crate::platform::game_window;
-use crate::platform::lip_watch::{LipReport, LipWatch};
+use crate::platform::lip_watch::LipReport;
 use crate::platform::win32::Win32Overlay;
 use crate::platform::xp_bar::{self, BarSample, RailsSeen};
 use crate::price_check::PriceCheckApp;
+use crate::screen_watch::{Looks, ScreenWatch};
 use crate::settings::{InterfaceLanguage, Settings};
 use crate::ui::fonts;
 use crate::ui::style::{ease_hover, ease_state, quad_diamond};
@@ -151,14 +151,6 @@ impl XpOverlayOptions {
             language: settings.interface_language,
         }
     }
-}
-
-/// What keeps the plates off the screen besides the game: the setting turned off, and the price
-/// panel while it is shown -- its rect then -- which hides a plate it covers.
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
-pub struct XpCover {
-    pub off: bool,
-    pub panel: Option<PhysicalRect>,
 }
 
 /// Where the level plate is on screen now, its gear included, in physical pixels -- `None` while
@@ -307,7 +299,7 @@ pub struct XpOverlay {
     options: XpOverlayOptions,
     /// The latest look at the game: where its HUD is, and at what DPI.
     sample: Option<BarSample>,
-    cover: XpCover,
+    cover: Cover,
     /// For the gear, which opens the app's settings.
     app: WeakEntity<PriceCheckApp>,
     level: PlateWindow,
@@ -326,11 +318,11 @@ pub struct XpOverlay {
     /// The sampler's look at the rails, every two seconds.
     rails: RailPresence,
     /// The frame-by-frame look at the rails and the bar while the game is in front
-    /// (`platform::lip_watch`): its handle, `None` if its thread couldn't start, whose latest
-    /// reading of the bar's fill the sampler takes instead of reading the screen itself
-    /// ([`LipWatch::fill`]); the game it was last given; and the rails it saw last, `None` while
-    /// it isn't watching.
-    lip_watch: Option<LipWatch>,
+    /// (`platform::lip_watch`): the app's watcher, `None` if its thread couldn't start, whose
+    /// latest reading of the bar's fill the sampler takes instead of reading the screen itself
+    /// ([`ScreenWatch::fill`]); the game it was last given; and the rails it saw last, `None`
+    /// while it isn't watching.
+    screen: Option<Entity<ScreenWatch>>,
     watched: Option<PhysicalRect>,
     lips: Option<RailsSeen>,
 }
@@ -416,21 +408,16 @@ impl<K: PartialEq> Fit<K> {
     }
 }
 
-/// Opens the plates' windows -- hidden until their rails are on screen -- and starts sampling.
+/// Opens the plates' windows -- hidden until their rails are on screen -- and starts sampling;
+/// `screen` watches the rails.
 /// The level plate's window owns the returned view; keep the handle only to call
 /// [`XpOverlay::set_cover`] and [`XpOverlay::set_options`].
 pub fn open(
     options: XpOverlayOptions,
     app: WeakEntity<PriceCheckApp>,
+    screen: Option<Entity<ScreenWatch>>,
     cx: &mut App,
 ) -> anyhow::Result<Entity<XpOverlay>> {
-    let (lip_watch, lip_reports) = match LipWatch::start() {
-        Ok((watch, reports)) => (Some(watch), Some(reports)),
-        Err(err) => {
-            log::warn!("{err:#}");
-            (None, None)
-        }
-    };
     let window = cx.open_window(window_options(), |window, cx| {
         window.set_window_title("PoE2 Oracle — XP");
         cx.new(|cx| {
@@ -446,12 +433,25 @@ pub fn open(
                 std::future::ready(())
             })
             .detach();
+            if let Some(screen) = &screen {
+                cx.subscribe(screen, |overlay: &mut XpOverlay, _, Looks(looks), cx| {
+                    let mut rails = false;
+                    for look in looks {
+                        rails |= overlay.on_lips(look);
+                    }
+                    // Brought in line with the latest look once, and not for one at the book.
+                    if rails {
+                        overlay.sync_windows(cx);
+                    }
+                })
+                .detach();
+            }
             XpOverlay {
                 tracker,
                 status: XpStatus::default(),
                 options,
                 sample: None,
-                cover: XpCover::default(),
+                cover: Cover::default(),
                 app,
                 level: PlateWindow::default(),
                 gear: PlateWindow::default(),
@@ -461,7 +461,7 @@ pub fn open(
                 level_fit: Fit::default(),
                 level_lit: None,
                 rails: RailPresence::new(),
-                lip_watch,
+                screen,
                 watched: None,
                 lips: None,
             }
@@ -496,47 +496,6 @@ pub fn open(
     let weak = view.downgrade();
     cx.spawn(async move |cx| sample_forever(weak, cx).await)
         .detach();
-    if let Some(reports) = lip_reports {
-        let weak = view.downgrade();
-        cx.spawn(async move |cx| {
-            while let Ok(report) = reports.recv().await {
-                let Some(view) = weak.upgrade() else {
-                    return;
-                };
-                view.update(cx, |view, cx| {
-                    view.on_lips(report);
-                    // Reports that came meanwhile -- the UI thread was busy -- are taken with it,
-                    // and the plates brought in line with the latest once.
-                    while let Ok(later) = reports.try_recv() {
-                        view.on_lips(later);
-                    }
-                    view.sync_windows(cx);
-                });
-            }
-        })
-        .detach();
-        // The watcher watches only while the game is in front: it's told of each new foreground
-        // window, and polls for none.
-        match game_window::watch_foreground() {
-            Ok(changes) => {
-                let weak = view.downgrade();
-                cx.spawn(async move |cx| {
-                    while let Ok(foreground) = changes.recv().await {
-                        let Some(view) = weak.upgrade() else {
-                            return;
-                        };
-                        view.update(cx, |view, _| {
-                            if let Some(watch) = &view.lip_watch {
-                                watch.foreground(foreground);
-                            }
-                        });
-                    }
-                })
-                .detach();
-            }
-            Err(err) => log::warn!("{err:#}"),
-        }
-    }
     Ok(view)
 }
 
@@ -725,9 +684,9 @@ async fn sample_forever(view: WeakEntity<XpOverlay>, cx: &mut AsyncApp) {
             // once.
             let look = match &sample {
                 _ if view.lips.is_some() => view
-                    .lip_watch
+                    .screen
                     .as_ref()
-                    .and_then(LipWatch::fill)
+                    .and_then(|screen| screen.read(cx).fill())
                     .map_or(BarLook::Unreadable, BarLook::Read),
                 Some(sample) => sample.bar,
                 // No game, or a minimised one.
@@ -770,7 +729,7 @@ async fn sample_forever(view: WeakEntity<XpOverlay>, cx: &mut AsyncApp) {
 
 impl XpOverlay {
     /// Takes what keeps the plates off the screen now; pass it whenever it changes.
-    pub fn set_cover(&mut self, cover: XpCover, cx: &mut Context<Self>) {
+    pub fn set_cover(&mut self, cover: Cover, cx: &mut Context<Self>) {
         self.cover = cover;
         self.sync_windows(cx);
     }
@@ -898,18 +857,20 @@ impl XpOverlay {
     /// Takes the lip watcher's word on the rails, which the plates are brought in line with at
     /// once (`sync_windows`): a tooltip over a rail takes its plate down as soon as a look reads
     /// it, and back when it goes. The watcher says only when that changes; the bar's fill waits
-    /// for the next sample, which takes the watcher's latest reading.
-    fn on_lips(&mut self, report: LipReport) {
-        log::debug!("lip watch: {report:?}");
+    /// for the next sample, which takes the watcher's latest reading. Whether it was about the
+    /// rails.
+    fn on_lips(&mut self, report: &LipReport) -> bool {
         match report {
-            LipReport::Seen(rails) => self.lips = Some(rails),
+            LipReport::Seen(rails) => self.lips = Some(*rails),
             // The sampler takes over from the watcher's last look, not from its own older ones.
             LipReport::Idle => {
                 if let Some(seen) = self.lips.take() {
                     self.rails.seed(seen);
                 }
             }
+            LipReport::Book(_) => return false,
         }
+        true
     }
 
     /// Brings the plates' windows in line with the latest looks at the game. Called from the
@@ -926,14 +887,11 @@ impl XpOverlay {
         let target = game.filter(|_| !self.cover.off);
         if target != self.watched {
             self.watched = target;
-            if let Some(watch) = &self.lip_watch {
-                watch.watch(target);
+            if let Some(screen) = &self.screen {
+                screen.read(cx).watch_rails(target);
             }
         }
         let cover = self.cover;
-        let clear = |rect: &PhysicalRect| {
-            !cover.off && cover.panel.is_none_or(|panel| !panel.intersects(rect))
-        };
         // While the game is in front the watcher's frame-by-frame look decides; otherwise the
         // sampler's. The level plate also shows while the tour spotlights it: the tour's dim
         // covers the lip until its hole is cut around the plate.
@@ -944,9 +902,9 @@ impl XpOverlay {
         let flask = seen.flask || crate::ui::tour::holds_xp_line(cx);
         let skill = seen.skill && self.map_status().is_some();
         let art = self.art.as_ref();
-        let line = art.filter(|art| flask && clear(&art.line));
+        let line = art.filter(|art| flask && cover.clears(&art.line));
         let map = art
-            .filter(|art| skill && clear(&art.map.rect))
+            .filter(|art| skill && cover.clears(&art.map.rect))
             .map(|art| &art.map);
         if self.level.sync(line.map(|art| &art.level), cx) {
             cx.set_global(XpLineOnScreen(line.map(|art| art.line)));

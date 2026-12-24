@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [Unreleased]
+
+### Added
+
+- **Prices beside every combination in a remnant's book.** While the book of rune combinations is
+  open, a small plate at its right edge shows what each row's reward sells for on the Currency
+  Exchange: in Exalted Orbs, or in Divine Orbs from one Divine Orb up. The dearest row is gold. There
+  is no hotkey and nothing to calibrate, it works at any resolution and with the client in any
+  language, and it can be turned off in the settings, section **Price check**.
+
 ## [1.0.6] - 2026-12-20
 
 ### Fixed

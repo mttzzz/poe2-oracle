@@ -40,6 +40,8 @@
 //!    worth over the units of it traded. A pair whose hours reach back further than those of the
 //!    item's busiest pair (by divines traded) is left out -- an item is valued as freshly as its
 //!    main market, and the hours shown are the ones it was valued from.
+//!    So is a thin pair with a currency dearer than the item ([`without_rounded_up`]): trades are
+//!    in whole units, so a rune worth 4 exalted sells for a whole chaos worth 12, or not at all.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -65,8 +67,9 @@ const WINDOW_HOURS: usize = 3;
 /// How many complete hours back the window's hours are looked for: the newest may not be out yet,
 /// and a slow CDN may lag more.
 const LOOKBACK_HOURS: u64 = 6;
-/// Units on a pair's scarcer side that make its hours enough (VibeTools' `LIQUID_MIN`).
-const LIQUID_MIN: f64 = 20.0;
+/// Units on a pair's scarcer side that make its hours enough (VibeTools' `LIQUID_MIN`): a price
+/// from fewer ([`MarketPrice::units`]) is rough.
+pub const LIQUID_MIN: f64 = 20.0;
 
 /// Trade ids of the core currencies, the ones every item is valued through.
 pub(crate) const DIVINE: &str = "divine";
@@ -139,6 +142,11 @@ pub fn use_exchange_items(table: ExchangeItems<'static>) -> Result<(), TableInUs
     PACK.set(table)
 }
 
+/// The trade id of the exchange item with metadata id `metadata_id`, if the exchange trades it.
+pub fn trade_id(metadata_id: &str) -> Option<&'static str> {
+    EXCHANGE_ITEMS.get(metadata_id).map(|item| item.trade_id)
+}
+
 /// Hours of GGG's record read so far, by their cache file: two cache folders (tests') never share
 /// one.
 static READ_HOURS: LazyLock<Mutex<HashMap<PathBuf, Arc<CxHour>>>> = LazyLock::new(Default::default);
@@ -175,6 +183,8 @@ pub struct MarketPrice {
     pub divine_value: f64,
     /// The hours `divine_value` comes from.
     pub hours: TradedHours,
+    /// How many units changed hands in the trades `divine_value` comes from.
+    pub units: f64,
     /// Its units traded per hour in the window, in divines.
     pub volume_divine: f64,
     /// The core currency (divine, exalted or chaos) of its busiest pair, by divines traded.
@@ -594,9 +604,34 @@ fn pair_window(volumes: &[Option<(f64, f64)>], hours: &[(u64, Arc<CxHour>)]) -> 
     })
 }
 
+/// `trades` without the thin ones -- under [`LIQUID_MIN`] units on their scarcer side -- with a
+/// currency worth more than the item: whole units make those overpay. What the item is worth is
+/// told by its trades with the cheapest currency, so only if there are at least as many of them.
+/// In Conquerors of Wraeclast's hour of 03:00 UTC 2026-12-24, 3 Ancient Runes of Shattering went
+/// for a divine and 7 for 14 chaos, 97 and 24 exalted each, and 20 for 49 exalted.
+fn without_rounded_up(trades: &[CoreTrades], worth: impl Fn(&str) -> f64) -> Vec<CoreTrades> {
+    let cheapest = trades
+        .iter()
+        .min_by(|x, y| worth(x.currency).total_cmp(&worth(y.currency)));
+    let Some(cheapest) = cheapest else {
+        return Vec::new();
+    };
+    let value = cheapest.currency_units * worth(cheapest.currency) / cheapest.item_units;
+    trades
+        .iter()
+        .filter(|trades| {
+            worth(trades.currency) <= value.max(worth(cheapest.currency))
+                || trades.item_units.min(trades.currency_units) >= LIQUID_MIN
+                || trades.item_units > cheapest.item_units
+        })
+        .copied()
+        .collect()
+}
+
 /// An item valued by its trades with the core currencies (step 3 of the module doc).
 struct Valuation {
     divine_value: f64,
+    units: f64,
     hours: TradedHours,
     busiest: CoreTrades,
 }
@@ -616,6 +651,7 @@ fn value(trades: &[CoreTrades], worth: impl Fn(&str) -> f64) -> Option<Valuation
     let end = fresh.iter().map(|trades| trades.hours.end).max()?;
     Some(Valuation {
         divine_value: paid / units,
+        units,
         hours: TradedHours {
             start: busiest.hours.start,
             end,
@@ -657,8 +693,8 @@ fn build_market(league: &str, hours: &[(u64, Arc<CxHour>)]) -> Result<Market> {
 
     let mut prices = HashMap::new();
     for (&id, &group) in &trades.groups {
-        let Some(valuation) = value(&trades.with_cores(id, &[DIVINE, EXALTED, CHAOS]), worth)
-        else {
+        let with_cores = trades.with_cores(id, &[DIVINE, EXALTED, CHAOS]);
+        let Some(valuation) = value(&without_rounded_up(&with_cores, worth), worth) else {
             continue;
         };
         // The Divine Orb is worth one by definition and the Exalted Orb its rate; both read in
@@ -676,6 +712,7 @@ fn build_market(league: &str, hours: &[(u64, Arc<CxHour>)]) -> Result<Market> {
                 category: group.to_owned(),
                 divine_value,
                 hours,
+                units: valuation.units,
                 volume_divine: trades.per_hour.get(id).copied().unwrap_or(0.0) * divine_value,
                 most_traded_with: busiest.currency.to_owned(),
                 most_traded_rate: busiest.item_units / busiest.currency_units,
@@ -991,6 +1028,42 @@ mod tests {
         );
         // Turnover counts every hour of the window.
         assert_close(mirror.volume_divine, 28.0 / 3.0 * mirror.divine_value);
+    }
+
+    /// Conquerors of Wraeclast's markets of 03:00 UTC 2026-12-24 among the core
+    /// currencies and of three runes and the Void Flux, as served (their other fields dropped).
+    const RUNES_03: &str = r#"{"next_change_id":1798084800,"markets":[
+        {"league":"Conquerors of Wraeclast","market_pair":["Metadata/Items/Currency/CurrencyModValues","Metadata/Items/Currency/CurrencyAddModToRare"],"volume_traded":{"Metadata/Items/Currency/CurrencyModValues":12316,"Metadata/Items/Currency/CurrencyAddModToRare":3590955}},
+        {"league":"Conquerors of Wraeclast","market_pair":["Metadata/Items/Currency/CurrencyRerollRare","Metadata/Items/Currency/CurrencyModValues"],"volume_traded":{"Metadata/Items/Currency/CurrencyRerollRare":4663727,"Metadata/Items/Currency/CurrencyModValues":190404}},
+        {"league":"Conquerors of Wraeclast","market_pair":["Metadata/Items/Currency/CurrencyRerollRare","Metadata/Items/SoulCores/RuneOfTheAncients4"],"volume_traded":{"Metadata/Items/Currency/CurrencyRerollRare":14,"Metadata/Items/SoulCores/RuneOfTheAncients4":7}},
+        {"league":"Conquerors of Wraeclast","market_pair":["Metadata/Items/Currency/CurrencyModValues","Metadata/Items/SoulCores/RuneOfTheAncients4"],"volume_traded":{"Metadata/Items/Currency/CurrencyModValues":1,"Metadata/Items/SoulCores/RuneOfTheAncients4":3}},
+        {"league":"Conquerors of Wraeclast","market_pair":["Metadata/Items/SoulCores/RuneOfTheAncients4","Metadata/Items/Currency/CurrencyAddModToRare"],"volume_traded":{"Metadata/Items/SoulCores/RuneOfTheAncients4":20,"Metadata/Items/Currency/CurrencyAddModToRare":49}},
+        {"league":"Conquerors of Wraeclast","market_pair":["Metadata/Items/SoulCores/RuneOfTheAncients29","Metadata/Items/Currency/CurrencyRerollRare"],"volume_traded":{"Metadata/Items/SoulCores/RuneOfTheAncients29":5,"Metadata/Items/Currency/CurrencyRerollRare":3}},
+        {"league":"Conquerors of Wraeclast","market_pair":["Metadata/Items/SoulCores/RuneOfTheAncients24","Metadata/Items/Currency/CurrencyRerollRare"],"volume_traded":{"Metadata/Items/SoulCores/RuneOfTheAncients24":33,"Metadata/Items/Currency/CurrencyRerollRare":86}},
+        {"league":"Conquerors of Wraeclast","market_pair":["Metadata/Items/SoulCores/RuneOfTheAncients24","Metadata/Items/Currency/CurrencyAddModToRare"],"volume_traded":{"Metadata/Items/SoulCores/RuneOfTheAncients24":65,"Metadata/Items/Currency/CurrencyAddModToRare":1044}},
+        {"league":"Conquerors of Wraeclast","market_pair":["Metadata/Items/Currency/CurrencyModValues","Metadata/Items/Currency/CurrencyArcaneFluxChaos"],"volume_traded":{"Metadata/Items/Currency/CurrencyModValues":12,"Metadata/Items/Currency/CurrencyArcaneFluxChaos":68}},
+        {"league":"Conquerors of Wraeclast","market_pair":["Metadata/Items/Currency/CurrencyArcaneFluxChaos","Metadata/Items/Currency/CurrencyAddModToRare"],"volume_traded":{"Metadata/Items/Currency/CurrencyArcaneFluxChaos":216,"Metadata/Items/Currency/CurrencyAddModToRare":9696}}]}"#;
+
+    #[test]
+    fn a_cheap_item_is_not_priced_by_the_odd_whole_orb_paid_for_it() {
+        let market = build_market("Conquerors of Wraeclast", &[(AT_10, hour(RUNES_03))])
+            .expect("the hour prices");
+        let exalted = |id: &str| market.price(id).unwrap().divine_value * market.exalted_per_divine;
+        let shattering = trade_id("Metadata/Items/SoulCores/RuneOfTheAncients4").unwrap();
+        // 20 for 49 exalted; not the 3 for a divine nor the 7 for 14 chaos.
+        assert_close(exalted(shattering), 49.0 / 20.0);
+        assert_eq!(market.price(shattering).unwrap().units, 20.0);
+        // Traded for chaos alone, five for three: that's all there is to go by.
+        let mechanism = trade_id("Metadata/Items/SoulCores/RuneOfTheAncients29").unwrap();
+        let chaos = market.exalted_per_divine / market.chaos_per_divine;
+        assert_close(exalted(mechanism), 3.0 * chaos / 5.0);
+        // Worth more than a chaos: its chaos trades count beside the exalted ones.
+        let reach = trade_id("Metadata/Items/SoulCores/RuneOfTheAncients24").unwrap();
+        assert_close(exalted(reach), (86.0 * chaos + 1044.0) / (33.0 + 65.0));
+        // 12 divines for 68: thin, and a divine is six of them.
+        let flux = trade_id("Metadata/Items/Currency/CurrencyArcaneFluxChaos").unwrap();
+        assert_close(exalted(flux), 9696.0 / 216.0);
+        assert_eq!(trade_id("Metadata/Items/Weapons/OneHandWeapons"), None);
     }
 
     #[test]

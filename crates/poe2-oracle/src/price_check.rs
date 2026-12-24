@@ -2468,6 +2468,16 @@ async fn current_market(
     Ok(market)
 }
 
+/// Has [`PriceCheckApp::market`] ready and no older than `MARKET_MAX_AGE`, as a price check does:
+/// for the prices beside a remnant's book (`ui::remnant_prices`).
+pub async fn load_market(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) -> Result<()> {
+    let (client, league) = view.read_with(cx, |state, _| {
+        (Arc::clone(&state.http_client), state.league.clone())
+    });
+    ensure!(!league.is_empty(), "the leagues aren't loaded yet");
+    current_market(view, cx, &client, &league).await.map(drop)
+}
+
 /// The league's poe2scout prices of uniques, reloaded once `MARKET_MAX_AGE` old (`fetch_prices`
 /// keeps its own half-hour disk cache) -- on the background executor, like the market.
 async fn current_scout(

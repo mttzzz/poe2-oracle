@@ -186,7 +186,9 @@ impl Section {
     fn summary(self) -> &'static str {
         match self {
             Section::General => tr!("League, languages, scale, starting with Windows and updates"),
-            Section::PriceCheck => tr!("Hotkey, sellers, the results table and closing the panel"),
+            Section::PriceCheck => {
+                tr!("Hotkey, sellers, the results table, closing the panel and remnant prices")
+            }
             Section::QuickActions => tr!("Keys that type chat commands and searches into the game"),
             Section::Regexes => tr!("Searches you saved, typed into the game's stash search"),
             Section::XpOverlay => tr!("Experience rate and map timer, on top of the game's panels"),
@@ -1883,6 +1885,21 @@ impl SettingsView {
                     )),
                     settings.close_on_click_outside,
                     |settings| &mut settings.close_on_click_outside,
+                    cx,
+                )],
+            ))
+            .child(group(
+                face,
+                tr!("Remnants"),
+                [toggle_row(
+                    "remnant-prices",
+                    tr!("Runeshape combination prices"),
+                    Some(tr!(
+                        "Beside each combination in a remnant's book: what its reward sells for on \
+                         the Currency Exchange"
+                    )),
+                    settings.remnant_prices,
+                    |settings| &mut settings.remnant_prices,
                     cx,
                 )],
             ))

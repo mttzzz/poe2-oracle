@@ -7,7 +7,8 @@
 //! `ornament` those ornaments' exact device pixels, `part_height` how tall a part of the price
 //! panel drawn from its last frame stands; `scrollbar` a scroll area with a bar beside it, and
 //! `scrollbar_geometry` the bar's numbers; `tour` the onboarding tour's spotlight over the other
-//! windows; `welcome` the dialog over the settings window after an install; and `toast` the plate
+//! windows; `remnant_prices` the plates beside the game's book of rune combinations; `welcome` the
+//! dialog over the settings window after an install; and `toast` the plate
 //! over the game after an update.
 //!
 //! Only `theme`, `ornament`, `part_height` and `scrollbar_geometry` build on every target -- the
@@ -25,6 +26,8 @@ pub mod ornament;
 #[cfg(target_os = "windows")]
 pub mod panel;
 pub mod part_height;
+#[cfg(target_os = "windows")]
+pub mod remnant_prices;
 #[cfg(target_os = "windows")]
 pub mod report_view;
 #[cfg(target_os = "windows")]

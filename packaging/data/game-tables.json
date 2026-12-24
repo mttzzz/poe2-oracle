@@ -13,8 +13,33 @@
         "ItemVisualIdentity"
       ]
     },
-    { "name": "ItemClasses", "columns": ["Id", "Name"] },
-    { "name": "ItemVisualIdentity", "columns": ["Id", "DDSFile"] },
-    { "name": "Words", "columns": ["Text", "Text2"] }
+    {
+      "name": "ItemClasses",
+      "columns": ["Id", "Name"]
+    },
+    {
+      "name": "ItemVisualIdentity",
+      "columns": ["Id", "DDSFile"]
+    },
+    {
+      "name": "Words",
+      "columns": ["Text", "Text2"]
+    },
+    {
+      "name": "Expedition2Recipes",
+      "columns": [
+        "Id",
+        "Runes",
+        "Description",
+        "MinLevelReq",
+        "MaxLevelReq",
+        "Reward",
+        "RewardCount"
+      ]
+    },
+    {
+      "name": "Expedition2Runes",
+      "columns": ["Id", "TomeArt"]
+    }
   ]
 }

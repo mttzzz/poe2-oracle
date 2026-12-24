@@ -3,6 +3,7 @@
 - [Введение](introduction.md)
 - [Установка и первый запуск](install.md)
 - [Проверка цены](price-check.md)
+- [Цены реликтов](remnants.md)
 - [Быстрые действия](quick-actions.md)
 - [Оверлей опыта](xp-overlay.md)
 - [Настройки](settings.md)

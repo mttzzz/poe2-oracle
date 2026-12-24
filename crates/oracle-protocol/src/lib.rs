@@ -785,17 +785,18 @@ pub const DATA_TAG_PREFIX: &str = "data-";
 /// A data pack's version: `YYYYMMDDNN`, the day the pack was made and that day's number, so a
 /// later pack always compares greater.
 pub type DataVersion = u64;
-/// The pack layout this build reads ([`DataManifest::format`]).
-pub const DATA_FORMAT: u32 = 1;
+/// The pack layout this build reads ([`DataManifest::format`]): 1 had no `rune-recipes.tsv`.
+pub const DATA_FORMAT: u32 = 2;
 /// The manifest's name inside a data pack zip.
 pub const DATA_MANIFEST: &str = "manifest.json";
 /// The tables a data pack carries, by file name: the game data the app otherwise has built in.
-pub const DATA_FILES: [&str; 5] = [
+pub const DATA_FILES: [&str; 6] = [
     "stat-matchers-en.tsv",
     "stat-matchers-ru.tsv",
     "mod-tiers.tsv",
     "cx-items.tsv",
     "item-refs.tsv",
+    "rune-recipes.tsv",
 ];
 
 /// The data pack's asset name for `version`.

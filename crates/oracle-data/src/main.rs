@@ -42,6 +42,10 @@ const CHECKOUT_TABLES: [(&str, &str); TABLES] = [
         "item-refs.tsv",
         include_str!("../../poe2-oracle/assets/data/item-refs.tsv"),
     ),
+    (
+        "rune-recipes.tsv",
+        include_str!("../../poe2-oracle/assets/data/rune-recipes.tsv"),
+    ),
 ];
 
 fn main() -> Result<()> {

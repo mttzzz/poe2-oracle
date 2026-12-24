@@ -1,0 +1,921 @@
+//! Reads the game's Runeshape Combinations book off the screen: whether it's open, and which
+//! combination each of its rows shows -- so that `ui::remnant_prices` can say what each reward
+//! sells for. A remnant of an Expedition opens it with the combinations it can still make; the
+//! book of every known one, with tabs and a search box, is laid out the same.
+//!
+//! Nothing here reads text. A row starts with its runes, each a drawing on a tile, and the runes
+//! in order name the combination: the game's own table (`assets/data/rune-recipes.tsv`, built by
+//! `packaging/data/generate_rune_recipes.py` from the game's files) has every combination, and
+//! the drawing of every rune. So the client's language, its font and its letters don't matter.
+//!
+//! The book hangs from the screen's top left corner, and the game scales it with its height
+//! alone: matched against the game's own page art, a 3840x2160 screen has it pixel for pixel with
+//! the page's corner in the screen's (2026-12-24). Everything is compared at one scale, that of a
+//! game [`SCALED_HEIGHT`] pixels high, whatever the game's own.
+//!
+//! - [`BookPlace::sees_book`]: the book is open when the ornament left of its title is where the
+//!   page has it. Over 12 captures of the open book at 1440p and 4K it matched 0.94-1.00, and
+//!   nowhere else on three screens of the game above 0.70 ([`OPEN_MATCH`]).
+//! - [`BookPlace::read_rows`]: a row's first tile is found by its paper's outline down a thin
+//!   column ([`TILE_PROFILE`]), then checked by the drawing on it; each tile is scored against
+//!   every rune, and the row is the combination whose runes score best together. Tried on 46
+//!   captures of the book by several players, 1280x720 to 3840x2160, English and Russian: 387
+//!   rows read, those of them somebody had labelled by hand (37 captures' worth) all as labelled,
+//!   and 5 refused, whose combinations were of patches before 1.0.
+//!
+//! Pure, so it's tested on every target; `platform::lip_watch` hands it the pixels.
+
+use std::ops::Range;
+use std::sync::LazyLock;
+
+use poe2_domain::pack_table::{PackTable, TableInUse};
+
+use crate::overlay_layout::PhysicalRect;
+
+/// The height of the game everything is compared at: the 4K art at 3/8, a rune 24 pixels wide.
+const SCALED_HEIGHT: f32 = 810.0;
+/// A rune's drawing, square.
+const RUNE_SIZE: usize = 24;
+const RUNE_PIXELS: usize = RUNE_SIZE * RUNE_SIZE;
+/// The left edge of a row's first drawing, and how far apart the drawings are.
+const FIRST_RUNE_X: f32 = 43.0;
+const RUNE_STEP: f32 = 30.375;
+/// The most runes a combination has.
+const MAX_RUNES: usize = 10;
+/// The part of the page the rows' tiles are in: its left and right edges, and its top and bottom,
+/// a scrolled list's rows between them.
+const PAGE_X: (f32, f32) = (39.0, 346.0);
+const PAGE_Y: (f32, f32) = (104.0, 546.0);
+/// The right end of the list, its scroll bar included -- the rows end 18 pixels before: what the
+/// prices go beside.
+const LIST_RIGHT: f32 = 427.0;
+/// How far the second line of a tall row is below its runes.
+const SECOND_LINE: f32 = 28.9;
+/// From how many runes a row is tall: the reward's name goes under them.
+const TALL_ROW_RUNES: usize = 6;
+
+/// How far from its place the book is looked for: a capture's rounding.
+const SLACK: usize = 2;
+/// The least match of the page's ornament that says the book is open.
+const OPEN_MATCH: f32 = 0.8;
+/// The least match of [`TILE_PROFILE`] that's worth looking for a drawing at.
+const PROFILE_MATCH: f32 = 0.7;
+/// The least contrast of a stretch of the column, and of a tile, that's compared at all: a blank
+/// stretch would match by its noise.
+const PROFILE_CONTRAST: f32 = 8.0;
+const TILE_CONTRAST: f32 = 2.0;
+/// What a drawing's match is weighed from: about what a wrong one reaches at its best.
+const WRONG_MATCH: f32 = 0.42;
+/// The least match of each of a combination's drawings, and how far ahead of the next combination
+/// it must be. Read right, a row's worst drawing matched 0.44 and more and its lead was 0.19 and
+/// more; the three rows the game's table has no combination for came to 0.28 and 0.17 at most.
+const RUNE_MATCH: f32 = 0.35;
+const LEAD: f32 = 0.12;
+/// A drawing alone is taken for a rune, in what's logged of a row no combination fits, from here.
+const LONE_MATCH: f32 = 0.45;
+
+/// A thin column down the left margin of a row's first tile, from [`PROFILE_ABOVE`] pixels above
+/// its drawing: the gap between rows, the row's edge, the tile's border, its paper shading off,
+/// its lower border, the row's edge, the next gap. The mean of some 300 tiles of 33 captures, in
+/// standard deviations.
+const TILE_PROFILE: [f32; 36] = [
+    -1.79, -1.69, -1.77, -1.46, -0.28, -0.39, 0.27, 0.99, 1.04, 1.1, 1.12, 1.05, 0.98, 0.93, 0.8,
+    0.7, 0.69, 0.67, 0.63, 0.63, 0.62, 0.57, 0.56, 0.5, 0.42, 0.39, 0.23, 0.1, 0.12, -0.4, -1.48,
+    -0.66, -0.87, -1.55, -1.47, -1.27,
+];
+const PROFILE_ABOVE: usize = 6;
+/// The column's width.
+const PROFILE_WIDTH: usize = 3;
+/// How far off the drawing the profile's best place may be: a dark drawing's own shade counts too.
+const OUTLINE_OFF: i32 = 2;
+/// Two first tiles are never closer than this.
+const ROWS_APART: usize = 10;
+
+const DATA: &str = include_str!("../assets/data/rune-recipes.tsv");
+
+static PACK: PackTable<RuneBook<'static>> = PackTable::new();
+
+static BOOK: LazyLock<RuneBook<'static>> = LazyLock::new(|| {
+    PACK.take()
+        .unwrap_or_else(|| read_table(DATA).expect("rune-recipes.tsv is well-formed"))
+});
+
+/// The table in use: the built-in one, or the data pack's ([`use_table`]).
+pub fn book() -> &'static RuneBook<'static> {
+    &BOOK
+}
+
+/// Makes `table`, a data pack's ([`read_table`]), the one in use for the rest of the run. Refused
+/// once the table has been read.
+pub fn use_table(table: RuneBook<'static>) -> Result<(), TableInUse> {
+    PACK.set(table)
+}
+
+/// What the book is read by, in a table whose text lives for `'a`.
+pub struct RuneBook<'a> {
+    ornament: Ornament,
+    runes: Vec<Rune<'a>>,
+    combinations: Vec<Combination<'a>>,
+}
+
+/// The piece of the page that says the book is open: where it is, and how it looks.
+struct Ornament {
+    x: usize,
+    y: usize,
+    width: usize,
+    height: usize,
+    /// Its brightness, centred and of length one.
+    look: Vec<f32>,
+}
+
+struct Rune<'a> {
+    id: &'a str,
+    /// Its brightness, then its warmth, each centred, together of length one.
+    look: Vec<f32>,
+}
+
+/// Runes in order, and what they make.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Combination<'a> {
+    /// Indices into [`RuneBook::runes`].
+    runes: Vec<usize>,
+    /// Mostly one. Several for runes the game gives to two rewards at once -- their rows look
+    /// alike but for the name -- and for a reward that goes with the area's level.
+    pub rewards: Vec<Reward<'a>>,
+}
+
+impl Combination<'_> {
+    /// Whether the area's level says which of its rewards it gives.
+    pub fn goes_by_level(&self) -> bool {
+        self.rewards
+            .windows(2)
+            .any(|pair| pair[0].levels != pair[1].levels)
+    }
+}
+
+/// What a combination gives.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Reward<'a> {
+    pub count: u32,
+    /// Its metadata id; `None` when it isn't one item, such as a random unique.
+    pub item: Option<&'a str>,
+    /// Its English name.
+    pub name: &'a str,
+    /// The area levels it's offered at, both included.
+    pub levels: (u32, u32),
+}
+
+/// Reads a table of `packaging/data/generate_rune_recipes.py`'s, whose module doc says what its
+/// rows are. An error names the first row that isn't one of them, or what the table lacks.
+pub fn read_table(table: &str) -> Result<RuneBook<'_>, String> {
+    let mut ornament = None;
+    let mut runes: Vec<Rune> = Vec::new();
+    let mut combinations: Vec<Combination> = Vec::new();
+    for (number, row) in table.lines().enumerate() {
+        let bad = |what: &str| format!("line {}: {what}", number + 1);
+        let fields: Vec<&str> = row.split('\t').collect();
+        match fields[..] {
+            ["page", x, y, width, height, pixels] => {
+                let number = |field: &str| field.parse::<usize>().map_err(|_| bad("a bad number"));
+                let (x, y) = (number(x)?, number(y)?);
+                let (width, height) = (number(width)?, number(height)?);
+                // It's looked for a little around its place too.
+                if x < SLACK || y < SLACK {
+                    return Err(bad("a piece at the screen's very edge"));
+                }
+                let mut look = bytes(pixels, width * height).ok_or_else(|| bad("a bad picture"))?;
+                if !normalise(&mut look, 1, PROFILE_CONTRAST) {
+                    return Err(bad("a blank picture"));
+                }
+                ornament = Some(Ornament {
+                    x,
+                    y,
+                    width,
+                    height,
+                    look,
+                });
+            }
+            ["rune", id, brightness, warmth] => {
+                let picture = |field| bytes(field, RUNE_PIXELS).ok_or_else(|| bad("a bad picture"));
+                let mut look = picture(brightness)?;
+                // Written halved.
+                look.extend(picture(warmth)?.into_iter().map(|warmth| 2.0 * warmth));
+                if id.is_empty() || !normalise(&mut look, 2, TILE_CONTRAST) {
+                    return Err(bad("a rune without a name or a drawing"));
+                }
+                runes.push(Rune { id, look });
+            }
+            ["recipe", ids, count, item, name, lowest, highest] => {
+                let number = |field: &str| field.parse::<u32>().map_err(|_| bad("a bad number"));
+                let sequence = ids
+                    .split(',')
+                    .map(|id| runes.iter().position(|rune| rune.id == id))
+                    .collect::<Option<Vec<usize>>>()
+                    .filter(|sequence| sequence.len() <= MAX_RUNES)
+                    .ok_or_else(|| bad("runes the table doesn't draw"))?;
+                let reward = Reward {
+                    count: number(count)?,
+                    item: Some(item).filter(|item| !item.is_empty()),
+                    name,
+                    levels: (number(lowest)?, number(highest)?),
+                };
+                match combinations
+                    .iter_mut()
+                    .find(|known| known.runes == sequence)
+                {
+                    Some(known) => known.rewards.push(reward),
+                    None => combinations.push(Combination {
+                        runes: sequence,
+                        rewards: vec![reward],
+                    }),
+                }
+            }
+            _ => return Err(bad(&format!("{} fields", fields.len()))),
+        }
+    }
+    if combinations.is_empty() {
+        return Err("no combinations".to_owned());
+    }
+    Ok(RuneBook {
+        ornament: ornament.ok_or("no page")?,
+        runes,
+        combinations,
+    })
+}
+
+/// The `count` bytes `text` writes in hex.
+fn bytes(text: &str, count: usize) -> Option<Vec<f32>> {
+    if !text.is_ascii() || text.len() != 2 * count {
+        return None;
+    }
+    (0..count)
+        .map(|index| u8::from_str_radix(&text[2 * index..2 * index + 2], 16).ok())
+        .map(|byte| byte.map(f32::from))
+        .collect()
+}
+
+/// Centres each of `values`' `planes` equal parts and scales the whole to length one; whether it
+/// has the contrast for that: a standard deviation of at least `contrast`.
+fn normalise(values: &mut [f32], planes: usize, contrast: f32) -> bool {
+    let size = values.len() / planes;
+    for plane in values.chunks_exact_mut(size) {
+        let mean = plane.iter().sum::<f32>() / size as f32;
+        plane.iter_mut().for_each(|value| *value -= mean);
+    }
+    let length = dot(values, values).sqrt();
+    if length < contrast * (values.len() as f32).sqrt() {
+        return false;
+    }
+    values.iter_mut().for_each(|value| *value /= length);
+    true
+}
+
+/// The sum of products, eight at a time: written so that the compiler vectorises it.
+fn dot(a: &[f32], b: &[f32]) -> f32 {
+    let mut lanes = [0.0f32; 8];
+    let ((a_chunks, a_rest), (b_chunks, b_rest)) = (a.as_chunks::<8>(), b.as_chunks::<8>());
+    let rest: f32 = a_rest.iter().zip(b_rest).map(|(a, b)| a * b).sum();
+    for (a, b) in a_chunks.iter().zip(b_chunks) {
+        for lane in 0..8 {
+            lanes[lane] += a[lane] * b[lane];
+        }
+    }
+    lanes.iter().sum::<f32>() + rest
+}
+
+/// A row of the open book.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BookRow {
+    /// Its index in the table in use ([`RuneBook::combination`]).
+    pub combination: usize,
+    /// The middle of the line its reward's name is on, in physical screen pixels.
+    pub middle: i32,
+}
+
+/// What a look at the open book reads.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct BookRows {
+    /// Top to bottom.
+    pub rows: Vec<BookRow>,
+    /// The runes of rows no combination of the table fits, by id: the table is older than the
+    /// game, or something covers part of the row.
+    pub unknown: Vec<String>,
+}
+
+impl RuneBook<'_> {
+    /// The combination a [`BookRow`] shows.
+    pub fn combination(&self, index: usize) -> Option<&Combination<'_>> {
+        self.combinations.get(index)
+    }
+}
+
+/// Where the book is in a game of a given place and size.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BookPlace {
+    game: PhysicalRect,
+    /// Physical pixels to a pixel of the scale everything is compared at.
+    step: f32,
+}
+
+impl BookPlace {
+    /// For a game whose client area is `game`; `None` for one too narrow for the book.
+    pub fn in_game(game: PhysicalRect) -> Option<BookPlace> {
+        let step = game.height as f32 / SCALED_HEIGHT;
+        (step > 0.0 && LIST_RIGHT * step < game.width as f32).then_some(BookPlace { game, step })
+    }
+
+    /// The part of the screen [`BookPlace::sees_book`] looks at.
+    pub fn sign(&self, book: &RuneBook) -> PhysicalRect {
+        let Ornament {
+            x,
+            y,
+            width,
+            height,
+            ..
+        } = book.ornament;
+        self.physical(
+            (x - SLACK) as f32,
+            (y - SLACK) as f32,
+            (x + width + SLACK) as f32,
+            (y + height + SLACK) as f32,
+        )
+    }
+
+    /// The part of the screen [`BookPlace::read_rows`] reads.
+    pub fn page(&self) -> PhysicalRect {
+        self.physical(PAGE_X.0, PAGE_Y.0, PAGE_X.1, PAGE_Y.1)
+    }
+
+    /// Where the list ends on the right, its scroll bar included, in physical screen pixels.
+    pub fn list_right(&self) -> i32 {
+        self.game.x + (LIST_RIGHT * self.step).round() as i32
+    }
+
+    /// Where the list of rows starts and ends down the screen, in physical pixels: what's
+    /// scrolled past isn't on screen.
+    pub fn list(&self) -> Range<i32> {
+        let page = self.page();
+        page.y..page.y + page.height
+    }
+
+    /// Physical pixels to a pixel of a 1080-row game.
+    pub fn hud_pixel(&self) -> f32 {
+        self.game.height as f32 / 1080.0
+    }
+
+    /// The physical rect around a scaled one, every pixel it touches.
+    fn physical(&self, left: f32, top: f32, right: f32, bottom: f32) -> PhysicalRect {
+        let (x, y) = (
+            (left * self.step).floor() as i32,
+            (top * self.step).floor() as i32,
+        );
+        PhysicalRect {
+            x: self.game.x + x,
+            y: self.game.y + y,
+            width: (right * self.step).ceil() as i32 - x,
+            height: (bottom * self.step).ceil() as i32 - y,
+        }
+    }
+
+    /// Whether the book is open, from [`BookPlace::sign`]'s pixels.
+    pub fn sees_book(&self, book: &RuneBook, bgra: &[u8]) -> bool {
+        let ornament = &book.ornament;
+        let (width, height) = (ornament.width, ornament.height);
+        let origin = (ornament.x - SLACK, ornament.y - SLACK);
+        let size = (width + 2 * SLACK, height + 2 * SLACK);
+        let Some(view) = self.scaled(self.sign(book), bgra, origin, size) else {
+            return false;
+        };
+        let mut look = Vec::with_capacity(width * height);
+        (0..=2 * SLACK).any(|top| {
+            (0..=2 * SLACK).any(|left| {
+                look.clear();
+                for row in top..top + height {
+                    let start = row * view.width + left;
+                    look.extend_from_slice(&view.brightness[start..start + width]);
+                }
+                normalise(&mut look, 1, PROFILE_CONTRAST)
+                    && dot(&look, &ornament.look) >= OPEN_MATCH
+            })
+        })
+    }
+
+    /// The rows the open book shows whole, from [`BookPlace::page`]'s pixels.
+    pub fn read_rows(&self, book: &RuneBook, bgra: &[u8]) -> BookRows {
+        let origin = (PAGE_X.0 as usize, PAGE_Y.0 as usize);
+        let size = (
+            (PAGE_X.1 - PAGE_X.0) as usize,
+            (PAGE_Y.1 - PAGE_Y.0) as usize,
+        );
+        let mut found = BookRows::default();
+        let Some(view) = self.scaled(self.page(), bgra, origin, size) else {
+            return found;
+        };
+        for top in view.first_tiles() {
+            let (tiles, top) = view.tiles(book, top);
+            let middle = |runes: usize| {
+                let line = if runes >= TALL_ROW_RUNES {
+                    SECOND_LINE
+                } else {
+                    0.0
+                };
+                let scaled = (origin.1 + top) as f32 + RUNE_SIZE as f32 / 2.0 + line;
+                self.game.y + (scaled * self.step).round() as i32
+            };
+            match book.fits(&tiles) {
+                Some(combination) => found.rows.push(BookRow {
+                    combination,
+                    middle: middle(book.combinations[combination].runes.len()),
+                }),
+                // One tile alone that looks like a rune is the page's own scribbles.
+                None => {
+                    let runes = book.lone_runes(&tiles);
+                    if runes.len() > 1 {
+                        found.unknown.push(runes.join(","));
+                    }
+                }
+            }
+        }
+        found
+    }
+
+    /// `bgra`, the pixels of the physical `rect`, as the `size` scaled pixels from `origin`:
+    /// `None` if there are fewer than the rect has.
+    fn scaled(
+        &self,
+        rect: PhysicalRect,
+        bgra: &[u8],
+        origin: (usize, usize),
+        size: (usize, usize),
+    ) -> Option<Scaled> {
+        let (width, height) = (rect.width as usize, rect.height as usize);
+        if bgra.len() < width * height * 4 {
+            return None;
+        }
+        let columns = spans(origin.0, size.0, self.step, rect.x - self.game.x, width);
+        let rows = spans(origin.1, size.1, self.step, rect.y - self.game.y, height);
+        let mut brightness = Vec::with_capacity(size.0 * size.1);
+        let mut warmth = Vec::with_capacity(size.0 * size.1);
+        // Down first: a whole row of bytes at a time, which the compiler vectorises.
+        let mut sums = vec![0.0f32; width * 4];
+        for (first, weights) in &rows {
+            sums.fill(0.0);
+            for (row, weight) in (*first..).zip(weights) {
+                let bytes = &bgra[row * width * 4..(row + 1) * width * 4];
+                for (sum, byte) in sums.iter_mut().zip(bytes) {
+                    *sum += weight * f32::from(*byte);
+                }
+            }
+            for (first, weights) in &columns {
+                let mut pixel = [0.0f32; 3];
+                for (column, weight) in (*first..).zip(weights) {
+                    for (channel, value) in pixel.iter_mut().enumerate() {
+                        *value += weight * sums[column * 4 + channel];
+                    }
+                }
+                let [blue, green, red] = pixel;
+                brightness.push(0.299 * red + 0.587 * green + 0.114 * blue);
+                warmth.push(red - blue);
+            }
+        }
+        Some(Scaled {
+            width: size.0,
+            height: size.1,
+            brightness,
+            warmth,
+        })
+    }
+}
+
+/// For each of the `count` scaled pixels from `first` along one axis, the physical pixels it
+/// covers -- `step` of them to a scaled one, of `length` from `start` -- and each one's share.
+fn spans(
+    first: usize,
+    count: usize,
+    step: f32,
+    start: i32,
+    length: usize,
+) -> Vec<(usize, Vec<f32>)> {
+    (first..first + count)
+        .map(|index| {
+            let from = (index as f32 * step - start as f32).clamp(0.0, length as f32 - 1.0);
+            let to = (from + step).min(length as f32);
+            let covered = from as usize..(to.ceil() as usize).max(from as usize + 1);
+            let share =
+                |pixel: usize| (to.min(pixel as f32 + 1.0) - from.max(pixel as f32)).max(0.0);
+            let weights = covered.clone().map(|pixel| share(pixel) / (to - from));
+            (covered.start, weights.collect())
+        })
+        .collect()
+}
+
+/// A part of the screen at the scale everything is compared at.
+struct Scaled {
+    width: usize,
+    height: usize,
+    /// Per pixel, rows top to bottom; warmth is red less blue.
+    brightness: Vec<f32>,
+    warmth: Vec<f32>,
+}
+
+/// How well each rune's drawing matches one tile.
+type TileScores = Vec<f32>;
+
+impl Scaled {
+    /// The tops of the drawings that may be a row's first.
+    fn first_tiles(&self) -> Vec<usize> {
+        let left = (FIRST_RUNE_X - PAGE_X.0) as usize;
+        let column: Vec<f32> = (0..self.height)
+            .map(|row| {
+                let start = row * self.width + left;
+                self.brightness[start..start + PROFILE_WIDTH]
+                    .iter()
+                    .sum::<f32>()
+                    / PROFILE_WIDTH as f32
+            })
+            .collect();
+        let mut profile = TILE_PROFILE;
+        normalise(&mut profile, 1, 0.0);
+        let matches: Vec<f32> = column
+            .windows(profile.len())
+            .map(|window| {
+                let mut window: [f32; TILE_PROFILE.len()] =
+                    window.try_into().expect("a window of the profile's length");
+                if normalise(&mut window, 1, PROFILE_CONTRAST) {
+                    dot(&window, &profile)
+                } else {
+                    0.0
+                }
+            })
+            .collect();
+        (0..matches.len())
+            .filter(|&at| {
+                let near = at.saturating_sub(ROWS_APART)..(at + ROWS_APART + 1).min(matches.len());
+                matches[at] >= PROFILE_MATCH && matches[near].iter().all(|&m| m <= matches[at])
+            })
+            .map(|at| at + PROFILE_ABOVE)
+            .collect()
+    }
+
+    /// Every rune's match on each tile of the row whose first drawing's top is about `top`, up to
+    /// and with the first place that has no tile; and where that top is.
+    fn tiles(&self, book: &RuneBook, top: usize) -> (Vec<TileScores>, usize) {
+        let first = FIRST_RUNE_X - PAGE_X.0;
+        // The first tile settles how the row lies against the scaled pixels; the rest are looked
+        // for level with it.
+        let mut lies = (0i32, 0i32);
+        let mut best = -1.0f32;
+        let mut tiles: Vec<TileScores> = Vec::with_capacity(MAX_RUNES + 1);
+        let mut scores = vec![0.0f32; book.runes.len()];
+        for down in -OUTLINE_OFF..=OUTLINE_OFF {
+            for along in -1..=1 {
+                let at = (first as i32 + along, top as i32 + down);
+                let reached = self.score(book, at, &mut scores);
+                if reached > best {
+                    best = reached;
+                    lies = (along, down);
+                }
+            }
+        }
+        tiles.push(scores);
+        for index in 1..=MAX_RUNES {
+            let mut scores = vec![0.0f32; book.runes.len()];
+            let left = (first + index as f32 * RUNE_STEP).round() as i32 + lies.0;
+            for along in -1..=1 {
+                self.score(book, (left + along, top as i32 + lies.1), &mut scores);
+            }
+            let ends = scores.iter().all(|&score| score < RUNE_MATCH);
+            tiles.push(scores);
+            if ends {
+                break;
+            }
+        }
+        (tiles, top.saturating_add_signed(lies.1 as isize))
+    }
+
+    /// Raises each of `scores` to its rune's match on the drawing whose top left corner is at
+    /// `at`, if that's better, and gives the best match there.
+    fn score(&self, book: &RuneBook, at: (i32, i32), scores: &mut [f32]) -> f32 {
+        let (Ok(left), Ok(top)) = (usize::try_from(at.0), usize::try_from(at.1)) else {
+            return 0.0;
+        };
+        if left + RUNE_SIZE > self.width || top + RUNE_SIZE > self.height {
+            return 0.0;
+        }
+        let mut look = [0.0f32; 2 * RUNE_PIXELS];
+        for (plane, look) in [&self.brightness, &self.warmth]
+            .into_iter()
+            .zip(look.as_chunks_mut::<RUNE_PIXELS>().0)
+        {
+            for (row, look) in look.as_chunks_mut::<RUNE_SIZE>().0.iter_mut().enumerate() {
+                let start = (top + row) * self.width + left;
+                look.copy_from_slice(&plane[start..start + RUNE_SIZE]);
+            }
+        }
+        if !normalise(&mut look, 2, TILE_CONTRAST) {
+            return 0.0;
+        }
+        let mut best = 0.0f32;
+        for (rune, score) in book.runes.iter().zip(scores) {
+            let reached = dot(&look, &rune.look);
+            *score = score.max(reached);
+            best = best.max(reached);
+        }
+        best
+    }
+}
+
+impl RuneBook<'_> {
+    /// The combination whose runes `tiles` show, if one clearly fits best. A combination that
+    /// stops where a rune still shows is held back by how clearly it shows: many combinations
+    /// start as another one ends.
+    fn fits(&self, tiles: &[TileScores]) -> Option<usize> {
+        let shows: Vec<f32> = tiles
+            .iter()
+            .map(|scores| {
+                let (mut best, mut next) = (0.0f32, 0.0f32);
+                for &score in scores {
+                    if score > best {
+                        (best, next) = (score, best);
+                    } else {
+                        next = next.max(score);
+                    }
+                }
+                best - next
+            })
+            .collect();
+        let (mut best, mut next) = ((f32::MIN, 0), f32::MIN);
+        for (index, combination) in self.combinations.iter().enumerate() {
+            if combination.runes.len() > tiles.len() {
+                continue;
+            }
+            let fit = combination
+                .runes
+                .iter()
+                .zip(tiles)
+                .map(|(&rune, scores)| scores[rune] - WRONG_MATCH)
+                .sum::<f32>()
+                - shows.get(combination.runes.len()).copied().unwrap_or(0.0);
+            if fit > best.0 {
+                next = best.0;
+                best = (fit, index);
+            } else {
+                next = next.max(fit);
+            }
+        }
+        let (fit, index) = best;
+        let combination = self.combinations.get(index)?;
+        let all_match = combination
+            .runes
+            .iter()
+            .zip(tiles)
+            .all(|(&rune, scores)| scores[rune] >= RUNE_MATCH);
+        (all_match && fit - next >= LEAD).then_some(index)
+    }
+
+    /// The runes `tiles` show each on its own, up to the first that shows none.
+    fn lone_runes(&self, tiles: &[TileScores]) -> Vec<&str> {
+        tiles
+            .iter()
+            .map_while(|scores| {
+                let (index, &score) = scores
+                    .iter()
+                    .enumerate()
+                    .max_by(|(_, a), (_, b)| a.total_cmp(b))?;
+                (score >= LONE_MATCH).then(|| self.runes[index].id)
+            })
+            .collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use image::RgbaImage;
+    use image::imageops::{self, FilterType};
+
+    use super::*;
+
+    /// The owner's 3840x2160 game, 2026-12-24, his Russian client: a remnant's book from the
+    /// screen's (100, 200) on, and what each of its rows reads.
+    const SHOTS: [(&str, &[(&str, i32)]); 2] = [
+        (
+            "toxic",
+            &[
+                ("Void Flux", 420),
+                ("Ancient Rune of Decay", 505),
+                ("Ancient Rune of Discovery", 600),
+                ("Ancient Rune of Shattering", 695),
+                ("Ancient Rune of the Titan", 790),
+                ("Ancient Rune of Mechanism", 885),
+                ("Ancient Rune of Detonation", 980),
+                ("Unique Jewellery", 1075),
+            ],
+        ),
+        (
+            "arcane",
+            &[
+                ("Ancient Rune of Witchcraft", 343),
+                ("Rune of Reach", 438),
+                ("Rune of Foundations", 533),
+                ("Rune of Renown", 628),
+                ("Lesser Ward Rune", 723),
+                ("Lesser Mind Rune", 818),
+                ("Artificer's Orb", 913),
+            ],
+        ),
+    ];
+    const SHOT_CORNER: (f32, f32) = (100.0, 200.0);
+
+    fn shot(name: &str) -> RgbaImage {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/rune_book")
+            .join(format!("{name}.png"));
+        image::open(&path)
+            .unwrap_or_else(|err| panic!("{}: {err}", path.display()))
+            .into_rgba8()
+    }
+
+    /// A 16:9 game `height` pixels high whose client area starts at (`x`, `y`) of the desktop.
+    fn game(height: i32, x: i32, y: i32) -> PhysicalRect {
+        PhysicalRect {
+            x,
+            y,
+            width: height * 16 / 9,
+            height,
+        }
+    }
+
+    /// What a capture of `rect` holds with `shot` on the screen of `game`: black around the shot.
+    fn capture(shot: &RgbaImage, game: PhysicalRect, rect: PhysicalRect) -> Vec<u8> {
+        let scale = game.height as f32 / 2160.0;
+        let corner = (
+            game.x + (SHOT_CORNER.0 * scale).round() as i32,
+            game.y + (SHOT_CORNER.1 * scale).round() as i32,
+        );
+        let mut bgra = Vec::new();
+        for y in rect.y..rect.y + rect.height {
+            for x in rect.x..rect.x + rect.width {
+                let pixel = u32::try_from(x - corner.0)
+                    .ok()
+                    .zip(u32::try_from(y - corner.1).ok())
+                    .and_then(|(x, y)| shot.get_pixel_checked(x, y))
+                    .map_or([0; 4], |pixel| pixel.0);
+                let [red, green, blue, alpha] = pixel;
+                bgra.extend([blue, green, red, alpha]);
+            }
+        }
+        bgra
+    }
+
+    fn names(book: &RuneBook, rows: &BookRows) -> Vec<String> {
+        rows.rows
+            .iter()
+            .map(|row| {
+                book.combinations[row.combination].rewards[0]
+                    .name
+                    .to_owned()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_real_book_is_read_row_by_row_at_every_resolution() {
+        let book = read_table(DATA).unwrap();
+        for (name, expected) in SHOTS {
+            let original = shot(name);
+            for height in [2160, 1600, 1440, 1200, 1080, 900, 768, 720] {
+                let scale = height as f32 / 2160.0;
+                let shot = imageops::resize(
+                    &original,
+                    (original.width() as f32 * scale).round() as u32,
+                    (original.height() as f32 * scale).round() as u32,
+                    FilterType::Triangle,
+                );
+                // Windowed on a second monitor: the client area's corner isn't the desktop's.
+                let game = game(height, -1500, 37);
+                let place = BookPlace::in_game(game).unwrap();
+                assert!(
+                    place.sees_book(&book, &capture(&shot, game, place.sign(&book))),
+                    "{name} at {height}"
+                );
+                let rows = place.read_rows(&book, &capture(&shot, game, place.page()));
+                let wanted: Vec<&str> = expected.iter().map(|(name, _)| *name).collect();
+                assert_eq!(names(&book, &rows), wanted, "{name} at {height}");
+                assert_eq!(rows.unknown, Vec::<String>::new(), "{name} at {height}");
+                for (row, (_, middle)) in rows.rows.iter().zip(expected) {
+                    let off = (row.middle - game.y) as f32 / scale - *middle as f32;
+                    assert!(off.abs() <= 4.0, "{name} at {height}: {row:?} is {off} off");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_scrolled_book_gives_the_rows_it_shows_whole() {
+        let book = read_table(DATA).unwrap();
+        let game = game(2160, 0, 0);
+        let place = BookPlace::in_game(game).unwrap();
+        let (name, expected) = SHOTS[0];
+        // The rows slid up by a row and a half under the title, which hides what's above y 300.
+        let mut shot = shot(name);
+        let rows = imageops::crop_imm(&shot, 0, 100, shot.width(), shot.height() - 100).to_image();
+        let hidden = 165 + 142 - 100;
+        let slid = imageops::crop_imm(&rows, 0, hidden, rows.width(), rows.height() - hidden);
+        imageops::replace(&mut shot, &slid.to_image(), 0, 100);
+        let cut = shot.height() - hidden;
+        for (_, y, pixel) in shot.enumerate_pixels_mut() {
+            if y >= cut {
+                pixel.0 = [80, 75, 62, 255];
+            }
+        }
+        let rows = place.read_rows(&book, &capture(&shot, game, place.page()));
+        let wanted: Vec<&str> = expected[2..].iter().map(|(name, _)| *name).collect();
+        assert_eq!(names(&book, &rows), wanted);
+        let slid = expected[2].1 - hidden as i32;
+        assert!(
+            (rows.rows[0].middle - slid).abs() <= 2,
+            "{:?}",
+            rows.rows[0]
+        );
+    }
+
+    #[test]
+    fn a_closed_book_is_not_seen_and_a_covered_row_is_not_guessed() {
+        let book = read_table(DATA).unwrap();
+        let game = game(1440, 0, 0);
+        let place = BookPlace::in_game(game).unwrap();
+        let blank = |rect: PhysicalRect, byte| vec![byte; (rect.width * rect.height * 4) as usize];
+        for byte in [0, 90, 255] {
+            assert!(!place.sees_book(&book, &blank(place.sign(&book), byte)));
+            let rows = place.read_rows(&book, &blank(place.page(), byte));
+            assert_eq!(rows, BookRows::default());
+        }
+        // Fewer bytes than the capture has pixels: read as nothing.
+        assert!(!place.sees_book(&book, &[0; 16]));
+
+        // A window over the last two runes of every row: what's left starts many combinations.
+        let (name, _) = SHOTS[1];
+        let mut covered = shot(name);
+        for (x, _, pixel) in covered.enumerate_pixels_mut() {
+            if x > 170 {
+                pixel.0 = [20, 20, 24, 255];
+            }
+        }
+        let game = self::game(2160, 0, 0);
+        let place = BookPlace::in_game(game).unwrap();
+        let rows = place.read_rows(&book, &capture(&covered, game, place.page()));
+        let read = names(&book, &rows);
+        for guess in [
+            "Ancient Rune of Witchcraft",
+            "Rune of Reach",
+            "Rune of Renown",
+        ] {
+            assert!(!read.contains(&guess.to_owned()), "{read:?}");
+        }
+    }
+
+    #[test]
+    fn the_table_draws_every_rune_and_names_what_each_combination_gives() {
+        let book = read_table(DATA).unwrap();
+        assert_eq!(book.runes.len(), 33);
+        let rewards = || book.combinations.iter().flat_map(|known| &known.rewards);
+        assert_eq!(rewards().count(), 323);
+        let of = |name: &str| rewards().find(|reward| reward.name == name).unwrap();
+        assert_eq!(
+            of("Armourer's Scrap").item,
+            Some("Metadata/Items/Currency/CurrencyArmourQuality")
+        );
+        assert!(rewards().any(|reward| reward.name == "Chaos Orb" && reward.count == 10));
+        assert_eq!(of("Unique Jewellery").item, None);
+        // One set of runes for fourteen levels of flux, by the area's level.
+        let flux = book
+            .combinations
+            .iter()
+            .find(|known| known.rewards.len() > 2)
+            .unwrap();
+        assert_eq!(flux.rewards.len(), 14);
+        let mut levels: Vec<(u32, u32)> = flux.rewards.iter().map(|flux| flux.levels).collect();
+        levels.sort_unstable();
+        assert!(levels.windows(2).all(|pair| pair[0].1 < pair[1].0));
+    }
+
+    #[test]
+    fn a_malformed_table_is_refused_with_its_line() {
+        let refused = |table: &str| read_table(table).err().unwrap();
+        assert!(refused("").contains("no combinations"));
+        let mut lines: Vec<&str> = DATA.lines().collect();
+        let recipe = "recipe\tFire,Nothing\t1\t\tA Thing\t1\t100";
+        lines.push(recipe);
+        assert_eq!(
+            refused(&lines.join("\n")),
+            format!("line {}: runes the table doesn't draw", lines.len())
+        );
+        assert!(refused("rune\tFire\t00\t00").contains("line 1: a bad picture"));
+        assert!(refused("page\t1\t2\t3").contains("line 1: 4 fields"));
+        // Without its page the table can't tell an open book.
+        assert_eq!(
+            refused(&DATA.lines().skip(1).collect::<Vec<_>>().join("\n")),
+            "no page"
+        );
+    }
+}

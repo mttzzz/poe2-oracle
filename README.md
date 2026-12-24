@@ -26,6 +26,8 @@ affiliated with or endorsed by Grinding Gear Games in any way.
   traded on the game's Currency Exchange are priced from the trades made on the exchange, which GGG
   publishes every hour, with a seven-day chart from poe2scout. The price shows at once, with no
   wait for the trade site. Unique items also show poe2scout's price.
+- **Remnant prices.** While a remnant's book of rune combinations is open, a plate beside each row
+  shows what its reward sells for on the Currency Exchange.
 - **Craft of Exile in one click.** A link on the panel opens the item in Craft of Exile's crafting
   simulator with its base, item level and modifiers already set, from the Russian client too.
 - **Waystone marks.** Mark waystone modifiers as danger, caution or wanted, and every waystone you

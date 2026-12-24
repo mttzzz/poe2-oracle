@@ -309,7 +309,8 @@ never sees your password. It takes only the session the site gives that browser,
   when each key goes down and up, so that holding a quick action's key sends it once, and while
   the panel is open it takes <kbd>Esc</kbd>, which closes the panel and doesn't reach the game.
   Nothing of it is saved or sent. The rest of the time the hook is off, and the app learns only of
-  its own hotkeys and, for the XP overlay, that a key was pressed (see **The screen** below).
+  its own hotkeys and, for the XP overlay and the remnant prices, that a key was pressed (see
+  **The screen** below).
 - **The mouse button and the pointer**, only while the price panel is open and **Close on a click
   outside** (section **Price check** of the settings, off by default) is on. Up to a hundred times
   a second the app asks Windows whether the main mouse button is down and, at a press, where the
@@ -337,7 +338,12 @@ never sees your password. It takes only the session the site gives that browser,
   [What it keeps on your computer](#what-it-keeps-on-your-computer)). And for a price check of an
   unidentified unique whose base has several uniques, a square of the screen around the pointer,
   nine inventory cells across: read once as you press the hotkey, compared in memory with those
-  uniques' pictures to tell which one it is, and dropped; it is never saved or sent.
+  uniques' pictures to tell which one it is, and dropped; it is never saved or sent. And for the
+  [remnant prices](remnants.md), while the game is in front: one small patch of the screen where the
+  book's ornament is (about 200×60 pixels on a 4K screen), several times a second while you move the
+  mouse or press keys and less often otherwise, and only while the book is open, its column of
+  runes. The pixels are compared in memory, never saved and never sent. Nothing is typed or clicked
+  in the game, and the game's memory and files are not touched.
 
 ## What it types into the game
 

@@ -1,0 +1,44 @@
+{
+  "title": "Рунотворческие комбинации",
+  "exalted": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb1JhcmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ad7c366789/CurrencyAddModToRare.png",
+  "crowned": 2,
+  "rows": [
+    {
+      "runes": ["Arcane", "Bloodletting", "Celestial", "Opulent"],
+      "reward": "Древняя руна ведьмовства (1)",
+      "price": 18
+    },
+    {
+      "runes": ["Arcane", "Momentum", "Lightning", "Vision"],
+      "reward": "Руна охвата (1)",
+      "price": 17
+    },
+    {
+      "runes": ["Arcane", "Cyclonic", "Fire", "Protective"],
+      "reward": "Руна основ (1)",
+      "price": 39
+    },
+    {
+      "runes": ["Arcane", "Electrocuting", "Fire", "Life"],
+      "reward": "Руна славы (1)",
+      "price": 48
+    },
+    { "runes": ["Arcane", "Sky", "Tempest"], "reward": "Дождь клинков (1)" },
+    {
+      "runes": ["Arcane", "Moon"],
+      "reward": "Малая руна барьера (1)",
+      "price": 1.3,
+      "fewTrades": true
+    },
+    {
+      "runes": ["Arcane", "Electrocuting"],
+      "reward": "Малая руна разума (1)",
+      "price": 2.5
+    },
+    {
+      "runes": ["Arcane", "Tempest"],
+      "reward": "Сфера астромантии (1)",
+      "price": 1
+    }
+  ]
+}

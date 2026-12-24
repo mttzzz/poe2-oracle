@@ -144,7 +144,7 @@ Group **Updates**. See [Updates and uninstall](updates.md) for how updates work.
 
 ## Price check
 
-Section **Price check**: groups **Hotkey**, **Search** and **Panel**.
+Section **Price check**: groups **Hotkey**, **Search**, **Panel** and **Remnants**.
 
 ### Hotkey
 
@@ -191,6 +191,13 @@ Group **Panel**.
   click itself still reaches the game. A click on the panel, or outside the game's window (on
   another monitor, say), does not close it. Off, the panel closes only with <kbd>Esc</kbd> or its
   **×**.
+
+### Remnants
+
+Group **Remnants**.
+
+- **Runeshape combination prices**, on by default: beside each combination in a remnant's book, what
+  its reward sells for on the Currency Exchange. See [Remnant prices](remnants.md).
 
 ## Quick actions
 

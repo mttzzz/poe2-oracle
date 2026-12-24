@@ -1,0 +1,199 @@
+/*
+ * The game's «Runeshape Combinations» book and PoE2 Oracle's price plates beside its rows
+ * (remnants.js). A CSS px at scale 1 is two pixels of a 2160-row game, so the captures at 2x are
+ * that game's pixels: a row 80 of them tall, a plate 56. The book is the game's, drawn here as
+ * parchment; the plates are the app's, in its theme.
+ */
+
+.oui-remnants {
+  position: relative;
+  width: calc(640 * var(--u));
+  height: calc(470 * var(--u));
+  overflow: hidden;
+  /* The game past the book, dark and out of focus. */
+  background:
+    radial-gradient(ellipse 9% 7% at 97% 17%, rgb(152 76 28 / 0.6), transparent),
+    radial-gradient(ellipse 7% 10% at 92% 36%, rgb(92 82 68 / 0.55), transparent),
+    radial-gradient(ellipse 10% 8% at 99% 61%, rgb(36 68 104 / 0.6), transparent),
+    radial-gradient(ellipse 12% 9% at 90% 76%, rgb(108 92 70 / 0.5), transparent),
+    radial-gradient(ellipse 14% 12% at 98% 95%, rgb(70 60 52 / 0.7), transparent),
+    radial-gradient(ellipse 30% 40% at 90% 45%, #2a2521, transparent), #100e0d;
+}
+
+/* The page, running on past the figure's left and bottom edges, the dark edges of the pages under
+   it on its right. */
+.oui-remnants-book {
+  position: absolute;
+  top: calc(10 * var(--u));
+  bottom: 0;
+  left: 0;
+  width: calc(526 * var(--u));
+  border-radius: 0 calc(10 * var(--u)) 0 0;
+  background:
+    radial-gradient(ellipse 45% 30% at 30% 92%, rgb(64 52 38 / 0.3), transparent),
+    radial-gradient(ellipse 35% 25% at 78% 8%, rgb(64 52 38 / 0.25), transparent),
+    linear-gradient(180deg, #8d8472, #766c5a);
+  box-shadow:
+    calc(4 * var(--u)) 0 0 #3b342a,
+    calc(6 * var(--u)) 0 0 #1f1b16,
+    calc(12 * var(--u)) 0 calc(18 * var(--u)) rgb(0 0 0 / 0.7);
+}
+
+/* The ornament down the page's right margin, under the plates. */
+.oui-remnants-book::after {
+  content: '';
+  position: absolute;
+  top: calc(8 * var(--u));
+  right: calc(5 * var(--u));
+  bottom: 0;
+  width: calc(28 * var(--u));
+  background:
+    radial-gradient(circle at 30% 30%, transparent 30%, rgb(67 86 104 / 0.35) 34% 44%, transparent 48%) 0 0 / 100%
+      calc(34 * var(--u)),
+    radial-gradient(circle at 70% 70%, transparent 24%, rgb(180 172 152 / 0.3) 28% 38%, transparent 42%) 0 0 / 100%
+      calc(34 * var(--u)),
+    linear-gradient(90deg, rgb(74 92 108 / 0.35), rgb(74 92 108 / 0.12));
+  border-left: 1px solid rgb(52 44 32 / 0.6);
+  border-right: 1px solid rgb(52 44 32 / 0.6);
+}
+
+/* The book's title on its brushed band. */
+.oui-remnants-title {
+  position: absolute;
+  top: calc(20 * var(--u));
+  left: calc(80 * var(--u));
+  width: calc(340 * var(--u));
+  background: linear-gradient(90deg, transparent, rgb(196 185 160 / 0.6) 25% 75%, transparent);
+  color: #2a2018;
+  font-size: calc(19 * var(--u));
+  font-style: italic;
+  line-height: calc(30 * var(--u));
+  text-align: center;
+}
+
+.oui-remnants-rows {
+  position: absolute;
+  z-index: 1;
+  top: calc(66 * var(--u));
+  left: calc(8 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(7.5 * var(--u));
+  width: calc(468 * var(--u));
+}
+
+.oui-remnants-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(6.5 * var(--u));
+  height: calc(40 * var(--u));
+  padding: 0 calc(7.5 * var(--u)) 0 calc(4 * var(--u));
+  border: 1px solid #8b7759;
+  border-radius: calc(2 * var(--u));
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgb(120 96 64 / 0.08) 0 calc(3 * var(--u)),
+      transparent calc(3 * var(--u)) calc(10 * var(--u)),
+      rgb(255 250 235 / 0.1) calc(10 * var(--u)) calc(13 * var(--u)),
+      transparent calc(13 * var(--u)) calc(23 * var(--u))
+    ),
+    linear-gradient(180deg, #d8cdb6, #c4b79c);
+  box-shadow: 0 calc(1 * var(--u)) calc(4 * var(--u)) rgb(0 0 0 / 0.45);
+  color: #140f0b;
+}
+
+.oui-remnants-reward {
+  margin-left: auto;
+  font-size: calc(16.5 * var(--u));
+  white-space: nowrap;
+}
+
+.oui-remnants-rune {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+  border: 1px solid #7b4a2c;
+  background: radial-gradient(circle, #e4dac2, #cbbd9d);
+}
+
+.oui-remnants-rune > img {
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+}
+
+/* The remnant's own rune: a blue frame with a square in each corner. */
+.oui-remnants-rune--own {
+  border-color: #3f7585;
+  background:
+    linear-gradient(#3f7585 0 0) left top / calc(5 * var(--u)) calc(5 * var(--u)) no-repeat,
+    linear-gradient(#3f7585 0 0) right top / calc(5 * var(--u)) calc(5 * var(--u)) no-repeat,
+    linear-gradient(#3f7585 0 0) left bottom / calc(5 * var(--u)) calc(5 * var(--u)) no-repeat,
+    linear-gradient(#3f7585 0 0) right bottom / calc(5 * var(--u)) calc(5 * var(--u)) no-repeat,
+    radial-gradient(circle, #e4dac2, #cbbd9d);
+}
+
+/* The rune the book frames in gold, three teeth on the frame's top. */
+.oui-remnants-rune--crowned {
+  border-color: #8f6a14;
+  box-shadow: 0 0 0 calc(1.5 * var(--u)) #e0ae36;
+}
+
+.oui-remnants-rune--crowned::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 1.5 * var(--u));
+  left: calc(6 * var(--u));
+  width: calc(20 * var(--u));
+  height: calc(3.5 * var(--u));
+  background: repeating-linear-gradient(
+    90deg,
+    #e0ae36 0 calc(4 * var(--u)),
+    transparent calc(4 * var(--u)) calc(8 * var(--u))
+  );
+}
+
+/* A plate at the book's edge, beside its row, clear of the list's scroll bar. */
+.oui-remnants-plate {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 26 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--u));
+  height: calc(30 * var(--u));
+  padding: 0 calc(6 * var(--u));
+  border: calc(1 * var(--u)) solid var(--border-gold);
+  background: var(--bg-panel);
+  color: var(--text);
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.oui-remnants-plate > b {
+  font-size: calc(17 * var(--u));
+}
+
+.oui-remnants-note {
+  color: var(--text-dim);
+  font-size: calc(9.5 * var(--u));
+  line-height: 1;
+}
+
+.oui-remnants-plate--best {
+  border-color: var(--gold);
+  background: var(--bg-button-hover);
+}
+
+.oui-remnants-plate--best > b {
+  color: var(--tier-top);
+}
+
+.oui-remnants-plate--best > .oui-remnants-note {
+  color: var(--gold);
+}

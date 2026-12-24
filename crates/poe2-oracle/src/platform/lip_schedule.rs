@@ -21,7 +21,9 @@
 //!   no input at all -- a loading screen a while after a click -- takes its plate down within a
 //!   second or two;
 //! - but a covered rail every [`STILL_LOOK_INTERVAL`] for [`UNCOVER_WATCH`] after their last
-//!   input: a cover that goes by itself, a loading screen that ends, gives its plate back as soon.
+//!   input: a cover that goes by itself, a loading screen that ends, gives its plate back as soon;
+//!   and the same, whatever covers the rails, while the player wants the prices beside a remnant's
+//!   book, which opens only once the character has walked up to the remnant they clicked.
 //!
 //! Measured 2026-09-27 on the test machine (the build of 93296e4, the game in front, idle), the
 //! watcher's thread took 5.8 ms of CPU and 16 context switches a second -- 1.45 ms and four
@@ -61,8 +63,8 @@ pub const LOOK_INTERVAL: Duration = Duration::from_millis(50);
 /// `LOOK_INTERVAL` through the game's next frames, the first of which shows a tooltip for the item
 /// the pointer came to rest on -- 33 ms after at 30 frames a second.
 pub const STILL_AFTER: Duration = Duration::from_millis(250);
-/// How often a still player's covered rail is looked at, for `UNCOVER_WATCH` after their last
-/// input.
+/// How often a still player's covered rail is looked at, or a remnant's book looked for, for
+/// `UNCOVER_WATCH` after their last input.
 pub const STILL_LOOK_INTERVAL: Duration = Duration::from_millis(250);
 /// How long after the player's last input a covered rail is looked at every
 /// `STILL_LOOK_INTERVAL`: longer than a loading screen mostly takes. A rail covered for longer --
@@ -71,6 +73,9 @@ pub const STILL_LOOK_INTERVAL: Duration = Duration::from_millis(250);
 pub const UNCOVER_WATCH: Duration = Duration::from_secs(10);
 /// The longest time between two looks while it watches.
 pub const SAFETY_NET: Duration = Duration::from_secs(2);
+/// How long after a look that saw a remnant's book open, or tried for its page in vain, the page is
+/// looked for in the next frame: about a frame of the game's.
+pub const FRAME: Duration = Duration::from_millis(12);
 /// How long after a look its copy is first tried to be read back: the GPU makes it behind the
 /// game's own work.
 pub const READ_AFTER: Duration = Duration::from_millis(4);
@@ -176,7 +181,8 @@ impl WhenToWatch {
 }
 
 /// When the look after the one at `last_look` is due, with the player's last input at
-/// `last_input` and `clear` whether the latest look read showed every rail.
+/// `last_input` and `clear` whether nothing is waited for that comes or goes by itself: the latest
+/// look read showed every rail, and no remnant's book is looked for.
 pub fn next_look(last_look: Instant, last_input: Instant, clear: bool) -> Instant {
     // How long they had kept still at the look; zero if they have moved since.
     let still = last_look.saturating_duration_since(last_input);

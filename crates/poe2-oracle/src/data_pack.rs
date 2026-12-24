@@ -1,10 +1,10 @@
 //! The game data pack: the game tables the app carries built in (`oracle_protocol::DATA_FILES`
-//! -- the stat matchers, the mod tiers, the exchange items and the item references), replaced
-//! between app releases by newer ones the service hands out, signed like the app's releases. The
-//! updater (`updates`) downloads a pack and [`install`]s it for the next start; at start,
-//! [`activate`] puts the installed pack's tables in place of the built-in ones before anything
-//! reads them. `crates/oracle-data` holds the pack's format; `data-version.txt` there, the
-//! built-in tables' data version.
+//! -- the stat matchers, the mod tiers, the exchange items, the item references and the rune
+//! combinations), replaced between app releases by newer ones the service hands out, signed like
+//! the app's releases. The updater (`updates`) downloads a pack and [`install`]s it for the next
+//! start; at start, [`activate`] puts the installed pack's tables in place of the built-in ones
+//! before anything reads them. `crates/oracle-data` holds the pack's format; `data-version.txt`
+//! there, the built-in tables' data version.
 //!
 //! On disk, in the local data folder (`paths::data_pack_dir`,
 //! `%LOCALAPPDATA%\poe2-oracle\data\game-data`):
@@ -31,6 +31,7 @@ use trade_client::cx::{self, ExchangeItems};
 
 use crate::item_refs::{self, ItemRefs};
 use crate::paths;
+use crate::rune_book::{self, RuneBook};
 
 /// The file naming the installed pack.
 const CURRENT: &str = "current";
@@ -97,6 +98,7 @@ struct Tables<'a> {
     mod_tiers: ModTiers<'a>,
     exchange_items: ExchangeItems<'a>,
     item_refs: ItemRefs<'a>,
+    rune_book: RuneBook<'a>,
 }
 
 /// Reads a pack's tables, given in `DATA_FILES`' order. An error names the first table that
@@ -108,6 +110,7 @@ fn read_tables<'a>(tables: [&'a str; TABLES]) -> Result<Tables<'a>, String> {
         mod_tiers,
         exchange_items,
         refs,
+        rune_recipes,
     ] = tables;
     let named = |index: usize| move |err: String| format!("{}: {err}", DATA_FILES[index]);
     Ok(Tables {
@@ -116,6 +119,7 @@ fn read_tables<'a>(tables: [&'a str; TABLES]) -> Result<Tables<'a>, String> {
         mod_tiers: stat_filters::read_mod_tiers(mod_tiers).map_err(named(2))?,
         exchange_items: cx::read_exchange_items(exchange_items).map_err(named(3))?,
         item_refs: item_refs::read_table(refs).map_err(named(4))?,
+        rune_book: rune_book::read_table(rune_recipes).map_err(named(5))?,
     })
 }
 
@@ -125,7 +129,8 @@ impl Tables<'static> {
         stat_forms::use_tables(self.stat_matchers_en, self.stat_matchers_ru)?;
         stat_filters::use_mod_tiers(self.mod_tiers)?;
         cx::use_exchange_items(self.exchange_items)?;
-        item_refs::use_table(self.item_refs)
+        item_refs::use_table(self.item_refs)?;
+        rune_book::use_table(self.rune_book)
     }
 }
 
@@ -301,15 +306,18 @@ mod tests {
         include_str!("../../stat-filters/data/mod-tiers.tsv"),
         include_str!("../../trade-client/data/cx-items.tsv"),
         include_str!("../assets/data/item-refs.tsv"),
+        include_str!("../assets/data/rune-recipes.tsv"),
     ];
 
-    /// Tables of a row each, which parse.
+    /// Tables of a row each, but for the last, which parse.
     const SMALL: [&str; TABLES] = [
         "#% increased Life\t\t\texplicit.stat_1\n",
         "#% повышение здоровья\t\t\texplicit.stat_1\n",
         "stat_1\tp\tjewel\ta\t10\tIncreasedLife1\t\t1:2\t0\n",
         "Metadata/Items/Currency/CurrencyModValues\tdivine\tCurrency\n",
         "gem\tHerald of Ice\tВестник льда\t\t\n",
+        // Its rows of pictures are long as they are.
+        include_str!("../assets/data/rune-recipes.tsv"),
     ];
 
     const BUILT_IN: DataVersion = 2026092601;

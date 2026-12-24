@@ -389,11 +389,26 @@ before RePoE exports a new patch the same file can come from the game's own `Bas
 [pathofexile-dat](https://github.com/SnosMe/poe-dat-viewer) (`crates/trade-client/data/NOTICE`
 names the source each time).
 
+The combinations of the game's Runeshape Combinations book, and the drawings the app reads them by
+(`src/rune_book.rs`), come from the game alone: its tables, as above, and its art, which
+pathofexile-dat exports with ImageMagick's `magick` on the `PATH`. Copy
+`packaging/data/rune-art.json` as `config.json` into another empty folder, set its `patch`, run
+`pathofexile-dat` there, and:
+
+```sh
+# The rune combinations and the runes' drawings: crates/poe2-oracle/assets/data/rune-recipes.tsv
+python3 packaging/data/generate_rune_recipes.py <game tables folder> <art folder>/files
+```
+
+GGG changes combinations between patches. A row whose runes the table doesn't have gets no plate,
+and the app's log names its runes.
+
 ## Game data packs
 
-The five tables above -- `stat-matchers-en.tsv`, `stat-matchers-ru.tsv`, `mod-tiers.tsv`,
-`cx-items.tsv` and `item-refs.tsv` -- are built into the app and are also published on their own,
-as a signed game data pack, so that installed apps get newer ones without a new installer. An app
+The six tables above -- `stat-matchers-en.tsv`, `stat-matchers-ru.tsv`, `mod-tiers.tsv`,
+`cx-items.tsv`, `item-refs.tsv` and `rune-recipes.tsv` -- are built into the app and are also
+published on their own, as a signed game data pack, so that installed apps get newer ones without
+a new installer. An app
 takes a pack at its next start when the pack is newer than the app's built-in tables and names no
 newer app than it. A pack it can't use is deleted; a damaged one (a table changed on the disk, or
 one that doesn't parse) is set aside in `%LOCALAPPDATA%\poe2-oracle\data\game-data\rejected`, and

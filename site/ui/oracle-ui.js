@@ -1,5 +1,5 @@
 // Draws PoE2 Oracle's interface into the page from data, in place of screenshots: every element
-// with `data-oracle="<component>"` gets that component (panel, market, xp, settings, hero) drawn
+// with `data-oracle="<component>"` gets that component (panel, market, xp, remnants, settings, hero) drawn
 // from `data/<data-set or component>.<lang>.json` next to this file, `lang` being the element's
 // `data-lang` or the page's. A component's `render(data, lang, options)` returns its element, or a
 // promise of it; `options` is the element's own `data-*` (its dataset), for a component that draws

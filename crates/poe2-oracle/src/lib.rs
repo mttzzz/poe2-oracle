@@ -22,6 +22,8 @@ pub mod quick_action;
 pub mod relative_time;
 pub mod results_sort;
 pub mod roll_slider;
+pub mod rune_book;
+pub mod rune_prices;
 pub mod session;
 pub mod settings;
 pub mod text_area;
@@ -59,6 +61,8 @@ pub mod logging;
 pub mod login;
 #[cfg(target_os = "windows")]
 pub mod price_check;
+#[cfg(target_os = "windows")]
+pub mod screen_watch;
 #[cfg(target_os = "windows")]
 pub mod updates;
 #[cfg(target_os = "windows")]

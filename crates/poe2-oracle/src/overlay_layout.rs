@@ -557,6 +557,21 @@ pub enum PanelWindow {
     Shrunk(PhysicalRect),
 }
 
+/// What keeps an overlay's plates off the screen besides the game: its setting turned off, and
+/// the price panel while it is shown -- its rect then -- which hides a plate it covers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Cover {
+    pub off: bool,
+    pub panel: Option<PhysicalRect>,
+}
+
+impl Cover {
+    /// Whether a plate at `rect` may show.
+    pub fn clears(&self, rect: &PhysicalRect) -> bool {
+        !self.off && self.panel.is_none_or(|panel| !panel.intersects(rect))
+    }
+}
+
 /// What [`PanelWindow::next`] does to the window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PanelResize {

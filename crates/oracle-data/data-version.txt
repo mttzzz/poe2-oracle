@@ -3,5 +3,6 @@
 # of their sha256sum listing. Change a table and `cargo test -p oracle-data` fails until the
 # version is a new one and the digest is the tables'. See CONTRIBUTING.md, "Game data packs".
 version 2026122403
-min_app 0.1.14
-tables bb745baa684794b44eda183bf3357b0ad1df357887813a3e47d3e3c6b457e0a8
+version 2026122404
+min_app 1.1.0
+tables 0000000000000000000000000000000000000000000000000000000000000000

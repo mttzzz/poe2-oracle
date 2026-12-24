@@ -47,7 +47,7 @@ use crate::i18n::{self, Lang};
 use crate::launch::{Knock, Launch};
 use crate::logging;
 use crate::login;
-use crate::overlay_layout::{PanelResize, PanelWindow, PhysicalRect};
+use crate::overlay_layout::{Cover, PanelResize, PanelWindow, PhysicalRect};
 use crate::platform::instance::{self, Request};
 use crate::platform::taskbar::{self, ButtonEvent, TaskbarButton};
 use crate::platform::win32::Win32Overlay;
@@ -58,16 +58,18 @@ use crate::platform::{
 use crate::presence::{self, Shows, Step, Tries};
 use crate::price_check::{self, BootstrapState, PriceCheckApp};
 use crate::report;
+use crate::screen_watch::ScreenWatch;
 use crate::session::{self, SessionHttpClient};
 use crate::settings::{self, AppIcon, Hotkey};
 use crate::tr;
 use crate::ui::fonts;
+use crate::ui::remnant_prices::{self, RemnantPrices};
 use crate::ui::report_view::{self, ReportView};
 use crate::ui::settings_view::{self, Intro, SettingsView};
 use crate::ui::theme::BASE_REM_SIZE;
 use crate::ui::tour;
 use crate::ui::welcome;
-use crate::ui::xp_overlay::{self, XpCover, XpOverlay, XpOverlayOptions};
+use crate::ui::xp_overlay::{self, XpOverlay, XpOverlayOptions};
 use crate::updates;
 use crate::usage_sync;
 
@@ -126,8 +128,15 @@ struct PriceCheckRoot {
     /// An overlay open is under way (the setting was just turned on), so it isn't started twice.
     xp_opening: bool,
     /// Last cover and options handed to the XP overlay; `None` until the first sync.
-    last_xp_cover: Option<XpCover>,
+    last_xp_cover: Option<Cover>,
     last_xp_options: Option<XpOverlayOptions>,
+    /// The prices beside a remnant's book, from when the setting first allows them (see
+    /// `sync_remnants`), and the last cover they were handed.
+    remnants: Option<Entity<RemnantPrices>>,
+    last_remnants_cover: Option<Cover>,
+    /// The screen's watcher the overlays share, from the first of them on: `Some(None)` if it
+    /// couldn't start.
+    screen: Option<Option<Entity<ScreenWatch>>>,
 }
 
 impl PriceCheckRoot {
@@ -173,7 +182,8 @@ impl PriceCheckRoot {
     /// (`gpui_windows` draws on `WM_PAINT`, which hidden windows don't get), so a sync that only
     /// ran in `render` could never show the window again once it had hidden it.
     fn sync_window(&mut self, cx: &mut Context<Self>) {
-        // Before `sync_xp`, which hands the XP overlay the rect the panel is going to.
+        // Before `sync_xp` and `sync_remnants`, which hand the overlays the rect the panel is going
+        // to.
         let ui_scale = self.inner.read(cx).settings.ui_scale;
         if self.default_bounds_scale != Some(ui_scale) {
             self.default_bounds = game_window::default_panel_rect(ui_scale);
@@ -182,6 +192,7 @@ impl PriceCheckRoot {
         self.sync_presence(cx);
         self.sync_tray(cx);
         self.sync_xp(cx);
+        self.sync_remnants(cx);
         let Some(overlay) = self.overlay else {
             return;
         };
@@ -359,11 +370,7 @@ impl PriceCheckRoot {
             let state = self.inner.read(cx);
             (
                 state.settings.xp_overlay,
-                // Where the panel is going, as `sync_window` places it right after this.
-                state
-                    .visible
-                    .then(|| state.placement.or(self.default_bounds))
-                    .flatten(),
+                self.panel_rect(state),
                 XpOverlayOptions::from_settings(&state.settings),
             )
         };
@@ -371,8 +378,9 @@ impl PriceCheckRoot {
             // Spawned: this runs from `render`, where no window may be opened.
             self.xp_opening = true;
             let app = self.inner.downgrade();
+            let screen = self.screen_watch(cx);
             cx.spawn(async move |this, cx| {
-                let opened = cx.update(|cx| xp_overlay::open(options, app, cx));
+                let opened = cx.update(|cx| xp_overlay::open(options, app, screen, cx));
                 this.update(cx, |root, cx| {
                     root.xp_opening = false;
                     match opened {
@@ -387,7 +395,7 @@ impl PriceCheckRoot {
             })
             .detach();
         }
-        let cover = XpCover {
+        let cover = Cover {
             off: !enabled,
             panel,
         };
@@ -401,6 +409,53 @@ impl PriceCheckRoot {
                 self.last_xp_options = Some(options);
             }
         }
+    }
+
+    /// Starts the prices beside a remnant's book -- at the first sync, or once the setting is
+    /// turned on -- and tells them what covers their plates, once it changes, as `sync_xp` does.
+    fn sync_remnants(&mut self, cx: &mut Context<Self>) {
+        let cover = {
+            let state = self.inner.read(cx);
+            Cover {
+                off: !state.settings.remnant_prices,
+                panel: self.panel_rect(state),
+            }
+        };
+        if self.remnants.is_none() {
+            if cover.off {
+                return;
+            }
+            let app = self.inner.downgrade();
+            self.remnants = self
+                .screen_watch(cx)
+                .map(|screen| remnant_prices::open(app, screen, cx));
+        }
+        if let Some(remnants) = &self.remnants
+            && self.last_remnants_cover != Some(cover)
+        {
+            remnants.update(cx, |remnants, cx| remnants.set_cover(cover, cx));
+            self.last_remnants_cover = Some(cover);
+        }
+    }
+
+    /// Where the panel is while it's shown: where it's going, as `sync_window` places it right
+    /// after this is asked.
+    fn panel_rect(&self, state: &PriceCheckApp) -> Option<PhysicalRect> {
+        state
+            .visible
+            .then(|| state.placement.or(self.default_bounds))
+            .flatten()
+    }
+
+    /// The watcher of the screen the overlays share, started with the first of them.
+    fn screen_watch(&mut self, cx: &mut Context<Self>) -> Option<Entity<ScreenWatch>> {
+        self.screen
+            .get_or_insert_with(|| {
+                ScreenWatch::open(cx)
+                    .inspect_err(|err| log::warn!("{err:#}"))
+                    .ok()
+            })
+            .clone()
     }
 }
 
@@ -1094,6 +1149,9 @@ pub fn run() {
                         xp_opening: false,
                         last_xp_cover: None,
                         last_xp_options: None,
+                        remnants: None,
+                        last_remnants_cover: None,
+                        screen: None,
                     }
                 })
             })

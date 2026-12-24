@@ -3,6 +3,7 @@
 - [Introduction](introduction.md)
 - [Install and first run](install.md)
 - [Price check](price-check.md)
+- [Remnant prices](remnants.md)
 - [Quick actions](quick-actions.md)
 - [XP overlay](xp-overlay.md)
 - [Settings](settings.md)

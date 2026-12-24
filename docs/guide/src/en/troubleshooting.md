@@ -53,6 +53,12 @@ With no item under the cursor, pressing the hotkey does nothing at all; that is 
    other program's settings; some trade overlays take <kbd>Ctrl</kbd>+<kbd>F</kbd> for their own
    price check.
 
+## No prices beside a remnant's book
+
+The plates need the game in Windowed Fullscreen or Windowed mode and **Runeshape combination
+prices** on in the [settings](settings.md#remnants); see
+[If the plates don't show](remnants.md#if-the-plates-dont-show).
+
 ## The panel opens but shows no prices
 
 | The panel says | What to do |

@@ -1,7 +1,7 @@
 //! The game data pack: the tables PoE2 Oracle carries built in ([`DATA_FILES`] -- the stat
 //! matchers of `item-parser`, the mod tiers of `stat-filters`, the exchange items of
-//! `trade-client` and the app's item references) as one zip, which the service hands out between
-//! app releases, signed like them ([`oracle_protocol::LATEST_DATA_PATH`]). [`build`] makes one
+//! `trade-client`, the app's item references and its rune combinations) as one zip, which the
+//! service hands out between app releases, signed like them ([`oracle_protocol::LATEST_DATA_PATH`]). [`build`] makes one
 //! -- the `oracle-data` tool builds this checkout's for `.github/workflows/data-release.yml` --
 //! and [`unzip`] and [`read_dir`] read one back, refusing a pack whose files aren't exactly the
 //! tables its manifest names. The app (`poe2_oracle::data_pack`) parses the tables and installs
@@ -352,7 +352,7 @@ pub fn check_usable(
 mod tests {
     use super::*;
 
-    const TEXTS: [&str; TABLES] = ["en\n", "ru\n", "tiers\n", "cx\n", "refs\n"];
+    const TEXTS: [&str; TABLES] = ["en\n", "ru\n", "tiers\n", "cx\n", "refs\n", "runes\n"];
 
     fn version(text: &str) -> Version {
         Version::parse(text).unwrap()
