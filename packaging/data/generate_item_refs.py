@@ -1,42 +1,62 @@
 #!/usr/bin/env python3
 """Builds crates/poe2-oracle/assets/data/item-refs.tsv: every game item by kind, English
-reference name, Russian name and art, from Exiled Exchange 2's generated item database
-(renderer/public/data/{en,ru}/items.ndjson, MIT, https://github.com/Kvan7/Exiled-Exchange-2), and
-for a base Craft of Exile crafts, the game's own ids of the bases so named and of their implicits'
-stats: from the game's base item and mod tables as RePoE exports them (base_items.json and
-mods.json, https://repoe-fork.github.io/poe2/; RePoE is MIT, the data belongs to Grinding Gear
-Games), a line keyed by the trade stats EE2's stat database names (en/stats.ndjson).
+reference name, Russian name and art, and for a base Craft of Exile crafts, the game's own ids of
+the bases so named and of their implicits' stats.
 
-The two EE2 item files list the same items in the same order, one per line, so a row's English and
-Russian names are the same item. Rows without a reference name are skipped, repeats of an
-item already written (a gem listed once per variant) are dropped, and art the database doesn't
-have (`%NOT_FOUND%`) is left empty. Art URLs are stored without the CDN prefix every one of them
-shares; `crate::item_refs` puts it back. The uniques in `unique-art.tsv` take their art and
-Russian name from it (the trade site's, where the database has none, stale ones or their base's
-art), and those the database doesn't list at all are added after its rows. A unique drawn differently on its bases
-gets each art, space-joined, the one the panel shows first.
+The names are the game's own, from its tables on the patch CDN, so a patch's new and renamed items
+need nobody else's export: a base's or a gem's from BaseItemTypes, a unique's from Words, in both
+languages. The items are those of Exiled Exchange 2's item database
+(renderer/public/data/{en,ru}/items.ndjson, MIT, https://github.com/Kvan7/Exiled-Exchange-2), less
+the ones the game has no name for any more, and after them those only the trade site lists
+(GET /api/trade2/data/items). Where the game has several items of one English name, their Russian
+names are those the Russian trade site lists, a row each; an item it lists none of keeps the
+database's Russian name if the game has it, or takes the game's first.
+
+An art URL can't be made up: it holds a hash the CDN checks. But it names the game's art file and
+the item's size, so an item takes any known URL of its own file at its own size: the database's
+for whatever item it is, or the exchange list's (GET /api/trade2/data/static). A Runeforged base is
+drawn as its plain one. An item whose file no URL names keeps the database's art, if any
+(`%NOT_FOUND%` is none). Art URLs are stored without the CDN prefix every one of them shares;
+`crate::item_refs` puts it back. The uniques in `unique-art.tsv` take their art and Russian name
+from it (the trade site's, where the database has none, stale ones or their base's art), and are
+added when nothing else lists them. A unique drawn differently on its bases gets each art,
+space-joined, the one the panel shows first.
+
+The bases' ids and implicits come from the game's base item and mod tables as RePoE exports them
+(base_items.json and mods.json, https://repoe-fork.github.io/poe2/; RePoE is MIT, the data belongs
+to Grinding Gear Games), a line keyed by the trade stats EE2's stat database (en/stats.ndjson) or
+the trade site's own list of stats names.
 
 The fifth field lists, space-joined, every released base of the row's English name in the item
 classes Craft of Exile's item groups cover (`CRAFTED_CLASSES`; bases for sale nowhere and `[DNT]`
 placeholders left out): its metadata id, then for each implicit `;` and the trade stats of its
-lines -- comma-joined, a line two stats print alike giving both joined by `|`, `?` for a line EE2
-doesn't print -- and, when the item's text gives each of the implicit's stats its roll, `=` and the
+lines -- comma-joined, a line two stats print alike giving both joined by `|`, `?` for a line
+neither prints -- and, when the item's text gives each of the implicit's stats its roll, `=` and the
 line printing each stat in the game's order of them (line indexes, a line of two numbers twice:
 the order mod-tiers.tsv's `generate_mod_tiers.py` explains). Bases sharing a name (`Two-Stone
 Ring`, one per pair of resistances) are told apart by their implicits.
 
 Usage (from the repo root, inside the lane):
-    python3 packaging/data/generate_item_refs.py <EE2 renderer/public/data dir> <RePoE data dir>
+    python3 packaging/data/generate_item_refs.py <EE2 renderer/public/data dir> <RePoE data dir> \\
+        <game tables dir> <trade site lists dir>
+
+The game tables are what pathofexile-dat writes for `game-tables.json` (its `tables` folder); the
+trade site's lists are items-en.json, items-ru.json, static.json and stats.json (CONTRIBUTING.md,
+"Regenerating the data tables").
 """
 
+import base64
+import json
 import sys
 from collections import defaultdict
 from pathlib import Path
 
-from generate_mod_tiers import load_json, load_ndjson, load_stats, printed_forms, printed_lines
+from generate_mod_tiers import load_forms, load_json, load_ndjson, printed_lines
 
 ICON_PREFIX = "https://web.poecdn.com/gen/image/"
 KINDS = {"GEM": "gem", "ITEM": "item", "UNIQUE": "unique"}
+# The game's item classes of the gems; every other base is an `item`.
+GEM_CLASSES = {"Active Skill Gem", "Support Skill Gem", "Meta Skill Gem"}
 OUT = Path(__file__).resolve().parents[2] / "crates/poe2-oracle/assets/data/item-refs.tsv"
 # Uniques whose art the database lacks or gets wrong, and the few it doesn't list: their names and
 # art as the trade site shows them (see the file's own comment).
@@ -97,9 +117,9 @@ def implicit_field(mod, forms):
     return field
 
 
-def crafted_bases(ee2_dir, repoe_dir):
+def crafted_bases(ee2_dir, repoe_dir, trade_dir):
     """Each English base name's bases, as the fifth field writes them."""
-    forms, _ = printed_forms(load_stats(Path(ee2_dir) / "en" / "stats.ndjson"), ("implicit", "explicit"))
+    forms, _ = load_forms(ee2_dir, trade_dir, ("implicit", "explicit"))
     mods = load_json(Path(repoe_dir) / "mods.json")
     bases = defaultdict(list)
     for base_id, base in load_json(Path(repoe_dir) / "base_items.json").items():
@@ -131,43 +151,105 @@ def unique_art():
     return art
 
 
-def main(ee2_dir, repoe_dir):
+def game_items(tables_dir):
+    """The game's named items by kind and English name: their Russian names and their art files
+    with the item's size (`("2DItems/Rings/...", 1, 1)`), each in the table's order."""
+    english, russian = Path(tables_dir) / "English", Path(tables_dir) / "Russian"
+    classes = [row["Id"] for row in load_json(english / "ItemClasses.json")]
+    files = [row["DDSFile"] for row in load_json(english / "ItemVisualIdentity.json")]
+    ru_names = {row["Id"]: row["Name"] for row in load_json(russian / "BaseItemTypes.json")}
+    items = defaultdict(lambda: ([], []))
+    for row in load_json(english / "BaseItemTypes.json"):
+        kind = "gem" if classes[row["ItemClass"]] in GEM_CLASSES else "item"
+        names, arts = items[kind, row["Name"]]
+        names.append(ru_names[row["Id"]])
+        if row["ItemVisualIdentity"] is not None:
+            file = files[row["ItemVisualIdentity"]].removeprefix("Art/").removesuffix(".dds")
+            arts.append((file, row["Width"], row["Height"]))
+    # Words holds more than the uniques' names, so a unique is only ever looked up in it.
+    for en, ru in zip(load_json(english / "Words.json"), load_json(russian / "Words.json")):
+        items["unique", en["Text2"]][0].append(ru["Text2"])
+    return items
+
+
+def art_file(url_tail):
+    """The game's art file an art URL draws and the item size it draws it at, which the URL's first
+    part holds: `[25,14,{"f":"2DItems/Rings/...","w":1,"h":1,"scale":1,"realm":"poe2"}]`."""
+    packed = url_tail.split("/")[0]
+    drawn = json.loads(base64.urlsafe_b64decode(packed + "=" * (-len(packed) % 4)))[2]
+    return drawn["f"], drawn.get("w", 1), drawn.get("h", 1)
+
+
+def trade_entries(path):
+    """Every entry of a trade site list (`{"result": [{"entries": [...]}, ...]}`) with its group."""
+    return [(group["id"], entry) for group in load_json(path)["result"] for entry in group["entries"]]
+
+
+def russian_names(names, listed, database):
+    """The Russian names an item goes by among the game's `names` of its English one: those the
+    trade site lists, else the database's if it is one, else the game's first."""
+    on_site = [name for name in dict.fromkeys(names) if name in listed]
+    return on_site or ([database] if database in names else names[:1])
+
+
+def main(ee2_dir, repoe_dir, tables_dir, trade_dir):
     en = load_ndjson(Path(ee2_dir) / "en" / "items.ndjson")
     ru = load_ndjson(Path(ee2_dir) / "ru" / "items.ndjson")
     if len(en) != len(ru):
         sys.exit(f"{ee2_dir}: en has {len(en)} items, ru {len(ru)}: not the same database")
-    bases = crafted_bases(ee2_dir, repoe_dir)
-    art = unique_art()
-    rows, seen, crafted = [], set(), 0
+    game = game_items(tables_dir)
+    bases = crafted_bases(ee2_dir, repoe_dir, trade_dir)
+    overlay = unique_art()
+
+    # Every item to write, once: (kind, English name) -> (the database's Russian name, its art).
+    items = {}
     for e, r in zip(en, ru):
         if e.get("refName") != r.get("refName") or e.get("namespace") != r.get("namespace"):
             sys.exit(f"the files disagree at {e.get('refName')!r} / {r.get('refName')!r}")
-        kind = KINDS.get(e.get("namespace"))
-        ref_name, ru_name = e.get("refName"), r.get("name")
-        if not kind or not ref_name or not ru_name:
+        kind, icon = KINDS.get(e.get("namespace")), e.get("icon") or ""
+        if kind and e.get("refName"):
+            icon = "" if icon == "%NOT_FOUND%" else icon.removeprefix(ICON_PREFIX)
+            items.setdefault((kind, e["refName"]), (r.get("name"), icon))
+    database = len(items)
+    listed_ru = set()
+    for _, entry in trade_entries(Path(trade_dir) / "items-ru.json"):
+        listed_ru |= {entry["type"], entry.get("name")}
+    for group, entry in trade_entries(Path(trade_dir) / "items-en.json"):
+        items.setdefault(("gem" if group == "gem" else "item", entry["type"]), (None, ""))
+        if (entry.get("flags") or {}).get("unique"):
+            items.setdefault(("unique", entry["name"]), (None, ""))
+    print(f"{database} items in the database, {len(items) - database} more on the trade site")
+    for name in overlay:
+        items.setdefault(("unique", name), (None, ""))
+
+    known_art = {art_file(icon): icon for _, icon in items.values() if icon}
+    for _, entry in trade_entries(Path(trade_dir) / "static.json"):
+        if entry.get("image"):
+            icon = entry["image"].removeprefix("/gen/image/")
+            known_art.setdefault(art_file(icon), icon)
+
+    rows, crafted, unnamed = [], 0, []
+    for (kind, name), (database_ru, icon) in items.items():
+        names, arts = game.get((kind, name), ([], []))
+        if kind == "unique" and name in overlay:
+            russian, icon = overlay[name]
+            if names and russian not in names:
+                sys.exit(f"{UNIQUE_ART}: {name} is {russian}, in the game {names}")
+            names = [russian]
+        if not names:
+            unnamed.append(name)
             continue
-        if kind == "unique" and ref_name in art:
-            ru_name = art[ref_name][0]
-        key = (kind, ref_name, ru_name)
-        if key in seen:
-            continue
-        seen.add(key)
-        icon = e.get("icon") or ""
-        if icon == "%NOT_FOUND%":
-            icon = ""
-        elif icon.startswith(ICON_PREFIX):
-            icon = icon[len(ICON_PREFIX):]
-        if kind == "unique" and ref_name in art:
-            icon = art[ref_name][1]
-        base_ids = bases.get(ref_name, "") if kind == "item" else ""
+        if not icon or (arts and art_file(icon) not in arts and kind != "unique"):
+            icon = next((known_art[art] for art in arts if art in known_art), icon)
+        base_ids = bases.get(name, "") if kind == "item" else ""
         crafted += bool(base_ids)
-        rows.append((kind, ref_name, ru_name, icon, base_ids))
-    listed = {row[1] for row in rows if row[0] == "unique"}
-    rows += [
-        ("unique", name, russian, icon, "")
-        for name, (russian, icon) in art.items()
-        if name not in listed
-    ]
+        rows += [
+            (kind, name, russian, icon, base_ids)
+            for russian in russian_names(names, listed_ru, database_ru)
+        ]
+    if unnamed:
+        print(f"left out, no such name in the game: {', '.join(unnamed)}")
+    print(f"without art: {sum(not row[3] for row in rows)}")
     for fields in rows:
         if any("\t" in field or "\n" in field for field in fields):
             sys.exit(f"a field of {fields[1]!r} holds a tab or newline")
@@ -178,6 +260,6 @@ def main(ee2_dir, repoe_dir):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) != 5:
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:])

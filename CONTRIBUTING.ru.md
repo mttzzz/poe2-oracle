@@ -326,8 +326,18 @@ sccache большую часть собранных сторонних крей
 python3 packaging/data/generate_stat_matchers.py <EE2>/renderer/public/data
 
 # Справочник предметов (названия, картинки, основы): crates/poe2-oracle/assets/data/item-refs.tsv
-python3 packaging/data/generate_item_refs.py <EE2>/renderer/public/data <папка RePoE>
+python3 packaging/data/generate_item_refs.py <EE2>/renderer/public/data <папка RePoE> \
+    <папка таблиц игры> <папка списков сайта>
 ```
+
+Новые и переименованные предметы патча не ждут EE2: все названия на обоих языках справочник берёт
+из таблиц самой игры и добавляет то, что есть только на сайте торговли. Таблицы игры читаются с CDN
+патчей через [pathofexile-dat](https://github.com/SnosMe/poe-dat-viewer): скопируйте
+`packaging/data/game-tables.json` под именем `config.json` в пустую папку, поставьте в `patch`
+текущий патч и запустите там `pathofexile-dat`; генератору нужна папка `tables`, которую он создаст.
+В папке списков лежат четыре списка сайта торговли: `items-en.json`, `static.json` и `stats.json` с
+`https://www.pathofexile.com/api/trade2/data/` (`items`, `static`, `stats`) и `items-ru.json` по
+тому же пути на `ru.pathofexile.com`.
 
 `crates/stat-filters/src/better.rs` (свойства, у которых меньшее значение лучше) ведётся вручную
 по той же базе свойств; как именно — написано в комментарии модуля. Сгенерированные `.tsv` руками
@@ -367,7 +377,8 @@ id биржевых предметов и основы в справочнике
 
 ```sh
 # Тиры модификаторов и нужный им уровень предмета: crates/stat-filters/data/mod-tiers.tsv
-python3 packaging/data/generate_mod_tiers.py <папка RePoE> <EE2>/renderer/public/data
+python3 packaging/data/generate_mod_tiers.py <папка RePoE> <EE2>/renderer/public/data \
+    <папка списков сайта>
 
 # Id сайта торговли для каждого предмета из данных биржи GGG: crates/trade-client/data/cx-items.tsv
 python3 packaging/data/generate_cx_ids.py <папка RePoE>/base_items.json static.json

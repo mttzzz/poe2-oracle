@@ -49,6 +49,7 @@
 
 - Номер `YYYYMMDDNN` ставится по дате коммита в UTC. Новая версия данных меняет подпись «game data …» на рисунке настроек (`site/ui/data/settings.{en,ru}.json`): нужно перерисовать `settings.webp`.
 - Проверка черновика: `sha256sum -c`, подпись, и архив должен побайтно совпасть с `lane exec -- cargo run -p oracle-data --release --locked -- build <папка> --version <N>`. Публикуется с `--latest=false`. Около двух минут, пока сервис не подхватит пакет, `/api/v1/data/latest` отвечает 503; потом в логе программы владельца появляется «updated to game data N».
+- Exiled Exchange 2 не ждать: названия на обоих языках, новые основы, камни и строки модов берутся из таблиц игры и списков сайта торговли (генераторы делают это сами). От EE2 нужны только картинки и необычные формы строк.
 - Генераторы лежат в `packaging/data/` (раздел Regenerating the data tables). После правки генератора он на прежних входах должен выдать прежнюю таблицу байт в байт.
 - Хотфикс игры — ещё не повод выпускать пакет: сначала сверить содержимое. У RePoE — blob sha файлов `data/mods.json` и `data/base_items.json` в `repoe-fork/poe2` (ветка master); таблицы игры — выгрузкой с CDN (навык `poe2-dat-table-export`).
 - Классы предметов: `crates/item-parser/tests/fixtures/itemclasses.tsv` и `categories::ITEM_CLASSES` перепинивать на полный дамп каждого большого патча. Имена, которые печатали прежние клиенты, — в `categories::EARLIER_CLASSES`.

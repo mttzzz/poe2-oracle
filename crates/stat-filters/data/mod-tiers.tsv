@@ -6536,6 +6536,7 @@ stat_387439868	p	weapon.trap	a	46	WeaponElementalDamageOnTwohandWeapon4	Damage,E
 stat_387439868	p	weapon.trap	a	33	WeaponElementalDamageOnTwohandWeapon3	Damage,Elemental,Fire,Cold,Lightning	72:85	0
 stat_387439868	p	weapon.trap	a	16	WeaponElementalDamageOnTwohandWeapon2____	Damage,Elemental,Fire,Cold,Lightning	48:71	0
 stat_387439868	p	weapon.trap	a	4	WeaponElementalDamageOnTwohandWeapon1	Damage,Elemental,Fire,Cold,Lightning	34:47	0
+stat_4001105802	p	weapon.trap	d	65	AbyssModTrapKurgalPrefixAdditionalTrapCooldown		1:1	0
 stat_691932474	p	weapon.trap	a	82	LocalIncreasedAccuracy10	Attack	551:650	0
 stat_691932474	p	weapon.trap	a	76	LocalIncreasedAccuracy9_	Attack	451:550	0
 stat_691932474	p	weapon.trap	a	67	LocalIncreasedAccuracy8	Attack	347:450	0

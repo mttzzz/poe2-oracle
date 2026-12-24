@@ -5,7 +5,8 @@ stats -- from the game's own mod and base item tables as RePoE exports them (mod
 base_items.json, https://repoe-fork.github.io/poe2/; RePoE is MIT, the data belongs to Grinding
 Gear Games), keyed by the trade stats of the family's printed lines, which Exiled Exchange 2's stat
 database names (renderer/public/data/en/stats.ndjson, MIT,
-https://github.com/Kvan7/Exiled-Exchange-2).
+https://github.com/Kvan7/Exiled-Exchange-2), and for a line it doesn't print -- a stat a patch
+added or reworded since -- the trade site's own list of stats (GET /api/trade2/data/stats).
 
 The advanced item copy prints a mod's tier, T1 the best, but not how many tiers its family has on
 that item, which of them the item's level let it roll, nor the rolls of the other tiers:
@@ -56,7 +57,10 @@ can't give each stat its roll -- a line without a roll, a hidden stat, a number 
 form has a `#` for.
 
 Usage (from the repo root, inside the lane):
-    python3 packaging/data/generate_mod_tiers.py <RePoE data dir> <EE2 renderer/public/data dir>
+    python3 packaging/data/generate_mod_tiers.py <RePoE data dir> <EE2 renderer/public/data dir> \\
+        <trade site lists dir>
+
+The trade site's list of stats is stats.json in its folder, the English site's.
 """
 
 import itertools
@@ -176,6 +180,21 @@ def printed_forms(stats, kinds=("explicit", DESECRATED)):
             forms[form] += [h for h in trade_hashes(stat, kinds) if h not in forms[form]]
             if "value" in matcher and "#" not in form:
                 implied.setdefault(form, float(matcher["value"]))
+    return forms, implied
+
+
+def load_forms(ee2_dir, trade_dir, kinds=("explicit", DESECRATED)):
+    """`printed_forms` of EE2's stat database, and of the trade site's list each stat's one text
+    EE2 has no form for."""
+    forms, implied = printed_forms(load_stats(Path(ee2_dir) / "en" / "stats.ndjson"), kinds)
+    added = defaultdict(list)
+    for group in load_json(Path(trade_dir) / "stats.json")["result"]:
+        for entry in group["entries"]:
+            kind, trade_hash = entry["id"].split(".", 1)
+            form = entry["text"].strip().replace("+#", "#")
+            if kind in kinds and not forms.get(form) and trade_hash not in added[form]:
+                added[form].append(trade_hash)
+    forms.update((form, hashes) for form, hashes in added.items() if hashes)
     return forms, implied
 
 
@@ -306,7 +325,7 @@ def report_coverage(keyed, ee2, affixes, domains):
         print(f"  {trade_hash}\t{ref!r}")
 
 
-def main(repoe_dir, ee2_dir):
+def main(repoe_dir, ee2_dir, trade_dir):
     mods = load_json(Path(repoe_dir) / "mods.json")
     base_items = load_json(Path(repoe_dir) / "base_items.json")
     bases = [
@@ -314,8 +333,7 @@ def main(repoe_dir, ee2_dir):
         for base in base_items.values()
         if base["item_class"] in CATEGORIES and base["release_state"] == "released"
     ]
-    ee2 = load_stats(Path(ee2_dir) / "en" / "stats.ndjson")
-    forms, implied = printed_forms(ee2)
+    forms, implied = load_forms(ee2_dir, trade_dir)
 
     affixes = defaultdict(list)
     for mod_id, mod in mods.items():
@@ -390,8 +408,9 @@ def main(repoe_dir, ee2_dir):
     )
     print(f"{families} families, {len(rows)} tiers -> {OUT}")
     if unprinted:
-        print(f"left out, a line EE2 doesn't print: {', '.join(sorted(unprinted))}")
+        print(f"left out, a line neither EE2 nor the trade site prints: {', '.join(sorted(unprinted))}")
     keyed = {h for row in rows for h in row[2].split("+")}
+    ee2 = load_stats(Path(ee2_dir) / "en" / "stats.ndjson")
     report_coverage(keyed, ee2, affixes, {base["domain"] for _, base in bases} | {DESECRATED})
 
 
@@ -454,6 +473,6 @@ def waystone_order(mod, lines, pick, key):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) != 4:
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:])

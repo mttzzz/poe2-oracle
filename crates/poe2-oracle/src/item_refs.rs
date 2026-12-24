@@ -1,7 +1,7 @@
 //! The game's items by name in both client languages, with their English reference name and art
-//! -- from Exiled Exchange 2's generated item database (`assets/data/item-refs.tsv`, built by
-//! `packaging/data/generate_item_refs.py`; EE2 is MIT, see `assets/data/NOTICE`). The English
-//! name is what poe2db and the wiki name their pages by, a Russian item's included; the art is
+//! (`assets/data/item-refs.tsv`, built by `packaging/data/generate_item_refs.py` from the game's
+//! own names and Exiled Exchange 2's item database; EE2 is MIT, see `assets/data/NOTICE`). The
+//! English name is what poe2db and the wiki name their pages by, a Russian item's included; the art is
 //! the trade site's own. A base Craft of Exile crafts also carries the game's own ids of the bases
 //! so named and the trade stats of their implicits, from RePoE's export of the game's tables
 //! (`bases`).

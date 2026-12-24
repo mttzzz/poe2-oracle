@@ -316,8 +316,18 @@ commit named in `crates/poe2-oracle/assets/data/NOTICE`, `crates/item-parser/dat
 python3 packaging/data/generate_stat_matchers.py <EE2>/renderer/public/data
 
 # The item reference table (names, art, bases): crates/poe2-oracle/assets/data/item-refs.tsv
-python3 packaging/data/generate_item_refs.py <EE2>/renderer/public/data <RePoE folder>
+python3 packaging/data/generate_item_refs.py <EE2>/renderer/public/data <RePoE folder> \
+    <game tables folder> <trade lists folder>
 ```
+
+A patch's new and renamed items don't wait for EE2: the item reference table takes every name from
+the game's own tables, in both languages, and adds what only the trade site lists. The game tables
+are read from the patch CDN with [pathofexile-dat](https://github.com/SnosMe/poe-dat-viewer): copy
+`packaging/data/game-tables.json` as `config.json` into an empty folder, set its `patch` to the
+current one, and run `pathofexile-dat` there; the folder to pass is the `tables` it writes. The
+trade lists folder holds four of the trade site's lists: `items-en.json`, `static.json` and
+`stats.json` from `https://www.pathofexile.com/api/trade2/data/` (`items`, `static`, `stats`) and
+`items-ru.json` from the same path on `ru.pathofexile.com`.
 
 `crates/stat-filters/src/better.rs` (stats where a lower roll is better) is kept by hand from the
 same stat database; its module comment says how. Don't edit the generated `.tsv` files by hand. When
@@ -355,7 +365,8 @@ the English trade site's list of exchange items
 
 ```sh
 # Mod tiers and the item level each needs: crates/stat-filters/data/mod-tiers.tsv
-python3 packaging/data/generate_mod_tiers.py <RePoE folder> <EE2>/renderer/public/data
+python3 packaging/data/generate_mod_tiers.py <RePoE folder> <EE2>/renderer/public/data \
+    <trade lists folder>
 
 # The trade id of each item GGG's exchange data names: crates/trade-client/data/cx-items.tsv
 python3 packaging/data/generate_cx_ids.py <RePoE folder>/base_items.json static.json
