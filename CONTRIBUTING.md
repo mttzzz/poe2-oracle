@@ -329,6 +329,12 @@ trade lists folder holds four of the trade site's lists: `items-en.json`, `stati
 `stats.json` from `https://www.pathofexile.com/api/trade2/data/` (`items`, `static`, `stats`) and
 `items-ru.json` from the same path on `ru.pathofexile.com`.
 
+An item's picture is an address on GGG's image server with a hash only that server makes, so it can
+only be copied from somewhere. The generator knows the art file each item is drawn with and takes any
+known address of that file: EE2's, the exchange list's, or one from `packaging/data/item-art.txt`,
+which holds those neither has, copied from the trade site's listings (a fetch result's
+`item.icon`). It prints how many rows are left without a picture.
+
 `crates/stat-filters/src/better.rs` (stats where a lower roll is better) is kept by hand from the
 same stat database; its module comment says how. Don't edit the generated `.tsv` files by hand. When
 you move to another EE2 commit, update the commit in those three `NOTICE` files, in `better.rs`'s

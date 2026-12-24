@@ -14,13 +14,13 @@ database's Russian name if the game has it, or takes the game's first.
 
 An art URL can't be made up: it holds a hash the CDN checks. But it names the game's art file and
 the item's size, so an item takes any known URL of its own file at its own size: the database's
-for whatever item it is, or the exchange list's (GET /api/trade2/data/static). A Runeforged base is
-drawn as its plain one. An item whose file no URL names keeps the database's art, if any
-(`%NOT_FOUND%` is none). Art URLs are stored without the CDN prefix every one of them shares;
-`crate::item_refs` puts it back. The uniques in `unique-art.tsv` take their art and Russian name
-from it (the trade site's, where the database has none, stale ones or their base's art), and are
-added when nothing else lists them. A unique drawn differently on its bases gets each art,
-space-joined, the one the panel shows first.
+for whatever item it is, the exchange list's (GET /api/trade2/data/static) or one of the trade
+site's listings (`item-art.txt`). A Runeforged base is drawn as its plain one. An item whose file no
+URL names keeps the database's art, if any (`%NOT_FOUND%` is none). Art URLs are stored without the
+CDN prefix every one of them shares; `crate::item_refs` puts it back. The uniques in
+`unique-art.tsv` take their art and Russian name from it (the trade site's, where the database has
+none, stale ones or their base's art), and are added when nothing else lists them. A unique drawn
+differently on its bases gets each art, space-joined, the one the panel shows first.
 
 The bases' ids and implicits come from the game's base item and mod tables as RePoE exports them
 (base_items.json and mods.json, https://repoe-fork.github.io/poe2/; RePoE is MIT, the data belongs
@@ -61,6 +61,8 @@ OUT = Path(__file__).resolve().parents[2] / "crates/poe2-oracle/assets/data/item
 # Uniques whose art the database lacks or gets wrong, and the few it doesn't list: their names and
 # art as the trade site shows them (see the file's own comment).
 UNIQUE_ART = Path(__file__).with_name("unique-art.tsv")
+# Art URLs of the other items' files that neither the database nor the exchange list names.
+ITEM_ART = Path(__file__).with_name("item-art.txt")
 # RePoE's item classes (`base_items.json`'s `item_class`) of Craft of Exile's item groups: body
 # armours, boots, charms, flasks, gloves, helmets, jewels, jewellery, offhands, one- and two-handed
 # weapons, relics, tablets and waystones (its strongboxes are no items).
@@ -226,6 +228,9 @@ def main(ee2_dir, repoe_dir, tables_dir, trade_dir):
     for _, entry in trade_entries(Path(trade_dir) / "static.json"):
         if entry.get("image"):
             icon = entry["image"].removeprefix("/gen/image/")
+            known_art.setdefault(art_file(icon), icon)
+    for icon in ITEM_ART.read_text(encoding="utf-8").splitlines():
+        if icon and not icon.startswith("#"):
             known_art.setdefault(art_file(icon), icon)
 
     rows, crafted, unnamed = [], 0, []

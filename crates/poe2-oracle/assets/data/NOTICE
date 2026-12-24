@@ -17,7 +17,8 @@ crates/stat-filters/src/better.rs is taken from that stat database at commit
 10711b2289affef214e59d428c82c3834fcffdc7. Exiled Exchange 2 is distributed under the MIT License
 (below). The few uniques whose art that database lacks or has stale take their art, and those it
 doesn't list their names too, from Path of Exile's trade site (https://www.pathofexile.com/trade2,
-packaging/data/unique-art.tsv): Grinding Gear Games' own.
+packaging/data/unique-art.tsv): Grinding Gear Games' own. So do the other items whose art neither
+that database nor the exchange list has (packaging/data/item-art.txt, 2026-12-24).
 
 The MIT License of Exiled Exchange 2:
 
