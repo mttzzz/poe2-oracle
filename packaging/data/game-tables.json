@@ -34,7 +34,8 @@
         "MinLevelReq",
         "MaxLevelReq",
         "Reward",
-        "RewardCount"
+        "RewardCount",
+        "RewardGemLevel"
       ]
     },
     {

@@ -77,9 +77,9 @@ const PAPER_LIGHT: Range<f32> = 0.75..1.35;
 /// A drawing alone is taken for a rune, in what's logged of a row no combination fits, from here.
 const LONE_MATCH: f32 = 0.45;
 
-/// A thin column down the left margin of a row's first tile, from [`PROFILE_ABOVE`] pixels above
-/// its drawing: the gap between rows, the row's edge, the tile's border, its paper shading off,
-/// its lower border, the row's edge, the next gap. The mean of some 300 tiles of 33 captures, in
+/// A thin column down the left margin of a row's tile, from [`PROFILE_ABOVE`] pixels above its
+/// drawing: the gap between rows, the row's edge, the tile's border, its paper shading off, its
+/// lower border, the row's edge, the next gap. The mean of some 300 first tiles of 33 captures, in
 /// standard deviations.
 const TILE_PROFILE: [f32; 36] = [
     -1.79, -1.69, -1.77, -1.46, -0.28, -0.39, 0.27, 0.99, 1.04, 1.1, 1.12, 1.05, 0.98, 0.93, 0.8,
@@ -89,8 +89,15 @@ const TILE_PROFILE: [f32; 36] = [
 const PROFILE_ABOVE: usize = 6;
 /// The column's width.
 const PROFILE_WIDTH: usize = 3;
-/// How far off the drawing the profile's best place may be: a dark drawing's own shade counts too.
-const OUTLINE_OFF: i32 = 2;
+/// How many of a row's first places are looked at for it: the gold frame the book draws around a
+/// rune, and the glow around the row under the pointer, each spoil some of them. The remnant's own
+/// rune, first in every row and framed, matched 0.68 to 0.78 where the tiles after it matched 0.81
+/// and more, under the pointer too. No combination has fewer runes than two, and the paper after
+/// the last one shades like a tile's.
+const PROFILE_PLACES: usize = 3;
+/// How far off the drawing the profile's best place may be: a dark drawing's own shade counts too,
+/// and the glow around the row under the pointer moved it by 3.
+const OUTLINE_OFF: i32 = 4;
 /// Two first tiles are never closer than this.
 const ROWS_APART: usize = 10;
 
@@ -541,30 +548,26 @@ struct Tile {
 impl Scaled {
     /// The tops of the drawings that may be a row's first.
     fn first_tiles(&self) -> Vec<usize> {
-        let left = (FIRST_RUNE_X - PAGE_X.0) as usize;
-        let column: Vec<f32> = (0..self.height)
-            .map(|row| {
-                let start = row * self.width + left;
-                self.brightness[start..start + PROFILE_WIDTH]
-                    .iter()
-                    .sum::<f32>()
-                    / PROFILE_WIDTH as f32
-            })
-            .collect();
         let mut profile = TILE_PROFILE;
         normalise(&mut profile, 1, 0.0);
-        let matches: Vec<f32> = column
-            .windows(profile.len())
-            .map(|window| {
+        let mut matches = vec![0.0f32; (self.height + 1).saturating_sub(profile.len())];
+        let mut column = Vec::with_capacity(self.height);
+        for place in 0..PROFILE_PLACES {
+            let left = (FIRST_RUNE_X - PAGE_X.0 + place as f32 * RUNE_STEP) as usize;
+            column.clear();
+            column.extend((0..self.height).map(|row| {
+                let start = row * self.width + left;
+                let across = &self.brightness[start..start + PROFILE_WIDTH];
+                across.iter().sum::<f32>() / PROFILE_WIDTH as f32
+            }));
+            for (best, window) in matches.iter_mut().zip(column.windows(profile.len())) {
                 let mut window: [f32; TILE_PROFILE.len()] =
                     window.try_into().expect("a window of the profile's length");
                 if normalise(&mut window, 1, PROFILE_CONTRAST) {
-                    dot(&window, &profile)
-                } else {
-                    0.0
+                    *best = best.max(dot(&window, &profile));
                 }
-            })
-            .collect();
+            }
+        }
         (0..matches.len())
             .filter(|&at| {
                 let near = at.saturating_sub(ROWS_APART)..(at + ROWS_APART + 1).min(matches.len());
@@ -740,8 +743,9 @@ mod tests {
     use super::*;
 
     /// The owner's 3840x2160 game, 2026-12-24, his Russian client: a remnant's book from the
-    /// screen's (100, 200) on, and what each of its rows reads.
-    const SHOTS: [(&str, &[(&str, i32)]); 2] = [
+    /// screen's (100, 200) on, and what each of its rows reads. In the last one every first tile
+    /// has a gold frame, and the pointer is on the Rune of the Hunt.
+    const SHOTS: [(&str, &[(&str, i32)]); 3] = [
         (
             "toxic",
             &[
@@ -765,6 +769,18 @@ mod tests {
                 ("Lesser Ward Rune", 723),
                 ("Lesser Mind Rune", 818),
                 ("Artificer's Orb", 913),
+            ],
+        ),
+        (
+            "hovered",
+            &[
+                ("Ancient Rune of Control", 343),
+                ("Rune of Accumulation", 438),
+                ("Rune of Liberation", 533),
+                ("Rune of the Hunt", 628),
+                ("Thaumaturgic Flux (Level 10)", 723),
+                ("Adaptive Alloy", 818),
+                ("Regal Orb", 913),
             ],
         ),
     ];

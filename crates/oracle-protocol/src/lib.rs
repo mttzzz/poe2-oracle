@@ -23,6 +23,9 @@
 //! ([`LATEST_DATA_PATH`], [`DataManifest`]) replaces the game tables the app carries without a new
 //! exe, signed the same way.
 //!
+//! Gem prices: [`GEM_PRICES_PATH`] answers [`GemPrices`], what the skill gems a remnant gives are
+//! listed for on the trade site, gathered once a day for every player.
+//!
 //! Usage statistics: while the player leaves «Отправлять анонимную статистику» on, the app sends
 //! its install's days of use ([`UsageReport`], [`USAGE_PATH`]) and the uninstaller the install's
 //! end ([`UninstallReport`], [`UNINSTALL_PATH`]), both under the install's random id. Days are
@@ -814,6 +817,47 @@ pub struct DataManifest {
     pub min_app: String,
     /// Every table in the pack by file name ([`DATA_FILES`]), with its SHA-256 in lowercase hex.
     pub files: std::collections::BTreeMap<String, String>,
+}
+
+// --- Gem prices ---------------------------------------------------------------------------------
+
+/// Where the app asks for [`GemPrices`]: 200 with an `ETag`, `304` to a request naming it in
+/// `If-None-Match`, 503 while the service has none.
+pub const GEM_PRICES_PATH: &str = "/api/v1/gem-prices";
+
+/// What the skill gems a remnant of an Expedition gives sell for. The Currency Exchange doesn't
+/// trade them, and no price site lists them, so `lanes/gem_prices.py` asks the trade site once a
+/// day, for every player at once, instead of each player's app spending the requests the site
+/// allows them.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct GemPrices {
+    /// When they were gathered, seconds since 1970.
+    pub gathered: u64,
+    /// By league, the trade site's id: `Conquerors of Wraeclast`.
+    pub leagues: BTreeMap<String, Vec<GemPrice>>,
+}
+
+/// One gem's price in one league.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct GemPrice {
+    /// Its English name, the trade site's type: `Skyfall`.
+    pub name: String,
+    /// The least level the listings were asked for: the level the reward has, or 0 for a reward
+    /// the game names no level for.
+    pub level: u32,
+    /// How many listings the site found.
+    pub listed: u64,
+    /// The asking price of the fifth cheapest seller, or of the middle one of fewer: the very
+    /// cheapest ones are often a mistake or bait. `None` when nobody sells it.
+    pub price: Option<AskingPrice>,
+}
+
+/// An asking price, in the currency it's asked in.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct AskingPrice {
+    pub amount: f64,
+    /// The trade site's id: `exalted`, `regal`.
+    pub currency: String,
 }
 
 /// The diagnostics zip as standard base64 in the JSON. Read, it's decoded straight from the text

@@ -317,14 +317,14 @@ fn watch(
             window = game_window::game_window();
             when.asked(window.is_some_and(game_window::in_front), now);
         }
-        // For the book alone, the game is where its window is now; a minimised one has no size.
-        let game = || {
-            window
-                .filter(|_| book_wanted)
-                .and_then(game_window::client_rect_on_screen)
-                .filter(|client| client.width > 0 && client.height > 0)
-        };
-        let Some(client) = when.watching(now).then(|| rails.or_else(game)).flatten() else {
+        let watching = when.watching(now);
+        // The book is looked for where the game's window is now, which the rails' target follows
+        // every two seconds; a minimised one has no size.
+        let game = window
+            .filter(|_| watching && book_wanted)
+            .and_then(game_window::client_rect_on_screen)
+            .filter(|client| client.width > 0 && client.height > 0);
+        let Some(client) = game.or(rails).filter(|_| watching) else {
             // Nothing to look at: the duplication and its device go, and the thread sleeps till
             // an order comes, or the watching may start by itself.
             if duplication.take().is_some() {
@@ -338,37 +338,15 @@ fn watch(
                 let _ = reports.try_send(LipReport::Book(None));
             }
             // A game in front whose window has no size yet: nothing reports when it gets one.
-            let sized = when
-                .watching(now)
-                .then_some(now + lip_schedule::RETRY_AFTER);
+            let sized = watching.then_some(now + lip_schedule::RETRY_AFTER);
             let decided = when.idle_wait(now).map(|wait| now + wait);
             waiter.idle(sized.into_iter().chain(decided).min());
             continue;
         };
-        let hud = rails.map(|_| Hud::of(client));
-        let place = BookPlace::in_game(client).filter(|_| book_wanted);
-        // A game across two monitors, or partly off one: each is looked at only where the one
-        // duplicated, under the game's middle, shows it whole.
-        let shown = |open: &Duplication| {
-            let hud = hud.as_ref().filter(|hud| open.shows(hud.rects()));
-            let place = place
-                .filter(|place| open.shows([place.sign(rune_book::book()), place.page()].iter()));
-            (hud, place)
-        };
-        let of_use = |open: &Duplication| {
-            let (hud, place) = shown(open);
-            open.monitor.contains(client.middle()) && (hud.is_some() || place.is_some())
-        };
-        if !duplication.as_ref().is_some_and(of_use) {
+        let shows_it = |open: &Duplication| open.monitor.contains(client.middle());
+        if !duplication.as_ref().is_some_and(shows_it) {
             duplication = None;
-            // One of no use now would be opened again on the next round, and again.
-            let opened = Duplication::open(client).and_then(|opened| {
-                if !of_use(&opened) {
-                    bail!("the game's monitor shows nothing of what's looked at whole");
-                }
-                Ok(opened)
-            });
-            match opened {
+            match Duplication::open(client) {
                 Ok(opened) => {
                     let monitor = opened.monitor;
                     if announced {
@@ -394,7 +372,12 @@ fn watch(
         let Some(open) = duplication.as_mut() else {
             continue;
         };
-        let (hud, place) = shown(open);
+        // A game across two monitors, or partly off one: each is looked at only where the one
+        // duplicated, under the game's middle, shows it whole.
+        let hud = rails.map(Hud::of).filter(|hud| open.shows(hud.rects()));
+        let place = game
+            .and_then(BookPlace::in_game)
+            .filter(|place| open.shows([place.sign(rune_book::book()), place.page()].iter()));
         // What isn't looked at any more would never be reported gone.
         if hud.is_none() && reported.take().is_some() {
             fill = None;
@@ -447,7 +430,7 @@ fn watch(
         if open
             .next_look(now, last_input, clear)
             .is_some_and(|due| due <= now)
-            && let Err(err) = open.look(hud, place, window, now)
+            && let Err(err) = open.look(hud.as_ref(), place, window, now)
         {
             // Lost to a mode change, the secure desktop or another program's fullscreen: opened
             // anew on the next round.
@@ -675,8 +658,9 @@ impl Duplication {
     /// into a free staging texture, and of its bar if that's due a reading and the game itself
     /// shows it on `game`'s window, to be read back once the GPU has made it
     /// ([`Duplication::collect`]). With `book`, where the book is looked for, its sign is copied
-    /// too, and its page while it's open. One of the two is there. Nothing is copied if no frame
-    /// came since the last look, or one where only the pointer moved: nothing on screen changed.
+    /// too, and its page while it's open. Nothing is copied with neither to look at, or if no
+    /// frame came since the last look, or one where only the pointer moved: nothing on screen
+    /// changed.
     fn look(
         &mut self,
         hud: Option<&Hud>,
@@ -688,6 +672,9 @@ impl Duplication {
             return Ok(());
         };
         self.last_look = Some(now);
+        if hud.is_none() && book.is_none() {
+            return Ok(());
+        }
         let mut info = DXGI_OUTDUPL_FRAME_INFO::default();
         let mut resource = None;
         // A new duplication's first frame is waited for; any later is taken only if it's there.

@@ -5,7 +5,8 @@ rune, a piece of the page that is on the screen whenever the book is open, and e
 with its reward. All of it is the game's own, read from the patch CDN with pathofexile-dat
 (https://github.com/SnosMe/poe-dat-viewer):
 
-- its tables Expedition2Recipes, Expedition2Runes and BaseItemTypes (`game-tables.json`);
+- its tables Expedition2Recipes, Expedition2Runes, BaseItemTypes and ItemClasses
+  (`game-tables.json`);
 - its art: the book's page and each rune as the book draws it (`rune-art.json`; pathofexile-dat
   cuts the art with ImageMagick).
 
@@ -20,7 +21,8 @@ Rows, tab-separated, by their first field:
   tile of the book;
 - `recipe`: the runes' ids in order, comma-separated; how many of the reward it gives; the
   reward's metadata id, empty when it isn't one item (a random unique); its English name; the
-  lowest and highest area level it's offered at.
+  lowest and highest area level it's offered at; and for a cut skill gem, which the Currency
+  Exchange doesn't trade, its level, 0 when the game names none -- empty for anything else.
 
 Usage (from the repo root; needs Pillow):
     python3 packaging/data/generate_rune_recipes.py <game tables folder> <rune art folder>
@@ -48,6 +50,8 @@ TILE = (196, 182, 152)
 # The rune the game fills ten slots of a test recipe with; the book never shows it.
 UNUSED_RUNE = "Bait"
 # `[Rarity|Unique] Boots` reads `Unique Boots`.
+# The item classes of cut gems.
+GEM_CLASSES = {"Active Skill Gem", "Support Skill Gem", "Meta Skill Gem"}
 MARKUP = re.compile(r"\[(?:[^\]|]*\|)?([^\]|]*)\]")
 
 
@@ -92,10 +96,11 @@ def rune_row(rune, art_folder):
     return ["rune", rune["Id"], hex_of(map(brightness, scaled)), hex_of(warmth)]
 
 
-def recipe_row(recipe, runes, bases):
+def recipe_row(recipe, runes, bases, classes):
     ids = [runes[index]["Id"] for index in recipe["Runes"]]
     base = None if recipe["Reward"] is None else bases[recipe["Reward"]]
     name = MARKUP.sub(r"\1", recipe["Description"]) or (base and base["Name"])
+    gem = base is not None and classes[base["ItemClass"]]["Id"] in GEM_CLASSES
     if not name:
         sys.exit(f"recipe {recipe['Id']} has neither a description nor a reward")
     return [
@@ -106,6 +111,7 @@ def recipe_row(recipe, runes, bases):
         name,
         str(recipe["MinLevelReq"]),
         str(recipe["MaxLevelReq"]),
+        str(recipe["RewardGemLevel"]) if gem else "",
     ]
 
 
@@ -113,8 +119,9 @@ def main(tables_folder, art_folder):
     tables = Path(tables_folder) / "English"
     runes = load_json(tables / "Expedition2Runes.json")
     bases = load_json(tables / "BaseItemTypes.json")
+    classes = load_json(tables / "ItemClasses.json")
     recipes = [
-        recipe_row(recipe, runes, bases)
+        recipe_row(recipe, runes, bases, classes)
         for recipe in load_json(tables / "Expedition2Recipes.json")
     ]
     recipes = sorted(recipe for recipe in recipes if UNUSED_RUNE not in recipe[1].split(","))
