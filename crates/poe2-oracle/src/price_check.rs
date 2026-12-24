@@ -2055,6 +2055,22 @@ impl PriceCheckApp {
         }
     }
 
+    /// The player went to another program: the panel closes, an open menu with it -- always on top,
+    /// it would stay over whatever they went to, and Esc is that program's to take (report #27).
+    /// Not while the tour is under way: to it a closed panel means the player is done with the
+    /// panel's stops.
+    fn leave_game(&mut self, cx: &mut Context<Self>) {
+        if !self.visible || tour::under_way(cx) {
+            return;
+        }
+        self.league_menu = false;
+        self.profile_menu = false;
+        self.chip_menu = None;
+        self.visible = false;
+        log::info!("the price panel closed: another program is in front");
+        cx.notify();
+    }
+
     /// Starts the watch for a click in the game outside the panel, when the panel is shown with
     /// `Settings::close_on_click_outside` on and no watch runs yet: a loop that looks at the
     /// primary button every `CLICK_AWAY_POLL` and hands each press to `click_away`, which ends it
@@ -2739,14 +2755,14 @@ pub fn create_app(
 /// Sets up the price-check hotkey (the player's, `Ctrl+E` by default) and the Esc hook's thread,
 /// then spawns the long-lived tasks that bridge them onto GPUI's executor: the hotkey follows
 /// the foreground window (`PriceCheckApp::sync_hotkey_registration`), its presses run the
-/// price-check pipeline, and Esc presses close the panel. Each task awaits a channel its OS
-/// callback feeds, so an idle app does no work at all. Must be called from the thread
-/// `application().run` pumps the platform message loop on (`global_hotkey`'s and the foreground
-/// hook's own requirement).
+/// price-check pipeline, and Esc presses close the panel, as does going to another program
+/// (`PriceCheckApp::leave_game`). Each task awaits a channel its OS callback feeds, so an idle app
+/// does no work at all. Must be called from the thread `application().run` pumps the platform
+/// message loop on (`global_hotkey`'s and the foreground hook's own requirement).
 ///
-/// By default the panel closes only on Esc (or its × button), never on mouse movement -- the
-/// player moves into it to use the filters -- and Esc is taken from the game only while the panel
-/// is open: the keyboard hook is in only then, and while a quick action's hotkey is held
+/// In the game the panel closes only on Esc (or its × button) by default, never on mouse movement
+/// -- the player moves into it to use the filters -- and Esc is taken from the game only while the
+/// panel is open: the keyboard hook is in only then, and while a quick action's hotkey is held
 /// (`esc_hook`). A player who turns on `Settings::close_on_click_outside` also closes it with a
 /// click in the game outside it, which the mouse is polled for (`PriceCheckApp::sync_click_away`)
 /// rather than hooked: the click still reaches the game.
@@ -2783,11 +2799,17 @@ pub fn register_hotkeys(cx: &mut App, view: Entity<PriceCheckApp>) -> Result<()>
             view.update(cx, |state, _| state.sync_hotkey_registration(foreground));
             // Events can land out of step with where the foreground settles (a console window's
             // activation was seen reported after the game had already taken the foreground back),
-            // so once things are quiet the actual foreground has the last word.
+            // so once things are quiet the actual foreground has the last word -- and alone closes
+            // the panel, which such an event would take from a player still in the game.
             cx.background_executor().timer(FOREGROUND_SETTLE).await;
             if foreground_changes.is_empty() {
                 let settled = game_window::foreground();
-                view.update(cx, |state, _| state.sync_hotkey_registration(settled));
+                view.update(cx, |state, cx| {
+                    state.sync_hotkey_registration(settled);
+                    if settled == Foreground::Other {
+                        state.leave_game(cx);
+                    }
+                });
             }
         }
     })
@@ -2966,8 +2988,8 @@ fn hotkey_list(hotkeys: &[Hotkey]) -> String {
 
 /// The full pipeline for one hotkey trigger: synthesize the copy combo, poll the clipboard,
 /// parse, build filters, and kick off the initial search. The panel then stays open until Esc,
-/// its × button or, if the player turned that on, a click in the game outside it (see
-/// `register_hotkeys`).
+/// its × button, the player going to another program or, if they turned that on, a click in the
+/// game outside it (see `register_hotkeys`).
 async fn run_price_check(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
     // A press that raced the foreground switch -- the player just went to another program: the
     // copy combo must not land there.
@@ -3041,6 +3063,10 @@ async fn run_price_check(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
             .await
         }
     };
+    // The player went to another program while the game copied: the panel would open over it.
+    if game_window::foreground() == Foreground::Other {
+        return;
+    }
 
     let Some(text) = clipboard_text else {
         // Usually no item under the cursor: nothing to say, as in EE2 (its empty `.catch`). But a

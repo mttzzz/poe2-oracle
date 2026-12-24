@@ -189,9 +189,9 @@ Group **Panel**.
 
 - **Close on a click outside**, off by default: a click in the game outside the price panel closes
   it, as <kbd>Esc</kbd> does; with a league or profile menu open, the click closes that first. The
-  click itself still reaches the game. A click on the panel, or outside the game's window (on
-  another monitor, say), does not close it. Off, the panel closes only with <kbd>Esc</kbd> or its
-  **×**.
+  click itself still reaches the game. A click on the panel does not close it. Off, the panel
+  closes with <kbd>Esc</kbd>, with its **×** and, whether this is on or off, when you leave the game
+  for another program.
 
 ### Remnants
 

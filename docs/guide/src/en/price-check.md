@@ -33,6 +33,9 @@ inventory or the stash, but you can drag it over them (see below).
   <kbd>Esc</kbd> closes the panel and does not reach the game. To close it with the mouse too, turn
   on **Close on a click outside** in the [settings](settings.md#panel): a click in the game outside
   the panel then closes it, and the click itself still reaches the game. It is off by default.
+- The panel also closes when you leave the game for another program, with
+  <kbd>Alt</kbd>+<kbd>Tab</kbd>, a click in a window on another monitor or a link on the panel that
+  opens in your browser, so it never stays over that program's window.
 - Clicks on chips, checkboxes and buttons leave the keyboard with the game. Only the min/max boxes
   take the keyboard when you click into them; when the panel closes, the game gets it back.
 - While the panel is open, the mouse over it (clicks and the wheel) works on the panel, not on the

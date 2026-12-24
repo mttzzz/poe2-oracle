@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.1.1] - 2026-12-24
+
+### Changed
+
+- **The price panel closes when you leave the game.** It used to stay over the browser or chat you
+  had switched to, by `Alt+Tab`, a click on another monitor or a link on the panel, until you closed
+  it by hand, and `Esc` pressed there went to the panel. It now closes by itself when another program
+  comes to the front, and no longer opens over one if you switch right after pressing the hotkey.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added
@@ -612,6 +621,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.1.1]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.1
 [1.1.0]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.0
 [1.0.6]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.6
 [1.0.5]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.0.5

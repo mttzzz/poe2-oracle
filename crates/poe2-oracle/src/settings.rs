@@ -82,7 +82,8 @@ pub struct Settings {
     /// The seller column of the results table.
     pub show_seller_column: bool,
     /// A click in the game outside the price panel closes it, as Esc does; the click still reaches
-    /// the game. Off -- the default -- leaves Esc and the panel's × as the only ways to close it.
+    /// the game. Off -- the default -- leaves Esc and the panel's × as the only ways to close it in
+    /// the game; going to another program closes it either way.
     pub close_on_click_outside: bool,
     /// While a remnant's book of rune combinations is open, plates beside its rows say what each
     /// reward sells for on the Currency Exchange.
