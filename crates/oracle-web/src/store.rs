@@ -5,7 +5,8 @@
 //! reports bouncing off a Redis hiccup.
 //!
 //! Besides counters the store keeps the per-person rows ([`crate::rows`]), whose writes are
-//! merges done in one step, and a few sets of strings (the owner's addresses).
+//! merges done in one step, a few sets of strings (the owner's addresses) and strings kept whole
+//! (the gem prices).
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::time::Duration;
@@ -617,6 +618,48 @@ impl Store {
         }
     }
 
+    /// The string at `key`: `Some(None)` for one never set, or expired. `None` when Redis fails.
+    pub async fn text(&self, key: &str, now: i64) -> Option<Option<String>> {
+        match self {
+            Store::Memory(memory) => Some(memory.lock().text(key, now)),
+            Store::Redis(redis) => {
+                let mut get = redis::cmd("GET");
+                get.arg(key);
+                match within(get.query_async::<Option<String>>(&mut redis.clone())).await {
+                    Ok(text) => Some(text),
+                    Err(error) => {
+                        warn!(%error, key, "Redis: a string is unavailable");
+                        None
+                    }
+                }
+            }
+        }
+    }
+
+    /// Makes `key` hold `text` until `expires_at`, whatever it held. Whether it was done.
+    pub async fn set_text(&self, key: &str, text: &str, expires_at: i64, now: i64) -> bool {
+        match self {
+            Store::Memory(memory) => {
+                memory.lock().set_text(key, text, expires_at, now);
+                true
+            }
+            Store::Redis(redis) => {
+                let mut set = redis::cmd("SET");
+                set.arg(key)
+                    .arg(text)
+                    .arg("EX")
+                    .arg((expires_at - now).max(1));
+                match within(set.query_async::<()>(&mut redis.clone())).await {
+                    Ok(()) => true,
+                    Err(error) => {
+                        warn!(%error, key, "Redis: a string is not kept");
+                        false
+                    }
+                }
+            }
+        }
+    }
+
     /// Writes `json` as the row of `slot` whatever it says, in memory: for the tests of what reads
     /// rows, which must not trip over one nobody could have written.
     #[cfg(test)]
@@ -682,6 +725,8 @@ pub struct Memory {
     hashes: HashMap<String, (BTreeMap<String, String>, i64)>,
     /// The sets of strings.
     members: HashMap<String, (HashSet<String>, i64)>,
+    /// The strings kept whole.
+    texts: HashMap<String, (String, i64)>,
     /// When expired counters are next swept out.
     next_sweep: i64,
 }
@@ -719,6 +764,7 @@ impl Memory {
             self.salts.retain(|_, (_, expires_at)| *expires_at > now);
             self.hashes.retain(|_, (_, expires_at)| *expires_at > now);
             self.members.retain(|_, (_, expires_at)| *expires_at > now);
+            self.texts.retain(|_, (_, expires_at)| *expires_at > now);
             self.next_sweep = now + 60;
         }
     }
@@ -872,6 +918,19 @@ impl Memory {
             Some((members, expires_at)) if *expires_at > now => members.clone(),
             _ => HashSet::new(),
         }
+    }
+
+    fn text(&self, key: &str, now: i64) -> Option<String> {
+        match self.texts.get(key) {
+            Some((text, expires_at)) if *expires_at > now => Some(text.clone()),
+            _ => None,
+        }
+    }
+
+    fn set_text(&mut self, key: &str, text: &str, expires_at: i64, now: i64) {
+        self.sweep(now);
+        self.texts
+            .insert(key.to_owned(), (text.to_owned(), expires_at));
     }
 
     fn replace_members(&mut self, key: &str, members: &[String], expires_at: i64, now: i64) {

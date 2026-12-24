@@ -46,13 +46,10 @@ const MAX_RUNES: usize = 10;
 /// a scrolled list's rows between them.
 const PAGE_X: (f32, f32) = (39.0, 346.0);
 const PAGE_Y: (f32, f32) = (104.0, 546.0);
-/// The right end of the list, its scroll bar included -- the rows end 18 pixels before: what the
-/// prices go beside.
+/// The right end of the list, its scroll bar included: a narrower game shows no whole row.
 const LIST_RIGHT: f32 = 427.0;
-/// How far the second line of a tall row is below its runes.
-const SECOND_LINE: f32 = 28.9;
-/// From how many runes a row is tall: the reward's name goes under them.
-const TALL_ROW_RUNES: usize = 6;
+/// The page's left margin: from near the game's edge to the rows' paper, which starts at 38.1.
+const MARGIN: (f32, f32) = (1.1, 36.8);
 
 /// How far from its place the book is looked for: a capture's rounding.
 const SLACK: usize = 2;
@@ -175,6 +172,8 @@ pub struct Reward<'a> {
     pub name: &'a str,
     /// The area levels it's offered at, both included.
     pub levels: (u32, u32),
+    /// For a cut skill gem, its level: 0 when the game names none.
+    pub gem: Option<u32>,
 }
 
 /// Reads a table of `packaging/data/generate_rune_recipes.py`'s, whose module doc says what its
@@ -217,7 +216,7 @@ pub fn read_table(table: &str) -> Result<RuneBook<'_>, String> {
                 }
                 runes.push(Rune { id, look });
             }
-            ["recipe", ids, count, item, name, lowest, highest] => {
+            ["recipe", ids, count, item, name, lowest, highest, gem] => {
                 let number = |field: &str| field.parse::<u32>().map_err(|_| bad("a bad number"));
                 let sequence = ids
                     .split(',')
@@ -230,6 +229,10 @@ pub fn read_table(table: &str) -> Result<RuneBook<'_>, String> {
                     item: Some(item).filter(|item| !item.is_empty()),
                     name,
                     levels: (number(lowest)?, number(highest)?),
+                    gem: match gem {
+                        "" => None,
+                        level => Some(number(level)?),
+                    },
                 };
                 match combinations
                     .iter_mut()
@@ -307,7 +310,7 @@ fn dot(a: &[f32], b: &[f32]) -> f32 {
 pub struct BookRow {
     /// Its index in the table in use ([`RuneBook::combination`]).
     pub combination: usize,
-    /// The middle of the line its reward's name is on, in physical screen pixels.
+    /// The middle of its runes down the screen, in physical pixels.
     pub middle: i32,
 }
 
@@ -365,9 +368,11 @@ impl BookPlace {
         self.physical(PAGE_X.0, PAGE_Y.0, PAGE_X.1, PAGE_Y.1)
     }
 
-    /// Where the list ends on the right, its scroll bar included, in physical screen pixels.
-    pub fn list_right(&self) -> i32 {
-        self.game.x + (LIST_RIGHT * self.step).round() as i32
+    /// Across the page's left margin, in physical screen pixels: nothing of the book is there,
+    /// and nothing here reads it, so what the app draws over it doesn't get in its own way.
+    pub fn margin(&self) -> Range<i32> {
+        let across = |scaled: f32| self.game.x + (scaled * self.step).round() as i32;
+        across(MARGIN.0)..across(MARGIN.1)
     }
 
     /// Where the list of rows starts and ends down the screen, in physical pixels: what's
@@ -432,20 +437,14 @@ impl BookPlace {
         };
         for top in view.first_tiles() {
             let (tiles, top) = view.tiles(book, top);
-            let middle = |runes: usize| {
-                let line = if runes >= TALL_ROW_RUNES {
-                    SECOND_LINE
-                } else {
-                    0.0
-                };
-                let scaled = (origin.1 + top) as f32 + RUNE_SIZE as f32 / 2.0 + line;
-                self.game.y + (scaled * self.step).round() as i32
-            };
             match book.fits(&tiles) {
-                Some(combination) => found.rows.push(BookRow {
-                    combination,
-                    middle: middle(book.combinations[combination].runes.len()),
-                }),
+                Some(combination) => {
+                    let middle = (origin.1 + top) as f32 + RUNE_SIZE as f32 / 2.0;
+                    found.rows.push(BookRow {
+                        combination,
+                        middle: self.game.y + (middle * self.step).round() as i32,
+                    });
+                }
                 // One tile alone that looks like a rune is the page's own scribbles.
                 None => {
                     let runes = book.lone_runes(&tiles);
@@ -749,7 +748,7 @@ mod tests {
         (
             "toxic",
             &[
-                ("Void Flux", 420),
+                ("Void Flux", 343),
                 ("Ancient Rune of Decay", 505),
                 ("Ancient Rune of Discovery", 600),
                 ("Ancient Rune of Shattering", 695),
@@ -858,6 +857,8 @@ mod tests {
                     place.sees_book(&book, &capture(&shot, game, place.sign(&book))),
                     "{name} at {height}"
                 );
+                let read_from = place.sign(&book).x.min(place.page().x);
+                assert!(place.margin().end <= read_from, "{name} at {height}");
                 let rows = place.read_rows(&book, &capture(&shot, game, place.page()));
                 let wanted: Vec<&str> = expected.iter().map(|(name, _)| *name).collect();
                 assert_eq!(names(&book, &rows), wanted, "{name} at {height}");
@@ -952,6 +953,12 @@ mod tests {
         );
         assert!(rewards().any(|reward| reward.name == "Chaos Orb" && reward.count == 10));
         assert_eq!(of("Unique Jewellery").item, None);
+        // A gem is given with a level or without.
+        let skyfalls = rewards().filter(|reward| reward.name == "Skyfall");
+        let mut levels: Vec<Option<u32>> = skyfalls.map(|gem| gem.gem).collect();
+        levels.sort_unstable();
+        assert_eq!(levels, [Some(0), Some(20)]);
+        assert_eq!(of("Chaos Orb").gem, None);
         // One set of runes for fourteen levels of flux, by the area's level.
         let flux = book
             .combinations
@@ -969,7 +976,7 @@ mod tests {
         let refused = |table: &str| read_table(table).err().unwrap();
         assert!(refused("").contains("no combinations"));
         let mut lines: Vec<&str> = DATA.lines().collect();
-        let recipe = "recipe\tFire,Nothing\t1\t\tA Thing\t1\t100";
+        let recipe = "recipe\tFire,Nothing\t1\t\tA Thing\t1\t100\t";
         lines.push(recipe);
         assert_eq!(
             refused(&lines.join("\n")),

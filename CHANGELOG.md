@@ -13,10 +13,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - **Prices beside every combination in a remnant's book.** While the book of rune combinations is
-  open, a small plate at its right edge shows what each row's reward sells for on the Currency
-  Exchange: in Exalted Orbs, or in Divine Orbs from one Divine Orb up. The dearest row is gold. There
-  is no hotkey and nothing to calibrate, it works at any resolution and with the client in any
-  language, and it can be turned off in the settings, section **Price check**.
+  open, a small plate on the page's left margin shows what each row's reward sells for: in Exalted
+  Orbs, or in Divine Orbs from one Divine Orb up, the dearest row in gold. A grey **≈** marks a rough
+  price. A skill gem's price comes from the trade site's listings, which PoE2 Oracle's server gathers
+  once a day, so none of your own trade-site requests are spent on it. Only a random reward, such as
+  any unique of a class, has no price of its own. There is no hotkey and nothing to calibrate, it
+  works at any resolution and with the client in any language, and it can be turned off in the
+  settings, section **Price check**.
 
 ## [1.0.6] - 2026-12-20
 

@@ -826,9 +826,9 @@ pub struct DataManifest {
 pub const GEM_PRICES_PATH: &str = "/api/v1/gem-prices";
 
 /// What the skill gems a remnant of an Expedition gives sell for. The Currency Exchange doesn't
-/// trade them, and no price site lists them, so `lanes/gem_prices.py` asks the trade site once a
-/// day, for every player at once, instead of each player's app spending the requests the site
-/// allows them.
+/// trade them, and no price site lists them, so the maintainer's server asks the trade site once
+/// a day, for every player at once, instead of each player's app spending the requests the site
+/// allows them (`oracle-web gems set` takes what it gathered).
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct GemPrices {
     /// When they were gathered, seconds since 1970.

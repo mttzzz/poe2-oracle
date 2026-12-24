@@ -1,10 +1,11 @@
 //! The `oracle-web` binary: the configuration from the environment ([`oracle_web::Config`]),
 //! logs to stdout filtered by `RUST_LOG` (`info` when unset), the open-file limit raised, and the
-//! service until SIGTERM. Three commands read or change what the service keeps in its Redis
+//! service until SIGTERM. Four commands read or change what the service keeps in its Redis
 //! instead of serving, each with its log on stderr: `oracle-web stats [--days N]` prints the
 //! counters ([`print_stats`]), `oracle-web export [--days N]` the counters and the raw rows
-//! ([`print_export`]), and `oracle-web owner set <key>...` tells the service which addresses are
-//! the owner's ([`set_owner`]).
+//! ([`print_export`]), `oracle-web owner set <key>...` tells the service which addresses are
+//! the owner's ([`set_owner`]), and `oracle-web gems set` hands it the gem prices
+//! ([`set_gems`]).
 
 use std::ffi::OsString;
 use std::io::{IsTerminal as _, Write as _};
@@ -29,7 +30,7 @@ async fn main() -> ExitCode {
             EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
         )
         .with_target(false);
-    if matches!(command, Some("stats" | "export" | "owner")) {
+    if matches!(command, Some("stats" | "export" | "owner" | "gems")) {
         // stdout carries the output alone.
         log.with_ansi(std::io::stderr().is_terminal())
             .with_writer(std::io::stderr)
@@ -37,7 +38,8 @@ async fn main() -> ExitCode {
         return match command {
             Some("stats") => print_stats(args).await,
             Some("export") => print_export(args).await,
-            _ => set_owner(args).await,
+            Some("owner") => set_owner(args).await,
+            _ => set_gems(args).await,
         };
     }
     log.with_ansi(std::io::stdout().is_terminal()).init();
@@ -148,6 +150,47 @@ async fn set_owner(mut args: impl Iterator<Item = OsString>) -> ExitCode {
         Ok(()) => ExitCode::SUCCESS,
         Err(problem) => {
             eprintln!("oracle-web owner: {problem}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// `oracle-web gems set`: reads the gem prices from stdin, one `GemPrices` as JSON, and makes them
+/// what `GET /api/v1/gem-prices` answers, for fourteen days; the maintainer's server gathers them
+/// once a day. Prints what it stored, in one line. Another argument, a document it can't hand out,
+/// or no `REDIS_URL` exits with 2; a Redis that doesn't take it with 1.
+async fn set_gems(mut args: impl Iterator<Item = OsString>) -> ExitCode {
+    const USAGE: &str = "usage: oracle-web gems set < gem-prices.json";
+    if args.next().is_none_or(|word| word != "set") || args.next().is_some() {
+        eprintln!("oracle-web gems: {USAGE}");
+        return ExitCode::from(2);
+    }
+    let json = match std::io::read_to_string(std::io::stdin()) {
+        Ok(json) => json,
+        Err(problem) => {
+            eprintln!("oracle-web gems: stdin: {problem}; {USAGE}");
+            return ExitCode::from(2);
+        }
+    };
+    let held = match oracle_web::check_gem_prices(&json) {
+        Ok(held) => held,
+        Err(problem) => {
+            eprintln!("oracle-web gems: {problem}; {USAGE}");
+            return ExitCode::from(2);
+        }
+    };
+    let store = match connect("gems", "the gem prices are kept in the service's Redis") {
+        Ok(store) => store,
+        Err(code) => return code,
+    };
+    if !oracle_web::set_gem_prices(&store, json.trim()).await {
+        eprintln!("oracle-web gems: Redis didn't take the prices");
+        return ExitCode::FAILURE;
+    }
+    match writeln!(std::io::stdout().lock(), "{held}") {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(problem) => {
+            eprintln!("oracle-web gems: {problem}");
             ExitCode::FAILURE
         }
     }

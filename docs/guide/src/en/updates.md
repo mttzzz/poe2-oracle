@@ -62,11 +62,13 @@ connects at once instead of waiting for the next attempt, retries a failed downl
 and a failed start too, unless something holds the restart.
 
 With **Update automatically** off, PoE2 Oracle doesn't connect to oracle.pushka.biz for updates:
-nothing is downloaded or installed. What still goes there is a report you send yourself and, while
+nothing is downloaded or installed. What still goes there is a report you send yourself; while
 **Send anonymous statistics** is on, those statistics, which are a setting of their own (see
-[What the service counts](privacy.md#what-the-service-counts)). You can update by hand then:
-download the new installer from [oracle.pushka.biz](https://oracle.pushka.biz/) and run it. It
-installs over the old version, into the same folder, and keeps your settings.
+[What the service counts](privacy.md#what-the-service-counts)); and, while the
+[remnant prices](remnants.md#skill-gems) are on, the request for the skill gems' prices. You can
+update by hand then: download the new installer from
+[oracle.pushka.biz](https://oracle.pushka.biz/) and run it. It installs over the old version, into
+the same folder, and keeps your settings.
 
 Downloaded installers are kept in `%LOCALAPPDATA%\poe2-oracle\cache\updates`; the next update
 removes the old one. A game data pack is deleted from there once it is unpacked.

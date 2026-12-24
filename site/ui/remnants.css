@@ -1,34 +1,29 @@
 /*
- * The game's «Runeshape Combinations» book and PoE2 Oracle's price plates beside its rows
- * (remnants.js). A CSS px at scale 1 is two pixels of a 2160-row game, so the captures at 2x are
- * that game's pixels: a row 80 of them tall, a plate 56. The book is the game's, drawn here as
- * parchment; the plates are the app's, in its theme.
+ * The game's «Runeshape Combinations» book, from the screen's left edge to its page's right one, and
+ * PoE2 Oracle's price plates on the page's left margin beside its rows (remnants.js). A CSS px at
+ * scale 1 is two pixels of a 2160-row game, so the captures at 2x are that game's pixels: a row 80
+ * of them tall, a plate 96 by 84. The book is the game's, drawn here as parchment; the plates are
+ * the app's, in its theme.
  */
 
 .oui-remnants {
   position: relative;
-  width: calc(640 * var(--u));
+  width: calc(592 * var(--u));
   height: calc(470 * var(--u));
   overflow: hidden;
-  /* The game past the book, dark and out of focus. */
-  background:
-    radial-gradient(ellipse 9% 7% at 97% 17%, rgb(152 76 28 / 0.6), transparent),
-    radial-gradient(ellipse 7% 10% at 92% 36%, rgb(92 82 68 / 0.55), transparent),
-    radial-gradient(ellipse 10% 8% at 99% 61%, rgb(36 68 104 / 0.6), transparent),
-    radial-gradient(ellipse 12% 9% at 90% 76%, rgb(108 92 70 / 0.5), transparent),
-    radial-gradient(ellipse 14% 12% at 98% 95%, rgb(70 60 52 / 0.7), transparent),
-    radial-gradient(ellipse 30% 40% at 90% 45%, #2a2521, transparent), #100e0d;
+  /* The book's cover, past the page. */
+  background: #100e0d;
 }
 
-/* The page, running on past the figure's left and bottom edges, the dark edges of the pages under
-   it on its right. */
+/* The page, running on past the figure's bottom edge, the dark edges of the pages under it on both
+   sides. */
 .oui-remnants-book {
   position: absolute;
   top: calc(10 * var(--u));
   bottom: 0;
-  left: 0;
-  width: calc(526 * var(--u));
-  border-radius: 0 calc(10 * var(--u)) 0 0;
+  left: calc(20 * var(--u));
+  width: calc(562 * var(--u));
+  border-radius: calc(10 * var(--u)) calc(10 * var(--u)) 0 0;
   background:
     radial-gradient(ellipse 45% 30% at 30% 92%, rgb(64 52 38 / 0.3), transparent),
     radial-gradient(ellipse 35% 25% at 78% 8%, rgb(64 52 38 / 0.25), transparent),
@@ -36,10 +31,11 @@
   box-shadow:
     calc(4 * var(--u)) 0 0 #3b342a,
     calc(6 * var(--u)) 0 0 #1f1b16,
-    calc(12 * var(--u)) 0 calc(18 * var(--u)) rgb(0 0 0 / 0.7);
+    calc(-4 * var(--u)) 0 0 #3b342a,
+    calc(-6 * var(--u)) 0 0 #1f1b16;
 }
 
-/* The ornament down the page's right margin, under the plates. */
+/* The ornament down the page's right margin. */
 .oui-remnants-book::after {
   content: '';
   position: absolute;
@@ -55,13 +51,14 @@
     linear-gradient(90deg, rgb(74 92 108 / 0.35), rgb(74 92 108 / 0.12));
   border-left: 1px solid rgb(52 44 32 / 0.6);
   border-right: 1px solid rgb(52 44 32 / 0.6);
+  opacity: 0.6;
 }
 
 /* The book's title on its brushed band. */
 .oui-remnants-title {
   position: absolute;
   top: calc(20 * var(--u));
-  left: calc(80 * var(--u));
+  left: calc(109 * var(--u));
   width: calc(340 * var(--u));
   background: linear-gradient(90deg, transparent, rgb(196 185 160 / 0.6) 25% 75%, transparent);
   color: #2a2018;
@@ -75,11 +72,11 @@
   position: absolute;
   z-index: 1;
   top: calc(66 * var(--u));
-  left: calc(8 * var(--u));
+  left: calc(32 * var(--u));
   display: flex;
   flex-direction: column;
   gap: calc(7.5 * var(--u));
-  width: calc(468 * var(--u));
+  width: calc(494 * var(--u));
 }
 
 .oui-remnants-row {
@@ -158,16 +155,18 @@
   );
 }
 
-/* A plate at the book's edge, beside its row, clear of the list's scroll bar. */
+/* A plate on the page's left margin, as tall as its row: the price, the currency's icon under
+   it. */
 .oui-remnants-plate {
   position: absolute;
   top: 50%;
-  left: calc(100% + 26 * var(--u));
+  right: calc(100% + 3 * var(--u));
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: calc(5 * var(--u));
-  height: calc(30 * var(--u));
-  padding: 0 calc(6 * var(--u));
+  justify-content: center;
+  width: calc(48 * var(--u));
+  height: calc(42 * var(--u));
   border: calc(1 * var(--u)) solid var(--border-gold);
   background: var(--bg-panel);
   color: var(--text);
@@ -177,12 +176,12 @@
 
 .oui-remnants-plate > b {
   font-size: calc(17 * var(--u));
+  line-height: calc(18 * var(--u));
 }
 
-.oui-remnants-note {
+/* A rough price, or none. */
+.oui-remnants-plate--dim > b {
   color: var(--text-dim);
-  font-size: calc(9.5 * var(--u));
-  line-height: 1;
 }
 
 .oui-remnants-plate--best {
@@ -192,8 +191,4 @@
 
 .oui-remnants-plate--best > b {
   color: var(--tier-top);
-}
-
-.oui-remnants-plate--best > .oui-remnants-note {
-  color: var(--gold);
 }

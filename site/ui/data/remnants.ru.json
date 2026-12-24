@@ -4,6 +4,10 @@
   "crowned": 2,
   "rows": [
     {
+      "runes": ["Arcane", "Sky", "Soul", "Time", "Moon"],
+      "reward": "Руна памяти Сакаваля (1)"
+    },
+    {
       "runes": ["Arcane", "Bloodletting", "Celestial", "Opulent"],
       "reward": "Древняя руна ведьмовства (1)",
       "price": 18
@@ -23,17 +27,17 @@
       "reward": "Руна славы (1)",
       "price": 48
     },
-    { "runes": ["Arcane", "Sky", "Tempest"], "reward": "Дождь клинков (1)" },
+    {
+      "runes": ["Arcane", "Sky", "Tempest"],
+      "reward": "Дождь клинков (1)",
+      "price": 6,
+      "rough": true
+    },
     {
       "runes": ["Arcane", "Moon"],
       "reward": "Малая руна барьера (1)",
       "price": 1.3,
-      "fewTrades": true
-    },
-    {
-      "runes": ["Arcane", "Electrocuting"],
-      "reward": "Малая руна разума (1)",
-      "price": 2.5
+      "rough": true
     },
     {
       "runes": ["Arcane", "Tempest"],

@@ -26,8 +26,9 @@ affiliated with or endorsed by Grinding Gear Games in any way.
   traded on the game's Currency Exchange are priced from the trades made on the exchange, which GGG
   publishes every hour, with a seven-day chart from poe2scout. The price shows at once, with no
   wait for the trade site. Unique items also show poe2scout's price.
-- **Remnant prices.** While a remnant's book of rune combinations is open, a plate beside each row
-  shows what its reward sells for on the Currency Exchange.
+- **Remnant prices.** While a remnant's book of rune combinations is open, a plate left of each row
+  shows what its reward sells for: on the Currency Exchange, or, for a skill gem, what sellers ask
+  on the trade site.
 - **Craft of Exile in one click.** A link on the panel opens the item in Craft of Exile's crafting
   simulator with its base, item level and modifiers already set, from the Russian client too.
 - **Waystone marks.** Mark waystone modifiers as danger, caution or wanted, and every waystone you
@@ -91,12 +92,14 @@ No account of its own and no personal data: the app sends only anonymous statist
 turn them off. They are numbers under a random id of the installation that names no one: how long
 the app was open while the game ran, how many price checks you made and which features you use.
 Besides that the app talks only to the Path of Exile trade site, GGG's server of pictures and
-exchange data, poe2scout and oracle.pushka.biz, for updates and the reports you send
+exchange data, poe2scout and oracle.pushka.biz, for updates, the skill gem prices of remnant books
+and the reports you send
 ([what goes where](https://oracle.pushka.biz/guide/en/privacy.html),
 [what it counts](https://oracle.pushka.biz/guide/en/privacy.html#what-the-service-counts)). Untick
 **Send anonymous statistics** on the installer's privacy page, or switch it off later in the
-settings, and none of those numbers is sent; with **Update automatically** off too, the app doesn't
-connect to oracle.pushka.biz at all, save for the reports you send.
+settings, and none of those numbers is sent; with **Update automatically** off too, the app connects
+to oracle.pushka.biz only for the reports you send and, while the remnant prices are on, for the
+skill gem prices.
 
 ## Found a problem?
 

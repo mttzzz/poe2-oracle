@@ -449,7 +449,7 @@ fn download_path(tag: &str, name: &str) -> String {
 }
 
 /// A strong validator of the exact answer: equal answers get equal tags on every replica.
-fn strong_etag(json: &[u8]) -> HeaderValue {
+pub fn strong_etag(json: &[u8]) -> HeaderValue {
     let digest = Sha256::digest(json);
     let hex: String = digest[..16]
         .iter()
@@ -500,23 +500,25 @@ fn checked(app: &Arc<App>, request: &Request) {
 
 /// The updater's answer offering `latest`, `304` when `headers` name its ETag.
 fn offer(latest: Option<&Latest>, headers: &HeaderMap) -> Response {
-    let Some(latest) = latest else {
-        return no_release();
-    };
+    match latest {
+        Some(latest) => revalidated(&latest.json, &latest.etag, headers),
+        None => no_release(),
+    }
+}
+
+/// `json` with its `etag` ([`strong_etag`]), to be asked about again on every use: `304` when
+/// `headers` name that ETag.
+pub fn revalidated(json: &Bytes, etag: &HeaderValue, headers: &HeaderMap) -> Response {
     let unchanged = headers
         .get(header::IF_NONE_MATCH)
-        .is_some_and(|tags| names(tags, &latest.etag));
+        .is_some_and(|tags| names(tags, etag));
     let mut response = if unchanged {
         StatusCode::NOT_MODIFIED.into_response()
     } else {
-        (
-            [(header::CONTENT_TYPE, "application/json")],
-            latest.json.clone(),
-        )
-            .into_response()
+        ([(header::CONTENT_TYPE, "application/json")], json.clone()).into_response()
     };
     let headers = response.headers_mut();
-    headers.insert(header::ETAG, latest.etag.clone());
+    headers.insert(header::ETAG, etag.clone());
     headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
     response
 }

@@ -118,8 +118,9 @@ Group **Updates**. See [Updates and uninstall](updates.md) for how updates work.
   The settings window doesn't hold it back: the restart closes it the way **×** does, applying
   text you typed in a box and hadn't left, and the app opens it again, on the same section, when
   it starts. Off, the app doesn't connect to oracle.pushka.biz for updates; only a report you send
-  goes there, and the statistics below while they are on. The installer's first page has the same
-  box, for a choice before the first start.
+  goes there, the statistics below while they are on, and the request for
+  [skill gem prices](remnants.md#skill-gems) while the remnant prices are on. The installer's first
+  page has the same box, for a choice before the first start.
 - **Send anonymous statistics**, on by default, right under it, with the note "Numbers only: time in
   the game with the app, price checks and which features are used. No personal data." While it is
   on, the app tells oracle.pushka.biz, for each day it was used, how many minutes it was open while
@@ -138,9 +139,9 @@ Group **Updates**. See [Updates and uninstall](updates.md) for how updates work.
   the developer and the pathofexile.com sign-in are closed, or "Couldn't update to version
   *X.Y.Z*: *why*. Will try again later" ("Couldn't update the game data: *why*. Will try again
   later"). With updates off it reads "Off: the app doesn't check for new versions; they are on the
-  website" while statistics are on, and "Off: the app doesn't connect to oracle.pushka.biz; new
-  versions are on the website" when both are off. **Check now**, shown while the switch is on,
-  connects at once and retries a failed download right away.
+  website" while the statistics or the remnant prices are on, and "Off: the app doesn't connect to
+  oracle.pushka.biz; new versions are on the website" when all three are off. **Check now**, shown
+  while the switch is on, connects at once and retries a failed download right away.
 
 ## Price check
 
@@ -196,8 +197,10 @@ Group **Panel**.
 
 Group **Remnants**.
 
-- **Runeshape combination prices**, on by default: beside each combination in a remnant's book, what
-  its reward sells for on the Currency Exchange. See [Remnant prices](remnants.md).
+- **Runeshape combination prices**, on by default: left of each combination in a remnant's book, what
+  its reward sells for, on the Currency Exchange or, for a skill gem, on the trade site. While an open
+  book shows a gem, the app asks oracle.pushka.biz for the gems' prices. See
+  [Remnant prices](remnants.md).
 
 ## Quick actions
 

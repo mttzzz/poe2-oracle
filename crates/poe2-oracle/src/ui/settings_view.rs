@@ -1662,7 +1662,11 @@ impl SettingsView {
                         version = VERSION,
                         data = data_pack::active_version()
                     )),
-                    update_lines(cx.try_global::<UpdateStatus>(), on, settings.statistics),
+                    update_lines(
+                        cx.try_global::<UpdateStatus>(),
+                        on,
+                        settings.statistics || settings.remnant_prices,
+                    ),
                     div().when(on, |this| {
                         this.child(button(
                             "check-now",
@@ -2970,11 +2974,11 @@ fn toggle_row(
 /// What «Обновления» say under the version (`updates::UpdateStatus`): the connection to the
 /// service, then the update under way -- or that this is the latest version. With updates off, that
 /// the app looks for none; and that it doesn't connect to oracle.pushka.biz at all only when
-/// `statistics` are off too, since it still tells the service the numbers while they're on.
-fn update_lines(status: Option<&UpdateStatus>, on: bool, statistics: bool) -> Vec<AnyElement> {
+/// nothing `else_connects` either: the statistics, or the skill gems' prices of a remnant's book.
+fn update_lines(status: Option<&UpdateStatus>, on: bool, else_connects: bool) -> Vec<AnyElement> {
     if !on {
         return vec![note(
-            if statistics {
+            if else_connects {
                 tr!("Off: the app doesn't check for new versions; they are on the website")
             } else {
                 tr!(

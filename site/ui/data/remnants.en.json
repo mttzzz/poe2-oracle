@@ -4,6 +4,10 @@
   "crowned": 2,
   "rows": [
     {
+      "runes": ["Arcane", "Sky", "Soul", "Time", "Moon"],
+      "reward": "1x Saqawal's Rune of Memory"
+    },
+    {
       "runes": ["Arcane", "Bloodletting", "Celestial", "Opulent"],
       "reward": "1x Ancient Rune of Witchcraft",
       "price": 18
@@ -23,17 +27,17 @@
       "reward": "1x Rune of Renown",
       "price": 48
     },
-    { "runes": ["Arcane", "Sky", "Tempest"], "reward": "1x Rain of Blades" },
+    {
+      "runes": ["Arcane", "Sky", "Tempest"],
+      "reward": "1x Rain of Blades",
+      "price": 6,
+      "rough": true
+    },
     {
       "runes": ["Arcane", "Moon"],
       "reward": "1x Lesser Ward Rune",
       "price": 1.3,
-      "fewTrades": true
-    },
-    {
-      "runes": ["Arcane", "Electrocuting"],
-      "reward": "1x Lesser Mind Rune",
-      "price": 2.5
+      "rough": true
     },
     {
       "runes": ["Arcane", "Tempest"],

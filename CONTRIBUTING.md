@@ -509,7 +509,8 @@ there under `reports/<issue>/` and linked in a comment, and a Telegram message; 
 app release and the latest data
 pack, with their files, from this repository's releases (`GITHUB_REPO`: `/api/v1/releases/latest`,
 `/api/v1/data/latest`, `/download/<tag>/<file>`, `/download/latest`); tells the running apps about
-both over an event stream (`/api/v1/events`); and counts what the apps and the site's visitors do,
+both over an event stream (`/api/v1/events`); hands the app the prices of the skill gems remnants
+give (`/api/v1/gem-prices`, [below](#gem-prices)); and counts what the apps and the site's visitors do,
 as numbers per day and, per install and visitor, as rows under random ids
 ([below](#what-the-service-counts)). What the app
 and the service share is in `crates/oracle-protocol`: the service's address, the report, release and
@@ -549,7 +550,7 @@ It takes its settings from the environment, all optional:
 | `GITHUB_API` | `https://api.github.com` | GitHub's REST API, trailing slash trimmed: every GitHub call, issues included, goes there with `GITHUB_TOKEN`. Only for a stand-in: the lane can point it at `lanes/fake-github.py` |
 | `LIST_RELEASES_EVERY` | `120` | How often the releases are listed, in whole seconds; under 5 or not a whole number stops the service at start with a configuration error |
 | `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID` | — | The bot and the chat the reports go to; with either unset, nothing goes to Telegram |
-| `REDIS_URL` | — | Redis for the daily counters, the rows of installs and visitors (both kept 120 days), the owner's addresses and the rate limits; unset, they're kept in memory and lost on a restart |
+| `REDIS_URL` | — | Redis for the daily counters, the rows of installs and visitors (both kept 120 days), the owner's addresses, the gem prices and the rate limits; unset, they're kept in memory and lost on a restart |
 | `RUST_LOG` | `info` | The log filter; the log goes to stdout |
 
 `oracle-web stats [--days N]` prints the counters instead of serving: every counter of today in
@@ -659,7 +660,7 @@ and in the owner's set (below).
 The app posts its rows to `POST /api/v1/usage` and `POST /api/v1/uninstall` (`USAGE_PATH` and
 `UNINSTALL_PATH` in `oracle-protocol`; `installs.rs` answers them), the site writes the visitors' as
 it serves its pages (`site.rs`), and `GET /api/v1/ip` (`owners::IP_PATH`) tells a client the address
-key the service holds for it. Besides `oracle-web stats`, two commands of the binary read or change
+key the service holds for it. Besides `oracle-web stats`, three commands of the binary read or change
 what Redis keeps instead of serving, and like `stats` they read `REDIS_URL` and no other variable,
 log to stderr, and exit with 2 on a bad argument or no `REDIS_URL` and with 1 when Redis doesn't
 answer. `oracle-web export [--days N]`, N as for `stats`, prints the rows, ids included, and the
@@ -669,7 +670,8 @@ today in Moscow first, each day's rows sorted by id (a usage row holds `install`
 `version`, `lang`, `game_minutes` and `counts`; an uninstall row `install`, `installed` and
 `version`; a site row `visitor`, `pages`, `source`, `lang`, `downloaded` and `new`), and `counters`
 exactly what `stats` prints for the same N. `oracle-web owner set <address or key>...` replaces the
-owner's addresses (below). The long-term archive is on the maintainer's server, `hive`: `stats/` of
+owner's addresses (below), and `oracle-web gems set` takes the gem prices
+([below](#gem-prices)). The long-term archive is on the maintainer's server, `hive`: `stats/` of
 the private repository `poe2-oracle-launch` holds its collector, which a user timer runs every 30
 minutes. It calls `oracle-web export` in the production pod and keeps the rows 13 months in a SQLite
 file and, for good, the totals that hold no id.
@@ -886,6 +888,27 @@ from these keys counts one `owner_request`, in place of whatever it would have c
 update checks, pages, downloads, reports (which are still passed on) and usage and uninstall reports
 (dropped with a 204). His pages still carry the cookie, and a stream he leaves open over midnight
 isn't added to the new day. `GET /api/v1/ip` counts nothing, not even as his.
+
+### Gem prices
+
+The Currency Exchange doesn't trade cut skill gems and no price site lists them: what one costs shows
+only in the trade site's listings, and the site allows a client that isn't signed in few requests. So
+the maintainer's server asks it once a day, one request every 30 s, about every skill gem a remnant
+of an Expedition gives (its name and the reward's level) in the first league of the site's list and
+in that league's hardcore twin, and hands the service the answers, so that no player's request limit
+is spent on them. A gem's price is the asking price of the fifth cheapest seller, or of the middle one
+of fewer (`GemPrice` in `oracle-protocol` says what each field holds).
+
+`oracle-web gems set` (`gems.rs`) reads one `GemPrices` document as JSON from stdin and keeps it, as
+it came, in Redis under `oracle:gems` for 14 days (`gems::KEEP_SECS`): a server that stops gathering
+leaves the app without gem prices rather than with ever older ones. It takes a document with a gem in
+some league, every price a positive number and `gathered` no more than an hour ahead, prints what it
+holds in one line, and exits with 2 on anything else, as on another argument or no `REDIS_URL`, and
+with 1 when Redis doesn't take it. `GET /api/v1/gem-prices` (`GEM_PRICES_PATH`) answers the document
+with a strong `ETag` and `Cache-Control: no-cache`, `304` to a request that names that `ETag` in
+`If-None-Match`, and 503 while there is none. The service reads it through a cache of 60 s
+(`gems::CACHE_SECS`) and goes on with the last one it read when Redis can't be read. Nothing about it
+is counted.
 
 ### Deploying the service
 

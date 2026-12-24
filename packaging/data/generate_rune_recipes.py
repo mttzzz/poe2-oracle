@@ -49,9 +49,9 @@ RUNE_SIZE = 24
 TILE = (196, 182, 152)
 # The rune the game fills ten slots of a test recipe with; the book never shows it.
 UNUSED_RUNE = "Bait"
-# `[Rarity|Unique] Boots` reads `Unique Boots`.
 # The item classes of cut gems.
 GEM_CLASSES = {"Active Skill Gem", "Support Skill Gem", "Meta Skill Gem"}
+# `[Rarity|Unique] Boots` reads `Unique Boots`.
 MARKUP = re.compile(r"\[(?:[^\]|]*\|)?([^\]|]*)\]")
 
 

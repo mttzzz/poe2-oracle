@@ -7,11 +7,5 @@
   "last map": "последняя карта",
   "avg": "ср.",
   "PoE2 Oracle updated to {version}": "PoE2 Oracle обновлён до {version}",
-  "Game data updated": "Данные игры обновлены",
-  "best": "лучшее",
-  "few trades": "мало сделок",
-  "no trades": "нет сделок",
-  "or no trades": "или нет сделок",
-  "not on the exchange": "нет на бирже",
-  "the prices didn't load": "цены не загрузились"
+  "Game data updated": "Данные игры обновлены"
 }

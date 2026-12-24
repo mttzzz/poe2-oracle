@@ -1,23 +1,26 @@
 //! Prices beside the rows of the game's Runeshape Combinations book, while a remnant of an
-//! Expedition -- or the player -- has it open: a plate at each row's right end, saying what the
-//! row's reward sells for (`rune_prices`).
+//! Expedition -- or the player -- has it open: a plate in the page's left margin, before each
+//! row's runes, saying what the row's reward sells for (`rune_prices`). On the right the game puts
+//! the tooltip of the row under the pointer.
 //!
 //! The app's screen watcher (`screen_watch`) reads the book and says which rows it shows, at each
 //! change, a scroll included; the plates follow it. Nothing here runs while the book is closed:
 //! the plates' one window is opened with the first of them, goes down to a pixel each time the
 //! book closes (`overlay_layout::PanelWindow`), and lets every click through to the game.
 //!
-//! The window covers a strip right of the list of rows, as tall as it, and shows the plates
-//! alone (`Win32Overlay::set_region`), which so slide along with the rows without the window
-//! being moved or sized.
+//! The window covers a strip of the margin as tall as the list of rows, and shows the plates alone
+//! (`Win32Overlay::set_region`), which so slide along with the rows without the window being moved
+//! or sized. The watcher sees the plates too, being on the screen: they stay left of all it reads
+//! (`rune_book`).
 
 use std::collections::{HashMap, HashSet};
 
 use gpui::{
-    App, AppContext as _, Bounds, Context, Entity, Font, FontWeight, IntoElement, Pixels, Render,
+    App, AppContext as _, Bounds, Context, Entity, Font, FontWeight, IntoElement, Render,
     SharedString, WeakEntity, Window, WindowBackgroundAppearance, WindowBounds, WindowKind,
     WindowOptions, div, font, point, prelude::*, px, rgb, size,
 };
+use oracle_protocol::GemPrice;
 
 use crate::overlay_layout::{Cover, PanelResize, PanelWindow, PhysicalRect};
 use crate::platform::client_log::{self, ClientLog};
@@ -25,10 +28,9 @@ use crate::platform::gpu_memory;
 use crate::platform::lip_watch::{LipReport, OpenBook};
 use crate::platform::win32::Win32Overlay;
 use crate::price_check::{self, PriceCheckApp};
-use crate::rune_book::{self, BookPlace};
-use crate::rune_prices::{self, PlateWords};
+use crate::rune_book::{self, BookPlace, BookRow};
+use crate::rune_prices::{self, PlateWords, Tone};
 use crate::screen_watch::{Looks, ScreenWatch};
-use crate::tr;
 use crate::ui::panel::format::currency_img;
 use crate::ui::theme::{
     BASE_REM_SIZE, BG_BUTTON_HOVER, BG_PANEL, BORDER_GOLD, GOLD, TEXT, TEXT_DIM, TIER_TOP,
@@ -38,22 +40,16 @@ use crate::xp_tracker::entered_area_level;
 
 // The plates' lengths are in a 1080-row game's pixels, which the window's rem size turns into the
 // game's own at its height, as the XP overlay's are.
-/// A plate's height: under a row's.
-const HEIGHT: f32 = 30.;
-/// How far right of the rows' list the plates start.
-const GAP: f32 = 2.;
-/// The room inside a plate: at its ends, and between its parts.
-const PADDING: f32 = 6.;
-const PART_GAP: f32 = 5.;
+/// A plate's height, about a row's: there's one every 47.5. It's as wide as the margin.
+const HEIGHT: f32 = 42.;
 const BORDER: f32 = 1.;
-const ICON: f32 = 21.;
+/// The room at a price's ends.
+const PADDING: f32 = 2.;
+/// A price's size, unless it's too wide for the plate at it, and its line's height.
 const PRICE_SIZE: f32 = 17.;
-const NOTE_SIZE: f32 = 9.5;
-/// The least size of a note in physical pixels: small print has to stay legible in a small game.
-const NOTE_LEAST: f32 = 11.;
-/// The window grows by this many physical pixels at a time, so that a wider price among the next
-/// rows mostly finds room.
-const WIDTH_STEP: i32 = 64;
+const PRICE_LINE: f32 = 18.;
+/// The currency's icon, under the price.
+const ICON: f32 = 17.;
 const FACE: &str = "Segoe UI";
 
 /// How the window's paints go through while it's up (`Win32Overlay::gate_paints_for`): for a
@@ -73,18 +69,20 @@ pub struct RemnantPrices {
     area_level: Asked<Option<u32>>,
     /// Whether the market was asked for since the book opened, and whether it came.
     market: Asked<bool>,
+    /// What the skill gems are listed for, for the rows that give one.
+    gems: Asked<Vec<GemPrice>>,
     plates: Vec<Plate>,
     /// Where the plates' window goes, once there are any.
     strip: PhysicalRect,
     window: PlatesWindow,
-    /// How wide each letter is in the plates' face, bold or not, at a size of one pixel.
-    advances: HashMap<(char, bool), f32>,
+    /// How wide each letter is in the plates' face at a size of one pixel.
+    advances: HashMap<char, f32>,
     /// The rows no combination fits that were logged, each once.
     logged: HashSet<String>,
 }
 
 /// Something asked for once while the book is open.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 enum Asked<T> {
     No,
     Waiting,
@@ -106,10 +104,12 @@ struct PlatesWindow {
 struct Plate {
     /// On screen, in physical pixels.
     rect: PhysicalRect,
-    /// The amount, its currency's icon, and the currency's name for when there is no icon.
-    price: Option<(SharedString, Option<SharedString>, SharedString)>,
-    note: Option<SharedString>,
-    best: bool,
+    text: SharedString,
+    /// The text's size, in a 1080-row game's pixels.
+    size: f32,
+    /// The currency's icon.
+    icon: Option<SharedString>,
+    tone: Tone,
 }
 
 /// The plates, unopened: the caller says what covers them ([`RemnantPrices::set_cover`]), which
@@ -141,6 +141,7 @@ pub fn open(
             book: None,
             area_level: Asked::No,
             market: Asked::No,
+            gems: Asked::No,
             plates: Vec::new(),
             strip: PhysicalRect {
                 x: 0,
@@ -191,12 +192,14 @@ impl RemnantPrices {
             None => {
                 self.area_level = Asked::No;
                 self.market = Asked::No;
+                self.gems = Asked::No;
             }
         }
         self.book = book;
         if self.book.is_some() {
             self.ask_market(cx);
             self.ask_area_level(cx);
+            self.ask_gems(cx);
         }
         self.lay_out(cx);
     }
@@ -259,6 +262,32 @@ impl RemnantPrices {
         .detach();
     }
 
+    /// Asks for the skill gems' prices, once while the book is open, if one of its rows gives one.
+    fn ask_gems(&mut self, cx: &mut Context<Self>) {
+        let gives_gem = |book: &OpenBook| book.rows.rows.iter().any(gives_gem);
+        if self.gems != Asked::No || !self.book.as_ref().is_some_and(gives_gem) {
+            return;
+        }
+        let Some(app) = self.app.upgrade() else {
+            return;
+        };
+        self.gems = Asked::Waiting;
+        cx.spawn(async move |this, cx| {
+            let gems = price_check::load_gem_prices(&app, cx)
+                .await
+                .inspect_err(|err| log::warn!("remnant prices: {err:#}"))
+                .unwrap_or_default();
+            this.update(cx, |prices, cx| {
+                if prices.gems == Asked::Waiting {
+                    prices.gems = Asked::Answered(gems);
+                    prices.lay_out(cx);
+                }
+            })
+            .ok();
+        })
+        .detach();
+    }
+
     /// Makes the plates of the rows the book shows, at the prices at hand.
     fn lay_out(&mut self, cx: &mut Context<Self>) {
         self.plates.clear();
@@ -266,8 +295,6 @@ impl RemnantPrices {
             let words = self.words(&book, cx);
             self.place(&book.place, words, cx);
             self.book = Some(book);
-        } else {
-            self.strip.width = 0;
         }
         cx.notify();
         if let Some(overlay) = self.window.overlay {
@@ -276,123 +303,89 @@ impl RemnantPrices {
         self.sync(cx);
     }
 
-    /// What each row's plate says, and the middle of the line it goes beside: nothing while the
-    /// first market of the run is on its way, and one word of it if it never came.
+    /// What each row's plate says, and the middle of the runes it goes beside: nothing of a row
+    /// whose price is still on its way.
     fn words(&self, book: &OpenBook, cx: &App) -> Vec<(i32, PlateWords)> {
         let app = self.app.upgrade();
-        let market = app.as_ref().and_then(|app| app.read(cx).market());
-        let list = book.place.list();
-        // The name of a tall row at the list's end may be scrolled past it.
-        let rows = book
-            .rows
-            .rows
-            .iter()
-            .filter(|row| list.contains(&row.middle));
-        let Some(market) = market else {
+        let rows = book.rows.rows.iter();
+        let Some(market) = app.as_ref().and_then(|app| app.read(cx).market()) else {
             let failed = self.market == Asked::Answered(false);
             return rows
-                .take(usize::from(failed))
-                .map(|row| {
-                    let words = PlateWords {
-                        price: None,
-                        note: Some(tr!("the prices didn't load").to_owned()),
-                        best: false,
-                    };
-                    (row.middle, words)
-                })
+                .filter(|_| failed)
+                .map(|row| (row.middle, PlateWords::unpriced()))
                 .collect();
         };
         let area_level = match self.area_level {
             Asked::Answered(level) => level,
             Asked::No | Asked::Waiting => None,
         };
-        rune_prices::price_rows(rows, rune_book::book(), area_level, |item| {
-            rune_prices::sold(market, item)
+        let (gems, came) = match &self.gems {
+            Asked::Answered(gems) => (gems.as_slice(), true),
+            Asked::No | Asked::Waiting => (&[][..], false),
+        };
+        let rows = rows.filter(|row| came || !gives_gem(row));
+        rune_prices::price_rows(rows, rune_book::book(), area_level, |reward| {
+            rune_prices::sold(reward, market, gems)
         })
         .iter()
-        .map(|row| (row.middle, rune_prices::plate_words(row, market)))
+        .map(|row| {
+            let words = rune_prices::plate_words(row, |divines| market.in_display_unit(divines));
+            (row.middle, words)
+        })
         .collect()
     }
 
-    /// Puts plates saying `words` in the strip right of the rows, each about its row's middle.
+    /// Puts plates saying `words` in the page's margin, each about its row's middle.
     fn place(&mut self, place: &BookPlace, words: Vec<(i32, PlateWords)>, cx: &App) {
         let unit = place.hud_pixel();
-        let physical = |length: f32| (length * unit).round() as i32;
-        let left = place.list_right() + physical(GAP);
+        let margin = place.margin();
+        let (left, width) = (margin.start, margin.end - margin.start);
+        let height = (HEIGHT * unit).round() as i32;
         let app = self.app.upgrade();
         for (middle, words) in words {
-            let price = words.price.map(|(amount, currency)| {
-                let state = app.as_ref().map(|app| app.read(cx));
-                let id = currency.trade_id();
-                let icon = state.and_then(|state| state.currency_icon(id));
-                let name = state.and_then(|state| state.currency_name(id));
-                (
-                    SharedString::from(amount),
-                    icon.map(|icon| SharedString::from(icon.to_owned())),
-                    SharedString::from(name.unwrap_or(id).to_owned()),
-                )
+            let icon = words.unit.and_then(|unit| {
+                let icon = app.as_ref()?.read(cx).currency_icon(unit.trade_id())?;
+                Some(SharedString::from(icon.to_owned()))
             });
-            let note = words.note.map(SharedString::from);
-            let mut parts = 0;
-            let mut width = 0.;
-            if let Some((amount, icon, name)) = &price {
-                parts += 2;
-                width += self.laid_width(amount, PRICE_SIZE * unit, true, cx);
-                width += match icon {
-                    Some(_) => ICON * unit,
-                    None => self.laid_width(name, NOTE_SIZE * unit, false, cx),
-                };
-            }
-            if let Some(note) = &note {
-                parts += 1;
-                width += self.laid_width(note, note_size(unit), false, cx);
-            }
-            width += (2. * (PADDING + BORDER) + PART_GAP * (parts - 1).max(0) as f32) * unit;
-            let height = physical(HEIGHT);
+            let room = width as f32 / unit - 2. * (BORDER + PADDING);
+            let size = PRICE_SIZE.min(room / self.laid_width(&words.text, cx));
             self.plates.push(Plate {
                 rect: PhysicalRect {
                     x: left,
                     y: middle - height / 2,
-                    // A pixel spare: the parts are laid out in fractions of one.
-                    width: width.ceil() as i32 + 1,
+                    width,
                     height,
                 },
-                price,
-                note,
-                best: words.best,
+                text: words.text.into(),
+                size,
+                icon,
+                tone: words.tone,
             });
         }
-        let widest = self.plates.iter().map(|plate| plate.rect.width).max();
+        // Plates reach past the list's ends by half their height at most.
         let list = place.list();
-        let half = physical(HEIGHT) / 2 + 1;
         self.strip = PhysicalRect {
             x: left,
-            y: list.start - half,
-            // No narrower again till the book closes.
-            width: widest
-                .map_or(0, |width| {
-                    (width + WIDTH_STEP - 1) / WIDTH_STEP * WIDTH_STEP
-                })
-                .max(self.strip.width),
-            height: list.end - list.start + 2 * half,
+            y: list.start - height,
+            width,
+            height: list.end - list.start + 2 * height,
         };
     }
 
-    /// How wide `text` is laid out in the plates' face `size` pixels tall.
-    fn laid_width(&mut self, text: &str, size: f32, bold: bool, cx: &App) -> f32 {
+    /// How wide `text` is laid out in the plates' face at a size of one pixel.
+    fn laid_width(&mut self, text: &str, cx: &App) -> f32 {
         /// Large enough for a letter's hinting not to tell.
         const MEASURED_AT: f32 = 100.;
         let text_system = cx.text_system();
         text.chars()
             .map(|letter| {
-                *self.advances.entry((letter, bold)).or_insert_with(|| {
-                    let font = text_system.resolve_font(&face(bold));
+                *self.advances.entry(letter).or_insert_with(|| {
+                    let font = text_system.resolve_font(&face());
                     let width = text_system.layout_width(font, px(MEASURED_AT), letter);
                     f32::from(width) / MEASURED_AT
                 })
             })
-            .sum::<f32>()
-            * size
+            .sum()
     }
 
     /// Brings the window in line with the plates and what covers them. Called at each change, not
@@ -536,20 +529,23 @@ fn window_options() -> WindowOptions {
     }
 }
 
-fn face(bold: bool) -> Font {
+fn face() -> Font {
     Font {
-        weight: if bold {
-            FontWeight::BOLD
-        } else {
-            FontWeight::NORMAL
-        },
+        weight: FontWeight::BOLD,
         ..font(FACE)
     }
 }
 
-/// A note's size in physical pixels, `unit` of them to one of a 1080-row game.
-fn note_size(unit: f32) -> f32 {
-    (NOTE_SIZE * unit).max(NOTE_LEAST)
+/// Whether `row` gives a skill gem.
+fn gives_gem(row: &BookRow) -> bool {
+    rune_book::book()
+        .combination(row.combination)
+        .is_some_and(|combination| {
+            combination
+                .rewards
+                .iter()
+                .any(|reward| reward.gem.is_some())
+        })
 }
 
 /// The window's root view: it draws what [`RemnantPrices`] laid out.
@@ -576,12 +572,11 @@ impl Render for Plates {
         window.set_rem_size(px(BASE_REM_SIZE * unit / scale));
         let strip = prices.strip;
         let logical = |length: i32| px(length as f32 / scale);
-        let note_size = px(note_size(unit) / scale);
         div()
             .size_full()
             .children(prices.plates.iter().map(|plate| {
                 let rect = plate.rect;
-                draw_plate(plate, note_size)
+                draw_plate(plate)
                     .absolute()
                     .left(logical(rect.x - strip.x))
                     .top(logical(rect.y - strip.y))
@@ -591,47 +586,29 @@ impl Render for Plates {
     }
 }
 
-fn draw_plate(plate: &Plate, note_size: Pixels) -> gpui::Div {
-    let (ground, border, price, note) = if plate.best {
-        (BG_BUTTON_HOVER, GOLD, TIER_TOP, GOLD)
-    } else {
-        (BG_PANEL, BORDER_GOLD, TEXT, TEXT_DIM)
-    };
-    let small = |words: &SharedString| {
-        div()
-            .text_size(note_size)
-            .text_color(rgb(note))
-            .child(words.clone())
+fn draw_plate(plate: &Plate) -> gpui::Div {
+    let (ground, border, price) = match plate.tone {
+        Tone::Best => (BG_BUTTON_HOVER, GOLD, TIER_TOP),
+        Tone::Plain => (BG_PANEL, BORDER_GOLD, TEXT),
+        Tone::Faint => (BG_PANEL, BORDER_GOLD, TEXT_DIM),
     };
     div()
         .flex()
+        .flex_col()
         .items_center()
-        .gap(rems_from_px(PART_GAP))
-        .px(rems_from_px(PADDING))
+        .justify_center()
         .border(rems_from_px(BORDER))
         .border_color(rgb(border))
         .bg(rgb(ground))
-        .font_family(FACE)
-        .whitespace_nowrap()
         .overflow_hidden()
-        .children(plate.price.as_ref().map(|(amount, icon, name)| {
-            let currency = match currency_img(icon.as_deref(), ICON) {
-                Some(icon) => icon.into_any_element(),
-                None => small(name).into_any_element(),
-            };
+        .child(
             div()
-                .flex()
-                .flex_none()
-                .items_center()
-                .gap(rems_from_px(PART_GAP))
-                .child(currency)
-                .child(
-                    div()
-                        .text_size(rems_from_px(PRICE_SIZE))
-                        .font_weight(FontWeight::BOLD)
-                        .text_color(rgb(price))
-                        .child(amount.clone()),
-                )
-        }))
-        .children(plate.note.as_ref().map(small))
+                .font(face())
+                .text_size(rems_from_px(plate.size))
+                .line_height(rems_from_px(PRICE_LINE))
+                .text_color(rgb(price))
+                .whitespace_nowrap()
+                .child(plate.text.clone()),
+        )
+        .children(currency_img(plate.icon.as_deref(), ICON))
 }

@@ -1,26 +1,19 @@
-// The remnant prices beside the game's «Runeshape Combinations» book: the right part of the
-// book, drawn in CSS with the game's own rune drawings (img/rune-*.png), and PoE2 Oracle's plate
-// at its edge beside each row -- what the row's reward sells for in Exalted Orbs, gold for the
-// dearest on screen, «few trades» for a rough price, and words instead of a price for a reward the
-// Currency Exchange doesn't trade. The data is the book: its title and rewards as the game writes
-// them in that language, each row's runes in order. The plate's words are the app's.
+// The remnant prices beside the game's «Runeshape Combinations» book: the book from the screen's
+// left edge to its page's right one, drawn in CSS with the game's own rune drawings
+// (img/rune-*.png), and PoE2 Oracle's plate on the page's left margin beside each row. A plate has
+// the price of the row's reward and Exalted Orb's icon under it: gold for the dearest row on screen,
+// a grey «≈» number for a rough price, a grey dash for a reward nobody traded or sells lately. The
+// data is the book: its title and rewards as the game writes them in that language, each row's
+// runes in order.
 
 import { h, icon } from './dom.js'
 
 /**
- * @typedef {{ runes: string[], reward: string, price?: number, fewTrades?: boolean }} Row
- *   a row without a price is one the exchange doesn't trade
+ * @typedef {{ runes: string[], reward: string, price?: number, rough?: boolean }} Row
+ *   a row without a price is one nobody traded or sells lately
  * @typedef {{ title: string, exalted: string, crowned: number, rows: Row[] }} RemnantsData
  *   `crowned` is the place, from 0, of the rune the book frames in gold in every row that has one
  */
-
-// The app's words in Russian; English is the key.
-/** @type {Record<string, string>} */
-const RUSSIAN = {
-  best: 'лучшее',
-  'few trades': 'мало сделок',
-  'not on the exchange': 'нет на бирже',
-}
 
 /**
  * Draws the book and its plates for `data` (see data/remnants.en.json) in `lang`, "en" or "ru".
@@ -28,8 +21,6 @@ const RUSSIAN = {
  * @param {string} lang
  */
 export function render(data, lang) {
-  /** @param {string} text */
-  const say = (text) => (lang === 'ru' ? (RUSSIAN[text] ?? text) : text)
   const dearest = Math.max(...data.rows.map((row) => row.price ?? 0))
   return h(
     'div',
@@ -47,7 +38,7 @@ export function render(data, lang) {
             'oui-remnants-row',
             row.runes.map((name, place) => rune(name, place, data.crowned)),
             h('span', 'oui-remnants-reward oui-display', row.reward),
-            plate(row, row.price === dearest, data.exalted, lang, say),
+            plate(row, row.price === dearest, data.exalted, lang),
           ),
         ),
       ),
@@ -74,20 +65,15 @@ function rune(name, place, crowned) {
  * @param {boolean} best
  * @param {string} exalted the Exalted Orb's icon
  * @param {string} lang
- * @param {(text: string) => string} say
  */
-function plate(row, best, exalted, lang, say) {
-  const { price, fewTrades } = row
+function plate(row, best, exalted, lang) {
+  const { price, rough } = row
   if (price === undefined) {
-    return h('span', 'oui-remnants-plate', h('span', 'oui-remnants-note', say('not on the exchange')))
+    return h('span', 'oui-remnants-plate oui-remnants-plate--dim', h('b', null, '—'))
   }
   const number = lang === 'ru' ? String(price).replace('.', ',') : String(price)
-  const note = (best && 'best') || (fewTrades && 'few trades')
-  return h(
-    'span',
-    `oui-remnants-plate${best ? ' oui-remnants-plate--best' : ''}`,
-    icon(exalted, 21, 'exalted'),
-    h('b', null, number),
-    note && h('span', 'oui-remnants-note', say(note)),
-  )
+  let kind = 'oui-remnants-plate'
+  if (best) kind += ' oui-remnants-plate--best'
+  if (rough) kind += ' oui-remnants-plate--dim'
+  return h('span', kind, h('b', null, rough ? `≈${number}` : number), icon(exalted, 17, 'exalted'))
 }

@@ -29,7 +29,7 @@ use gpui::{
 };
 use http_client::HttpClient;
 use item_parser::{IndexedCatalog, ItemLanguage, ParseError};
-use oracle_protocol::UsageCount;
+use oracle_protocol::{GemPrice, UsageCount};
 use poe2_domain::{ItemRarity, ParsedItem};
 use trade_client::catalog::{ItemTypeEntry, StaticCurrency, uniques_of_base};
 use trade_client::cx::{Market, MarketPrice};
@@ -48,6 +48,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 
 use crate::bound_input;
 use crate::game_chat;
+use crate::gem_prices;
 use crate::i18n;
 use crate::item_refs::{self, RefKind};
 use crate::league_chip;
@@ -2476,6 +2477,26 @@ pub async fn load_market(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) -> Res
     });
     ensure!(!league.is_empty(), "the leagues aren't loaded yet");
     current_market(view, cx, &client, &league).await.map(drop)
+}
+
+/// What the skill gems a remnant gives are listed for in the league the market's prices are from
+/// (`gem_prices::fetch`), for the same.
+pub async fn load_gem_prices(
+    view: &Entity<PriceCheckApp>,
+    cx: &mut AsyncApp,
+) -> Result<Vec<GemPrice>> {
+    let (client, league) = view.read_with(cx, |state, _| {
+        let league = league_chip::market_league(
+            &state.league,
+            &state.leagues,
+            state.league_lookup.leagues(),
+        );
+        (Arc::clone(&state.http_client), league.to_owned())
+    });
+    cx.background_executor()
+        .spawn(async move { gem_prices::fetch(&client, &league, &paths::cache_dir()).await })
+        .await
+        .context("loading the gem prices")
 }
 
 /// The league's poe2scout prices of uniques, reloaded once `MARKET_MAX_AGE` old (`fetch_prices`

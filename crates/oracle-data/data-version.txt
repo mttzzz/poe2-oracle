@@ -4,4 +4,4 @@
 # version is a new one and the digest is the tables'. See CONTRIBUTING.md, "Game data packs".
 version 2026122404
 min_app 1.1.0
-tables 0000000000000000000000000000000000000000000000000000000000000000
+tables d59794d06e22b9a3e5bd5fe270c744c4c6eac3fcd429893df78399447ff5df77

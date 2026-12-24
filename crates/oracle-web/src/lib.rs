@@ -1,6 +1,6 @@
 //! oracle.pushka.biz: the web service of PoE2 Oracle.
 //!
-//! One small server does six jobs:
+//! One small server does seven jobs:
 //! - it serves the site the way GitHub Pages served it: the landing pages from `site/` (English
 //!   at the root, Russian under `/ru/`), the player guide's two books built from `docs/guide`
 //!   under `/guide/en/` and `/guide/ru/`, and the guide's pictures under `/images/` and
@@ -23,7 +23,9 @@
 //!   статистику» on says of its day ([`installs`]), what each site visitor did that day, known by
 //!   a first-party cookie ([`visitors`]), and the owner's own addresses and bots left out of every
 //!   count ([`owners`], [`bots`]). The raw rows are kept in Redis for 120 days
-//!   ([`rows`]), and `oracle-web export` prints them with the counters.
+//!   ([`rows`]), and `oracle-web export` prints them with the counters;
+//! - it hands the app the prices of the skill gems a remnant of an Expedition gives, which the
+//!   maintainer's server gathers once a day ([`gems`]).
 //!
 //! Everything is configured from the environment ([`Config::from_env`]). Without a GitHub or a
 //! Telegram token the service runs dry on that side: it logs what it would have sent and sends
@@ -37,6 +39,7 @@ mod bots;
 mod distinct;
 mod events;
 mod export;
+mod gems;
 mod github;
 mod installs;
 mod issue;
@@ -66,7 +69,8 @@ use axum::http::{HeaderValue, header};
 use axum::response::Response;
 use axum::routing::{get, post};
 use oracle_protocol::{
-    EVENTS_PATH, LATEST_DATA_PATH, LATEST_RELEASE_PATH, REPORTS_PATH, UNINSTALL_PATH, USAGE_PATH,
+    EVENTS_PATH, GEM_PRICES_PATH, LATEST_DATA_PATH, LATEST_RELEASE_PATH, REPORTS_PATH,
+    UNINSTALL_PATH, USAGE_PATH,
 };
 use tokio::net::TcpListener;
 use tokio::sync::{Notify, Semaphore};
@@ -272,6 +276,8 @@ struct App {
     salts: distinct::Salts,
     /// The owner's addresses, as this process has read them from the store.
     owners: owners::Owners,
+    /// The gem prices, as this process has read them from the store.
+    gems: gems::Gems,
     /// What the service knows of its own address: https or not, and its host.
     origin: visitors::Origin,
 }
@@ -310,6 +316,7 @@ impl App {
             background: TaskTracker::new(),
             salts: distinct::Salts::default(),
             owners: owners::Owners::default(),
+            gems: gems::Gems::default(),
             origin,
         }))
     }
@@ -351,6 +358,7 @@ fn router(app: Arc<App>) -> Router {
         .route(LATEST_RELEASE_PATH, get(releases::latest))
         .route(LATEST_DATA_PATH, get(releases::latest_data))
         .route(EVENTS_PATH, get(events::follow))
+        .route(GEM_PRICES_PATH, get(gems::prices))
         .route("/download/latest", get(releases::latest_installer))
         .route("/download/{tag}/{asset}", get(releases::asset))
         .merge(site)
@@ -549,6 +557,18 @@ pub async fn read_export(store: &Store, days: u32) -> Option<Export> {
 /// `store` took them.
 pub async fn set_owners(store: &Store, keys: &[String]) -> bool {
     owners::set(store, keys, moscow::now()).await
+}
+
+/// What `json`, a [`oracle_protocol::GemPrices`], holds, in one line, when it is one `oracle-web
+/// gems set` can hand out; else what is wrong with it.
+pub fn check_gem_prices(json: &str) -> Result<String, String> {
+    gems::check(json, moscow::now())
+}
+
+/// Makes `json`, which [`check_gem_prices`] took, the gem prices the service hands out, for 14
+/// days: what `oracle-web gems set` does. Whether `store` took it.
+pub async fn set_gem_prices(store: &Store, json: &str) -> bool {
+    gems::set(store, json, moscow::now()).await
 }
 
 /// The key `oracle-web owner set` stores for an argument -- an address, or a key as
