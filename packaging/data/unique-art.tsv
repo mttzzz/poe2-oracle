@@ -4,9 +4,9 @@
 # is the art the game draws -- what the price check recognizes an unidentified unique by. The
 # uniques new in Path of Exile 2 1.0, which the database lists without art (its %NOT_FOUND%) or
 # not at all, have the art poe2scout's item list of the Conquerors of Wraeclast league gives them
-# (it too takes the art from the trade site's listings), 2026-12-12 to 2026-12-17, each the same
+# (it too takes the art from the trade site's listings), 2026-12-12 to 2026-12-24, each the same
 # file as the game's own art of the unique (UniqueStashLayout -> ItemVisualIdentity of patches
-# 1.0.0.2.8 to 1.0.0.5); one whose art differs from the game's or isn't there yet is left out
+# 1.0.0.2.8 to 1.0.1.1.2); one whose art differs from the game's or isn't there yet is left out
 # until a source has it. The English name, the Russian one (the trade site's) and the art URL's
 # path after https://web.poecdn.com/gen/image/, a tab apart; a unique drawn differently on its
 # bases (Grand Spectrum on each gem) has a line for each, the art the panel shows first.
@@ -24,6 +24,7 @@ Benevolence	Благослонность	WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9
 Blackflame	Чёрное пламя	WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvVW5pcXVlcy9CbGFja2ZsYW1lIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/8d695fb7b5/Blackflame.png
 Bonemeld	Слияние костей	WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9VbmlxdWVzL0JvbmVtZWxkIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/029adcf607/Bonemeld.png
 Byrnabas	Барнабас	WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvVW5pcXVlcy9CeXJuYWJhcyIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f4ee3256e9/Byrnabas.png
+Caged Mammoth	Caged Mammoth	WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvQmFzZXR5cGVzL0dsb3Zlc1N0cjA3IiwidyI6MiwiaCI6Miwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/92aa3d93b7/GlovesStr07.png
 Call of the Brotherhood	Зов братьев	WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvVW5pcXVlcy9DYWxsT2ZUaGVCcm90aGVyaG9vZCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/217e78da44/CallOfTheBrotherhood.png
 Cradle of Blood	Колыбель крови	WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvVW5pcXVlcy9DcmFkbGVPZkJsb29kIiwidyI6MSwiaCI6Miwic2NhbGUiOjEsInJlYWxtIjoicG9lMiIsImxldmVsIjoxfV0/a4d8ff756f/CradleOfBlood.png
 Daresso's Defiance	Непокорность Дарессо	WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9VbmlxdWVzL0RhcmVzc29zRGVmaWFuY2UiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/1475d05e57/DaressosDefiance.png
@@ -53,7 +54,7 @@ Molten Tenet	Литой догмат	WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvVW5pcXV
 Nighthowl	Вой в ночи	WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9VbmlxdWVzL05pZ2h0aG93bCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/06fce48794/Nighthowl.png
 Nightwalker	Тенеступы	WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9VbmlxdWVzL1NoYWRvd3N0ZXAiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/4adfcbd807/Shadowstep.png
 Oro's Sacrifice	Жертва Оро	WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kU3dvcmRzL1VuaXF1ZS9Pcm9zU2FjcmlmaWNlIiwidyI6MiwiaCI6NCwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/5dbef75708/OrosSacrifice.png
-Pale Sovereign's Demand	Pale Sovereign's Demand	WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1VuaXF1ZXMvQ29ucXVlcm9yc0RlbWFuZCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/3588dd97d7/ConquerorsDemand.png
+Pale Sovereign's Demand	Наказ Бледного владыки	WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1VuaXF1ZXMvQ29ucXVlcm9yc0RlbWFuZCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/3588dd97d7/ConquerorsDemand.png
 Penance	Наказание	WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Dcm9zc2Jvd3MvVW5pcXVlcy9WYW1waXJpY0Nyb3NzYm93IiwidyI6MiwiaCI6NCwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/8f6feccf19/VampiricCrossbow.png
 Pledge of Absolution	Обет прощения	WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvVW5pcXVlcy9BZXJpc3ZhbmVzV2luZ3MiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/5faa0c7ee9/AerisvanesWings.png
 Prism of Belief	Призма убеждений	WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1VuaXF1ZXMvUHJpc21PZkJlbGllZiIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/2b712e8d07/PrismOfBelief.png

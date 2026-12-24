@@ -11,9 +11,9 @@ The two EE2 item files list the same items in the same order, one per line, so a
 Russian names are the same item. Rows without a reference name are skipped, repeats of an
 item already written (a gem listed once per variant) are dropped, and art the database doesn't
 have (`%NOT_FOUND%`) is left empty. Art URLs are stored without the CDN prefix every one of them
-shares; `crate::item_refs` puts it back. The uniques in `unique-art.tsv` take their art from it
-(the trade site's, where the database has none, stale art or their base's), and those the
-database doesn't list at all are added after its rows. A unique drawn differently on its bases
+shares; `crate::item_refs` puts it back. The uniques in `unique-art.tsv` take their art and
+Russian name from it (the trade site's, where the database has none, stale ones or their base's
+art), and those the database doesn't list at all are added after its rows. A unique drawn differently on its bases
 gets each art, space-joined, the one the panel shows first.
 
 The fifth field lists, space-joined, every released base of the row's English name in the item
@@ -146,6 +146,8 @@ def main(ee2_dir, repoe_dir):
         ref_name, ru_name = e.get("refName"), r.get("name")
         if not kind or not ref_name or not ru_name:
             continue
+        if kind == "unique" and ref_name in art:
+            ru_name = art[ref_name][0]
         key = (kind, ref_name, ru_name)
         if key in seen:
             continue

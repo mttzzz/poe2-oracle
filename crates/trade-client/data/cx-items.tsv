@@ -21,16 +21,17 @@ Metadata/Items/Currency/Breach/BreachPinnacleKey	breachlord-sac	Fragments
 Metadata/Items/Currency/Conquerors/EzomyteKey	seviras-first-signet	Fragments
 Metadata/Items/Currency/Conquerors/KaruiKey	seviras-third-signet	Fragments
 Metadata/Items/Currency/Conquerors/MarakethKey	seviras-second-signet	Fragments
+Metadata/Items/Currency/ConquerorsBloodmoon	mark-of-silas	Currency
 Metadata/Items/Currency/ConquerorsReforgeArmour	incurable-hide	Forgemarks
 Metadata/Items/Currency/ConquerorsReforgeArmourHigh	undying-hide	Forgemarks
 Metadata/Items/Currency/ConquerorsReforgeArmourLow	scarlet-hide	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeArmourModTier	crimson-leather	Forgemarks
+Metadata/Items/Currency/ConquerorsReforgeArmourModTier	sanguar-thread	Forgemarks
 Metadata/Items/Currency/ConquerorsReforgeEzomyte	bloodvial-of-eldra	Forgemarks
 Metadata/Items/Currency/ConquerorsReforgeJewel	raw-bloodstone	Forgemarks
 Metadata/Items/Currency/ConquerorsReforgeJewellery	auric-gold	Forgemarks
 Metadata/Items/Currency/ConquerorsReforgeJewelleryHigh	eternal-gold	Forgemarks
 Metadata/Items/Currency/ConquerorsReforgeJewelleryLow	vermilion-gold	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeJewelleryModTier	crimson-silver	Forgemarks
+Metadata/Items/Currency/ConquerorsReforgeJewelleryModTier	sanguar-oil	Forgemarks
 Metadata/Items/Currency/ConquerorsReforgeKarui	bloodvial-of-komaki	Forgemarks
 Metadata/Items/Currency/ConquerorsReforgeMaraketh	bloodvial-of-rithva	Forgemarks
 Metadata/Items/Currency/ConquerorsReforgeVampireJewel	bloodstone-of-sevira	Forgemarks
@@ -38,8 +39,8 @@ Metadata/Items/Currency/ConquerorsReforgeVampireJewellery	bloodvial-of-sevira	Fo
 Metadata/Items/Currency/ConquerorsReforgeWeapon	sanguine-iron	Forgemarks
 Metadata/Items/Currency/ConquerorsReforgeWeaponHigh	sovereign-iron	Forgemarks
 Metadata/Items/Currency/ConquerorsReforgeWeaponLow	crimson-iron	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeWeaponLowQuest	crimson-copper	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeWeaponModTier	crimson-copper	Forgemarks
+Metadata/Items/Currency/ConquerorsReforgeWeaponLowQuest	sanguar-resin	Forgemarks
+Metadata/Items/Currency/ConquerorsReforgeWeaponModTier	sanguar-resin	Forgemarks
 Metadata/Items/Currency/CurrencyAddEquipmentSocket	artificers	Currency
 Metadata/Items/Currency/CurrencyAddEquipmentSocketShard	artificers-shard	Currency
 Metadata/Items/Currency/CurrencyAddModToMagic	aug	Currency
@@ -58,6 +59,8 @@ Metadata/Items/Currency/CurrencyArcaneFluxFire	blazing-flux	Expedition
 Metadata/Items/Currency/CurrencyArcaneFluxLightning	crackling-flux	Expedition
 Metadata/Items/Currency/CurrencyArmourQuality	scrap	Currency
 Metadata/Items/Currency/CurrencyBreachShard	breach-splinter	Breach
+Metadata/Items/Currency/CurrencyConquerorsBloodboundEssence	bloodbound-essence	Essences
+Metadata/Items/Currency/CurrencyConquerorsSanguarEssence	essence-of-the-sanguar	Essences
 Metadata/Items/Currency/CurrencyCorrupt	vaal	Currency
 Metadata/Items/Currency/CurrencyCorruptedEssenceAbyss	essence-of-the-abyss	Essences
 Metadata/Items/Currency/CurrencyCorruptedEssenceBreach	essence-of-the-breach	Essences
@@ -257,6 +260,7 @@ Metadata/Items/Currency/CurrencyVerisiumOreUniqueSerlesGrit	starlit-ore	Verisium
 Metadata/Items/Currency/CurrencyVerisiumOreUniqueStolvarheim	warding-starlit-ore	Verisium
 Metadata/Items/Currency/CurrencyVerisiumOreUniqueTheUnleashed	revered-starlit-ore	Verisium
 Metadata/Items/Currency/CurrencyWeaponQuality	whetstone	Currency
+Metadata/Items/Currency/Delirium/DeliriumPinnacleKey	ravens-reflection	Fragments
 Metadata/Items/Currency/DistilledEmotion1	diluted-liquid-ire	Delirium
 Metadata/Items/Currency/DistilledEmotion10	concentrated-liquid-isolation	Delirium
 Metadata/Items/Currency/DistilledEmotion2	diluted-liquid-guilt	Delirium
@@ -283,6 +287,8 @@ Metadata/Items/Currency/EndgameDistilledEmotion3	potent-liquid-contempt	Delirium
 Metadata/Items/Currency/EndgameDistilledEmotionTimeLost1	ancient-potent-liquid-melancholy	Delirium
 Metadata/Items/Currency/EndgameDistilledEmotionTimeLost2	ancient-potent-liquid-ferocity	Delirium
 Metadata/Items/Currency/EndgameDistilledEmotionTimeLost3	ancient-potent-liquid-contempt	Delirium
+Metadata/Items/Currency/Expedition/ExpeditionPinnacleKey	the-triskelion-reforged	Fragments
+Metadata/Items/Currency/Expedition/ExpeditionPinnacleKeyShard	shattered-triskelion	Fragments
 Metadata/Items/Currency/OmenGambleNoGoldCost	omen-of-gambling	Ritual
 Metadata/Items/Currency/OmenOnAbyssAddPrefixes	omen-of-sinistral-necromancy	Ritual
 Metadata/Items/Currency/OmenOnAbyssAddSuffixes	omen-of-dextral-necromancy	Ritual
@@ -509,9 +515,12 @@ Metadata/Items/SoulCores/EmergentInstinct	emergent-instinct	Expedition
 Metadata/Items/SoulCores/EmergentPossibility	emergent-possibility	Expedition
 Metadata/Items/SoulCores/EmergentProtection	emergent-protection	Expedition
 Metadata/Items/SoulCores/EmergentVigour	emergent-vigour	Expedition
+Metadata/Items/SoulCores/IdolBat	bat-idol	Ritual
 Metadata/Items/SoulCores/IdolCorrupted1	idol-of-the-sycophant	Ritual
 Metadata/Items/SoulCores/IdolCorrupted2	idol-of-the-martyr	Ritual
 Metadata/Items/SoulCores/IdolCorrupted3	idol-of-the-pharisee	Ritual
+Metadata/Items/SoulCores/IdolHawk	hawk-idol	Ritual
+Metadata/Items/SoulCores/IdolPanther	panther-idol	Ritual
 Metadata/Items/SoulCores/IdolSpecial1	idol-of-greust	Ritual
 Metadata/Items/SoulCores/IdolSpecial2	idol-of-yeena	Ritual
 Metadata/Items/SoulCores/IdolSpecial3	idol-of-eramir	Ritual
@@ -519,6 +528,7 @@ Metadata/Items/SoulCores/IdolSpecial4	idol-of-oak	Ritual
 Metadata/Items/SoulCores/IdolSpecial5	idol-of-alira	Ritual
 Metadata/Items/SoulCores/IdolSpecial6	idol-of-kraityn	Ritual
 Metadata/Items/SoulCores/IdolSpecial7	idol-of-silk	Ritual
+Metadata/Items/SoulCores/IdolStoat	stoat-idol	Ritual
 Metadata/Items/SoulCores/KurgalsGaze	kurgals-gaze	Abyss
 Metadata/Items/SoulCores/RuneAccuracy	vision-rune	Runes
 Metadata/Items/SoulCores/RuneAccuracyGreater	greater-vision-rune	Runes

@@ -63,12 +63,12 @@ stat_2866361420	p	accessory.amulet	a	46	IncreasedPhysicalDamageReductionRatingPe
 stat_2866361420	p	accessory.amulet	a	33	IncreasedPhysicalDamageReductionRatingPercent3	Defences	21:26	0
 stat_2866361420	p	accessory.amulet	a	16	IncreasedPhysicalDamageReductionRatingPercent2	Defences	15:20	0
 stat_2866361420	p	accessory.amulet	a	2	IncreasedPhysicalDamageReductionRatingPercent1	Defences	10:14	0
-stat_2974417149	p	accessory.amulet	a	75	SpellDamage6	Damage,Caster	39:45	0
-stat_2974417149	p	accessory.amulet	a	60	SpellDamage5	Damage,Caster	33:38	0
-stat_2974417149	p	accessory.amulet	a	46	SpellDamage4	Damage,Caster	27:32	0
-stat_2974417149	p	accessory.amulet	a	33	SpellDamage3	Damage,Caster	21:26	0
-stat_2974417149	p	accessory.amulet	a	16	SpellDamage2	Damage,Caster	15:20	0
-stat_2974417149	p	accessory.amulet	a	1	SpellDamage1	Damage,Caster	9:14	0
+stat_2974417149	p	accessory.amulet	a	75	SpellDamage6	Damage,Caster	42:48	0
+stat_2974417149	p	accessory.amulet	a	60	SpellDamage5	Damage,Caster	35:41	0
+stat_2974417149	p	accessory.amulet	a	46	SpellDamage4	Damage,Caster	29:34	0
+stat_2974417149	p	accessory.amulet	a	33	SpellDamage3	Damage,Caster	24:28	0
+stat_2974417149	p	accessory.amulet	a	16	SpellDamage2	Damage,Caster	19:23	0
+stat_2974417149	p	accessory.amulet	a	1	SpellDamage1	Damage,Caster	14:18	0
 stat_3040571529	p	accessory.amulet	d	65	AbyssModAmuletUlamanPrefixGlobalDeflectionRating	Defences	10:20	0
 stat_3176481473	p	accessory.amulet	d	65	AbyssModRingAmuletKurgalPrefixSpellDamageWhileEnergyShieldFull	Damage,Caster	15:25	0
 stat_3299347043	p	accessory.amulet	a	60	IncreasedLife9	Life	140:159	0
@@ -209,7 +209,7 @@ stat_2923486259	s	accessory.amulet	a	56	ChaosResist4	Chaos,Resistance	16:19	0
 stat_2923486259	s	accessory.amulet	a	44	ChaosResist3	Chaos,Resistance	12:15	0
 stat_2923486259	s	accessory.amulet	a	30	ChaosResist2	Chaos,Resistance	8:11	0
 stat_2923486259	s	accessory.amulet	a	16	ChaosResist1	Chaos,Resistance	4:7	0
-stat_315791320	s	accessory.amulet	d	65	AbyssModAmuletAmanamuSuffixAuraMagnitude		8:16	0
+stat_315791320	s	accessory.amulet	d	65	AbyssModAmuletAmanamuSuffixAuraMagnitude	Aura	8:16	0
 stat_3261801346	s	accessory.amulet	a	74	Dexterity8	Attribute	31:33	0
 stat_3261801346	s	accessory.amulet	a	66	Dexterity7	Attribute	28:30	0
 stat_3261801346	s	accessory.amulet	a	55	Dexterity6	Attribute	25:27	0
@@ -513,10 +513,10 @@ stat_2144192055	p	accessory.ring	a	11	IncreasedEvasionRating2	Defences	18:38	0
 stat_2144192055	p	accessory.ring	a	1	IncreasedEvasionRating1	Defences	8:17	0
 stat_2231156303	p	accessory.ring	a	75	LightningDamagePercent6	Damage,Elemental,Lightning	35:40	0
 stat_2231156303	p	accessory.ring	a	65	LightningDamagePercent5	Damage,Elemental,Lightning	29:34	0
-stat_2231156303	p	accessory.ring	a	46	LightningDamagePercent4	Damage,Elemental,Lightning	23:28	0
-stat_2231156303	p	accessory.ring	a	33	LightningDamagePercent3	Damage,Elemental,Lightning	18:22	0
-stat_2231156303	p	accessory.ring	a	16	LightningDamagePercent2	Damage,Elemental,Lightning	13:17	0
-stat_2231156303	p	accessory.ring	a	8	LightningDamagePercent1	Damage,Elemental,Lightning	8:12	0
+stat_2231156303	p	accessory.ring	a	46	LightningDamagePercent4	Damage,Elemental,Lightning	24:28	0
+stat_2231156303	p	accessory.ring	a	33	LightningDamagePercent3	Damage,Elemental,Lightning	19:23	0
+stat_2231156303	p	accessory.ring	a	16	LightningDamagePercent2	Damage,Elemental,Lightning	15:18	0
+stat_2231156303	p	accessory.ring	a	8	LightningDamagePercent1	Damage,Elemental,Lightning	12:14	0
 stat_2306002879	p	accessory.ring	a	47	ItemFoundRarityIncreasePrefix3		16:19	0
 stat_2306002879	p	accessory.ring	a	29	ItemFoundRarityIncreasePrefix2		12:15	0
 stat_2306002879	p	accessory.ring	a	10	ItemFoundRarityIncreasePrefix1		8:11	0
@@ -535,10 +535,10 @@ stat_3176481473	p	accessory.ring	d	65	AbyssModRingAmuletKurgalPrefixSpellDamageW
 stat_324210709	p	accessory.ring	d	65	AbyssModRingUlamanPrefixShockMagnitudeIfConsumedFrenzyCharge	Ailment	20:30	0
 stat_3291658075	p	accessory.ring	a	75	ColdDamagePercent6	Damage,Elemental,Cold	35:40	0
 stat_3291658075	p	accessory.ring	a	65	ColdDamagePercent5	Damage,Elemental,Cold	29:34	0
-stat_3291658075	p	accessory.ring	a	46	ColdDamagePercent4	Damage,Elemental,Cold	23:28	0
-stat_3291658075	p	accessory.ring	a	33	ColdDamagePercent3	Damage,Elemental,Cold	18:22	0
-stat_3291658075	p	accessory.ring	a	16	ColdDamagePercent2	Damage,Elemental,Cold	13:17	0
-stat_3291658075	p	accessory.ring	a	8	ColdDamagePercent1	Damage,Elemental,Cold	8:12	0
+stat_3291658075	p	accessory.ring	a	46	ColdDamagePercent4	Damage,Elemental,Cold	24:28	0
+stat_3291658075	p	accessory.ring	a	33	ColdDamagePercent3	Damage,Elemental,Cold	19:23	0
+stat_3291658075	p	accessory.ring	a	16	ColdDamagePercent2	Damage,Elemental,Cold	15:18	0
+stat_3291658075	p	accessory.ring	a	8	ColdDamagePercent1	Damage,Elemental,Cold	12:14	0
 stat_3299347043	p	accessory.ring	a	54	IncreasedLife8	Life	120:139	0
 stat_3299347043	p	accessory.ring	a	46	IncreasedLife7	Life	100:119	0
 stat_3299347043	p	accessory.ring	a	38	IncreasedLife6	Life	80:99	0
@@ -552,10 +552,10 @@ stat_3917489142	p	accessory.ring	a	29	ItemFoundRarityIncreasePrefix2		12:15	0
 stat_3917489142	p	accessory.ring	a	10	ItemFoundRarityIncreasePrefix1		8:11	0
 stat_3962278098	p	accessory.ring	a	75	FireDamagePercent6	Damage,Elemental,Fire	35:40	0
 stat_3962278098	p	accessory.ring	a	65	FireDamagePercent5	Damage,Elemental,Fire	29:34	0
-stat_3962278098	p	accessory.ring	a	46	FireDamagePercent4	Damage,Elemental,Fire	23:28	0
-stat_3962278098	p	accessory.ring	a	33	FireDamagePercent3	Damage,Elemental,Fire	18:22	0
-stat_3962278098	p	accessory.ring	a	16	FireDamagePercent2	Damage,Elemental,Fire	13:17	0
-stat_3962278098	p	accessory.ring	a	8	FireDamagePercent1	Damage,Elemental,Fire	8:12	0
+stat_3962278098	p	accessory.ring	a	46	FireDamagePercent4	Damage,Elemental,Fire	24:28	0
+stat_3962278098	p	accessory.ring	a	33	FireDamagePercent3	Damage,Elemental,Fire	19:23	0
+stat_3962278098	p	accessory.ring	a	16	FireDamagePercent2	Damage,Elemental,Fire	15:18	0
+stat_3962278098	p	accessory.ring	a	8	FireDamagePercent1	Damage,Elemental,Fire	12:14	0
 stat_4067062424	p	accessory.ring	a	75	AddedColdDamage9	Damage,Elemental,Cold,Attack	26.5:30.5	0,0
 stat_4067062424	p	accessory.ring	a	65	AddedColdDamage8	Damage,Elemental,Cold,Attack	20.5:25.5	0,0
 stat_4067062424	p	accessory.ring	a	60	AddedColdDamage7	Damage,Elemental,Cold,Attack	18:19.5	0,0
@@ -585,10 +585,10 @@ stat_691932474	p	accessory.ring	a	11	IncreasedAccuracy2	Attack	33:60	0
 stat_691932474	p	accessory.ring	a	1	IncreasedAccuracy1	Attack	11:32	0
 stat_736967255	p	accessory.ring	a	75	ChaosDamagePercent6	Damage,Chaos	35:40	0
 stat_736967255	p	accessory.ring	a	65	ChaosDamagePercent5	Damage,Chaos	29:34	0
-stat_736967255	p	accessory.ring	a	46	ChaosDamagePercent4	Damage,Chaos	23:28	0
-stat_736967255	p	accessory.ring	a	33	ChaosDamagePercent3	Damage,Chaos	18:22	0
-stat_736967255	p	accessory.ring	a	16	ChaosDamagePercent2	Damage,Chaos	13:17	0
-stat_736967255	p	accessory.ring	a	8	ChaosDamagePercent1	Damage,Chaos	8:12	0
+stat_736967255	p	accessory.ring	a	46	ChaosDamagePercent4	Damage,Chaos	24:28	0
+stat_736967255	p	accessory.ring	a	33	ChaosDamagePercent3	Damage,Chaos	19:23	0
+stat_736967255	p	accessory.ring	a	16	ChaosDamagePercent2	Damage,Chaos	15:18	0
+stat_736967255	p	accessory.ring	a	8	ChaosDamagePercent1	Damage,Chaos	12:14	0
 stat_803737631	p	accessory.ring	a	67	IncreasedAccuracy8	Attack	347:450	0
 stat_803737631	p	accessory.ring	a	58	IncreasedAccuracy7	Attack	237:346	0
 stat_803737631	p	accessory.ring	a	48	IncreasedAccuracy6	Attack	168:236	0
@@ -5779,6 +5779,8 @@ stat_1998951374	s	weapon.sceptre	a	55	NearbyAlliesIncreasedAttackSpeed4	Attack,S
 stat_1998951374	s	weapon.sceptre	a	35	NearbyAlliesIncreasedAttackSpeed3	Attack,Speed	11:13	0
 stat_1998951374	s	weapon.sceptre	a	20	NearbyAlliesIncreasedAttackSpeed2	Attack,Speed	8:10	0
 stat_1998951374	s	weapon.sceptre	a	5	NearbyAlliesIncreasedAttackSpeed1	Attack,Speed	5:7	0
+stat_2840930496	s	weapon.sceptre	a	75	PuppetMasterChance2	Minion	36:50	0
+stat_2840930496	s	weapon.sceptre	a	55	PuppetMasterChance1	Minion	20:35	0
 stat_289128254	s	weapon.sceptre	a	56	NearbyAlliesIncreasedCastSpeed4	Caster,Speed	17:20	0
 stat_289128254	s	weapon.sceptre	a	36	NearbyAlliesIncreasedCastSpeed3	Caster,Speed	13:16	0
 stat_289128254	s	weapon.sceptre	a	21	NearbyAlliesIncreasedCastSpeed2	Caster,Speed	9:12	0
@@ -6534,7 +6536,6 @@ stat_387439868	p	weapon.trap	a	46	WeaponElementalDamageOnTwohandWeapon4	Damage,E
 stat_387439868	p	weapon.trap	a	33	WeaponElementalDamageOnTwohandWeapon3	Damage,Elemental,Fire,Cold,Lightning	72:85	0
 stat_387439868	p	weapon.trap	a	16	WeaponElementalDamageOnTwohandWeapon2____	Damage,Elemental,Fire,Cold,Lightning	48:71	0
 stat_387439868	p	weapon.trap	a	4	WeaponElementalDamageOnTwohandWeapon1	Damage,Elemental,Fire,Cold,Lightning	34:47	0
-stat_4001105802	p	weapon.trap	d	65	AbyssModTrapKurgalPrefixAdditionalTrapCooldown		1:1	0
 stat_691932474	p	weapon.trap	a	82	LocalIncreasedAccuracy10	Attack	551:650	0
 stat_691932474	p	weapon.trap	a	76	LocalIncreasedAccuracy9_	Attack	451:550	0
 stat_691932474	p	weapon.trap	a	67	LocalIncreasedAccuracy8	Attack	347:450	0
