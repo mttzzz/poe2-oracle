@@ -127,6 +127,11 @@ impl WhenToWatch {
         self.front = front;
     }
 
+    /// Whether the game is in front and not minimised, as last reported or asked.
+    pub fn in_front(&self) -> bool {
+        self.front
+    }
+
     /// Whether Windows is due to be asked which window is in front: once a burst of reports is
     /// `SETTLE` old, once.
     pub fn settle_due(&mut self, now: Instant) -> bool {

@@ -51,10 +51,14 @@
 //! to each program that asked for it, the game's own untouched -- unlike a low-level mouse hook,
 //! which every mouse report of the session would go through first. Windows keeps one raw input
 //! target per program and kind of device, and nothing else in the app asks for one (GPUI at
-//! b54cc1d doesn't). Where the window can't be made, or raw input doesn't come for input Windows
-//! saw (`lip_schedule::input_missed` -- a game run as administrator may send none to a program
-//! that isn't), a still wait asks Windows when the last input was every
-//! `lip_schedule::INPUT_POLL` instead.
+//! b54cc1d doesn't). It's asked for only with the game in front: while a program that asked for
+//! the keyboard's has a window of its own in front, Windows doesn't call that program's low-level
+//! keyboard hook, and in the two seconds after a click in the price panel's min box Esc closed
+//! nothing (`esc_hook`; seen live 2026-12-24). With another window in front, where the window
+//! can't be made, or where raw input doesn't come for input Windows saw
+//! (`lip_schedule::input_missed` -- a game run as administrator may send none to a program that
+//! isn't), a still wait asks Windows when the last input was every `lip_schedule::INPUT_POLL`
+//! instead.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -446,7 +450,7 @@ fn watch(
         .into_iter()
         .flatten()
         .min();
-        waiter.watching(due, last_input);
+        waiter.watching(due, last_input, when.in_front());
     }
 }
 
@@ -1125,10 +1129,11 @@ impl Waiter {
     }
 
     /// Sleeps, watching, till `due` or an order -- and while the player keeps still, their last
-    /// input at `last_input`, till they move (`lip_schedule::wait_until`).
-    fn watching(&mut self, due: Option<Instant>, last_input: Instant) {
+    /// input at `last_input`, till they move (`lip_schedule::wait_until`): told by raw input only
+    /// with the game `in_front`.
+    fn watching(&mut self, due: Option<Instant>, last_input: Instant, in_front: bool) {
         let now = Instant::now();
-        let input_wakes = if lip_schedule::still(now, last_input) {
+        let input_wakes = if in_front && lip_schedule::still(now, last_input) {
             self.input.arm(now, last_input)
         } else {
             self.input.disarm();

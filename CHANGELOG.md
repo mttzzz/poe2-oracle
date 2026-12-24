@@ -17,6 +17,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   it by hand, and `Esc` pressed there went to the panel. It now closes by itself when another program
   comes to the front, and no longer opens over one if you switch right after pressing the hotkey.
 
+### Fixed
+
+- **`Esc` closes the panel right after a click in a min or max box.** For about two seconds after the
+  click it did nothing, with the XP overlay or the remnant prices on.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added
