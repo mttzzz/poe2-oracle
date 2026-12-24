@@ -7,10 +7,12 @@ The names are the game's own, from its tables on the patch CDN, so a patch's new
 need nobody else's export: a base's or a gem's from BaseItemTypes, a unique's from Words, in both
 languages. The items are those of Exiled Exchange 2's item database
 (renderer/public/data/{en,ru}/items.ndjson, MIT, https://github.com/Kvan7/Exiled-Exchange-2), less
-the ones the game has no name for any more, and after them those only the trade site lists
-(GET /api/trade2/data/items). Where the game has several items of one English name, their Russian
-names are those the Russian trade site lists, a row each; an item it lists none of keeps the
-database's Russian name if the game has it, or takes the game's first.
+the ones the game has no name for any more, after them those only the trade site lists
+(GET /api/trade2/data/items), and after those the game's other rune-worked bases (Runeforged and
+Runemastered ones, which the site lists once somebody has put one up for sale). Where the game has
+several items of one English name, their Russian names are those the Russian trade site lists, a row
+each; an item it lists none of keeps the database's Russian name if the game has it, or takes the
+game's first.
 
 An art URL can't be made up: it holds a hash the CDN checks. But it names the game's art file and
 the item's size, so an item takes any known URL of its own file at its own size: the database's
@@ -220,7 +222,10 @@ def main(ee2_dir, repoe_dir, tables_dir, trade_dir):
         items.setdefault(("gem" if group == "gem" else "item", entry["type"]), (None, ""))
         if (entry.get("flags") or {}).get("unique"):
             items.setdefault(("unique", entry["name"]), (None, ""))
-    print(f"{database} items in the database, {len(items) - database} more on the trade site")
+    for kind, name in game:
+        if kind == "item" and name.startswith(("Runeforged ", "Runemastered ")):
+            items.setdefault((kind, name), (None, ""))
+    print(f"{database} items in the database, {len(items) - database} more")
     for name in overlay:
         items.setdefault(("unique", name), (None, ""))
 
