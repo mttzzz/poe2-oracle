@@ -22,7 +22,9 @@ URL names keeps the database's art, if any (`%NOT_FOUND%` is none). Art URLs are
 CDN prefix every one of them shares; `crate::item_refs` puts it back. The uniques in
 `unique-art.tsv` take their art and Russian name from it (the trade site's, where the database has
 none, stale ones or their base's art), and are added when nothing else lists them. A unique drawn
-differently on its bases gets each art, space-joined, the one the panel shows first.
+differently on its bases gets each art, space-joined, the one the panel shows first. A unique whose
+art is none of the files the game's own stash tab of uniques draws it with (UniqueStashLayout) is
+printed: it needs a line there.
 
 The bases' ids and implicits come from the game's base item and mod tables as RePoE exports them
 (base_items.json and mods.json, https://repoe-fork.github.io/poe2/; RePoE is MIT, the data belongs
@@ -140,7 +142,8 @@ def crafted_bases(ee2_dir, repoe_dir, trade_dir):
 
 
 def unique_art():
-    """`unique-art.tsv`: each unique's English name -> (Russian name, its arts space-joined)."""
+    """`unique-art.tsv`: each unique's English name -> (Russian name, its arts space-joined), `-`
+    being none."""
     art = {}
     for line in UNIQUE_ART.read_text(encoding="utf-8").splitlines():
         if not line or line.startswith("#"):
@@ -151,8 +154,16 @@ def unique_art():
         russian, icons = art.get(en, (ru, ""))
         if russian != ru:
             sys.exit(f"{UNIQUE_ART}: {en} is {russian} and {ru}")
-        art[en] = (ru, f"{icons} {icon}".strip())
+        art[en] = (ru, "" if icon == "-" else f"{icons} {icon}".strip())
     return art
+
+
+def dds_files(english):
+    """The art file of each ItemVisualIdentity row, as an art URL names it."""
+    return [
+        row["DDSFile"].removeprefix("Art/").removesuffix(".dds")
+        for row in load_json(english / "ItemVisualIdentity.json")
+    ]
 
 
 def game_items(tables_dir):
@@ -160,7 +171,7 @@ def game_items(tables_dir):
     with the item's size (`("2DItems/Rings/...", 1, 1)`), each in the table's order."""
     english, russian = Path(tables_dir) / "English", Path(tables_dir) / "Russian"
     classes = [row["Id"] for row in load_json(english / "ItemClasses.json")]
-    files = [row["DDSFile"] for row in load_json(english / "ItemVisualIdentity.json")]
+    files = dds_files(english)
     ru_names = {row["Id"]: row["Name"] for row in load_json(russian / "BaseItemTypes.json")}
     items = defaultdict(lambda: ([], []))
     for row in load_json(english / "BaseItemTypes.json"):
@@ -168,12 +179,22 @@ def game_items(tables_dir):
         names, arts = items[kind, row["Name"]]
         names.append(ru_names[row["Id"]])
         if row["ItemVisualIdentity"] is not None:
-            file = files[row["ItemVisualIdentity"]].removeprefix("Art/").removesuffix(".dds")
-            arts.append((file, row["Width"], row["Height"]))
+            arts.append((files[row["ItemVisualIdentity"]], row["Width"], row["Height"]))
     # Words holds more than the uniques' names, so a unique is only ever looked up in it.
     for en, ru in zip(load_json(english / "Words.json"), load_json(russian / "Words.json")):
         items["unique", en["Text2"]][0].append(ru["Text2"])
     return items
+
+
+def unique_files(tables_dir):
+    """The art files the game's stash tab of uniques draws each unique with, by its English name.
+    The tab leaves a few out: tablets, relics."""
+    english = Path(tables_dir) / "English"
+    names, files = [row["Text2"] for row in load_json(english / "Words.json")], dds_files(english)
+    drawn = defaultdict(set)
+    for row in load_json(english / "UniqueStashLayout.json"):
+        drawn[names[row["WordsKey"]]].add(files[row["ItemVisualIdentityKey"]])
+    return drawn
 
 
 def art_file(url_tail):
@@ -260,6 +281,11 @@ def main(ee2_dir, repoe_dir, tables_dir, trade_dir):
     if unnamed:
         print(f"left out, no such name in the game: {', '.join(unnamed)}")
     print(f"without art: {sum(not row[3] for row in rows)}")
+    drawn = unique_files(tables_dir)
+    for kind, name, _, icons, _ in rows:
+        files = {art_file(icon)[0] for icon in icons.split()}
+        if kind == "unique" and files and name in drawn and not files & drawn[name]:
+            print(f"{name} has {', '.join(files)}, in the game {', '.join(sorted(drawn[name]))}")
     for fields in rows:
         if any("\t" in field or "\n" in field for field in fields):
             sys.exit(f"a field of {fields[1]!r} holds a tab or newline")

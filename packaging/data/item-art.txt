@@ -1,8 +1,9 @@
 # Art URLs of the game's art files that neither Exiled Exchange 2's item database nor the trade site's
 # exchange list names: bases and gems new or redrawn in Path of Exile 2 1.0 and 1.0.1. Each is the
-# `icon` of a listing on the trade site, 2026-12-24, less https://web.poecdn.com/gen/image/, in the
-# order of the files' names. generate_item_refs.py gives it to every item the game draws with that
-# file at that size. The files nobody sells an item of are left out: most of the axes and flails.
+# `icon` of a listing on the trade site, 2026-12-24 (2HAxe01's by way of poe2scout's item list,
+# 2026-12-25), less https://web.poecdn.com/gen/image/, in the order of the files' names.
+# generate_item_refs.py gives it to every item the game draws with that file at that size. The files
+# nobody sells an item of are left out: most of the axes and flails.
 WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9Sb2d1ZUV4aWxlQW11bGV0MSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/baffaa1066/RogueExileAmulet1.png
 WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9Sb2d1ZUV4aWxlQW11bGV0MiIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/37b0e1ef46/RogueExileAmulet2.png
 WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9CYXNldHlwZXMvQm9keURleDExIiwidyI6MiwiaCI6Mywic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/20d677ea7e/BodyDex11.png
@@ -282,6 +283,7 @@ WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9UcmFwcy9UcmFwMTAiLCJ3
 WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9UcmFwcy9UcmFwMTEiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/9696187bc6/Trap11.png
 WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9UcmFwcy9UcmFwMTIiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/7aa35d62db/Trap12.png
 WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9UcmFwcy9UcmFwMTMiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/de7346a2f7/Trap13.png
+WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kQXhlcy9CYXNldHlwZXMvMkhBeGUwMSIsInciOjIsImgiOjQsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/8d2fec1af1/2HAxe01.png
 WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kTWFjZXMvQmFzZXR5cGVzLzJITWFjZTExIiwidyI6MiwiaCI6NCwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/9eff7710f8/2HMace11.png
 WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kTWFjZXMvQmFzZXR5cGVzLzJITWFjZTEyIiwidyI6MiwiaCI6NCwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/95b11bf8a3/2HMace12.png
 WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kTWFjZXMvQmFzZXR5cGVzLzJITWFjZTEzIiwidyI6MiwiaCI6NCwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/8362b58a38/2HMace13.png

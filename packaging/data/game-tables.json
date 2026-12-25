@@ -1,5 +1,5 @@
 {
-  "patch": "1.0.1.2",
+  "patch": "1.0.1.2.2",
   "translations": ["English", "Russian"],
   "tables": [
     {
@@ -24,6 +24,10 @@
     {
       "name": "Words",
       "columns": ["Text", "Text2"]
+    },
+    {
+      "name": "UniqueStashLayout",
+      "columns": ["WordsKey", "ItemVisualIdentityKey"]
     },
     {
       "name": "Expedition2Recipes",

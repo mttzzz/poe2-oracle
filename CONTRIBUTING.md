@@ -344,11 +344,12 @@ The price check tells an unidentified unique by its art (`src/unique_art.rs`), s
 the item reference table must be the one the game draws now. EE2's database lags behind: GGG
 redraws uniques, and for a few the database has no art or their base's.
 `packaging/data/unique-art.tsv` sets those from the trade site, as a current listing of each shows
-it (a fetch result's `item.icon`; poe2scout's `IconUrl` can be stale too). After a patch, compare
-the art of the uniques of every base that has several with their listings, add a line for each
-that differs, and regenerate the table. A unique whose art the table has wrong is told apart
-poorly: its check asks which one it is instead of telling, and the log's `unique art:` line shows
-its own art scoring low.
+it (a fetch result's `item.icon`; poe2scout's `IconUrl` can be stale too). The generator holds every
+unique's art against the files the game's own stash tab of uniques draws it with and prints those
+that differ: add a line for each and regenerate the table. A unique whose art the table has wrong is
+told apart poorly: its check asks which one it is instead of telling, and the log's `unique art:`
+line shows its own art scoring low. So is one drawn as another unique of its base; when that other
+is a name nobody has an item of, `-` for its art takes it out of the comparison.
 
 To check the result against real items, sweep item texts from the game (a vendor, the stash, your
 inventory) into one file, separated by lines starting with `####`, copy the app's cached catalogs
