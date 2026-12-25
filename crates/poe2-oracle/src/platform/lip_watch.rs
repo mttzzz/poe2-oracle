@@ -107,7 +107,7 @@ use crate::overlay_layout::{PhysicalRect, hud_rails, rail_lip, rail_seen};
 use crate::platform::game_window::{self, Foreground};
 use crate::platform::lip_schedule::{self, WhenToWatch};
 use crate::platform::xp_bar::{RailsSeen, bar_hovered, keep_rows, shows_the_game};
-use crate::rune_book::{self, BookPlace, BookRows};
+use crate::rune_book::{self, BookPlace, BookRows, KnownRows};
 use crate::xp_tracker::{XpBarGeometry, read_fill};
 
 /// How many looks' copies may wait for the GPU at once: a look that finds as many waiting is let
@@ -509,6 +509,11 @@ struct Page {
     pixels: Vec<u8>,
     /// Room for the next one's.
     spare: Vec<u8>,
+    /// The rows read off it.
+    known: KnownRows,
+    /// Whether the latest look read saw the book's sign. Without it the book is open only while
+    /// the page shows a row: the game's tooltip covers the sign too.
+    signed: bool,
 }
 
 /// A look's copy, waiting to be read back.
@@ -839,21 +844,29 @@ impl Duplication {
         self.page = None;
     }
 
-    /// Takes a look's word on whether the book is open: its page is copied from the next look on,
-    /// which is due a frame later ([`Duplication::next_look`]), or let go.
-    fn see_book(&mut self, open: bool) {
-        match (open, &self.page) {
-            (true, None) => self.page = Some(Page::default()),
-            (false, _) => {
-                self.page = None;
-                self.book = Some(None);
+    /// Takes a look's word on whether the book's sign shows: its page is copied from the next look
+    /// on, which is due a frame later ([`Duplication::next_look`]); once it was read, it tells
+    /// whether a book without its sign is open ([`Duplication::collect_page`]).
+    fn see_book(&mut self, signed: bool) {
+        match &mut self.page {
+            Some(page) if signed || page.read.is_some() => page.signed = signed,
+            None if signed => {
+                self.page = Some(Page {
+                    signed,
+                    ..Page::default()
+                });
             }
-            (true, Some(_)) => {}
+            _ => self.close_book(),
         }
     }
 
+    fn close_book(&mut self) {
+        self.page = None;
+        self.book = Some(None);
+    }
+
     /// Reads back the open book's page if a copy waits and the GPU has made it; whether one waits
-    /// still.
+    /// still. The page of a book that's closed is let go.
     fn collect_page(&mut self) -> Result<bool> {
         let Some(page) = &mut self.page else {
             return Ok(false);
@@ -891,9 +904,15 @@ impl Duplication {
         page.copied = None;
         if page.read != Some(place) || page.spare != page.pixels {
             std::mem::swap(&mut page.spare, &mut page.pixels);
-            page.read = Some(place);
-            let rows = place.read_rows(rune_book::book(), &page.pixels);
+            if page.read.replace(place) != Some(place) {
+                // What was read of the page elsewhere says nothing of it here.
+                page.known = KnownRows::default();
+            }
+            let rows = place.read_rows(rune_book::book(), &page.pixels, &mut page.known);
             self.book = Some(Some(OpenBook { place, rows }));
+        }
+        if !page.signed && !page.known.shows_a_row() {
+            self.close_book();
         }
         Ok(false)
     }

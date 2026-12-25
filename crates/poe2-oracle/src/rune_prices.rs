@@ -16,7 +16,7 @@ use trade_client::cx::{self, Market};
 use trade_client::rates::PriceUnit;
 
 use crate::i18n;
-use crate::rune_book::{BookRow, Reward, RuneBook};
+use crate::rune_book::{BookRow, Reward, RuneBook, Seen};
 
 /// What one of an item sells for.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -93,8 +93,11 @@ pub enum Worth {
 pub struct PricedRow {
     /// `BookRow::middle`.
     pub middle: i32,
+    /// Whether something covers it, so that it takes no plate (`Seen::Nothing`).
+    pub covered: bool,
     pub worth: Worth,
-    /// The dearest of the rows on screen -- of at least two that have a price.
+    /// The dearest of the book's rows on screen, those covered too -- of at least two that have a
+    /// price.
     pub best: bool,
 }
 
@@ -112,6 +115,7 @@ pub fn price_rows<'a>(
             let combination = book.combination(row.combination)?;
             Some(PricedRow {
                 middle: row.middle,
+                covered: row.seen == Seen::Nothing,
                 worth: worth(&combination.rewards, area_level, &sold),
                 best: false,
             })
@@ -284,6 +288,7 @@ mod tests {
             .map(|(index, name)| BookRow {
                 combination: giving(name),
                 middle: 300 + 95 * index as i32,
+                seen: Seen::Whole,
             })
             .collect()
     }
@@ -328,6 +333,18 @@ mod tests {
             ]
         );
         assert_eq!(priced[2].middle, rows[2].middle);
+    }
+
+    #[test]
+    fn a_covered_row_is_still_the_best() {
+        let mut rows = rows(&["Void Flux", "Chaos Orb", "Regal Orb"]);
+        rows[1].seen = Seen::Nothing;
+        rows[2].seen = Seen::Start;
+        let priced = price_rows(&rows, rune_book::book(), Some(80), |reward| {
+            sells(if reward.name == "Chaos Orb" { 1.0 } else { 0.1 })
+        });
+        let told: Vec<(bool, bool)> = priced.iter().map(|row| (row.covered, row.best)).collect();
+        assert_eq!(told, [(false, false), (true, true), (false, false)]);
     }
 
     #[test]
@@ -504,6 +521,7 @@ mod tests {
             (Worth::Random, false, "?", None, Tone::Faint),
         ] {
             let row = PricedRow {
+                covered: false,
                 middle: 0,
                 worth,
                 best,

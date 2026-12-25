@@ -12,7 +12,8 @@ book's right edge the game opens its tooltips, and there they would be in each o
 
 By themselves: there is no hotkey, no area to select and nothing to calibrate. Open the book and
 they are there. They go when the book closes, when the game is no longer the window in front, or
-when PoE2 Oracle's own price panel covers them.
+when PoE2 Oracle's own price panel covers them. A tooltip the game opens over the rows leaves them
+alone: a plate goes only while its whole row is covered.
 
 The plates also show in the book of all known combinations, the one with tabs and a search box, and
 follow it as you scroll. Any screen resolution and a game client in any language will do: the app
@@ -74,6 +75,9 @@ The plates are on by default. Their switch is **Runeshape combination prices** i
 2. **Is the game the window in front, with the price panel away from the book?** The panel hides the
    plates it covers.
 3. **Is Runeshape combination prices on** in the [settings](settings.md#remnants)?
-4. Still nothing? [Report a problem](report.md): in the settings, section **Help**, click **Write to
+4. **Is it only one of the rows?** Move the pointer away from the book: a row that the game's tooltip
+   has covered since the book opened hasn't been read yet. Right after a game patch, a combination
+   may also be newer than the app's game data, which updates by itself.
+5. Still nothing? [Report a problem](report.md): in the settings, section **Help**, click **Write to
    the developer**. Leave **Attach diagnostics** on: it tells the developer the size of the game
    window and the display mode.

@@ -28,7 +28,7 @@ use crate::platform::gpu_memory;
 use crate::platform::lip_watch::{LipReport, OpenBook};
 use crate::platform::win32::Win32Overlay;
 use crate::price_check::{self, PriceCheckApp};
-use crate::rune_book::{self, BookPlace, BookRow};
+use crate::rune_book::{self, BookPlace, BookRow, Seen};
 use crate::rune_prices::{self, PlateWords, Tone};
 use crate::screen_watch::{Looks, ScreenWatch};
 use crate::ui::panel::format::currency_img;
@@ -330,14 +330,14 @@ impl RemnantPrices {
     }
 
     /// What each row's plate says, and the middle of the runes it goes beside: nothing of a row
-    /// whose price is still on its way.
+    /// whose price is still on its way, or that something covers.
     fn words(&self, book: &OpenBook, cx: &App) -> Vec<(i32, PlateWords)> {
         let app = self.app.upgrade();
         let rows = book.rows.rows.iter();
         let Some(market) = app.as_ref().and_then(|app| app.read(cx).market()) else {
             let failed = self.market == Asked::Answered(false);
             return rows
-                .filter(|_| failed)
+                .filter(|row| failed && row.seen != Seen::Nothing)
                 .map(|row| (row.middle, PlateWords::unpriced()))
                 .collect();
         };
@@ -354,6 +354,7 @@ impl RemnantPrices {
             rune_prices::sold(reward, market, gems)
         })
         .iter()
+        .filter(|row| !row.covered)
         .map(|row| {
             let words = rune_prices::plate_words(row, |divines| market.in_display_unit(divines));
             (row.middle, words)
