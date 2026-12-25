@@ -601,11 +601,14 @@ app's public key) in `.tmp/lane-dev/fake-github/releases/<tag>/`. The key's seed
 or with `--key-file` from a file outside the checkout, and is never written anywhere:
 
 ```sh
-lane exec -- lanes/publish-release.py v0.1.1 .tmp/PoE2-Oracle-Setup-0.1.1.exe < <seed file>
-lane exec -- lanes/publish-release.py data-2026092601 < <seed file>  # builds this checkout's pack
-lane exec -- lanes/publish-release.py --draft v0.1.1 <installer> < <seed file>
-lane exec -- lanes/publish-release.py --publish v0.1.1               # the draft goes public
+lane exec --on hive -- lanes/publish-release.py v0.1.1 .tmp/PoE2-Oracle-Setup-0.1.1.exe < <seed file>
+lane exec --on hive -- lanes/publish-release.py data-2026092601 < <seed file>  # builds this checkout's pack
+lane exec --on hive -- lanes/publish-release.py --draft v0.1.1 <installer> < <seed file>
+lane exec --on hive -- lanes/publish-release.py --publish v0.1.1               # the draft goes public
 ```
+
+`--on hive` keeps the command on the machine that has the key and the dev server: a worktree's lane
+may live on another one, which gets neither stdin nor the files in `.tmp/`.
 
 A `v<version>` tag needs `PoE2-Oracle-Setup-<version>.exe` among its files, and a pre-release
 version is marked a pre-release. A `data-<N>` tag without files gets this checkout's pack, and its

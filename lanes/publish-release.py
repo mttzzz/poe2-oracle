@@ -3,13 +3,14 @@
 way .github/workflows/release.yml and data-release.yml lay out a real one: the files, their
 SHA256SUMS and SHA256SUMS.sig, the release key's signature of it, checked against the public key
 the app carries. It runs in the lane's runner, which builds release-sign and the data pack; the
-key's seed comes on stdin (or from a file outside the checkout) and is never written anywhere:
+key's seed comes on stdin (or from a file outside the checkout) and is never written anywhere.
+Always on hive, whichever machine the checkout's lane lives on: the key and the dev server are there.
 
-  lane exec -- lanes/publish-release.py v0.1.1 .tmp/PoE2-Oracle-Setup-0.1.1.exe \\
+  lane exec --on hive -- lanes/publish-release.py v0.1.1 .tmp/PoE2-Oracle-Setup-0.1.1.exe \\
       < ~/.local/share/poe2-oracle-release/release-signing-key.txt
-  lane exec -- lanes/publish-release.py data-2026092601 < <seed file>   # builds the pack
-  lane exec -- lanes/publish-release.py --draft v0.1.1 <installer> < <seed file>
-  lane exec -- lanes/publish-release.py --publish v0.1.1                # the draft goes public
+  lane exec --on hive -- lanes/publish-release.py data-2026092601 < <seed file>   # builds the pack
+  lane exec --on hive -- lanes/publish-release.py --draft v0.1.1 <installer> < <seed file>
+  lane exec --on hive -- lanes/publish-release.py --publish v0.1.1                # the draft goes public
 
 A v<version> tag needs the installer, PoE2-Oracle-Setup-<version>.exe, among its files; a
 pre-release version (0.2.0-rc.1) is marked a pre-release, as release.yml marks it. A data-<N> tag

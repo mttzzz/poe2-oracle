@@ -622,11 +622,14 @@ SITE_DIR=site GUIDE_DIR=target/guide IMAGES_DIR=docs/guide/src/images cargo run 
 через stdin или ключом `--key-file` из файла вне репозитория и нигде не записывается:
 
 ```sh
-lane exec -- lanes/publish-release.py v0.1.1 .tmp/PoE2-Oracle-Setup-0.1.1.exe < <файл зерна>
-lane exec -- lanes/publish-release.py data-2026092601 < <файл зерна>  # собирает пакет этого репозитория
-lane exec -- lanes/publish-release.py --draft v0.1.1 <установщик> < <файл зерна>
-lane exec -- lanes/publish-release.py --publish v0.1.1                # черновик становится публичным
+lane exec --on hive -- lanes/publish-release.py v0.1.1 .tmp/PoE2-Oracle-Setup-0.1.1.exe < <файл зерна>
+lane exec --on hive -- lanes/publish-release.py data-2026092601 < <файл зерна>  # собирает пакет этого репозитория
+lane exec --on hive -- lanes/publish-release.py --draft v0.1.1 <установщик> < <файл зерна>
+lane exec --on hive -- lanes/publish-release.py --publish v0.1.1                # черновик становится публичным
 ```
+
+`--on hive` оставляет команду на машине, где лежит ключ и работает сервер разработки: дорожка
+ворктри может жить на другой, а туда не попадают ни stdin, ни файлы из `.tmp/`.
 
 Тегу `v<версия>` нужен среди файлов `PoE2-Oracle-Setup-<версия>.exe`, а предварительная версия
 помечается как предварительный выпуск. Тег `data-<N>` без файлов получает пакет этого репозитория,

@@ -8,7 +8,7 @@ into mush.
 
 Pure standard library and deterministic, so the committed files can always be regenerated:
 
-    lane exec -- python3 packaging/icon/generate_icon.py
+    lane exec --on hive -- python3 packaging/icon/generate_icon.py
 
 Outputs, in crates/poe2-oracle/assets/icon/:
   poe2-oracle.ico      16/20/24/32/40/48/64 px as 32-bit BMP entries plus 256 px as PNG -- the exe's
