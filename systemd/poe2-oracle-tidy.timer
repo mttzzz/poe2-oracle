@@ -2,8 +2,8 @@
 Description=PoE2 Oracle: tidy the checkouts once a day
 
 [Timer]
-# После ночной заливки снапшотов дорожек (01:30 UTC) и до ежедневного fstrim (03:30 UTC), чтобы TRIM
-# забрал освобождённые блоки в ту же ночь.
+# After the nightly refresh of lane snapshots (01:30 UTC) and before the daily fstrim (03:30 UTC), so that
+# TRIM reclaims the freed blocks the same night.
 OnCalendar=*-*-* 02:40:00 UTC
 Persistent=true
 

@@ -1,21 +1,21 @@
 //! The settings window, in the game-styled look (`ui::style`): a title bar that drags the window,
-//! a sidebar with the seven sections -- Общие, Проверка цены, Быстрые действия, Оверлей опыта,
-//! Аккаунт, Помощь, Что нового -- and each section's page of cards. Its words are in the interface
-//! language (`crate::i18n`) that Общие's «Язык интерфейса» picks, worded anew on every render, so
-//! a change of language shows at once.
+//! a sidebar with the seven sections -- «Общие», «Проверка цены», «Быстрые действия», «Оверлей опыта»,
+//! «Аккаунт», «Помощь», «Что нового» -- and each section's page of cards. Its words are in the interface
+//! language (`crate::i18n`) that the «Язык интерфейса» setting in «Общие» picks, worded anew on every
+//! render, so a change of language shows at once.
 //!
 //! Every change applies at once, through one handler ([`SettingsView::change`]): the app takes
 //! the settings over (`PriceCheckApp::apply_settings`) and the file is written -- a write it
-//! doesn't take is said over every section until one gets through; there is no Сохранить or
-//! Отмена. A text field applies when the player leaves it (`ui::text_field`) or the app quits, a
+//! doesn't take is said over every section until one gets through; there is no «Сохранить» or
+//! «Отмена». A text field applies when the player leaves it (`ui::text_field`) or the app quits, a
 //! hotkey recorder as soon as it takes a combination -- refused, with the reason under it and the
 //! old hotkey kept, when another program holds that one. A quick action whose text is a denied
 //! command (`quick_action::denied_command`) says so under its field and isn't saved: the file
 //! keeps its last allowed text (`quick_action::kept_actions`).
 //!
 //! Signing in and out of pathofexile.com (`crate::login`, `crate::session`) keeps its secret out
-//! of the settings; Помощь's buttons write reports, open folders and pages, and quit the app.
-//! Что нового changes nothing: it shows the changelog built into the app (`crate::changelog`), a
+//! of the settings; the buttons of «Помощь» write reports, open folders and pages, and quit the app.
+//! «Что нового» changes nothing: it shows the changelog built into the app (`crate::changelog`), a
 //! group for each version, the one the player has marked; a link in a change opens in the browser.
 //!
 //! The window stays above the game (topmost), stepping down while the sign-in window -- which
@@ -233,7 +233,7 @@ impl Section {
     }
 }
 
-/// What the window says above Общие: whatever in the player's setup keeps checks from working
+/// What the window says above «Общие»: whatever in the player's setup keeps checks from working
 /// (`diagnostics::setup_problems`). The install's welcome is a dialog over the window
 /// (`ui::welcome`), the first launch's introduction the tour's (`ui::tour`).
 pub struct Intro {
@@ -307,7 +307,7 @@ pub struct SettingsView {
     refused: Option<(Recorder, Hotkey, Option<Hotkey>)>,
     actions: Vec<ActionRow>,
     /// The combinations a quick action may press (`Key::COMBOS`) that another program held when
-    /// Быстрые действия last opened ([`Self::probe_combos`]); the section warns of those its
+    /// «Быстрые действия» last opened ([`Self::probe_combos`]); the section warns of those its
     /// actions press.
     taken_combos: Vec<Key>,
     report: ReportState,
@@ -391,7 +391,7 @@ impl SettingsView {
             cx.notify();
         })
         .detach();
-        // The welcome coming up over an open window takes it back to Общие, which its words point
+        // The welcome coming up over an open window takes it back to «Общие», which its words point
         // into, with no menu left open over it; its coming and going redraws.
         cx.observe_global::<Welcome>(|view, cx| {
             if welcome::is_showing(cx) {
@@ -764,7 +764,7 @@ impl SettingsView {
         cx.notify();
     }
 
-    /// A league picked in Общие's menu.
+    /// A league picked in the menu of «Общие».
     fn choose_league(&mut self, choice: LeagueChoice, cx: &mut Context<Self>) {
         self.league_menu = false;
         self.change(cx, |settings| settings.league = choice);
@@ -855,7 +855,7 @@ impl SettingsView {
     }
 
     /// Asks which combinations a quick action may press another program holds
-    /// (`synth_input::taken_combos`): each is registered for a moment, so only as Быстрые действия
+    /// (`synth_input::taken_combos`): each is registered for a moment, so only as «Быстрые действия»
     /// opens, not on every render. One this app holds itself isn't asked about -- a click from
     /// the game can open the section before the app lets go of its hotkeys.
     fn probe_combos(&mut self, cx: &App) {
@@ -2465,7 +2465,7 @@ impl SettingsView {
                         ButtonKind::Secondary,
                         face,
                         cx.listener(|view, _: &MouseDownEvent, _, cx| {
-                            // Its first stop is the league, in Общие.
+                            // Its first stop is the league, in «Общие».
                             view.show(Section::General, cx);
                             tour::start(&view.app, cx);
                         }),
@@ -2629,7 +2629,7 @@ pub fn window_title() -> &'static str {
     tr!("PoE2 Oracle — settings")
 }
 
-/// The app's site: «Сайт ↗» in О программе, at its Russian page for a Russian interface.
+/// The app's site: «Сайт ↗» in «О программе», at its Russian page for a Russian interface.
 fn site_url() -> String {
     oracle_protocol::url(match i18n::lang() {
         Lang::Russian => "/ru/",
@@ -2752,7 +2752,7 @@ fn release_group(face: &'static NameFont, release: &Release) -> impl IntoElement
         )))
 }
 
-/// A kind of change in a release: its title as the changelog words it -- Added, Добавлено -- over
+/// A kind of change in a release: its title as the changelog words it -- «Added», «Добавлено» -- over
 /// its items. A row of the release's card, set like a setting's, with the items where a setting
 /// has its notes. `key` names the row among the page's: its items' keys are made from it.
 fn change_row(key: SharedString, group: &Group) -> AnyElement {

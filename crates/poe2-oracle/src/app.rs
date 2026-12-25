@@ -1064,7 +1064,7 @@ pub fn run() {
             }
 
             // Before the app holds a hotkey of its own: whatever holds a combination the quick
-            // actions press is another program. Быстрые действия warns of it when opened.
+            // actions press is another program. «Быстрые действия» warns of it when opened.
             let actions = &inner.read(cx).settings.quick_actions;
             let combos = crate::quick_action::combos(actions);
             for key in crate::platform::synth_input::taken_combos(combos, &[]) {

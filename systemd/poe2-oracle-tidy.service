@@ -4,7 +4,7 @@ Description=PoE2 Oracle: Cargo build output unused for 14 days and .tmp scratch 
 [Service]
 Type=oneshot
 WorkingDirectory=%h/projects/poe2-oracle
-# Только удаление файлов, ничего не собирает. Список того, что ушло, — в журнале юнита.
+# Only deletes files, builds nothing. The list of what was removed is in the unit's journal.
 ExecStart=/usr/bin/python3 %h/projects/poe2-oracle/lanes/tidy.py
 TimeoutStartSec=30min
 Nice=19

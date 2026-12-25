@@ -773,7 +773,7 @@ fn ru_live_magic_boots_resolve_the_games_own_item_class() {
     assert_eq!(item.armour, Some(268));
     assert_eq!(item.item_level, Some(77));
     assert_eq!(item.mods.len(), 2);
-    // "{ Префикс "Здоровье" ... }" / "{ Суффикс "тролля" ... }": the affix slot each occupies.
+    // `{ Префикс "Здоровье" ... }` / `{ Суффикс "тролля" ... }`: the affix slot each occupies.
     assert_eq!(
         item.mods
             .iter()

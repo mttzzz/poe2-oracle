@@ -1,0 +1,5 @@
+# Files the maintainer's comment translator leaves alone.
+# The SIGNED comment holds the page's own Russian text, ready to be switched on.
+site/ru/code-signing.html
+# A copy of a shared configuration, compared with the original byte for byte.
+oxlint.base.json

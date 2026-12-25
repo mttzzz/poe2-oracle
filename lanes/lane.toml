@@ -1,17 +1,17 @@
-# Контракт дорожки для этого проекта.
+# The lane contract for this project.
 #
-# Секция [image]: общий lanes/runner:1 (node/bun/chromium) не несёт Rust-тулчейн, нужный этому
-# воркспейсу. Свой образ на базе rust:1-bookworm вместо этого:
-# mingw-w64 (кросс-компиляция приложения под x86_64-pc-windows-gnu — его единственную платформу;
-# сервер oracle-web собирается под Linux этим же тулчейном) плюс
-# компоненты rustfmt/clippy для CI-гейта (шаг 9 архитектурного плана) и Bun — формат, линт и типы
-# JavaScript сайта. Более ранняя ревизия этого
-# файла упоминала Xvfb + Mesa lavapipe для Linux/X11-спайка; тот спайк и его платформенный модуль
-# удалены тем же днём — приложение целится только в Windows, второй платформенный бэкенд не
-# поддерживается.
+# The [image] section: the shared lanes/runner:1 (node/bun/chromium) doesn't carry the Rust toolchain
+# this workspace needs. A custom image based on rust:1-bookworm instead:
+# mingw-w64 (cross-compiling the app for x86_64-pc-windows-gnu, its only platform;
+# the oracle-web server is built for Linux with the same toolchain) plus the
+# rustfmt/clippy components for the CI gate (step 9 of the architecture plan) and Bun: format, lint and
+# types of the site's JavaScript. An earlier revision of this
+# file mentioned Xvfb + Mesa lavapipe for a Linux/X11-based spike; that spike and its platform module
+# were removed the same day: the app targets only Windows, a second platform backend is not
+# supported.
 #
-# [install] ставит типы Node для проверки packaging/render-ui.mjs (package.json); у Cargo отдельного
-# шага установки нет — зависимости тянутся при первом `cargo build`/`cargo run --example`.
+# [install] installs Node types for checking packaging/render-ui.mjs (package.json); Cargo has no separate
+# install step: dependencies are fetched on the first `cargo build`/`cargo run --example`.
 
 [install]
 cmd = "bun install --frozen-lockfile"
@@ -20,40 +20,40 @@ marker = "node_modules"
 [image]
 ref = "build:lanes/runner.Dockerfile"
 
-# Dev-сервер — oracle-web, сервис oracle.pushka.biz, прямо из чекаута: сайт, руководство и API в
-# продовой раскладке, без токенов GitHub и Telegram (сухой прогон). `lane dev up` — и
-# http://<laneHost> открывается с любой машины в локальной сети; после правки сервера или
-# docs/guide — `lane dev restart`. Первый старт идёт минуты (клон git-зависимости GPUI и
-# release-сборка): у dev-пода только readiness-проба, она под не перезапускает. Подробности — в
+# Dev server: oracle-web, the oracle.pushka.biz service, straight from the checkout: the site, the guide
+# and the API in the production layout, without GitHub and Telegram tokens (dry run). `lane dev up`, and
+# http://<laneHost> opens from any machine on the local network; after editing the server or
+# docs/guide, `lane dev restart`. The first start takes minutes (cloning the GPUI git dependency and a
+# release build): the dev pod has only a readiness probe, which doesn't restart the pod. Details are in
 # lanes/dev.sh.
 [dev]
 cmd = ["bash", "lanes/dev.sh"]
 health = "/healthz"
 
-# Кэши — тома узла, которые монтирует runner каждой дорожки (herdr-lanes, manifests/runner.yaml):
-# один экземпляр на все ворктри, а не копия в каждом.
+# The caches are node volumes mounted by each lane's runner (herdr-lanes, manifests/runner.yaml):
+# one instance for all worktrees, not a copy in each.
 #
-# Домашний каталог Cargo — /var/cache/lanes/cargo: реестр и клон git-зависимости GPUI качаются
-# один раз на узел, а не в .tmp/ каждого нового ворктри (там это около 4 минут сети и 1,7 ГБ
-# записи на SSD). Неиспользуемое из него Cargo удаляет сам (пакеты, которых не трогали от месяца
-# до трёх).
+# The Cargo home directory is /var/cache/lanes/cargo: the registry and the clone of the GPUI git dependency
+# are downloaded once per node, not into .tmp/ of every new worktree (there it is about 4 minutes of network
+# and 1.7 GB of SSD writes). Cargo itself deletes what goes unused from it (packages not touched for one to
+# three months).
 #
-# sccache (бинарь — в lanes/runner.Dockerfile) складывает в /var/cache/lanes/sccache результаты
-# rustc и вызовов C-компилятора из build-скриптов (крейт cc шлёт их через RUSTC_WRAPPER), и
-# холодная сборка нового ворктри берёт готовое у прежних. В ключ входят пути исходников крейта,
-# рабочий каталог rustc и CARGO_HOME, поэтому домашний каталог Cargo у всех дорожек обязан быть
-# один и тот же: с .tmp/cargo-home у второго ворктри не совпал ни один ключ (замер 12.11.2026,
-# sccache 0.19.0, `cargo test --workspace --exclude poe2-oracle --no-run`: 0 попаданий из 664; с
-# общим каталогом 628, из них Rust 188 из 224). Не совпадают крейты проекта (у каждого ворктри
-# свой путь чекаута) и те, чей rustc читает OUT_DIR из target/ ворктри: serde, serde_core и всё,
-# что от них зависит. Путь sccache 0.19.0 для Rust не отбрасывает: SCCACHE_BASEDIRS для Rust
-# вошёл в main 02.11.2026, а в релиз не попал. Инкрементальную сборку sccache не кэширует,
-# поэтому CARGO_INCREMENTAL = "0" (то же, что incremental = false в Cargo.toml, но и для
-# release). Предел размера кэша каждый сервер sccache считает для себя.
+# sccache (the binary is in lanes/runner.Dockerfile) puts into /var/cache/lanes/sccache the results of
+# rustc and of the C compiler calls from build scripts (the cc crate sends them through RUSTC_WRAPPER), and
+# a cold build of a new worktree takes ready results from earlier ones. The key includes the paths of the
+# crate sources, the rustc working directory and CARGO_HOME, so the Cargo home directory must be the same
+# for all lanes: with .tmp/cargo-home not a single key matched in the second worktree (measured 12.11.2026,
+# sccache 0.19.0, `cargo test --workspace --exclude poe2-oracle --no-run`: 0 hits out of 664; with a
+# shared directory 628, of which Rust 188 out of 224). What does not match: the project's crates (each
+# worktree has its own checkout path) and those whose rustc reads OUT_DIR from the worktree's target/:
+# serde, serde_core and everything that depends on them. sccache 0.19.0 does not strip the path for Rust:
+# SCCACHE_BASEDIRS for Rust landed in main on 02.11.2026 but did not make it into a release. sccache does
+# not cache incremental builds, hence CARGO_INCREMENTAL = "0" (the same as incremental = false in
+# Cargo.toml, but for release too). Each sccache server counts the cache size limit for itself.
 #
-# Dev-под этих томов не получает (он монтирует один чекаут): lanes/dev.sh берёт свой CARGO_HOME в
-# .tmp/cargo-home и запускает rustc без sccache. Сборки (target/, .tmp/lane-dev/target) и старый
-# мусор .tmp/ раз в сутки подметает lanes/tidy.py (таймер poe2-oracle-tidy на хосте).
+# The dev pod does not get these volumes (it mounts a single checkout): lanes/dev.sh uses its own
+# CARGO_HOME in .tmp/cargo-home and runs rustc without sccache. Builds (target/, .tmp/lane-dev/target) and
+# old junk in .tmp/ are swept once a day by lanes/tidy.py (the poe2-oracle-tidy timer on the host).
 [env]
 CARGO_HOME = "/var/cache/lanes/cargo"
 RUSTC_WRAPPER = "sccache"
