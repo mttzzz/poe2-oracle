@@ -20,7 +20,7 @@ General agent rules are in `~/.omp/agent/AGENTS.md`, lanes in the `lanes` skill:
 
 - Send him project messages with `tg notify -m` from this project's session (the session's topic in Telegram), not to the TUI feed. A reply from Telegram arrives in the session. Ask him only about truly difficult things: with the `ask` form plus a short message in the same topic saying that a question is waiting (he rarely opens the TUI).
 - Push to main only with his permission. There is a standing permission dated 11.12.2026: release fixes from player feedback and game data packs without asking, following the full release procedure (below), and report the result to him.
-- To people on his behalf (Telegram, Steam, GitHub, mail) — only text agreed with him. In Telegram he answers himself. Promotion and mailings are closed: the launch campaign on 23.11.2026, letters to streamers on 11.12.2026. Without his explicit word, do not resume them and do not write to anyone. There are never cold messages from his personal accounts.
+- To people on his behalf (Telegram, Steam, GitHub, mail) — only text agreed with him. In Telegram he answers himself. Promotion and mailings are closed: the launch campaign on 23.11.2026, letters to streamers on 11.12.2026. Without his explicit word, do not resume them and do not write to anyone. Never send cold messages from his personal accounts.
 - Builds and checks on his PC only while he is not playing. After a check, restore the installed program and remove the build. Do not install a release draft for him by hand: his program updates itself.
 - Do not print binary content to the feed (base64 from `fs_read` turns into a wall of text).
 
@@ -33,7 +33,7 @@ General agent rules are in `~/.omp/agent/AGENTS.md`, lanes in the `lanes` skill:
 
 ## Player reports
 
-- Fix the player's bug itself, not only the report pipeline. The regression test is built from the report's text and fails on the old code.
+- Fix the player's bug itself, not only the report pipeline. Build the regression test from the report's text and make sure it fails on the old code.
 - Order: fix → release → only then close the issue with a comment in Russian, «Исправлено в X.Y.Z», with a link to the release.
 - `gh` reads `reports/<n>/` of the private repository. `diagnostics-N.zip` contains `summary.txt` (the last parse error) and `unparsed/` (rejected item texts).
 
@@ -48,7 +48,7 @@ General agent rules are in `~/.omp/agent/AGENTS.md`, lanes in the `lanes` skill:
 
 ## Game data packs (supplement to the Game data packs section)
 
-- The number `YYYYMMDDNN` is set from the commit date in UTC. A new data version changes the «game data …» caption on the settings picture (`site/ui/data/settings.{en,ru}.json`): `settings.webp` must be re-rendered.
+- Set the number `YYYYMMDDNN` from the commit date in UTC. A new data version changes the «game data …» caption on the settings picture (`site/ui/data/settings.{en,ru}.json`): `settings.webp` must be re-rendered.
 - Check the draft: `sha256sum -c`, the signature, and the archive must match `lane exec --on hive -- cargo run -p oracle-data --release --locked -- build <folder> --version <N>` byte for byte. Publish with `--latest=false`. For about two minutes, until the service picks the pack up, `/api/v1/data/latest` answers 503; then the owner's app logs "updated to game data N".
 - Do not wait for Exiled Exchange 2: names in both languages, new bases, gems and mod lines come from the game's tables and the trade site's lists (the generators do this themselves). Only pictures and unusual line forms are needed from EE2.
 - The generators are in `packaging/data/` (section Regenerating the data tables). Their inputs are in `.tmp`, so run them as `lane exec --on hive -- …`. After a change to a generator, the old inputs must give the old table byte for byte.
@@ -63,6 +63,6 @@ General agent rules are in `~/.omp/agent/AGENTS.md`, lanes in the `lanes` skill:
 
 ## hive
 
-- hive is shared with other projects. Before a heavy build, `free -g`; use a VM only under the lock.
-- `.tmp/` is scratch. Anything that must live longer than 30 days without being written to goes into `.tmp/KEEP`. `lanes/tidy.py` deletes the rest; a `target/` over 20 GB it deletes entirely.
+- hive is shared with other projects. Check `free -g` before a heavy build; use a VM only under the lock.
+- `.tmp/` is scratch. If something must live longer than 30 days without being written to, add it to `.tmp/KEEP`. `lanes/tidy.py` deletes the rest; a `target/` over 20 GB it deletes entirely.
 - Wait for events (reports, data, deploys) through `session-watch` (skill session-watch), not with loops inside the session.
