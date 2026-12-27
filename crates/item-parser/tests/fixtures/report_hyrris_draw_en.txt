@@ -1,0 +1,21 @@
+Item Class: Support Gems
+Rarity: Gem
+Hyrri's Draw
+--------
+Support, Lineage, Projectile
+Category: Additional Projectiles
+--------
+Requires: Level 65
+Support Requirements: +5 Dex
+--------
+Supports Bow Attacks, making them fire extra Projectiles but lowering their Attack speed and Projectile speed.
+--------
+Supported Skills fire 2 additional Projectiles
+Supported Skills have 20% less Projectile speed
+Supported Skills have 20% less Skill Speed
+--------
+"They misunderstand our Way, and thus, they
+underestimate us. That will be their demise.
+Their mistake will rain death upon them."
+--------
+Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.

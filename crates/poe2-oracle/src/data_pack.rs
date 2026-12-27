@@ -314,7 +314,7 @@ mod tests {
         "#% increased Life\t\t\texplicit.stat_1\n",
         "#% повышение здоровья\t\t\texplicit.stat_1\n",
         "stat_1\tp\tjewel\ta\t10\tIncreasedLife1\t\t1:2\t0\n",
-        "Metadata/Items/Currency/CurrencyModValues\tdivine\tCurrency\n",
+        "Metadata/Items/Currency/CurrencyModValues\tdivine\tCurrency\tDivine Orb\tБожественная сфера\n",
         "gem\tHerald of Ice\tВестник льда\t\t\n",
         // Its rows of pictures are long as they are.
         include_str!("../assets/data/rune-recipes.tsv"),

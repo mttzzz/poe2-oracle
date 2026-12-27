@@ -19,12 +19,11 @@
 //!   `cache-control: max-age=31535722`), so each is downloaded once and kept -- in memory and as
 //!   `cx-hour-{hour}.json` in the cache folder -- while it is in the window.
 //! - Items are named by their base item's metadata id. `data/cx-items.tsv` gives each its trade
-//!   site id and group: every item on the trade site's exchange list (its generator,
-//!   `packaging/data/generate_cx_ids.py`, says how; VibeTools' own `cx-map.json` is GPL-3.0 and has
-//!   wrong ids, `zarokh-s-reliquary-key-temporalis` for `temporalis`). Eight items the exchange
-//!   trades are not on that list -- Hawk, Panther and Stoat Idols, Raven's Reflection, The
-//!   Triskelion Reforged, Shattered Triskelion, Eonyr's Thunder, Helbrym's Hide -- and are left out:
-//!   no check routes to the market for them.
+//!   site id, group and names: every item on the trade site's exchange list, and those the list
+//!   leaves out of what the game's exchange takes (its generator, `packaging/data/generate_cx_ids.py`,
+//!   says how; VibeTools' own `cx-map.json` is GPL-3.0 and has wrong ids,
+//!   `zarokh-s-reliquary-key-temporalis` for `temporalis`). A check knows an item of the exchange
+//!   by the site's list, which [`with_unlisted`] completes from the table.
 //! - The table is built in, and a game data pack (the app's `data_pack`) may bring a newer one
 //!   for a run: [`read_exchange_items`] reads a pack's table, refusing a malformed one, and
 //!   [`use_exchange_items`] puts it in place before the table is first read.
@@ -43,7 +42,7 @@
 //!    So is a thin pair with a currency dearer than the item ([`without_rounded_up`]): trades are
 //!    in whole units, so a rune worth 4 exalted sells for a whole chaos worth 12, or not at all.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -55,9 +54,10 @@ use poe2_domain::pack_table::{PackTable, TableInUse};
 use serde::{Deserialize, Serialize};
 
 use crate::cache::{read_stale_cache, write_cache};
+use crate::catalog::StaticCurrency;
 use crate::rates::PriceUnit;
 use crate::scout::{self, ScoutExchange};
-use crate::{TradeApiError, checked_body};
+use crate::{TradeApiError, TradeSite, checked_body};
 
 const CX_BASE_URL: &str = "https://web.poecdn.com/api/currency-exchange/poe2";
 
@@ -101,31 +101,42 @@ struct ExchangeItem<'a> {
     trade_id: &'a str,
     /// Its group on the trade site's exchange list: `Currency`, `Ritual`, `Runes`...
     group: &'a str,
+    /// Its name in the English client, and in the Russian one.
+    english: &'a str,
+    russian: &'a str,
 }
 
 /// The exchange items table, read ([`read_exchange_items`]) from a text that lives for `'a`.
 pub struct ExchangeItems<'a>(HashMap<&'a str, ExchangeItem<'a>>);
 
-/// Reads an exchange items table: one row per item -- its metadata id, trade id and group, none
-/// empty, each metadata id once. An error names the first row that isn't one; a table without
-/// rows is one too.
+/// Reads an exchange items table: one row per item -- its metadata id, trade id, group, English
+/// and Russian name, none empty, each metadata id once. An error names the first row that isn't
+/// one; a table without rows is one too.
 pub fn read_exchange_items(table: &str) -> Result<ExchangeItems<'_>, String> {
     let mut items = HashMap::new();
     for (number, row) in table.lines().enumerate() {
         let mut fields = row.split('\t');
-        let (Some(metadata_id), Some(trade_id), Some(group), None) =
-            (fields.next(), fields.next(), fields.next(), fields.next())
-        else {
+        let (Some(metadata_id), Some(trade_id), Some(group), Some(english), Some(russian), None) = (
+            fields.next(),
+            fields.next(),
+            fields.next(),
+            fields.next(),
+            fields.next(),
+            fields.next(),
+        ) else {
             let count = row.split('\t').count();
             return Err(format!("line {}: {count} fields", number + 1));
         };
-        if [metadata_id, trade_id, group].contains(&"") {
+        if [metadata_id, trade_id, group, english, russian].contains(&"") {
             return Err(format!("line {}: an empty field", number + 1));
         }
-        if items
-            .insert(metadata_id, ExchangeItem { trade_id, group })
-            .is_some()
-        {
+        let item = ExchangeItem {
+            trade_id,
+            group,
+            english,
+            russian,
+        };
+        if items.insert(metadata_id, item).is_some() {
             return Err(format!("line {}: {metadata_id} listed twice", number + 1));
         }
     }
@@ -145,6 +156,36 @@ pub fn use_exchange_items(table: ExchangeItems<'static>) -> Result<(), TableInUs
 /// The trade id of the exchange item with metadata id `metadata_id`, if the exchange trades it.
 pub fn trade_id(metadata_id: &str) -> Option<&'static str> {
     EXCHANGE_ITEMS.get(metadata_id).map(|item| item.trade_id)
+}
+
+/// `listed` -- `site`'s own list of exchange items (`catalog::fetch_static_currencies`) -- after
+/// the ones it leaves out, so that `route_search` prices those on the exchange too:
+/// since 1.0 the site lists no lineage support gems, and the exchange trades 88 of them
+/// (2026-12-27). They come first because an item whose id the site has changed is in the market
+/// under the one the table has for it. `picture` gives an item's picture by its English name.
+pub fn with_unlisted(
+    listed: Vec<StaticCurrency>,
+    site: TradeSite,
+    picture: impl Fn(&str) -> Option<String>,
+) -> Vec<StaticCurrency> {
+    let known: HashSet<&str> = listed.iter().map(|item| item.id.as_str()).collect();
+    let mut unlisted: Vec<&ExchangeItem> = EXCHANGE_ITEMS
+        .values()
+        .filter(|item| !known.contains(item.trade_id))
+        .collect();
+    // Bases sharing a name share its id.
+    unlisted.sort_unstable_by_key(|item| item.trade_id);
+    unlisted.dedup_by_key(|item| item.trade_id);
+    let unlisted = unlisted.into_iter().map(|item| StaticCurrency {
+        id: item.trade_id.to_owned(),
+        display_name: match site {
+            TradeSite::International => item.english,
+            TradeSite::Russian => item.russian,
+        }
+        .to_owned(),
+        icon_url: picture(item.english),
+    });
+    unlisted.chain(listed).collect()
 }
 
 /// Hours of GGG's record read so far, by their cache file: two cache folders (tests') never share
@@ -1243,38 +1284,92 @@ mod tests {
 
     #[test]
     fn an_exchange_items_table_with_a_malformed_row_is_refused() {
-        let good = "Metadata/Items/Currency/CurrencyModValues\tdivine\tCurrency\n\
-            Metadata/Items/Currency/CurrencyAddModToRare\texalted\tCurrency\n";
+        let good = "Metadata/Items/Currency/CurrencyModValues\tdivine\tCurrency\tDivine Orb\tБожественная сфера\n\
+            Metadata/Items/Currency/CurrencyAddModToRare\texalted\tCurrency\tExalted Orb\tСфера возвышения\n";
         let items = read_exchange_items(good).expect("a well-formed table");
         let divine = &items.0["Metadata/Items/Currency/CurrencyModValues"];
         assert_eq!((divine.trade_id, divine.group), ("divine", "Currency"));
+        assert_eq!(
+            (divine.english, divine.russian),
+            ("Divine Orb", "Божественная сфера")
+        );
 
         for (bad, why) in [
             (
-                "Metadata/Items/Currency/CurrencyModValues\tdivine\n",
-                "2 fields",
+                "Metadata/Items/Currency/CurrencyModValues\tdivine\tCurrency\n",
+                "3 fields, as before 1.1.3",
             ),
             (
-                "Metadata/Items/Currency/CurrencyModValues\tdivine\tCurrency\tmore\n",
-                "4 fields",
+                "Metadata/Items/Currency/CurrencyModValues\tdivine\tCurrency\tDivine Orb\tБожественная сфера\tmore\n",
+                "6 fields",
             ),
             (
-                "Metadata/Items/Currency/CurrencyModValues\t\tCurrency\n",
+                "Metadata/Items/Currency/CurrencyModValues\t\tCurrency\tDivine Orb\tБожественная сфера\n",
                 "no trade id",
+            ),
+            (
+                "Metadata/Items/Currency/CurrencyModValues\tdivine\tCurrency\tDivine Orb\t\n",
+                "no Russian name",
             ),
             ("", "no rows"),
         ] {
             assert!(read_exchange_items(bad).is_err(), "{why}");
         }
-        let twice = format!("{good}Metadata/Items/Currency/CurrencyModValues\tchaos\tCurrency\n");
+        let twice =
+            format!("{good}Metadata/Items/Currency/CurrencyModValues\tchaos\tCurrency\tA\tB\n");
         assert!(read_exchange_items(&twice).is_err(), "an item listed twice");
+    }
+
+    #[test]
+    fn the_sites_list_is_completed_with_what_it_leaves_out() {
+        let entry = |id: &str, name: &str| StaticCurrency {
+            id: id.to_owned(),
+            display_name: name.to_owned(),
+            icon_url: Some("the site's".to_owned()),
+        };
+        // Between 2026-12-17 and 12-24 the site changed Sanguar Resin's id from the table's of
+        // then; `renamed` stands for the next such change.
+        let listed = vec![
+            entry("divine", "Divine Orb"),
+            entry("renamed", "Sanguar Resin"),
+        ];
+        let items = with_unlisted(listed, TradeSite::International, |name| {
+            Some(format!("of {name}"))
+        });
+        let named = |name: &str| -> Vec<(&str, &str)> {
+            items
+                .iter()
+                .filter(|item| item.display_name == name)
+                .map(|item| (item.id.as_str(), item.icon_url.as_deref().unwrap()))
+                .collect()
+        };
+        assert_eq!(named("Divine Orb"), [("divine", "the site's")]);
+        assert_eq!(
+            named("Einhar's Beastrite"),
+            [("einhars-beastrite", "of Einhar's Beastrite")]
+        );
+        // The market has it under the table's id, so that one is found first.
+        assert_eq!(
+            named("Sanguar Resin"),
+            [
+                ("sanguar-resin", "of Sanguar Resin"),
+                ("renamed", "the site's")
+            ]
+        );
+
+        let russian = with_unlisted(Vec::new(), TradeSite::Russian, |_| None);
+        assert!(
+            russian
+                .iter()
+                .any(|item| item.id == "einhars-beastrite" && item.display_name == "Ритуал Эйнара")
+        );
     }
 
     #[test]
     fn a_pack_table_comes_too_late_once_the_built_in_one_is_read() {
         // Whatever ran first, the built-in table is in use from here.
         LazyLock::force(&EXCHANGE_ITEMS);
-        let pack = read_exchange_items("Metadata/Items/Currency/A\ta\tCurrency\n").unwrap();
+        let pack = read_exchange_items("Metadata/Items/Currency/A\ta\tCurrency\tA\tA\n").unwrap();
         assert_eq!(use_exchange_items(pack), Err(TableInUse));
         assert!(EXCHANGE_ITEMS.len() > 1, "the built-in table stays");
     }

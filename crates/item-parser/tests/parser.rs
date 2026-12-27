@@ -1340,6 +1340,13 @@ const NAMEPLATES: &[Nameplate] = &[
         "Lumbering Talisman of Consumption",
         None,
     ),
+    (
+        "report_hyrris_draw_en.txt",
+        Some("gem"),
+        None,
+        "Hyrri's Draw",
+        None,
+    ),
 ];
 
 #[test]

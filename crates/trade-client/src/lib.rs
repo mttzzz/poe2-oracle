@@ -992,9 +992,9 @@ pub enum SearchRoute {
 }
 
 /// Decides how `item` is priced, and resolves whatever parameters can be derived from the item
-/// alone, plus `static_currencies` (`catalog::fetch_static_currencies`: the trade site's exchange
-/// catalog) and `item_types` (`catalog::fetch_item_types` for the item's site, to find a magic
-/// item's base type). Callers still supply their own `league`/`client`/filters/limiter.
+/// alone, plus `static_currencies` (the trade site's exchange catalog, completed by
+/// `cx::with_unlisted`) and `item_types` (`catalog::fetch_item_types` for the item's site, to find
+/// a magic item's base type). Callers still supply their own `league`/`client`/filters/limiter.
 ///
 /// Routing rules:
 /// - an item named exactly like an exchange catalog entry -- currency, omens, runes, essences,
@@ -1398,12 +1398,14 @@ struct FetchPrice {
 #[derive(Deserialize)]
 struct FetchAccount {
     name: String,
-    /// `null` (or absent) while the seller is offline.
+    /// `null`, absent or `false` while the seller is offline.
     online: Option<FetchOnline>,
 }
 #[derive(Deserialize)]
-struct FetchOnline {
-    status: Option<FetchOnlineStatus>,
+#[serde(untagged)]
+enum FetchOnline {
+    Playing { status: Option<FetchOnlineStatus> },
+    Flag(bool),
 }
 /// `account.online.status`: EE2 singles out `"afk"`; any other value still counts as online.
 #[derive(Deserialize)]
@@ -1415,8 +1417,8 @@ enum FetchOnlineStatus {
 }
 
 /// A seller's presence, read from `listing.account.online` the way EE2's `requestResults` reads
-/// it: no `online` object means offline, one whose `status` is `"afk"` means AFK, any other means
-/// online.
+/// it: no `online` object, or `false` for one, means offline, one whose `status` is `"afk"` means
+/// AFK, any other means online.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AccountStatus {
     Online,
@@ -2057,8 +2059,8 @@ fn parse_fetch_response(body: &str) -> Result<Vec<FetchedItem>> {
             account_name: entry.listing.account.name,
             indexed: entry.listing.indexed,
             account_status: match entry.listing.account.online {
-                None => AccountStatus::Offline,
-                Some(FetchOnline {
+                None | Some(FetchOnline::Flag(false)) => AccountStatus::Offline,
+                Some(FetchOnline::Playing {
                     status: Some(FetchOnlineStatus::Afk),
                 }) => AccountStatus::Afk,
                 Some(_) => AccountStatus::Online,
@@ -2227,6 +2229,19 @@ mod fetch_tests {
                 .is_some_and(|whisper| whisper.starts_with("@Nivon "))
         );
         assert_eq!(items[2].whisper, None);
+    }
+
+    #[test]
+    fn a_seller_who_just_left_doesnt_lose_the_page() {
+        // The owner's check of 2026-12-27: `invalid type: boolean `false`, expected struct
+        // FetchOnline`, and none of the page's listings on the panel.
+        let page = PAGE.replace(r#""online": null"#, r#""online": false"#);
+        assert_ne!(page, PAGE);
+        let statuses = |page| -> Vec<AccountStatus> {
+            let items = parse_fetch_response(page).expect("the page parses");
+            items.iter().map(|item| item.account_status).collect()
+        };
+        assert_eq!(statuses(&page), statuses(PAGE));
     }
 
     #[test]

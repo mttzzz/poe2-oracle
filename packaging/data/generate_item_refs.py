@@ -9,10 +9,10 @@ languages. The items are those of Exiled Exchange 2's item database
 (renderer/public/data/{en,ru}/items.ndjson, MIT, https://github.com/Kvan7/Exiled-Exchange-2), less
 the ones the game has no name for any more, after them those only the trade site lists
 (GET /api/trade2/data/items), and after those the game's other rune-worked bases (Runeforged and
-Runemastered ones, which the site lists once somebody has put one up for sale). Where the game has
-several items of one English name, their Russian names are those the Russian trade site lists, a row
-each; an item it lists none of keeps the database's Russian name if the game has it, or takes the
-game's first.
+Runemastered ones, which the site lists once somebody has put one up for sale) and the items its
+Currency Exchange takes that nothing else lists. Where the game has several items of one English
+name, their Russian names are those the Russian trade site lists, a row each; an item it lists none
+of keeps the database's Russian name if the game has it, or takes the game's first.
 
 An art URL can't be made up: it holds a hash the CDN checks. But it names the game's art file and
 the item's size, so an item takes any known URL of its own file at its own size: the database's
@@ -55,6 +55,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from generate_cx_ids import exchange_items
 from generate_mod_tiers import load_forms, load_json, load_ndjson, printed_lines
 
 ICON_PREFIX = "https://web.poecdn.com/gen/image/"
@@ -166,17 +167,24 @@ def dds_files(english):
     ]
 
 
+def named_bases(english):
+    """Every row of BaseItemTypes with its kind and English name."""
+    classes = [row["Id"] for row in load_json(english / "ItemClasses.json")]
+    return [
+        (("gem" if classes[row["ItemClass"]] in GEM_CLASSES else "item", row["Name"]), row)
+        for row in load_json(english / "BaseItemTypes.json")
+    ]
+
+
 def game_items(tables_dir):
     """The game's named items by kind and English name: their Russian names and their art files
     with the item's size (`("2DItems/Rings/...", 1, 1)`), each in the table's order."""
     english, russian = Path(tables_dir) / "English", Path(tables_dir) / "Russian"
-    classes = [row["Id"] for row in load_json(english / "ItemClasses.json")]
     files = dds_files(english)
     ru_names = {row["Id"]: row["Name"] for row in load_json(russian / "BaseItemTypes.json")}
     items = defaultdict(lambda: ([], []))
-    for row in load_json(english / "BaseItemTypes.json"):
-        kind = "gem" if classes[row["ItemClass"]] in GEM_CLASSES else "item"
-        names, arts = items[kind, row["Name"]]
+    for item, row in named_bases(english):
+        names, arts = items[item]
         names.append(ru_names[row["Id"]])
         if row["ItemVisualIdentity"] is not None:
             arts.append((files[row["ItemVisualIdentity"]], row["Width"], row["Height"]))
@@ -246,6 +254,9 @@ def main(ee2_dir, repoe_dir, tables_dir, trade_dir):
     for kind, name in game:
         if kind == "item" and name.startswith(("Runeforged ", "Runemastered ")):
             items.setdefault((kind, name), (None, ""))
+    named = named_bases(Path(tables_dir) / "English")
+    for row in exchange_items(Path(tables_dir) / "English"):
+        items.setdefault(named[row][0], (None, ""))
     print(f"{database} items in the database, {len(items) - database} more")
     for name in overlay:
         items.setdefault(("unique", name), (None, ""))

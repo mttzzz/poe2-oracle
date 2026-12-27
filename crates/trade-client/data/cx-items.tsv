@@ -1,815 +1,766 @@
-Metadata/Items/Brequel/FruitAmulet	ornate-wombgift	Breach
-Metadata/Items/Brequel/FruitBelt	banded-wombgift	Breach
-Metadata/Items/Brequel/FruitBreachstone	revelatory-wombgift	Breach
-Metadata/Items/Brequel/FruitCurrency	lavish-wombgift	Breach
-Metadata/Items/Brequel/FruitRing	signet-wombgift	Breach
-Metadata/Items/Currency/Abyss/AbyssPinnacleKey	kulemaks-invitation	Fragments
-Metadata/Items/Currency/AbyssalBenchTicketArmour	preserved-rib	Abyss
-Metadata/Items/Currency/AbyssalBenchTicketArmourHigh	ancient-rib	Abyss
-Metadata/Items/Currency/AbyssalBenchTicketArmourLow	gnawed-rib	Abyss
-Metadata/Items/Currency/AbyssalBenchTicketBreach	altered-collarbone	Abyss
-Metadata/Items/Currency/AbyssalBenchTicketJewel	preserved-cranium	Abyss
-Metadata/Items/Currency/AbyssalBenchTicketJewellery	preserved-collarbone	Abyss
-Metadata/Items/Currency/AbyssalBenchTicketJewelleryHigh	ancient-collarbone	Abyss
-Metadata/Items/Currency/AbyssalBenchTicketJewelleryLow	gnawed-collarbone	Abyss
-Metadata/Items/Currency/AbyssalBenchTicketWaystone	preserved-vertebrae	Abyss
-Metadata/Items/Currency/AbyssalBenchTicketWeapon	preserved-jawbone	Abyss
-Metadata/Items/Currency/AbyssalBenchTicketWeaponHigh	ancient-jawbone	Abyss
-Metadata/Items/Currency/AbyssalBenchTicketWeaponLow	gnawed-jawbone	Abyss
-Metadata/Items/Currency/Atlas/VaalAtlasKey	idol-of-estazunti	Fragments
-Metadata/Items/Currency/Breach/BreachPinnacleKey	breachlord-sac	Fragments
-Metadata/Items/Currency/Conquerors/EzomyteKey	seviras-first-signet	Fragments
-Metadata/Items/Currency/Conquerors/KaruiKey	seviras-third-signet	Fragments
-Metadata/Items/Currency/Conquerors/MarakethKey	seviras-second-signet	Fragments
-Metadata/Items/Currency/ConquerorsBloodmoon	mark-of-silas	Currency
-Metadata/Items/Currency/ConquerorsReforgeArmour	incurable-hide	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeArmourHigh	undying-hide	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeArmourLow	scarlet-hide	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeArmourModTier	sanguar-thread	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeEzomyte	bloodvial-of-eldra	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeJewel	raw-bloodstone	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeJewellery	auric-gold	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeJewelleryHigh	eternal-gold	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeJewelleryLow	vermilion-gold	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeJewelleryModTier	sanguar-oil	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeKarui	bloodvial-of-komaki	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeMaraketh	bloodvial-of-rithva	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeVampireJewel	bloodstone-of-sevira	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeVampireJewellery	bloodvial-of-sevira	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeWeapon	sanguine-iron	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeWeaponHigh	sovereign-iron	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeWeaponLow	crimson-iron	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeWeaponLowQuest	sanguar-resin	Forgemarks
-Metadata/Items/Currency/ConquerorsReforgeWeaponModTier	sanguar-resin	Forgemarks
-Metadata/Items/Currency/CurrencyAddEquipmentSocket	artificers	Currency
-Metadata/Items/Currency/CurrencyAddEquipmentSocketShard	artificers-shard	Currency
-Metadata/Items/Currency/CurrencyAddModToMagic	aug	Currency
-Metadata/Items/Currency/CurrencyAddModToMagic2	greater-orb-of-augmentation	Currency
-Metadata/Items/Currency/CurrencyAddModToMagic3	perfect-orb-of-augmentation	Currency
-Metadata/Items/Currency/CurrencyAddModToRare	exalted	Currency
-Metadata/Items/Currency/CurrencyAddModToRare2	greater-exalted-orb	Currency
-Metadata/Items/Currency/CurrencyAddModToRare3	perfect-exalted-orb	Currency
-Metadata/Items/Currency/CurrencyAddSkillGemSocket3	lesser-jewellers-orb	Currency
-Metadata/Items/Currency/CurrencyAddSkillGemSocket4	greater-jewellers-orb	Currency
-Metadata/Items/Currency/CurrencyAddSkillGemSocket5	perfect-jewellers-orb	Currency
-Metadata/Items/Currency/CurrencyAfflictionShard	simulacrum-splinter	Delirium
-Metadata/Items/Currency/CurrencyArcaneFluxChaos	void-flux	Expedition
-Metadata/Items/Currency/CurrencyArcaneFluxCold	chilling-flux	Expedition
-Metadata/Items/Currency/CurrencyArcaneFluxFire	blazing-flux	Expedition
-Metadata/Items/Currency/CurrencyArcaneFluxLightning	crackling-flux	Expedition
-Metadata/Items/Currency/CurrencyArmourQuality	scrap	Currency
-Metadata/Items/Currency/CurrencyBreachShard	breach-splinter	Breach
-Metadata/Items/Currency/CurrencyConquerorsBloodboundEssence	bloodbound-essence	Essences
-Metadata/Items/Currency/CurrencyConquerorsSanguarEssence	essence-of-the-sanguar	Essences
-Metadata/Items/Currency/CurrencyCorrupt	vaal	Currency
-Metadata/Items/Currency/CurrencyCorruptedEssenceAbyss	essence-of-the-abyss	Essences
-Metadata/Items/Currency/CurrencyCorruptedEssenceBreach	essence-of-the-breach	Essences
-Metadata/Items/Currency/CurrencyCorruptedEssenceDelirium	essence-of-delirium	Essences
-Metadata/Items/Currency/CurrencyCorruptedEssenceHorror	essence-of-horror	Essences
-Metadata/Items/Currency/CurrencyCorruptedEssenceHysteria	essence-of-hysteria	Essences
-Metadata/Items/Currency/CurrencyCorruptedEssenceInsanity	essence-of-insanity	Essences
-Metadata/Items/Currency/CurrencyDuplicate	mirror	Currency
-Metadata/Items/Currency/CurrencyEssenceAlly	essence-of-command	Essences
-Metadata/Items/Currency/CurrencyEssenceAttack	essence-of-battle	Essences
-Metadata/Items/Currency/CurrencyEssenceAttribute	essence-of-the-infinite	Essences
-Metadata/Items/Currency/CurrencyEssenceCaster	essence-of-sorcery	Essences
-Metadata/Items/Currency/CurrencyEssenceChaos	essence-of-ruin	Essences
-Metadata/Items/Currency/CurrencyEssenceCold	essence-of-ice	Essences
-Metadata/Items/Currency/CurrencyEssenceColdResist	essence-of-thawing	Essences
-Metadata/Items/Currency/CurrencyEssenceCritical	essence-of-seeking	Essences
-Metadata/Items/Currency/CurrencyEssenceDefences	essence-of-enhancement	Essences
-Metadata/Items/Currency/CurrencyEssenceFire	essence-of-flames	Essences
-Metadata/Items/Currency/CurrencyEssenceFireResist	essence-of-insulation	Essences
-Metadata/Items/Currency/CurrencyEssenceLife	essence-of-the-body	Essences
-Metadata/Items/Currency/CurrencyEssenceLightning	essence-of-electricity	Essences
-Metadata/Items/Currency/CurrencyEssenceLightningResist	essence-of-grounding	Essences
-Metadata/Items/Currency/CurrencyEssenceMana	essence-of-the-mind	Essences
-Metadata/Items/Currency/CurrencyEssencePhysical	essence-of-abrasion	Essences
-Metadata/Items/Currency/CurrencyEssenceRarity	essence-of-opulence	Essences
-Metadata/Items/Currency/CurrencyEssenceSpeed	essence-of-haste	Essences
-Metadata/Items/Currency/CurrencyEssenceSpeedCaster	essence-of-alacrity	Essences
-Metadata/Items/Currency/CurrencyExpeditionShard	runic-splinter	Fragments
-Metadata/Items/Currency/CurrencyFlaskQuality	bauble	Currency
-Metadata/Items/Currency/CurrencyFractureRare	fracturing-orb	Currency
-Metadata/Items/Currency/CurrencyGemQuality	gcp	Currency
-Metadata/Items/Currency/CurrencyGreaterEssenceAlly	greater-essence-of-command	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceAttack	greater-essence-of-battle	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceAttribute	greater-essence-of-the-infinite	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceCaster	greater-essence-of-sorcery	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceChaos	greater-essence-of-ruin	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceCold	greater-essence-of-ice	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceColdResist	greater-essence-of-thawing	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceCritical	greater-essence-of-seeking	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceDefences	greater-essence-of-enhancement	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceFire	greater-essence-of-flames	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceFireResist	greater-essence-of-insulation	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceLife	greater-essence-of-the-body	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceLightning	greater-essence-of-electricity	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceLightningResist	greater-essence-of-grounding	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceMana	greater-essence-of-the-mind	Essences
-Metadata/Items/Currency/CurrencyGreaterEssencePhysical	greater-essence-of-abrasion	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceRarity	greater-essence-of-opulence	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceSpeed	greater-essence-of-haste	Essences
-Metadata/Items/Currency/CurrencyGreaterEssenceSpeedCaster	greater-essence-of-alacrity	Essences
-Metadata/Items/Currency/CurrencyHinekorasLock	hinekoras-lock	Currency
-Metadata/Items/Currency/CurrencyIdentification	wisdom	Currency
-Metadata/Items/Currency/CurrencyIncursionCasterWeaponQuality	vaal-arcanists-infuser	Vaal
-Metadata/Items/Currency/CurrencyIncursionCorruptTablet	ancient-infuser	Vaal
-Metadata/Items/Currency/CurrencyIncursionDoubleCorrupt	architects-orb	Vaal
-Metadata/Items/Currency/CurrencyIncursionDoubleCorruptGem	crystallised-corruption	Vaal
-Metadata/Items/Currency/CurrencyIncursionExtractAllSocketablesBench	orb-of-extraction	Vaal
-Metadata/Items/Currency/CurrencyIncursionExtractAllSocketablesCurrency	orb-of-extraction	Vaal
-Metadata/Items/Currency/CurrencyIncursionJewelleryQuality	vaal-catalysing-infuser	Vaal
-Metadata/Items/Currency/CurrencyIncursionMartialWeaponQuality	vaal-blacksmiths-infuser	Vaal
-Metadata/Items/Currency/CurrencyIncursionModifySoulCore	core-destabiliser	Vaal
-Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantArmour	kopecs-orb-of-sacrifice	Vaal
-Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantJewel	yuguls-orb-of-sacrifice	Vaal
-Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantJewellery	kamasas-orb-of-sacrifice	Vaal
-Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantWeapon	yaomacs-orb-of-sacrifice	Vaal
-Metadata/Items/Currency/CurrencyIncursionMutateUnique	vaal-cultivation-orb	Vaal
-Metadata/Items/Currency/CurrencyIncursionVaalIncubator	vaal-siphoner	Vaal
-Metadata/Items/Currency/CurrencyIncursionWeaponOrArmourQualityHigh	vaal-armourers-infuser	Vaal
-Metadata/Items/Currency/CurrencyJewelQualityAttack	refined-reaver-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelQualityAttribute	refined-adaptive-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelQualityCaster	refined-sibilant-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelQualityChaos	refined-chayulas-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelQualityCold	refined-tuls-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelQualityDefences	refined-carapace-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelQualityFire	refined-xophs-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelQualityLife	refined-flesh-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelQualityLightning	refined-eshs-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelQualityMana	refined-neural-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelQualityMinion	refined-necrotic-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelQualityPhysical	refined-uul-netols-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelQualitySpeed	refined-skittering-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelleryQualityAttack	reaver-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelleryQualityAttribute	adaptive-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelleryQualityCaster	sibilant-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelleryQualityChaos	chayulas-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelleryQualityCold	tuls-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelleryQualityDefences	carapace-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelleryQualityFire	xophs-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelleryQualityLife	flesh-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelleryQualityLightning	eshs-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelleryQualityMana	neural-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelleryQualityMinion	necrotic-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelleryQualityPhysical	uul-netols-catalyst	Breach
-Metadata/Items/Currency/CurrencyJewelleryQualitySpeed	skittering-catalyst	Breach
-Metadata/Items/Currency/CurrencyLesserEssenceAlly	lesser-essence-of-command	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceAttack	lesser-essence-of-battle	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceAttribute	lesser-essence-of-the-infinite	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceCaster	lesser-essence-of-sorcery	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceChaos	lesser-essence-of-ruin	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceCold	lesser-essence-of-ice	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceColdResist	lesser-essence-of-thawing	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceCritical	lesser-essence-of-seeking	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceDefences	lesser-essence-of-enhancement	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceFire	lesser-essence-of-flames	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceFireResist	lesser-essence-of-insulation	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceLife	lesser-essence-of-the-body	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceLightning	lesser-essence-of-electricity	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceLightningResist	lesser-essence-of-grounding	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceMana	lesser-essence-of-the-mind	Essences
-Metadata/Items/Currency/CurrencyLesserEssencePhysical	lesser-essence-of-abrasion	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceRarity	lesser-essence-of-opulence	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceSpeed	lesser-essence-of-haste	Essences
-Metadata/Items/Currency/CurrencyLesserEssenceSpeedCaster	lesser-essence-of-alacrity	Essences
-Metadata/Items/Currency/CurrencyMagicQuality	etcher	Currency
-Metadata/Items/Currency/CurrencyModValues	divine	Currency
-Metadata/Items/Currency/CurrencyPerfectEssenceAlly	perfect-essence-of-command	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceAttack	perfect-essence-of-battle	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceAttribute	perfect-essence-of-the-infinite	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceCaster	perfect-essence-of-sorcery	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceChaos	perfect-essence-of-ruin	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceCold	perfect-essence-of-ice	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceColdResist	perfect-essence-of-thawing	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceCritical	perfect-essence-of-seeking	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceDefences	perfect-essence-of-enhancement	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceFire	perfect-essence-of-flames	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceFireResist	perfect-essence-of-insulation	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceLife	perfect-essence-of-the-body	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceLightning	perfect-essence-of-electricity	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceLightningResist	perfect-essence-of-grounding	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceMana	perfect-essence-of-the-mind	Essences
-Metadata/Items/Currency/CurrencyPerfectEssencePhysical	perfect-essence-of-abrasion	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceRarity	perfect-essence-of-opulence	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceSpeed	perfect-essence-of-haste	Essences
-Metadata/Items/Currency/CurrencyPerfectEssenceSpeedCaster	perfect-essence-of-alacrity	Essences
-Metadata/Items/Currency/CurrencyRemoveMod	annul	Currency
-Metadata/Items/Currency/CurrencyRerollRare	chaos	Currency
-Metadata/Items/Currency/CurrencyRerollRare2	greater-chaos-orb	Currency
-Metadata/Items/Currency/CurrencyRerollRare3	perfect-chaos-orb	Currency
-Metadata/Items/Currency/CurrencyRerollRemnant	liquid-verisium	Verisium
-Metadata/Items/Currency/CurrencyRitualShard	petition-splinter	Ritual
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel10	thaumaturgic-flux-10	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel11	thaumaturgic-flux-11	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel12	thaumaturgic-flux-12	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel13	thaumaturgic-flux-13	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel14	thaumaturgic-flux-14	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel15	thaumaturgic-flux-15	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel16	thaumaturgic-flux-16	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel17	thaumaturgic-flux-17	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel18	thaumaturgic-flux-18	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel19	thaumaturgic-flux-19	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel2	thaumaturgic-flux-2	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel20	thaumaturgic-flux-20	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel3	thaumaturgic-flux-3	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel4	thaumaturgic-flux-4	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel5	thaumaturgic-flux-5	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel6	thaumaturgic-flux-6	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel7	thaumaturgic-flux-7	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel8	thaumaturgic-flux-8	Expedition
-Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel9	thaumaturgic-flux-9	Expedition
-Metadata/Items/Currency/CurrencyUpgradeInherentTo20	perfect-flux	Expedition
-Metadata/Items/Currency/CurrencyUpgradeMagicToRare	regal	Currency
-Metadata/Items/Currency/CurrencyUpgradeMagicToRare2	greater-regal-orb	Currency
-Metadata/Items/Currency/CurrencyUpgradeMagicToRare3	perfect-regal-orb	Currency
-Metadata/Items/Currency/CurrencyUpgradeMagicToRareShard	regal-shard	Currency
-Metadata/Items/Currency/CurrencyUpgradeRandomly	chance	Currency
-Metadata/Items/Currency/CurrencyUpgradeRandomlyShard	chance-shard	Currency
-Metadata/Items/Currency/CurrencyUpgradeToMagic	transmute	Currency
-Metadata/Items/Currency/CurrencyUpgradeToMagic2	greater-orb-of-transmutation	Currency
-Metadata/Items/Currency/CurrencyUpgradeToMagic3	perfect-orb-of-transmutation	Currency
-Metadata/Items/Currency/CurrencyUpgradeToMagicShard	transmutation-shard	Currency
-Metadata/Items/Currency/CurrencyUpgradeToRare	alch	Currency
-Metadata/Items/Currency/CurrencyVerisiumAlloy1	runic-alloy	Verisium
-Metadata/Items/Currency/CurrencyVerisiumAlloy10	celestial-alloy	Verisium
-Metadata/Items/Currency/CurrencyVerisiumAlloy11	transcendent-alloy	Verisium
-Metadata/Items/Currency/CurrencyVerisiumAlloy12	the-runebinders-alloy	Verisium
-Metadata/Items/Currency/CurrencyVerisiumAlloy13	the-runefathers-alloy	Verisium
-Metadata/Items/Currency/CurrencyVerisiumAlloy2	adaptive-alloy	Verisium
-Metadata/Items/Currency/CurrencyVerisiumAlloy3	protective-alloy	Verisium
-Metadata/Items/Currency/CurrencyVerisiumAlloy4	expansive-alloy	Verisium
-Metadata/Items/Currency/CurrencyVerisiumAlloy5	swift-alloy	Verisium
-Metadata/Items/Currency/CurrencyVerisiumAlloy6	cyclonic-alloy	Verisium
-Metadata/Items/Currency/CurrencyVerisiumAlloy7	prismatic-alloy	Verisium
-Metadata/Items/Currency/CurrencyVerisiumAlloy8	mystic-alloy	Verisium
-Metadata/Items/Currency/CurrencyVerisiumAlloy9	sovereign-alloy	Verisium
-Metadata/Items/Currency/CurrencyVerisiumMetal1	verisium	Verisium
-Metadata/Items/Currency/CurrencyVerisiumMetal2	exceptional-verisium	Verisium
-Metadata/Items/Currency/CurrencyVerisiumMetalBreach1	mutated-verisium	Verisium
-Metadata/Items/Currency/CurrencyVerisiumMetalKalguur1	founders-verisium	Verisium
-Metadata/Items/Currency/CurrencyVerisiumMetalUnique1	medveds-crest-of-the-circle	Verisium
-Metadata/Items/Currency/CurrencyVerisiumMetalUnique2	voranas-crest-of-the-scythe	Verisium
-Metadata/Items/Currency/CurrencyVerisiumMetalUnique3	uhtreds-crest-of-the-chalice	Verisium
-Metadata/Items/Currency/CurrencyVerisiumMetalUnique4	olroths-crest-of-the-sun	Verisium
-Metadata/Items/Currency/CurrencyVerisiumMetalVaal1	corrupted-verisium	Verisium
-Metadata/Items/Currency/CurrencyVerisiumOreUniqueEventidePetals	veridical-starlit-ore	Verisium
-Metadata/Items/Currency/CurrencyVerisiumOreUniqueEyesOfTheRunefather	venerable-starlit-ore	Verisium
-Metadata/Items/Currency/CurrencyVerisiumOreUniqueSerlesGrit	starlit-ore	Verisium
-Metadata/Items/Currency/CurrencyVerisiumOreUniqueStolvarheim	warding-starlit-ore	Verisium
-Metadata/Items/Currency/CurrencyVerisiumOreUniqueTheUnleashed	revered-starlit-ore	Verisium
-Metadata/Items/Currency/CurrencyWeaponQuality	whetstone	Currency
-Metadata/Items/Currency/Delirium/DeliriumPinnacleKey	ravens-reflection	Fragments
-Metadata/Items/Currency/DistilledEmotion1	diluted-liquid-ire	Delirium
-Metadata/Items/Currency/DistilledEmotion10	concentrated-liquid-isolation	Delirium
-Metadata/Items/Currency/DistilledEmotion2	diluted-liquid-guilt	Delirium
-Metadata/Items/Currency/DistilledEmotion3	diluted-liquid-greed	Delirium
-Metadata/Items/Currency/DistilledEmotion4	liquid-paranoia	Delirium
-Metadata/Items/Currency/DistilledEmotion5	liquid-envy	Delirium
-Metadata/Items/Currency/DistilledEmotion6	liquid-disgust	Delirium
-Metadata/Items/Currency/DistilledEmotion7	liquid-despair	Delirium
-Metadata/Items/Currency/DistilledEmotion8	concentrated-liquid-fear	Delirium
-Metadata/Items/Currency/DistilledEmotion9	concentrated-liquid-suffering	Delirium
-Metadata/Items/Currency/DistilledEmotionTimeLost1	ancient-diluted-liquid-ire	Delirium
-Metadata/Items/Currency/DistilledEmotionTimeLost10	ancient-concentrated-liquid-isolation	Delirium
-Metadata/Items/Currency/DistilledEmotionTimeLost2	ancient-diluted-liquid-guilt	Delirium
-Metadata/Items/Currency/DistilledEmotionTimeLost3	ancient-diluted-liquid-greed	Delirium
-Metadata/Items/Currency/DistilledEmotionTimeLost4	ancient-liquid-paranoia	Delirium
-Metadata/Items/Currency/DistilledEmotionTimeLost5	ancient-liquid-envy	Delirium
-Metadata/Items/Currency/DistilledEmotionTimeLost6	ancient-liquid-disgust	Delirium
-Metadata/Items/Currency/DistilledEmotionTimeLost7	ancient-liquid-despair	Delirium
-Metadata/Items/Currency/DistilledEmotionTimeLost8	ancient-concentrated-liquid-fear	Delirium
-Metadata/Items/Currency/DistilledEmotionTimeLost9	ancient-concentrated-liquid-suffering	Delirium
-Metadata/Items/Currency/EndgameDistilledEmotion1	potent-liquid-melancholy	Delirium
-Metadata/Items/Currency/EndgameDistilledEmotion2	potent-liquid-ferocity	Delirium
-Metadata/Items/Currency/EndgameDistilledEmotion3	potent-liquid-contempt	Delirium
-Metadata/Items/Currency/EndgameDistilledEmotionTimeLost1	ancient-potent-liquid-melancholy	Delirium
-Metadata/Items/Currency/EndgameDistilledEmotionTimeLost2	ancient-potent-liquid-ferocity	Delirium
-Metadata/Items/Currency/EndgameDistilledEmotionTimeLost3	ancient-potent-liquid-contempt	Delirium
-Metadata/Items/Currency/Expedition/ExpeditionPinnacleKey	the-triskelion-reforged	Fragments
-Metadata/Items/Currency/Expedition/ExpeditionPinnacleKeyShard	shattered-triskelion	Fragments
-Metadata/Items/Currency/OmenGambleNoGoldCost	omen-of-gambling	Ritual
-Metadata/Items/Currency/OmenOnAbyssAddPrefixes	omen-of-sinistral-necromancy	Ritual
-Metadata/Items/Currency/OmenOnAbyssAddSuffixes	omen-of-dextral-necromancy	Ritual
-Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod1	omen-of-the-sovereign	Ritual
-Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod2	omen-of-the-liege	Ritual
-Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod3	omen-of-the-blackblooded	Ritual
-Metadata/Items/Currency/OmenOnAbyssRerollOptions	omen-of-abyssal-echoes	Ritual
-Metadata/Items/Currency/OmenOnAbyssVeilAllAndCorrupt	omen-of-putrefaction	Ritual
-Metadata/Items/Currency/OmenOnAnnulRemoveAbyssMod	omen-of-light	Ritual
-Metadata/Items/Currency/OmenOnAnnulRemovePrefixes	omen-of-sinistral-annulment	Ritual
-Metadata/Items/Currency/OmenOnAnnulRemoveSuffixes	omen-of-dextral-annulment	Ritual
-Metadata/Items/Currency/OmenOnChanceAncientOrb	omen-of-the-ancients	Ritual
-Metadata/Items/Currency/OmenOnChanceNotDestroy	omen-of-chance	Ritual
-Metadata/Items/Currency/OmenOnChaosLowestLevelMod	omen-of-whittling	Ritual
-Metadata/Items/Currency/OmenOnChaosMapItemRarity	omen-of-chaotic-rarity	Ritual
-Metadata/Items/Currency/OmenOnChaosMapMonsterEffectiveness	omen-of-chaotic-effectiveness	Ritual
-Metadata/Items/Currency/OmenOnChaosMapMonsterRarity	omen-of-chaotic-monsters	Ritual
-Metadata/Items/Currency/OmenOnChaosMapPackSize	omen-of-chaotic-quantity	Ritual
-Metadata/Items/Currency/OmenOnChaosPrefix	omen-of-sinistral-erasure	Ritual
-Metadata/Items/Currency/OmenOnChaosSuffix	omen-of-dextral-erasure	Ritual
-Metadata/Items/Currency/OmenOnDeathPreventExpLoss	omen-of-amelioration	Ritual
-Metadata/Items/Currency/OmenOnDivineRerollImplicits	omen-of-the-blessed	Ritual
-Metadata/Items/Currency/OmenOnDivineSanctify	omen-of-sanctification	Ritual
-Metadata/Items/Currency/OmenOnExaltAddExistingModType	omen-of-homogenising-exaltation	Ritual
-Metadata/Items/Currency/OmenOnExaltAddPrefixes	omen-of-sinistral-exaltation	Ritual
-Metadata/Items/Currency/OmenOnExaltAddSuffixes	omen-of-dextral-exaltation	Ritual
-Metadata/Items/Currency/OmenOnExaltAddTwoMods	omen-of-greater-exaltation	Ritual
-Metadata/Items/Currency/OmenOnExaltConsumeQuality	omen-of-catalysing-exaltation	Ritual
-Metadata/Items/Currency/OmenOnLowLifeFullyHeal	omen-of-resurgence	Ritual
-Metadata/Items/Currency/OmenOnLowLifeRecoverCharges	omen-of-refreshment	Ritual
-Metadata/Items/Currency/OmenOnPerfectEssencePrefix	omen-of-sinistral-crystallisation	Ritual
-Metadata/Items/Currency/OmenOnPerfectEssenceSuffix	omen-of-dextral-crystallisation	Ritual
-Metadata/Items/Currency/OmenOnRegalAddExistingModType	omen-of-homogenising-coronation	Ritual
-Metadata/Items/Currency/OmenOnVaalRemoveDoNothingOutcome	omen-of-corruption	Ritual
-Metadata/Items/Currency/OmenRogueExileSummonsPartyMember	omen-of-reinforcements	Ritual
-Metadata/Items/Currency/OmenSellVendorRandomise	omen-of-bartering	Ritual
-Metadata/Items/Currency/OmenShrineAdditionalEffect	omen-of-answered-prayers	Ritual
-Metadata/Items/Currency/OmenStrongboxOpenableAgain	omen-of-secret-compartments	Ritual
-Metadata/Items/Currency/OmenTormentedMonsterReleased	omen-of-the-hunt	Ritual
-Metadata/Items/Currency/Ritual/RitualPinnacleKey	head-of-the-king	Ritual
-Metadata/Items/Currency/StrongboxKey	cryptic-key	Currency
-Metadata/Items/Expedition/Expedition2Logbook	expedition-logbook	Expedition
-Metadata/Items/Expedition/Expedition2LogbookMedved	medveds-saga	Expedition
-Metadata/Items/Expedition/Expedition2LogbookOlroth	olroths-saga	Expedition
-Metadata/Items/Expedition/Expedition2LogbookSpecial	aldurs-saga	Expedition
-Metadata/Items/Expedition/Expedition2LogbookUhtred	uhtreds-saga	Expedition
-Metadata/Items/Expedition/Expedition2LogbookVorana	voranas-saga	Expedition
-Metadata/Items/Expedition/ExpeditionLogbook	expedition-logbook	Expedition
-Metadata/Items/Gem/SupportGemAmanamusTithe	amanamus-tithe	LineageSupportGems
-Metadata/Items/Gem/SupportGemAmmoConservationFour	arjuns-medal	LineageSupportGems
-Metadata/Items/Gem/SupportGemArakaalisLust	arakaalis-lust	LineageSupportGems
-Metadata/Items/Gem/SupportGemArbitersIgnition	arbiters-ignition	LineageSupportGems
-Metadata/Items/Gem/SupportGemArbitersReach	arbiters-reach	LineageSupportGems
-Metadata/Items/Gem/SupportGemAtzirisAllure	atziris-allure	LineageSupportGems
-Metadata/Items/Gem/SupportGemAtzirisCommunion	atziris-communion	LineageSupportGems
-Metadata/Items/Gem/SupportGemAtzirisImpatience	atziris-impatience	LineageSupportGems
-Metadata/Items/Gem/SupportGemBreachlordsAmalgam	breachlords-amalgam	LineageSupportGems
-Metadata/Items/Gem/SupportGemBreachlordsRift	breachlords-rift	LineageSupportGems
-Metadata/Items/Gem/SupportGemCathasBrilliance	cathas-brilliance	LineageSupportGems
-Metadata/Items/Gem/SupportGemCombatReload	rathas-assault	LineageSupportGems
-Metadata/Items/Gem/SupportGemDaressosPassion	daressos-passion	LineageSupportGems
-Metadata/Items/Gem/SupportGemDiallasDesire	diallas-desire	LineageSupportGems
-Metadata/Items/Gem/SupportGemDoedresUndoing	doedres-undoing	LineageSupportGems
-Metadata/Items/Gem/SupportGemEshsProwess	eshs-prowess	LineageSupportGems
-Metadata/Items/Gem/SupportGemEshsRadiance	eshs-radiance	LineageSupportGems
-Metadata/Items/Gem/SupportGemFlukeTwo	ixchels-torment	LineageSupportGems
-Metadata/Items/Gem/SupportGemGarukhansResolve	garukhans-resolve	LineageSupportGems
-Metadata/Items/Gem/SupportGemGreatwood	cirels-cultivation	LineageSupportGems
-Metadata/Items/Gem/SupportGemGuatelitzi	guatelitzis-ablation	LineageSupportGems
-Metadata/Items/Gem/SupportGemHardyTotemsThree	tawhoas-tending	LineageSupportGems
-Metadata/Items/Gem/SupportGemHayoxisFulmination	hayoxis-fulmination	LineageSupportGems
-Metadata/Items/Gem/SupportGemHerDeclaration	her-declaration	LineageSupportGems
-Metadata/Items/Gem/SupportGemKalisasCrescendo	kalisas-crescendo	LineageSupportGems
-Metadata/Items/Gem/SupportGemKaomsMadness	kaoms-madness	LineageSupportGems
-Metadata/Items/Gem/SupportGemKhatalsRejuvenation	khatals-rejuvenation	LineageSupportGems
-Metadata/Items/Gem/SupportGemKnightsAnthem	styrns-anthem	LineageSupportGems
-Metadata/Items/Gem/SupportGemKulemaksDominion	kulemaks-dominion	LineageSupportGems
-Metadata/Items/Gem/SupportGemKurgalsLeash	kurgals-leash	LineageSupportGems
-Metadata/Items/Gem/SupportGemMedvedsFelling	medveds-felling	LineageSupportGems
-Metadata/Items/Gem/SupportGemMorganasTempest	morganas-tempest	LineageSupportGems
-Metadata/Items/Gem/SupportGemMorrigansInsight	mórrigans-insight	LineageSupportGems
-Metadata/Items/Gem/SupportGemPietysMercy	dominus-grasp	LineageSupportGems
-Metadata/Items/Gem/SupportGemPrototypeSeventeen	prototype-seventeen	LineageSupportGems
-Metadata/Items/Gem/SupportGemRakiatasFlow	rakiatas-flow	LineageSupportGems
-Metadata/Items/Gem/SupportGemRigwaldsFerocity	rigwalds-ferocity	LineageSupportGems
-Metadata/Items/Gem/SupportGemRomirasRequital	romiras-requital	LineageSupportGems
-Metadata/Items/Gem/SupportGemSeraphsHeart	seraphs-heart	LineageSupportGems
-Metadata/Items/Gem/SupportGemStyrnsFerocity	styrns-ferocity	LineageSupportGems
-Metadata/Items/Gem/SupportGemStyrnsMountain	styrns-mountain	LineageSupportGems
-Metadata/Items/Gem/SupportGemTacatisIre	tacatis-ire	LineageSupportGems
-Metadata/Items/Gem/SupportGemTangmazusThurible	tangmazus-thurible	LineageSupportGems
-Metadata/Items/Gem/SupportGemTasaliosRhythm	tasalios-rhythm	LineageSupportGems
-Metadata/Items/Gem/SupportGemTecrodsRevenge	tecrods-revenge	LineageSupportGems
-Metadata/Items/Gem/SupportGemTrickstersShard	tricksters-shard	LineageSupportGems
-Metadata/Items/Gem/SupportGemTulsAvalanche	tuls-avalanche	LineageSupportGems
-Metadata/Items/Gem/SupportGemTulsStillness	tuls-stillness	LineageSupportGems
-Metadata/Items/Gem/SupportGemUhtredsAugury	uhtreds-augury	LineageSupportGems
-Metadata/Items/Gem/SupportGemUhtredsConstellation	uhtreds-constellation	LineageSupportGems
-Metadata/Items/Gem/SupportGemUhtredsExodus	uhtreds-exodus	LineageSupportGems
-Metadata/Items/Gem/SupportGemUhtredsOmen	uhtreds-omen	LineageSupportGems
-Metadata/Items/Gem/SupportGemUhtredsRite	uhtreds-rite	LineageSupportGems
-Metadata/Items/Gem/SupportGemUulNetolsEmbrace	uul-netols-embrace	LineageSupportGems
-Metadata/Items/Gem/SupportGemVarashtasBlessing	varashtas-blessing	LineageSupportGems
-Metadata/Items/Gem/SupportGemVoranasSiege	voranas-siege	LineageSupportGems
-Metadata/Items/Gem/SupportGemVruunsAftermath	vruuns-aftermath	LineageSupportGems
-Metadata/Items/Gem/SupportGemVruunsInevitability	vruuns-inevitability	LineageSupportGems
-Metadata/Items/Gem/SupportGemWildshardsThree	siones-temper	LineageSupportGems
-Metadata/Items/Gem/SupportGemXibaquasRending	xibaquas-rending	LineageSupportGems
-Metadata/Items/Gem/SupportGemXophsPyre	xophs-pyre	LineageSupportGems
-Metadata/Items/Gem/SupportGemZarokhsRefrain	zarokhs-refrain	LineageSupportGems
-Metadata/Items/Gem/SupportGemZerphisLegacy	zerphis-infamy	LineageSupportGems
-Metadata/Items/Gems/ReservationGemUncut10	uncut-spirit-gem-10	UncutGems
-Metadata/Items/Gems/ReservationGemUncut11	uncut-spirit-gem-11	UncutGems
-Metadata/Items/Gems/ReservationGemUncut12	uncut-spirit-gem-12	UncutGems
-Metadata/Items/Gems/ReservationGemUncut13	uncut-spirit-gem-13	UncutGems
-Metadata/Items/Gems/ReservationGemUncut14	uncut-spirit-gem-14	UncutGems
-Metadata/Items/Gems/ReservationGemUncut15	uncut-spirit-gem-15	UncutGems
-Metadata/Items/Gems/ReservationGemUncut16	uncut-spirit-gem-16	UncutGems
-Metadata/Items/Gems/ReservationGemUncut17	uncut-spirit-gem-17	UncutGems
-Metadata/Items/Gems/ReservationGemUncut18	uncut-spirit-gem-18	UncutGems
-Metadata/Items/Gems/ReservationGemUncut19	uncut-spirit-gem-19	UncutGems
-Metadata/Items/Gems/ReservationGemUncut20	uncut-spirit-gem-20	UncutGems
-Metadata/Items/Gems/ReservationGemUncut4	uncut-spirit-gem-4	UncutGems
-Metadata/Items/Gems/ReservationGemUncut5	uncut-spirit-gem-5	UncutGems
-Metadata/Items/Gems/ReservationGemUncut6	uncut-spirit-gem-6	UncutGems
-Metadata/Items/Gems/ReservationGemUncut7	uncut-spirit-gem-7	UncutGems
-Metadata/Items/Gems/ReservationGemUncut8	uncut-spirit-gem-8	UncutGems
-Metadata/Items/Gems/ReservationGemUncut9	uncut-spirit-gem-9	UncutGems
-Metadata/Items/Gems/SkillGemUncut1	uncut-skill-gem-1	UncutGems
-Metadata/Items/Gems/SkillGemUncut10	uncut-skill-gem-10	UncutGems
-Metadata/Items/Gems/SkillGemUncut11	uncut-skill-gem-11	UncutGems
-Metadata/Items/Gems/SkillGemUncut12	uncut-skill-gem-12	UncutGems
-Metadata/Items/Gems/SkillGemUncut13	uncut-skill-gem-13	UncutGems
-Metadata/Items/Gems/SkillGemUncut14	uncut-skill-gem-14	UncutGems
-Metadata/Items/Gems/SkillGemUncut15	uncut-skill-gem-15	UncutGems
-Metadata/Items/Gems/SkillGemUncut16	uncut-skill-gem-16	UncutGems
-Metadata/Items/Gems/SkillGemUncut17	uncut-skill-gem-17	UncutGems
-Metadata/Items/Gems/SkillGemUncut18	uncut-skill-gem-18	UncutGems
-Metadata/Items/Gems/SkillGemUncut19	uncut-skill-gem-19	UncutGems
-Metadata/Items/Gems/SkillGemUncut2	uncut-skill-gem-2	UncutGems
-Metadata/Items/Gems/SkillGemUncut20	uncut-skill-gem-20	UncutGems
-Metadata/Items/Gems/SkillGemUncut3	uncut-skill-gem-3	UncutGems
-Metadata/Items/Gems/SkillGemUncut4	uncut-skill-gem-4	UncutGems
-Metadata/Items/Gems/SkillGemUncut5	uncut-skill-gem-5	UncutGems
-Metadata/Items/Gems/SkillGemUncut6	uncut-skill-gem-6	UncutGems
-Metadata/Items/Gems/SkillGemUncut7	uncut-skill-gem-7	UncutGems
-Metadata/Items/Gems/SkillGemUncut8	uncut-skill-gem-8	UncutGems
-Metadata/Items/Gems/SkillGemUncut9	uncut-skill-gem-9	UncutGems
-Metadata/Items/Gems/SkillGemUncutQuest1	uncut-skill-gem-1	UncutGems
-Metadata/Items/Gems/SupportGemAhnsCitadel	ahns-citadel	LineageSupportGems
-Metadata/Items/Gems/SupportGemAilithLineage	ailiths-chimes	LineageSupportGems
-Metadata/Items/Gems/SupportGemAtaluiBloodletting	ataluis-bloodletting	LineageSupportGems
-Metadata/Items/Gems/SupportGemBhatairsVengeance	bhatairs-vengeance	LineageSupportGems
-Metadata/Items/Gems/SupportGemBrutusBrain	brutus-brain	LineageSupportGems
-Metadata/Items/Gems/SupportGemCorruptingCryThree	paquates-pact	LineageSupportGems
-Metadata/Items/Gems/SupportGemEinharsBeastrite	einhars-beastrite	LineageSupportGems
-Metadata/Items/Gems/SupportGemOisinsOath	oisins-oath	LineageSupportGems
-Metadata/Items/Gems/SupportGemOlrothsHubris	olroths-hubris	LineageSupportGems
-Metadata/Items/Gems/SupportGemUncut1	uncut-support-gem-1	UncutGems
-Metadata/Items/Gems/SupportGemUncut2	uncut-support-gem-2	UncutGems
-Metadata/Items/Gems/SupportGemUncut3	uncut-support-gem-3	UncutGems
-Metadata/Items/Gems/SupportGemUncut4	uncut-support-gem-4	UncutGems
-Metadata/Items/Gems/SupportGemUncut5	uncut-support-gem-5	UncutGems
-Metadata/Items/Gems/SupportGemUruksSmelting	uruks-smelting	LineageSupportGems
-Metadata/Items/Gems/SupportGemVilentasPropulsion	vilentas-propulsion	LineageSupportGems
-Metadata/Items/Gems/SupportGemZarokhsRevolt	zarokhs-revolt	LineageSupportGems
-Metadata/Items/Gems/SupportOlrothsConviction	olroths-conviction	LineageSupportGems
-Metadata/Items/MapFragments/CurrencyAfflictionFragment	simulacrum	Delirium
-Metadata/Items/MapFragments/CurrencyBreachFragment	breachstone	Breach
-Metadata/Items/MapFragments/CurrencyRitualBossFragment	an-audience-with-the-king	Ritual
-Metadata/Items/MapFragments/CurrencyWildwoodFragment	sacred-bloom	Ritual
-Metadata/Items/MapFragments/VaultKeyAzmeriSpirits	azmeri-reliquary-key	Fragments
-Metadata/Items/MapFragments/VaultKeyBreach	xeshts-reliquary-key	Fragments
-Metadata/Items/MapFragments/VaultKeyDelirium	tangmazus-reliquary-key	Fragments
-Metadata/Items/MapFragments/VaultKeyExpedition	olroths-reliquary-key	Fragments
-Metadata/Items/MapFragments/VaultKeyPinnacle	the-arbiters-reliquary-key	Fragments
-Metadata/Items/MapFragments/VaultKeyRitual	ritualistic-reliquary-key	Fragments
-Metadata/Items/MapFragments/VaultKeySanctumRelic2	against-the-darkness	Fragments
-Metadata/Items/MapFragments/VaultKeySanctumRelic3	sandstorm-visage	Fragments
-Metadata/Items/MapFragments/VaultKeySanctumRelic4	blessed-bonds	Fragments
-Metadata/Items/MapFragments/VaultKeySanctumRelic5	sekhemas-resolve	Fragments
-Metadata/Items/MapFragments/VaultKeySanctumRelic6	temporalis	Fragments
-Metadata/Items/MapFragments/VaultKeyUltimatum	the-trialmasters-reliquary-key	Fragments
-Metadata/Items/MapFragments/VaultKeyWorldDrop	twilight-reliquary-key	Fragments
-Metadata/Items/Maps/MapKeyTier1	waystone-1	Waystones
-Metadata/Items/Maps/MapKeyTier10	waystone-10	Waystones
-Metadata/Items/Maps/MapKeyTier11	waystone-11	Waystones
-Metadata/Items/Maps/MapKeyTier12	waystone-12	Waystones
-Metadata/Items/Maps/MapKeyTier13	waystone-13	Waystones
-Metadata/Items/Maps/MapKeyTier14	waystone-14	Waystones
-Metadata/Items/Maps/MapKeyTier15	waystone-15	Waystones
-Metadata/Items/Maps/MapKeyTier16	waystone-16	Waystones
-Metadata/Items/Maps/MapKeyTier2	waystone-2	Waystones
-Metadata/Items/Maps/MapKeyTier3	waystone-3	Waystones
-Metadata/Items/Maps/MapKeyTier4	waystone-4	Waystones
-Metadata/Items/Maps/MapKeyTier5	waystone-5	Waystones
-Metadata/Items/Maps/MapKeyTier6	waystone-6	Waystones
-Metadata/Items/Maps/MapKeyTier7	waystone-7	Waystones
-Metadata/Items/Maps/MapKeyTier8	waystone-8	Waystones
-Metadata/Items/Maps/MapKeyTier9	waystone-9	Waystones
-Metadata/Items/Pinnacle/BurningMonolithKey1	ancient-crisis-fragment	Fragments
-Metadata/Items/Pinnacle/BurningMonolithKey2	faded-crisis-fragment	Fragments
-Metadata/Items/Pinnacle/BurningMonolithKey3	weathered-crisis-fragment	Fragments
-Metadata/Items/Pinnacle/BurningMonolithKeyUber1	primary-calamity-fragment	Fragments
-Metadata/Items/Pinnacle/BurningMonolithKeyUber2	secondary-calamity-fragment	Fragments
-Metadata/Items/Pinnacle/BurningMonolithKeyUber3	tertiary-calamity-fragment	Fragments
-Metadata/Items/Pinnacle/MothersoulCombined	origin-core	Fragments
-Metadata/Items/Pinnacle/MothersoulEgg	origin-cradle	Fragments
-Metadata/Items/Pinnacle/MothersoulEmbryo	origin-spark	Fragments
-Metadata/Items/Pinnacle/PinnacleKey1	ancient-crisis-fragment	Fragments
-Metadata/Items/Pinnacle/PinnacleKey2	faded-crisis-fragment	Fragments
-Metadata/Items/Pinnacle/PinnacleKey3	weathered-crisis-fragment	Fragments
-Metadata/Items/Pinnacle/PinnacleKeyUber1	primary-calamity-fragment	Fragments
-Metadata/Items/Pinnacle/PinnacleKeyUber2	secondary-calamity-fragment	Fragments
-Metadata/Items/Pinnacle/PinnacleKeyUber3	tertiary-calamity-fragment	Fragments
-Metadata/Items/Pinnacle/RitualPinnacleEffigyPiece	call-of-the-shadows	Ritual
-Metadata/Items/SoulCores/AmanamusGaze	amanamus-gaze	Abyss
-Metadata/Items/SoulCores/AugmentAnoint	raven-touched-shard	Ritual
-Metadata/Items/SoulCores/CarvedCunning	carved-cunning	Expedition
-Metadata/Items/SoulCores/CarvedMajesty	carved-majesty	Expedition
-Metadata/Items/SoulCores/CarvedMischief	carved-mischief	Expedition
-Metadata/Items/SoulCores/CarvedTenacity	carved-tenacity	Expedition
-Metadata/Items/SoulCores/EmergentInstinct	emergent-instinct	Expedition
-Metadata/Items/SoulCores/EmergentPossibility	emergent-possibility	Expedition
-Metadata/Items/SoulCores/EmergentProtection	emergent-protection	Expedition
-Metadata/Items/SoulCores/EmergentVigour	emergent-vigour	Expedition
-Metadata/Items/SoulCores/IdolBat	bat-idol	Ritual
-Metadata/Items/SoulCores/IdolCorrupted1	idol-of-the-sycophant	Ritual
-Metadata/Items/SoulCores/IdolCorrupted2	idol-of-the-martyr	Ritual
-Metadata/Items/SoulCores/IdolCorrupted3	idol-of-the-pharisee	Ritual
-Metadata/Items/SoulCores/IdolHawk	hawk-idol	Ritual
-Metadata/Items/SoulCores/IdolPanther	panther-idol	Ritual
-Metadata/Items/SoulCores/IdolSpecial1	idol-of-greust	Ritual
-Metadata/Items/SoulCores/IdolSpecial2	idol-of-yeena	Ritual
-Metadata/Items/SoulCores/IdolSpecial3	idol-of-eramir	Ritual
-Metadata/Items/SoulCores/IdolSpecial4	idol-of-oak	Ritual
-Metadata/Items/SoulCores/IdolSpecial5	idol-of-alira	Ritual
-Metadata/Items/SoulCores/IdolSpecial6	idol-of-kraityn	Ritual
-Metadata/Items/SoulCores/IdolSpecial7	idol-of-silk	Ritual
-Metadata/Items/SoulCores/IdolStoat	stoat-idol	Ritual
-Metadata/Items/SoulCores/KurgalsGaze	kurgals-gaze	Abyss
-Metadata/Items/SoulCores/RuneAccuracy	vision-rune	Runes
-Metadata/Items/SoulCores/RuneAccuracyGreater	greater-vision-rune	Runes
-Metadata/Items/SoulCores/RuneAccuracyLesser	lesser-vision-rune	Runes
-Metadata/Items/SoulCores/RuneAccuracyPerfect	perfect-vision-rune	Runes
-Metadata/Items/SoulCores/RuneCold	glacial-rune	Runes
-Metadata/Items/SoulCores/RuneColdGreater	greater-glacial-rune	Runes
-Metadata/Items/SoulCores/RuneColdLesser	lesser-glacial-rune	Runes
-Metadata/Items/SoulCores/RuneColdPerfect	perfect-glacial-rune	Runes
-Metadata/Items/SoulCores/RuneConvertChaos	betrayal-of-aldur	Runes
-Metadata/Items/SoulCores/RuneConvertCold	breath-of-aldur	Runes
-Metadata/Items/SoulCores/RuneConvertFire	passion-of-aldur	Runes
-Metadata/Items/SoulCores/RuneConvertLightning	ire-of-aldur	Runes
-Metadata/Items/SoulCores/RuneDexterity	adept-rune	Runes
-Metadata/Items/SoulCores/RuneDexterityGreater	greater-adept-rune	Runes
-Metadata/Items/SoulCores/RuneDexterityLesser	lesser-adept-rune	Runes
-Metadata/Items/SoulCores/RuneDexterityPerfect	perfect-adept-rune	Runes
-Metadata/Items/SoulCores/RuneEnhance	iron-rune	Runes
-Metadata/Items/SoulCores/RuneEnhanceGreater	greater-iron-rune	Runes
-Metadata/Items/SoulCores/RuneEnhanceLesser	lesser-iron-rune	Runes
-Metadata/Items/SoulCores/RuneEnhancePerfect	perfect-iron-rune	Runes
-Metadata/Items/SoulCores/RuneFire	desert-rune	Runes
-Metadata/Items/SoulCores/RuneFireGreater	greater-desert-rune	Runes
-Metadata/Items/SoulCores/RuneFireLesser	lesser-desert-rune	Runes
-Metadata/Items/SoulCores/RuneFirePerfect	perfect-desert-rune	Runes
-Metadata/Items/SoulCores/RuneIntelligence	resolve-rune	Runes
-Metadata/Items/SoulCores/RuneIntelligenceGreater	greater-resolve-rune	Runes
-Metadata/Items/SoulCores/RuneIntelligenceLesser	lesser-resolve-rune	Runes
-Metadata/Items/SoulCores/RuneIntelligencePerfect	perfect-resolve-rune	Runes
-Metadata/Items/SoulCores/RuneLife	body-rune	Runes
-Metadata/Items/SoulCores/RuneLifeGreater	greater-body-rune	Runes
-Metadata/Items/SoulCores/RuneLifeLesser	lesser-body-rune	Runes
-Metadata/Items/SoulCores/RuneLifePerfect	perfect-body-rune	Runes
-Metadata/Items/SoulCores/RuneLifeRecovery	rebirth-rune	Runes
-Metadata/Items/SoulCores/RuneLifeRecoveryGreater	greater-rebirth-rune	Runes
-Metadata/Items/SoulCores/RuneLifeRecoveryLesser	lesser-rebirth-rune	Runes
-Metadata/Items/SoulCores/RuneLifeRecoveryPerfect	perfect-rebirth-rune	Runes
-Metadata/Items/SoulCores/RuneLightning	storm-rune	Runes
-Metadata/Items/SoulCores/RuneLightningGreater	greater-storm-rune	Runes
-Metadata/Items/SoulCores/RuneLightningLesser	lesser-storm-rune	Runes
-Metadata/Items/SoulCores/RuneLightningPerfect	perfect-storm-rune	Runes
-Metadata/Items/SoulCores/RuneMana	mind-rune	Runes
-Metadata/Items/SoulCores/RuneManaGreater	greater-mind-rune	Runes
-Metadata/Items/SoulCores/RuneManaLesser	lesser-mind-rune	Runes
-Metadata/Items/SoulCores/RuneManaPerfect	perfect-mind-rune	Runes
-Metadata/Items/SoulCores/RuneManaRecovery	inspiration-rune	Runes
-Metadata/Items/SoulCores/RuneManaRecoveryGreater	greater-inspiration-rune	Runes
-Metadata/Items/SoulCores/RuneManaRecoveryLesser	lesser-inspiration-rune	Runes
-Metadata/Items/SoulCores/RuneManaRecoveryPerfect	perfect-inspiration-rune	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients1	ancient-rune-of-splinters	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients10	ancient-rune-of-the-horde	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients11	ancient-rune-of-animosity	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients12	ancient-rune-of-detonation	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients13	ancient-rune-of-retaliation	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients14	rune-of-vitality	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients15	rune-of-the-hunt	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients16	rune-of-acrobatics	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients17	rune-of-culmination	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients18	rune-of-renown	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients19	rune-of-accumulation	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients2	ancient-rune-of-dueling	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients20	rune-of-foundations	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients21	rune-of-the-prism	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients22	rune-of-the-blossom	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients23	rune-of-consistency	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients24	rune-of-reach	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients25	rune-of-vital-flame	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients26	rune-of-confrontation	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients27	ancient-rune-of-extraction	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients28	ancient-rune-of-blades	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients29	ancient-rune-of-mechanism	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients3	ancient-rune-of-the-titan	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients4	ancient-rune-of-shattering	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients5	ancient-rune-of-prowess	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients6	ancient-rune-of-control	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients7	ancient-rune-of-discovery	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients8	ancient-rune-of-decay	Runes
-Metadata/Items/SoulCores/RuneOfTheAncients9	ancient-rune-of-witchcraft	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyAdoniasEgo	legacy-of-adonias-ego	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyAlkemEira	legacy-of-alkem-eira	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyAmorMandragora	legacy-of-amor-mandragora	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyAshrend	legacy-of-ashrend	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyBlackbraid	legacy-of-blackbraid	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyBrainRattler	legacy-of-brain-rattler	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyBramblejack	legacy-of-bramblejack	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyBriarpatch	legacy-of-briarpatch	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyBriskwrap	legacy-of-briskwrap	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyBristleboar	legacy-of-bristleboar	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyBrynhandsMark	legacy-of-brynhands-mark	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyBushwhack	legacy-of-bushwhack	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyCandlemaker	legacy-of-candlemaker	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyChernobogsPillar	legacy-of-chernobogs-pillar	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyCrownofThorns	legacy-of-crown-of-thorns	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyCursecarver	legacy-of-cursecarver	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyDeathblow	legacy-of-deathblow	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyDeidbell	legacy-of-deidbell	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyDionadair	legacy-of-dionadair	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyDuality	legacy-of-duality	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyDunkelhalt	legacy-of-dunkelhalt	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyDuskVigil	legacy-of-dusk-vigil	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyEdyrnsTusks	legacy-of-edyrns-tusks	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyElevore	legacy-of-elevore	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyEriansCobble	legacy-of-erians-cobble	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyEyesOfTheRunefather	legacy-of-a-worthy-foe	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyEzomytePeak	legacy-of-ezomyte-peak	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyFacebreaker	legacy-of-facebreaker	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyFoxshade	legacy-of-foxshade	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyGreymake	legacy-of-greymake	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyHoghunt	legacy-of-hoghunt	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyHornsofBynden	legacy-of-horns-of-bynden	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyHrimnorsHymn	legacy-of-hrimnors-hymn	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyIronbound	legacy-of-ironbound	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyKeeperoftheArc	legacy-of-keeper-of-the-arc	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyKingsguard	legacy-of-kingsguard	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyLegionstride	legacy-of-legionstride	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyLifesprig	legacy-of-lifesprig	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyMjölner	legacy-of-mjölner	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyNorthpaw	legacy-of-northpaw	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyOaksworn	legacy-of-oaksworn	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyObernsBastion	legacy-of-oberns-bastion	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyOlrovasara	legacy-of-olrovasara	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyQuillRain	legacy-of-quill-rain	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyRondeldeEzo	legacy-of-rondel-de-ezo	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyRuneseekersCall	legacy-of-runeseekers-call	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacySerlesGrit	legacy-of-serles-grit	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacySpitefulFloret	legacy-of-spiteful-floret	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyStarkonjasHead	legacy-of-starkonjas-head	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacySvalinn	legacy-of-svalinn	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyTheBloodThorn	legacy-of-the-blood-thorn	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyTheKnight-errant	legacy-of-the-knight-errant	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyTheSentry	legacy-of-the-sentry	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyTheSmilingKnight	legacy-of-the-smiling-knight	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyTheUnleashed	legacy-of-the-unleashed	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyTheVileKnight	legacy-of-the-vile-knight	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyTrampletoe	legacy-of-trampletoe	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyTrenchtimbre	legacy-of-trenchtimbre	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyTwistedEmpyrean	legacy-of-twisted-empyrean	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyTyrannysGrip	legacy-of-tyrannys-grip	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyWanderlust	legacy-of-wanderlust	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyWingsofCaelyn	legacy-of-wings-of-caelyn	Runes
-Metadata/Items/SoulCores/RuneOlrothsLegacyWulfsbane	legacy-of-wulfsbane	Runes
-Metadata/Items/SoulCores/RuneSpecial1	greater-rune-of-leadership	Runes
-Metadata/Items/SoulCores/RuneSpecial10	craiceanns-rune-of-warding	Runes
-Metadata/Items/SoulCores/RuneSpecial11	saqawals-rune-of-memory	Runes
-Metadata/Items/SoulCores/RuneSpecial12	saqawals-rune-of-erosion	Runes
-Metadata/Items/SoulCores/RuneSpecial13	farruls-rune-of-the-hunt	Runes
-Metadata/Items/SoulCores/RuneSpecial14	craiceanns-rune-of-recovery	Runes
-Metadata/Items/SoulCores/RuneSpecial15	courtesan-mannans-rune-of-cruelty	Runes
-Metadata/Items/SoulCores/RuneSpecial16	thane-grannells-rune-of-mastery	Runes
-Metadata/Items/SoulCores/RuneSpecial17	fenumus-rune-of-spinning	Runes
-Metadata/Items/SoulCores/RuneSpecial18	countess-seskes-rune-of-archery	Runes
-Metadata/Items/SoulCores/RuneSpecial19	thane-girts-rune-of-wildness	Runes
-Metadata/Items/SoulCores/RuneSpecial2	greater-rune-of-tithing	Runes
-Metadata/Items/SoulCores/RuneSpecial20	fenumus-rune-of-draining	Runes
-Metadata/Items/SoulCores/RuneSpecial21	thane-myrks-rune-of-summer	Runes
-Metadata/Items/SoulCores/RuneSpecial22	lady-hestras-rune-of-winter	Runes
-Metadata/Items/SoulCores/RuneSpecial23	thane-lelds-rune-of-spring	Runes
-Metadata/Items/SoulCores/RuneSpecial24	the-greatwolfs-rune-of-claws	Runes
-Metadata/Items/SoulCores/RuneSpecial25	the-greatwolfs-rune-of-willpower	Runes
-Metadata/Items/SoulCores/RuneSpecial3	greater-rune-of-alacrity	Runes
-Metadata/Items/SoulCores/RuneSpecial4	greater-rune-of-nobility	Runes
-Metadata/Items/SoulCores/RuneSpecial5	hedgewitch-assandras-rune-of-wisdom	Runes
-Metadata/Items/SoulCores/RuneSpecial6	saqawals-rune-of-the-sky	Runes
-Metadata/Items/SoulCores/RuneSpecial7	fenumus-rune-of-agony	Runes
-Metadata/Items/SoulCores/RuneSpecial8	farruls-rune-of-grace	Runes
-Metadata/Items/SoulCores/RuneSpecial9	farruls-rune-of-the-chase	Runes
-Metadata/Items/SoulCores/RuneStrength	robust-rune	Runes
-Metadata/Items/SoulCores/RuneStrengthGreater	greater-robust-rune	Runes
-Metadata/Items/SoulCores/RuneStrengthLesser	lesser-robust-rune	Runes
-Metadata/Items/SoulCores/RuneStrengthPerfect	perfect-robust-rune	Runes
-Metadata/Items/SoulCores/RuneStun	stone-rune	Runes
-Metadata/Items/SoulCores/RuneStunGreater	greater-stone-rune	Runes
-Metadata/Items/SoulCores/RuneStunLesser	lesser-stone-rune	Runes
-Metadata/Items/SoulCores/RuneStunPerfect	perfect-stone-rune	Runes
-Metadata/Items/SoulCores/RuneUpgrade	masterwork-rune	Runes
-Metadata/Items/SoulCores/RuneWard1Greater	greater-ward-rune	Runes
-Metadata/Items/SoulCores/RuneWard1Lesser	lesser-ward-rune	Runes
-Metadata/Items/SoulCores/RuneWard1Normal	ward-rune	Runes
-Metadata/Items/SoulCores/RuneWard1Perfect	perfect-ward-rune	Runes
-Metadata/Items/SoulCores/RuneWard2Greater	greater-charging-rune	Runes
-Metadata/Items/SoulCores/RuneWard2Lesser	lesser-charging-rune	Runes
-Metadata/Items/SoulCores/RuneWard2Normal	charging-rune	Runes
-Metadata/Items/SoulCores/RuneWard2Perfect	perfect-charging-rune	Runes
-Metadata/Items/SoulCores/RuneWardSpecial1	warding-rune-of-reinforcement	Runes
-Metadata/Items/SoulCores/RuneWardSpecial10	warding-rune-of-stability	Runes
-Metadata/Items/SoulCores/RuneWardSpecial13	warding-rune-of-glancing	Runes
-Metadata/Items/SoulCores/RuneWardSpecial14	warding-rune-of-heart	Runes
-Metadata/Items/SoulCores/RuneWardSpecial15	warding-rune-of-nourishment	Runes
-Metadata/Items/SoulCores/RuneWardSpecial16	warding-rune-of-annihilation	Runes
-Metadata/Items/SoulCores/RuneWardSpecial18	warding-rune-of-armature	Runes
-Metadata/Items/SoulCores/RuneWardSpecial19	warding-rune-of-obsession	Runes
-Metadata/Items/SoulCores/RuneWardSpecial2	warding-rune-of-protection	Runes
-Metadata/Items/SoulCores/RuneWardSpecial20	warding-rune-of-equinox	Runes
-Metadata/Items/SoulCores/RuneWardSpecial21	warding-rune-of-salvaging	Runes
-Metadata/Items/SoulCores/RuneWardSpecial23	warding-rune-of-bodyguards	Runes
-Metadata/Items/SoulCores/RuneWardSpecial24	warding-rune-of-hollowing	Runes
-Metadata/Items/SoulCores/RuneWardSpecial3	warding-rune-of-disintegration	Runes
-Metadata/Items/SoulCores/RuneWardSpecial4	warding-rune-of-desperation	Runes
-Metadata/Items/SoulCores/RuneWardSpecial8	warding-rune-of-symbiosis	Runes
-Metadata/Items/SoulCores/RuneWardSpecial9	warding-rune-of-courage	Runes
-Metadata/Items/SoulCores/RuneWarpingAdditionalCraftedMod	astrids-creativity	Runes
-Metadata/Items/SoulCores/RuneWarpingAdditionalSuffix	serles-triumph	Runes
-Metadata/Items/SoulCores/RuneWarpingBerserkerInfluence	voranas-carnage	Runes
-Metadata/Items/SoulCores/RuneWarpingCreateJewelSocket	cadigans-epiphany	Runes
-Metadata/Items/SoulCores/RuneWarpingDecayInfluence	katlas-gloom	Runes
-Metadata/Items/SoulCores/RuneWarpingDestructionInfluence	thruds-might	Runes
-Metadata/Items/SoulCores/RuneWarpingMarksmanInfluence	kolrs-hunt	Runes
-Metadata/Items/SoulCores/RuneWarpingOlrothsLegacy	aldurs-legacy	Runes
-Metadata/Items/SoulCores/RuneWarpingSoulInfluence	medveds-tending	Runes
-Metadata/Items/SoulCores/RuneWarpingTimeInfluence	uhtreds-sidereus	Runes
-Metadata/Items/SoulCores/SoulCoreBleed	soul-core-of-opiloti	Vaal
-Metadata/Items/SoulCores/SoulCoreChaos	soul-core-of-tacati	Vaal
-Metadata/Items/SoulCores/SoulCoreCrit	soul-core-of-ticaba	Vaal
-Metadata/Items/SoulCores/SoulCoreDexterity	soul-core-of-cholotl	Vaal
-Metadata/Items/SoulCores/SoulCoreElemental	soul-core-of-topotante	Vaal
-Metadata/Items/SoulCores/SoulCoreEnlighten	soul-core-of-citaqualotl	Vaal
-Metadata/Items/SoulCores/SoulCoreFreeze	soul-core-of-tzamoto	Vaal
-Metadata/Items/SoulCores/SoulCoreIgnite	soul-core-of-puhuarte	Vaal
-Metadata/Items/SoulCores/SoulCoreIntelligence	soul-core-of-zantipi	Vaal
-Metadata/Items/SoulCores/SoulCoreLight	soul-core-of-azcapa	Vaal
-Metadata/Items/SoulCores/SoulCoreMaxLife	soul-core-of-jiquani	Vaal
-Metadata/Items/SoulCores/SoulCoreMaxMana	soul-core-of-zalatl	Vaal
-Metadata/Items/SoulCores/SoulCoreShock	soul-core-of-xopec	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial1	hayoxis-soul-core-of-heatproofing	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial10	xopecs-soul-core-of-power	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial11	estazuntis-soul-core-of-convalescence	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial12	tacatis-soul-core-of-affliction	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial13	cholotls-soul-core-of-war	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial14	citaqualotls-soul-core-of-foulness	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial15	xipocados-soul-core-of-dominion	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial16	jiquanis-soul-core-of-automation	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial17	jiquanis-soul-core-of-malediction	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial18	jiquanis-soul-core-of-targeting	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial19	jiquanis-soul-core-of-rallying	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial2	zalatls-soul-core-of-insulation	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial20	jiquanis-soul-core-of-radiance	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial21	jiquanis-soul-core-of-severing	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial22	jiquanis-soul-core-of-rippling	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial23	jiquanis-soul-core-of-quaking	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial24	jiquanis-soul-core-of-munitions	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial25	jiquanis-soul-core-of-snares	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial26	jiquanis-soul-core-of-abundance	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial27	jiquanis-soul-core-of-squalls	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial28	jiquanis-soul-core-of-thundering	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial29	atziris-soul-core-of-devotion	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial3	topotantes-soul-core-of-dampening	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial30	atziris-soul-core-of-vitality	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial31	atziris-soul-core-of-alacrity	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial32	atziris-soul-core-of-inoculation	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial4	atmohuas-soul-core-of-retreat	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial5	quipolatls-soul-core-of-flow	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial6	tzamotos-soul-core-of-ferocity	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial7	uromotis-soul-core-of-attenuation	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial8	opilotis-soul-core-of-assault	Vaal
-Metadata/Items/SoulCores/SoulCoreSpecial9	guatelitzis-soul-core-of-endurance	Vaal
-Metadata/Items/SoulCores/SoulCoreSpeed	soul-core-of-quipolatl	Vaal
-Metadata/Items/SoulCores/SoulCoreStrength	soul-core-of-atmohua	Vaal
-Metadata/Items/SoulCores/TalismanBear	bear-idol	Ritual
-Metadata/Items/SoulCores/TalismanBoar	boar-idol	Ritual
-Metadata/Items/SoulCores/TalismanCat	cat-idol	Ritual
-Metadata/Items/SoulCores/TalismanFox	fox-idol	Ritual
-Metadata/Items/SoulCores/TalismanMonkey	primate-idol	Ritual
-Metadata/Items/SoulCores/TalismanOwl	owl-idol	Ritual
-Metadata/Items/SoulCores/TalismanOx	ox-idol	Ritual
-Metadata/Items/SoulCores/TalismanRabbit	rabbit-idol	Ritual
-Metadata/Items/SoulCores/TalismanSnake	snake-idol	Ritual
-Metadata/Items/SoulCores/TalismanSpecial1	idol-of-sirrius	Ritual
-Metadata/Items/SoulCores/TalismanSpecial2	idol-of-thruldana	Ritual
-Metadata/Items/SoulCores/TalismanSpecial3	idol-of-grold	Ritual
-Metadata/Items/SoulCores/TalismanSpecial4	idol-of-eeshta	Ritual
-Metadata/Items/SoulCores/TalismanSpecial5	idol-of-egrin	Ritual
-Metadata/Items/SoulCores/TalismanSpecial6	idol-of-maxarius	Ritual
-Metadata/Items/SoulCores/TalismanSpecial7	idol-of-ralakesh	Ritual
-Metadata/Items/SoulCores/TalismanStag	stag-idol	Ritual
-Metadata/Items/SoulCores/TalismanWolf	wolf-idol	Ritual
-Metadata/Items/SoulCores/TecrodsGaze	tecrods-gaze	Abyss
-Metadata/Items/SoulCores/ThesisOfBlood	guatelitzis-thesis	Vaal
-Metadata/Items/SoulCores/ThesisOfExperiments	quipolatls-thesis	Vaal
-Metadata/Items/SoulCores/ThesisOfSacrifice	citaqualotls-thesis	Vaal
-Metadata/Items/SoulCores/ThesisOfSouls	jiquanis-thesis	Vaal
-Metadata/Items/SoulCores/UlamansGaze	ulamans-gaze	Abyss
-Metadata/Items/Ultimatum/TrialmasterKey1	cowardly-fate	Fragments
-Metadata/Items/Ultimatum/TrialmasterKey2	deadly-fate	Fragments
-Metadata/Items/Ultimatum/TrialmasterKey3	victorious-fate	Fragments
+Metadata/Items/Brequel/FruitAmulet	ornate-wombgift	Breach	Ornate Wombgift	Украшенный дар утробы
+Metadata/Items/Brequel/FruitBelt	banded-wombgift	Breach	Banded Wombgift	Обмотанный дар утробы
+Metadata/Items/Brequel/FruitBreachstone	revelatory-wombgift	Breach	Revelatory Wombgift	Откровенный дар утробы
+Metadata/Items/Brequel/FruitCurrency	lavish-wombgift	Breach	Lavish Wombgift	Обильный дар утробы
+Metadata/Items/Brequel/FruitRing	signet-wombgift	Breach	Signet Wombgift	Опечатанный дар утробы
+Metadata/Items/Currency/Abyss/AbyssPinnacleKey	kulemaks-invitation	Fragments	Kulemak's Invitation	Приглашение Кулемака
+Metadata/Items/Currency/AbyssalBenchTicketArmour	preserved-rib	Abyss	Preserved Rib	Сохранившееся ребро
+Metadata/Items/Currency/AbyssalBenchTicketArmourHigh	ancient-rib	Abyss	Ancient Rib	Древнее ребро
+Metadata/Items/Currency/AbyssalBenchTicketArmourLow	gnawed-rib	Abyss	Gnawed Rib	Обглоданное ребро
+Metadata/Items/Currency/AbyssalBenchTicketBreach	altered-collarbone	Abyss	Altered Collarbone	Видоизменившаяся ключица
+Metadata/Items/Currency/AbyssalBenchTicketJewel	preserved-cranium	Abyss	Preserved Cranium	Сохранившийся череп
+Metadata/Items/Currency/AbyssalBenchTicketJewellery	preserved-collarbone	Abyss	Preserved Collarbone	Сохранившаяся ключица
+Metadata/Items/Currency/AbyssalBenchTicketJewelleryHigh	ancient-collarbone	Abyss	Ancient Collarbone	Древняя ключица
+Metadata/Items/Currency/AbyssalBenchTicketJewelleryLow	gnawed-collarbone	Abyss	Gnawed Collarbone	Обглоданная ключица
+Metadata/Items/Currency/AbyssalBenchTicketWaystone	preserved-vertebrae	Abyss	Preserved Vertebrae	Сохранившийся позвоночник
+Metadata/Items/Currency/AbyssalBenchTicketWeapon	preserved-jawbone	Abyss	Preserved Jawbone	Сохранившаяся челюсть
+Metadata/Items/Currency/AbyssalBenchTicketWeaponHigh	ancient-jawbone	Abyss	Ancient Jawbone	Древняя челюсть
+Metadata/Items/Currency/AbyssalBenchTicketWeaponLow	gnawed-jawbone	Abyss	Gnawed Jawbone	Обглоданная челюсть
+Metadata/Items/Currency/Atlas/VaalAtlasKey	idol-of-estazunti	Fragments	Idol of Estazunti	Идол Эстазунти
+Metadata/Items/Currency/Breach/BreachPinnacleKey	breachlord-sac	Fragments	Breachlord Sac	Мешок Повелителя Разлома
+Metadata/Items/Currency/Conquerors/EzomyteKey	seviras-first-signet	Fragments	Sevira's First Signet	Первая печатка Севиры
+Metadata/Items/Currency/Conquerors/KaruiKey	seviras-third-signet	Fragments	Sevira's Third Signet	Третья печатка Севиры
+Metadata/Items/Currency/Conquerors/MarakethKey	seviras-second-signet	Fragments	Sevira's Second Signet	Вторая печатка Севиры
+Metadata/Items/Currency/ConquerorsBloodmoon	mark-of-silas	Currency	Mark of Silas	Метка Сайласа
+Metadata/Items/Currency/ConquerorsReforgeArmour	incurable-hide	Forgemarks	Incurable Hide	Неизлечимая шкура
+Metadata/Items/Currency/ConquerorsReforgeArmourHigh	undying-hide	Forgemarks	Undying Hide	Бессмертная шкура
+Metadata/Items/Currency/ConquerorsReforgeArmourLow	scarlet-hide	Forgemarks	Scarlet Hide	Червлёная шкура
+Metadata/Items/Currency/ConquerorsReforgeArmourModTier	sanguar-thread	Forgemarks	Sanguar Thread	Сангуарская нить
+Metadata/Items/Currency/ConquerorsReforgeEzomyte	bloodvial-of-eldra	Forgemarks	Bloodvial of Eldra	Сосуд крови Эльдры
+Metadata/Items/Currency/ConquerorsReforgeJewel	raw-bloodstone	Forgemarks	Raw Bloodstone	Необработанный Камень крови
+Metadata/Items/Currency/ConquerorsReforgeJewellery	auric-gold	Forgemarks	Auric Gold	Янтарное золото
+Metadata/Items/Currency/ConquerorsReforgeJewelleryHigh	eternal-gold	Forgemarks	Eternal Gold	Вечное золото
+Metadata/Items/Currency/ConquerorsReforgeJewelleryLow	vermilion-gold	Forgemarks	Vermilion Gold	Киноварное золото
+Metadata/Items/Currency/ConquerorsReforgeJewelleryModTier	sanguar-oil	Forgemarks	Sanguar Oil	Сангуарское масло
+Metadata/Items/Currency/ConquerorsReforgeKarui	bloodvial-of-komaki	Forgemarks	Bloodvial of Komaki	Сосуд крови Комаки
+Metadata/Items/Currency/ConquerorsReforgeMaraketh	bloodvial-of-rithva	Forgemarks	Bloodvial of Rithva	Сосуд крови Ритвы
+Metadata/Items/Currency/ConquerorsReforgeVampireJewel	bloodstone-of-sevira	Forgemarks	Bloodstone of Sevira	Камень крови Севиры
+Metadata/Items/Currency/ConquerorsReforgeVampireJewellery	bloodvial-of-sevira	Forgemarks	Bloodvial of Sevira	Сосуд крови Севиры
+Metadata/Items/Currency/ConquerorsReforgeWeapon	sanguine-iron	Forgemarks	Sanguine Iron	Багровое железо
+Metadata/Items/Currency/ConquerorsReforgeWeaponHigh	sovereign-iron	Forgemarks	Sovereign Iron	Царское железо
+Metadata/Items/Currency/ConquerorsReforgeWeaponLow	crimson-iron	Forgemarks	Crimson Iron	Алое железо
+Metadata/Items/Currency/ConquerorsReforgeWeaponLowQuest	sanguar-resin	Forgemarks	Sanguar Resin	Сангуарская смола
+Metadata/Items/Currency/ConquerorsReforgeWeaponModTier	sanguar-resin	Forgemarks	Sanguar Resin	Сангуарская смола
+Metadata/Items/Currency/CurrencyAddEquipmentSocket	artificers	Currency	Artificer's Orb	Сфера астромантии
+Metadata/Items/Currency/CurrencyAddEquipmentSocketShard	artificers-shard	Currency	Artificer's Shard	Осколок астромантии
+Metadata/Items/Currency/CurrencyAddModToMagic	aug	Currency	Orb of Augmentation	Сфера усиления
+Metadata/Items/Currency/CurrencyAddModToMagic2	greater-orb-of-augmentation	Currency	Greater Orb of Augmentation	Большая сфера усиления
+Metadata/Items/Currency/CurrencyAddModToMagic3	perfect-orb-of-augmentation	Currency	Perfect Orb of Augmentation	Совершенная сфера усиления
+Metadata/Items/Currency/CurrencyAddModToRare	exalted	Currency	Exalted Orb	Сфера возвышения
+Metadata/Items/Currency/CurrencyAddModToRare2	greater-exalted-orb	Currency	Greater Exalted Orb	Большая сфера возвышения
+Metadata/Items/Currency/CurrencyAddModToRare3	perfect-exalted-orb	Currency	Perfect Exalted Orb	Совершенная сфера возвышения
+Metadata/Items/Currency/CurrencyAddSkillGemSocket3	lesser-jewellers-orb	Currency	Lesser Jeweller's Orb	Малая сфера златокузнеца
+Metadata/Items/Currency/CurrencyAddSkillGemSocket4	greater-jewellers-orb	Currency	Greater Jeweller's Orb	Большая сфера златокузнеца
+Metadata/Items/Currency/CurrencyAddSkillGemSocket5	perfect-jewellers-orb	Currency	Perfect Jeweller's Orb	Совершенная сфера златокузнеца
+Metadata/Items/Currency/CurrencyAfflictionShard	simulacrum-splinter	Delirium	Simulacrum Splinter	Осколок Симулякра
+Metadata/Items/Currency/CurrencyArcaneFluxChaos	void-flux	Expedition	Void Flux	Пустотный расплав
+Metadata/Items/Currency/CurrencyArcaneFluxCold	chilling-flux	Expedition	Chilling Flux	Студёный расплав
+Metadata/Items/Currency/CurrencyArcaneFluxFire	blazing-flux	Expedition	Blazing Flux	Жгучий расплав
+Metadata/Items/Currency/CurrencyArcaneFluxLightning	crackling-flux	Expedition	Crackling Flux	Искрящий расплав
+Metadata/Items/Currency/CurrencyArmourQuality	scrap	Currency	Armourer's Scrap	Деталь доспеха
+Metadata/Items/Currency/CurrencyBreachShard	breach-splinter	Breach	Breach Splinter	Осколок Разлома
+Metadata/Items/Currency/CurrencyConquerorsBloodboundEssence	bloodbound-essence	Essences	Bloodbound Essence	Клятвокровная Сущность
+Metadata/Items/Currency/CurrencyConquerorsSanguarEssence	essence-of-the-sanguar	Essences	Essence of the Sanguar	Сущность сангуарцев
+Metadata/Items/Currency/CurrencyCorrupt	vaal	Currency	Vaal Orb	Сфера ваал
+Metadata/Items/Currency/CurrencyCorruptedEssenceAbyss	essence-of-the-abyss	Essences	Essence of the Abyss	Сущность Бездны
+Metadata/Items/Currency/CurrencyCorruptedEssenceBreach	essence-of-the-breach	Essences	Essence of the Breach	Сущность Разлома
+Metadata/Items/Currency/CurrencyCorruptedEssenceDelirium	essence-of-delirium	Essences	Essence of Delirium	Сущность бреда
+Metadata/Items/Currency/CurrencyCorruptedEssenceHorror	essence-of-horror	Essences	Essence of Horror	Сущность ужаса
+Metadata/Items/Currency/CurrencyCorruptedEssenceHysteria	essence-of-hysteria	Essences	Essence of Hysteria	Сущность истерии
+Metadata/Items/Currency/CurrencyCorruptedEssenceInsanity	essence-of-insanity	Essences	Essence of Insanity	Сущность безумия
+Metadata/Items/Currency/CurrencyDuplicate	mirror	Currency	Mirror of Kalandra	Зеркало Каландры
+Metadata/Items/Currency/CurrencyEssenceAlly	essence-of-command	Essences	Essence of Command	Сущность повеления
+Metadata/Items/Currency/CurrencyEssenceAttack	essence-of-battle	Essences	Essence of Battle	Сущность битвы
+Metadata/Items/Currency/CurrencyEssenceAttribute	essence-of-the-infinite	Essences	Essence of the Infinite	Сущность бесконечности
+Metadata/Items/Currency/CurrencyEssenceCaster	essence-of-sorcery	Essences	Essence of Sorcery	Сущность колдовства
+Metadata/Items/Currency/CurrencyEssenceChaos	essence-of-ruin	Essences	Essence of Ruin	Сущность гибели
+Metadata/Items/Currency/CurrencyEssenceCold	essence-of-ice	Essences	Essence of Ice	Сущность льда
+Metadata/Items/Currency/CurrencyEssenceColdResist	essence-of-thawing	Essences	Essence of Thawing	Сущность таяния
+Metadata/Items/Currency/CurrencyEssenceCritical	essence-of-seeking	Essences	Essence of Seeking	Сущность искания
+Metadata/Items/Currency/CurrencyEssenceDefences	essence-of-enhancement	Essences	Essence of Enhancement	Сущность улучшения
+Metadata/Items/Currency/CurrencyEssenceFire	essence-of-flames	Essences	Essence of Flames	Сущность пламени
+Metadata/Items/Currency/CurrencyEssenceFireResist	essence-of-insulation	Essences	Essence of Insulation	Сущность изоляции
+Metadata/Items/Currency/CurrencyEssenceLife	essence-of-the-body	Essences	Essence of the Body	Сущность тела
+Metadata/Items/Currency/CurrencyEssenceLightning	essence-of-electricity	Essences	Essence of Electricity	Сущность электричества
+Metadata/Items/Currency/CurrencyEssenceLightningResist	essence-of-grounding	Essences	Essence of Grounding	Сущность заземления
+Metadata/Items/Currency/CurrencyEssenceMana	essence-of-the-mind	Essences	Essence of the Mind	Сущность разума
+Metadata/Items/Currency/CurrencyEssencePhysical	essence-of-abrasion	Essences	Essence of Abrasion	Сущность разрушения
+Metadata/Items/Currency/CurrencyEssenceRarity	essence-of-opulence	Essences	Essence of Opulence	Сущность изобилия
+Metadata/Items/Currency/CurrencyEssenceSpeed	essence-of-haste	Essences	Essence of Haste	Сущность спешки
+Metadata/Items/Currency/CurrencyEssenceSpeedCaster	essence-of-alacrity	Essences	Essence of Alacrity	Сущность живости
+Metadata/Items/Currency/CurrencyExpeditionShard	runic-splinter	Fragments	Runic Splinter	Рунический осколок
+Metadata/Items/Currency/CurrencyFlaskQuality	bauble	Currency	Glassblower's Bauble	Стекольная масса
+Metadata/Items/Currency/CurrencyFractureRare	fracturing-orb	Currency	Fracturing Orb	Раскалывающая сфера
+Metadata/Items/Currency/CurrencyGemQuality	gcp	Currency	Gemcutter's Prism	Призма камнереза
+Metadata/Items/Currency/CurrencyGreaterEssenceAlly	greater-essence-of-command	Essences	Greater Essence of Command	Большая сущность повеления
+Metadata/Items/Currency/CurrencyGreaterEssenceAttack	greater-essence-of-battle	Essences	Greater Essence of Battle	Большая сущность битвы
+Metadata/Items/Currency/CurrencyGreaterEssenceAttribute	greater-essence-of-the-infinite	Essences	Greater Essence of the Infinite	Большая сущность бесконечности
+Metadata/Items/Currency/CurrencyGreaterEssenceCaster	greater-essence-of-sorcery	Essences	Greater Essence of Sorcery	Большая сущность колдовства
+Metadata/Items/Currency/CurrencyGreaterEssenceChaos	greater-essence-of-ruin	Essences	Greater Essence of Ruin	Большая сущность гибели
+Metadata/Items/Currency/CurrencyGreaterEssenceCold	greater-essence-of-ice	Essences	Greater Essence of Ice	Большая сущность льда
+Metadata/Items/Currency/CurrencyGreaterEssenceColdResist	greater-essence-of-thawing	Essences	Greater Essence of Thawing	Большая сущность таяния
+Metadata/Items/Currency/CurrencyGreaterEssenceCritical	greater-essence-of-seeking	Essences	Greater Essence of Seeking	Большая сущность искания
+Metadata/Items/Currency/CurrencyGreaterEssenceDefences	greater-essence-of-enhancement	Essences	Greater Essence of Enhancement	Большая сущность улучшения
+Metadata/Items/Currency/CurrencyGreaterEssenceFire	greater-essence-of-flames	Essences	Greater Essence of Flames	Большая сущность пламени
+Metadata/Items/Currency/CurrencyGreaterEssenceFireResist	greater-essence-of-insulation	Essences	Greater Essence of Insulation	Большая сущность изоляции
+Metadata/Items/Currency/CurrencyGreaterEssenceLife	greater-essence-of-the-body	Essences	Greater Essence of the Body	Большая сущность тела
+Metadata/Items/Currency/CurrencyGreaterEssenceLightning	greater-essence-of-electricity	Essences	Greater Essence of Electricity	Большая сущность электричества
+Metadata/Items/Currency/CurrencyGreaterEssenceLightningResist	greater-essence-of-grounding	Essences	Greater Essence of Grounding	Большая сущность заземления
+Metadata/Items/Currency/CurrencyGreaterEssenceMana	greater-essence-of-the-mind	Essences	Greater Essence of the Mind	Большая сущность разума
+Metadata/Items/Currency/CurrencyGreaterEssencePhysical	greater-essence-of-abrasion	Essences	Greater Essence of Abrasion	Большая сущность разрушения
+Metadata/Items/Currency/CurrencyGreaterEssenceRarity	greater-essence-of-opulence	Essences	Greater Essence of Opulence	Большая сущность изобилия
+Metadata/Items/Currency/CurrencyGreaterEssenceSpeed	greater-essence-of-haste	Essences	Greater Essence of Haste	Большая сущность спешки
+Metadata/Items/Currency/CurrencyGreaterEssenceSpeedCaster	greater-essence-of-alacrity	Essences	Greater Essence of Alacrity	Большая сущность живости
+Metadata/Items/Currency/CurrencyHinekorasLock	hinekoras-lock	Currency	Hinekora's Lock	Прядь Хинекоры
+Metadata/Items/Currency/CurrencyIdentification	wisdom	Currency	Scroll of Wisdom	Свиток мудрости
+Metadata/Items/Currency/CurrencyIncursionCasterWeaponQuality	vaal-arcanists-infuser	Vaal	Vaal Arcanist's Infuser	Нагнетатель чародея ваал
+Metadata/Items/Currency/CurrencyIncursionCorruptTablet	ancient-infuser	Vaal	Ancient Infuser	Древний нагнетатель
+Metadata/Items/Currency/CurrencyIncursionDoubleCorrupt	architects-orb	Vaal	Architect's Orb	Сфера архитектора
+Metadata/Items/Currency/CurrencyIncursionDoubleCorruptGem	crystallised-corruption	Vaal	Crystallised Corruption	Кристаллизованная Порча
+Metadata/Items/Currency/CurrencyIncursionExtractAllSocketablesBench	orb-of-extraction	Vaal	Orb of Extraction	Сфера извлечения
+Metadata/Items/Currency/CurrencyIncursionExtractAllSocketablesCurrency	orb-of-extraction	Vaal	Orb of Extraction	Сфера извлечения
+Metadata/Items/Currency/CurrencyIncursionJewelleryQuality	vaal-catalysing-infuser	Vaal	Vaal Catalysing Infuser	Катализирующий нагнетатель ваал
+Metadata/Items/Currency/CurrencyIncursionMartialWeaponQuality	vaal-blacksmiths-infuser	Vaal	Vaal Blacksmith's Infuser	Нагнетатель кузнеца ваал
+Metadata/Items/Currency/CurrencyIncursionModifySoulCore	core-destabiliser	Vaal	Core Destabiliser	Дестабилизатор ядра
+Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantArmour	kopecs-orb-of-sacrifice	Vaal	Kopec's Orb of Sacrifice	Сфера жертвоприношения Копека
+Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantJewel	yuguls-orb-of-sacrifice	Vaal	Yugul's Orb of Sacrifice	Сфера жертвоприношения Югула
+Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantJewellery	kamasas-orb-of-sacrifice	Vaal	Kamasa's Orb of Sacrifice	Сфера жертвоприношения Камасы
+Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantWeapon	yaomacs-orb-of-sacrifice	Vaal	Yaomac's Orb of Sacrifice	Сфера жертвоприношения Яомака
+Metadata/Items/Currency/CurrencyIncursionMutateUnique	vaal-cultivation-orb	Vaal	Vaal Cultivation Orb	Культивирующая сфера ваал
+Metadata/Items/Currency/CurrencyIncursionVaalIncubator	vaal-siphoner	Vaal	Vaal Siphoner	Поглотитель ваал
+Metadata/Items/Currency/CurrencyIncursionWeaponOrArmourQualityHigh	vaal-armourers-infuser	Vaal	Vaal Armourer's Infuser	Нагнетатель бронника ваал
+Metadata/Items/Currency/CurrencyJewelQualityAttack	refined-reaver-catalyst	Breach	Refined Reaver Catalyst	Очищенный разбойничий катализатор
+Metadata/Items/Currency/CurrencyJewelQualityAttribute	refined-adaptive-catalyst	Breach	Refined Adaptive Catalyst	Очищенный адаптивный катализатор
+Metadata/Items/Currency/CurrencyJewelQualityCaster	refined-sibilant-catalyst	Breach	Refined Sibilant Catalyst	Очищенный свистящий катализатор
+Metadata/Items/Currency/CurrencyJewelQualityChaos	refined-chayulas-catalyst	Breach	Refined Chayula's Catalyst	Очищенный катализатор Чаюлы
+Metadata/Items/Currency/CurrencyJewelQualityCold	refined-tuls-catalyst	Breach	Refined Tul's Catalyst	Очищенный катализатор Тул
+Metadata/Items/Currency/CurrencyJewelQualityDefences	refined-carapace-catalyst	Breach	Refined Carapace Catalyst	Очищенный панцирный катализатор
+Metadata/Items/Currency/CurrencyJewelQualityFire	refined-xophs-catalyst	Breach	Refined Xoph's Catalyst	Очищенный катализатор Ксофа
+Metadata/Items/Currency/CurrencyJewelQualityLife	refined-flesh-catalyst	Breach	Refined Flesh Catalyst	Очищенный плотский катализатор
+Metadata/Items/Currency/CurrencyJewelQualityLightning	refined-eshs-catalyst	Breach	Refined Esh's Catalyst	Очищенный катализатор Иш
+Metadata/Items/Currency/CurrencyJewelQualityMana	refined-neural-catalyst	Breach	Refined Neural Catalyst	Очищенный невральный катализатор
+Metadata/Items/Currency/CurrencyJewelQualityMinion	refined-necrotic-catalyst	Breach	Refined Necrotic Catalyst	Очищенный некротический катализатор
+Metadata/Items/Currency/CurrencyJewelQualityPhysical	refined-uul-netols-catalyst	Breach	Refined Uul-Netol's Catalyst	Очищенный катализатор Уул-Нетол
+Metadata/Items/Currency/CurrencyJewelQualitySpeed	refined-skittering-catalyst	Breach	Refined Skittering Catalyst	Очищенный шуршащий катализатор
+Metadata/Items/Currency/CurrencyJewelleryQualityAttack	reaver-catalyst	Breach	Reaver Catalyst	Разбойничий катализатор
+Metadata/Items/Currency/CurrencyJewelleryQualityAttribute	adaptive-catalyst	Breach	Adaptive Catalyst	Адаптивный катализатор
+Metadata/Items/Currency/CurrencyJewelleryQualityCaster	sibilant-catalyst	Breach	Sibilant Catalyst	Свистящий катализатор
+Metadata/Items/Currency/CurrencyJewelleryQualityChaos	chayulas-catalyst	Breach	Chayula's Catalyst	Катализатор Чаюлы
+Metadata/Items/Currency/CurrencyJewelleryQualityCold	tuls-catalyst	Breach	Tul's Catalyst	Катализатор Тул
+Metadata/Items/Currency/CurrencyJewelleryQualityDefences	carapace-catalyst	Breach	Carapace Catalyst	Панцирный катализатор
+Metadata/Items/Currency/CurrencyJewelleryQualityFire	xophs-catalyst	Breach	Xoph's Catalyst	Катализатор Ксофа
+Metadata/Items/Currency/CurrencyJewelleryQualityLife	flesh-catalyst	Breach	Flesh Catalyst	Плотский катализатор
+Metadata/Items/Currency/CurrencyJewelleryQualityLightning	eshs-catalyst	Breach	Esh's Catalyst	Катализатор Иш
+Metadata/Items/Currency/CurrencyJewelleryQualityMana	neural-catalyst	Breach	Neural Catalyst	Невральный катализатор
+Metadata/Items/Currency/CurrencyJewelleryQualityMinion	necrotic-catalyst	Breach	Necrotic Catalyst	Некротический катализатор
+Metadata/Items/Currency/CurrencyJewelleryQualityPhysical	uul-netols-catalyst	Breach	Uul-Netol's Catalyst	Катализатор Уул-Нетол
+Metadata/Items/Currency/CurrencyJewelleryQualitySpeed	skittering-catalyst	Breach	Skittering Catalyst	Шуршащий катализатор
+Metadata/Items/Currency/CurrencyLesserEssenceAlly	lesser-essence-of-command	Essences	Lesser Essence of Command	Малая сущность повеления
+Metadata/Items/Currency/CurrencyLesserEssenceAttack	lesser-essence-of-battle	Essences	Lesser Essence of Battle	Малая сущность битвы
+Metadata/Items/Currency/CurrencyLesserEssenceAttribute	lesser-essence-of-the-infinite	Essences	Lesser Essence of the Infinite	Малая сущность бесконечности
+Metadata/Items/Currency/CurrencyLesserEssenceCaster	lesser-essence-of-sorcery	Essences	Lesser Essence of Sorcery	Малая сущность колдовства
+Metadata/Items/Currency/CurrencyLesserEssenceChaos	lesser-essence-of-ruin	Essences	Lesser Essence of Ruin	Малая сущность гибели
+Metadata/Items/Currency/CurrencyLesserEssenceCold	lesser-essence-of-ice	Essences	Lesser Essence of Ice	Малая сущность льда
+Metadata/Items/Currency/CurrencyLesserEssenceColdResist	lesser-essence-of-thawing	Essences	Lesser Essence of Thawing	Малая сущность таяния
+Metadata/Items/Currency/CurrencyLesserEssenceCritical	lesser-essence-of-seeking	Essences	Lesser Essence of Seeking	Малая сущность искания
+Metadata/Items/Currency/CurrencyLesserEssenceDefences	lesser-essence-of-enhancement	Essences	Lesser Essence of Enhancement	Малая сущность улучшения
+Metadata/Items/Currency/CurrencyLesserEssenceFire	lesser-essence-of-flames	Essences	Lesser Essence of Flames	Малая сущность пламени
+Metadata/Items/Currency/CurrencyLesserEssenceFireResist	lesser-essence-of-insulation	Essences	Lesser Essence of Insulation	Малая сущность изоляции
+Metadata/Items/Currency/CurrencyLesserEssenceLife	lesser-essence-of-the-body	Essences	Lesser Essence of the Body	Малая сущность тела
+Metadata/Items/Currency/CurrencyLesserEssenceLightning	lesser-essence-of-electricity	Essences	Lesser Essence of Electricity	Малая сущность электричества
+Metadata/Items/Currency/CurrencyLesserEssenceLightningResist	lesser-essence-of-grounding	Essences	Lesser Essence of Grounding	Малая сущность заземления
+Metadata/Items/Currency/CurrencyLesserEssenceMana	lesser-essence-of-the-mind	Essences	Lesser Essence of the Mind	Малая сущность разума
+Metadata/Items/Currency/CurrencyLesserEssencePhysical	lesser-essence-of-abrasion	Essences	Lesser Essence of Abrasion	Малая сущность разрушения
+Metadata/Items/Currency/CurrencyLesserEssenceRarity	lesser-essence-of-opulence	Essences	Lesser Essence of Opulence	Малая сущность изобилия
+Metadata/Items/Currency/CurrencyLesserEssenceSpeed	lesser-essence-of-haste	Essences	Lesser Essence of Haste	Малая сущность спешки
+Metadata/Items/Currency/CurrencyLesserEssenceSpeedCaster	lesser-essence-of-alacrity	Essences	Lesser Essence of Alacrity	Малая сущность живости
+Metadata/Items/Currency/CurrencyMagicQuality	etcher	Currency	Arcanist's Etcher	Резец чародея
+Metadata/Items/Currency/CurrencyModValues	divine	Currency	Divine Orb	Божественная сфера
+Metadata/Items/Currency/CurrencyPerfectEssenceAlly	perfect-essence-of-command	Essences	Perfect Essence of Command	Совершенная сущность повеления
+Metadata/Items/Currency/CurrencyPerfectEssenceAttack	perfect-essence-of-battle	Essences	Perfect Essence of Battle	Совершенная сущность битвы
+Metadata/Items/Currency/CurrencyPerfectEssenceAttribute	perfect-essence-of-the-infinite	Essences	Perfect Essence of the Infinite	Совершенная сущность бесконечности
+Metadata/Items/Currency/CurrencyPerfectEssenceCaster	perfect-essence-of-sorcery	Essences	Perfect Essence of Sorcery	Совершенная сущность колдовства
+Metadata/Items/Currency/CurrencyPerfectEssenceChaos	perfect-essence-of-ruin	Essences	Perfect Essence of Ruin	Совершенная сущность гибели
+Metadata/Items/Currency/CurrencyPerfectEssenceCold	perfect-essence-of-ice	Essences	Perfect Essence of Ice	Совершенная сущность льда
+Metadata/Items/Currency/CurrencyPerfectEssenceColdResist	perfect-essence-of-thawing	Essences	Perfect Essence of Thawing	Совершенная сущность таяния
+Metadata/Items/Currency/CurrencyPerfectEssenceCritical	perfect-essence-of-seeking	Essences	Perfect Essence of Seeking	Совершенная сущность искания
+Metadata/Items/Currency/CurrencyPerfectEssenceDefences	perfect-essence-of-enhancement	Essences	Perfect Essence of Enhancement	Совершенная сущность улучшения
+Metadata/Items/Currency/CurrencyPerfectEssenceFire	perfect-essence-of-flames	Essences	Perfect Essence of Flames	Совершенная сущность пламени
+Metadata/Items/Currency/CurrencyPerfectEssenceFireResist	perfect-essence-of-insulation	Essences	Perfect Essence of Insulation	Совершенная сущность изоляции
+Metadata/Items/Currency/CurrencyPerfectEssenceLife	perfect-essence-of-the-body	Essences	Perfect Essence of the Body	Совершенная сущность тела
+Metadata/Items/Currency/CurrencyPerfectEssenceLightning	perfect-essence-of-electricity	Essences	Perfect Essence of Electricity	Совершенная сущность электричества
+Metadata/Items/Currency/CurrencyPerfectEssenceLightningResist	perfect-essence-of-grounding	Essences	Perfect Essence of Grounding	Совершенная сущность заземления
+Metadata/Items/Currency/CurrencyPerfectEssenceMana	perfect-essence-of-the-mind	Essences	Perfect Essence of the Mind	Совершенная сущность разума
+Metadata/Items/Currency/CurrencyPerfectEssencePhysical	perfect-essence-of-abrasion	Essences	Perfect Essence of Abrasion	Совершенная сущность разрушения
+Metadata/Items/Currency/CurrencyPerfectEssenceRarity	perfect-essence-of-opulence	Essences	Perfect Essence of Opulence	Совершенная сущность изобилия
+Metadata/Items/Currency/CurrencyPerfectEssenceSpeed	perfect-essence-of-haste	Essences	Perfect Essence of Haste	Совершенная сущность спешки
+Metadata/Items/Currency/CurrencyPerfectEssenceSpeedCaster	perfect-essence-of-alacrity	Essences	Perfect Essence of Alacrity	Совершенная сущность живости
+Metadata/Items/Currency/CurrencyRemoveMod	annul	Currency	Orb of Annulment	Сфера отмены
+Metadata/Items/Currency/CurrencyRerollRare	chaos	Currency	Chaos Orb	Сфера хаоса
+Metadata/Items/Currency/CurrencyRerollRare2	greater-chaos-orb	Currency	Greater Chaos Orb	Большая сфера хаоса
+Metadata/Items/Currency/CurrencyRerollRare3	perfect-chaos-orb	Currency	Perfect Chaos Orb	Совершенная сфера хаоса
+Metadata/Items/Currency/CurrencyRerollRemnant	liquid-verisium	Verisium	Liquid Verisium	Жидкий веризий
+Metadata/Items/Currency/CurrencyRitualShard	petition-splinter	Ritual	Petition Splinter	Осколок прошения
+Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel10	thaumaturgic-flux-10	Expedition	Thaumaturgic Flux (Level 10)	Чародейский расплав (Уровень 10)
+Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel11	thaumaturgic-flux-11	Expedition	Thaumaturgic Flux (Level 11)	Чародейский расплав (Уровень 11)
+Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel12	thaumaturgic-flux-12	Expedition	Thaumaturgic Flux (Level 12)	Чародейский расплав (Уровень 12)
+Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel13	thaumaturgic-flux-13	Expedition	Thaumaturgic Flux (Level 13)	Чародейский расплав (Уровень 13)
+Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel14	thaumaturgic-flux-14	Expedition	Thaumaturgic Flux (Level 14)	Чародейский расплав (Уровень 14)
+Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel15	thaumaturgic-flux-15	Expedition	Thaumaturgic Flux (Level 15)	Чародейский расплав (Уровень 15)
+Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel16	thaumaturgic-flux-16	Expedition	Thaumaturgic Flux (Level 16)	Чародейский расплав (Уровень 16)
+Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel17	thaumaturgic-flux-17	Expedition	Thaumaturgic Flux (Level 17)	Чародейский расплав (Уровень 17)
+Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel18	thaumaturgic-flux-18	Expedition	Thaumaturgic Flux (Level 18)	Чародейский расплав (Уровень 18)
+Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel19	thaumaturgic-flux-19	Expedition	Thaumaturgic Flux (Level 19)	Чародейский расплав (Уровень 19)
+Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel20	thaumaturgic-flux-20	Expedition	Thaumaturgic Flux (Level 20)	Чародейский расплав (Уровень 20)
+Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel5	thaumaturgic-flux-5	Expedition	Thaumaturgic Flux (Level 5)	Чародейский расплав (Уровень 5)
+Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel6	thaumaturgic-flux-6	Expedition	Thaumaturgic Flux (Level 6)	Чародейский расплав (Уровень 6)
+Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel7	thaumaturgic-flux-7	Expedition	Thaumaturgic Flux (Level 7)	Чародейский расплав (Уровень 7)
+Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel8	thaumaturgic-flux-8	Expedition	Thaumaturgic Flux (Level 8)	Чародейский расплав (Уровень 8)
+Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel9	thaumaturgic-flux-9	Expedition	Thaumaturgic Flux (Level 9)	Чародейский расплав (Уровень 9)
+Metadata/Items/Currency/CurrencyUpgradeInherentTo20	perfect-flux	Expedition	Perfect Flux	Совершенный расплав
+Metadata/Items/Currency/CurrencyUpgradeMagicToRare	regal	Currency	Regal Orb	Сфера царей
+Metadata/Items/Currency/CurrencyUpgradeMagicToRare2	greater-regal-orb	Currency	Greater Regal Orb	Большая сфера царей
+Metadata/Items/Currency/CurrencyUpgradeMagicToRare3	perfect-regal-orb	Currency	Perfect Regal Orb	Совершенная сфера царей
+Metadata/Items/Currency/CurrencyUpgradeMagicToRareShard	regal-shard	Currency	Regal Shard	Осколок царей
+Metadata/Items/Currency/CurrencyUpgradeRandomly	chance	Currency	Orb of Chance	Сфера удачи
+Metadata/Items/Currency/CurrencyUpgradeRandomlyShard	chance-shard	Currency	Chance Shard	Осколок удачи
+Metadata/Items/Currency/CurrencyUpgradeToMagic	transmute	Currency	Orb of Transmutation	Сфера превращения
+Metadata/Items/Currency/CurrencyUpgradeToMagic2	greater-orb-of-transmutation	Currency	Greater Orb of Transmutation	Большая сфера превращения
+Metadata/Items/Currency/CurrencyUpgradeToMagic3	perfect-orb-of-transmutation	Currency	Perfect Orb of Transmutation	Совершенная сфера превращения
+Metadata/Items/Currency/CurrencyUpgradeToMagicShard	transmutation-shard	Currency	Transmutation Shard	Осколок превращения
+Metadata/Items/Currency/CurrencyUpgradeToRare	alch	Currency	Orb of Alchemy	Сфера алхимии
+Metadata/Items/Currency/CurrencyVerisiumAlloy1	runic-alloy	Verisium	Runic Alloy	Рунный сплав
+Metadata/Items/Currency/CurrencyVerisiumAlloy10	celestial-alloy	Verisium	Celestial Alloy	Небесный сплав
+Metadata/Items/Currency/CurrencyVerisiumAlloy11	transcendent-alloy	Verisium	Transcendent Alloy	Возвышенный сплав
+Metadata/Items/Currency/CurrencyVerisiumAlloy12	the-runebinders-alloy	Verisium	The Runebinder's Alloy	Сплав Повелителя рун
+Metadata/Items/Currency/CurrencyVerisiumAlloy13	the-runefathers-alloy	Verisium	The Runefather's Alloy	Сплав Рунного отца
+Metadata/Items/Currency/CurrencyVerisiumAlloy2	adaptive-alloy	Verisium	Adaptive Alloy	Адаптивный сплав
+Metadata/Items/Currency/CurrencyVerisiumAlloy3	protective-alloy	Verisium	Protective Alloy	Защитный сплав
+Metadata/Items/Currency/CurrencyVerisiumAlloy4	expansive-alloy	Verisium	Expansive Alloy	Экспансивный сплав
+Metadata/Items/Currency/CurrencyVerisiumAlloy5	swift-alloy	Verisium	Swift Alloy	Лёгкий сплав
+Metadata/Items/Currency/CurrencyVerisiumAlloy6	cyclonic-alloy	Verisium	Cyclonic Alloy	Вихревой сплав
+Metadata/Items/Currency/CurrencyVerisiumAlloy7	prismatic-alloy	Verisium	Prismatic Alloy	Радужный сплав
+Metadata/Items/Currency/CurrencyVerisiumAlloy8	mystic-alloy	Verisium	Mystic Alloy	Мистический сплав
+Metadata/Items/Currency/CurrencyVerisiumAlloy9	sovereign-alloy	Verisium	Sovereign Alloy	Державный сплав
+Metadata/Items/Currency/CurrencyVerisiumMetal1	verisium	Verisium	Verisium	Веризий
+Metadata/Items/Currency/CurrencyVerisiumMetal2	exceptional-verisium	Verisium	Exceptional Verisium	Исключительный веризий
+Metadata/Items/Currency/CurrencyVerisiumMetalUnique1	medveds-crest-of-the-circle	Verisium	Medved's Crest of the Circle	Знак Круга Медведя
+Metadata/Items/Currency/CurrencyVerisiumMetalUnique2	voranas-crest-of-the-scythe	Verisium	Vorana's Crest of the Scythe	Знак Косы Вораны
+Metadata/Items/Currency/CurrencyVerisiumMetalUnique3	uhtreds-crest-of-the-chalice	Verisium	Uhtred's Crest of the Chalice	Знак Чаши Утреда
+Metadata/Items/Currency/CurrencyVerisiumMetalUnique4	olroths-crest-of-the-sun	Verisium	Olroth's Crest of the Sun	Знак Солнца Олрота
+Metadata/Items/Currency/CurrencyVerisiumOreUniqueEventidePetals	veridical-starlit-ore	Verisium	Veridical Starlit Ore	Истинная подзвёздная руда
+Metadata/Items/Currency/CurrencyVerisiumOreUniqueEyesOfTheRunefather	venerable-starlit-ore	Verisium	Venerable Starlit Ore	Почитаемая подзвёздная руда
+Metadata/Items/Currency/CurrencyVerisiumOreUniqueSerlesGrit	starlit-ore	Verisium	Starlit Ore	Подзвёздная руда
+Metadata/Items/Currency/CurrencyVerisiumOreUniqueStolvarheim	warding-starlit-ore	Verisium	Warding Starlit Ore	Оберегающая подзвёздная руда
+Metadata/Items/Currency/CurrencyVerisiumOreUniqueTheUnleashed	revered-starlit-ore	Verisium	Revered Starlit Ore	Благоговейная подзвёздная руда
+Metadata/Items/Currency/CurrencyWeaponQuality	whetstone	Currency	Blacksmith's Whetstone	Точильный камень
+Metadata/Items/Currency/Delirium/DeliriumPinnacleKey	ravens-reflection	Fragments	Raven's Reflection	Отражение Ворона
+Metadata/Items/Currency/DistilledEmotion1	diluted-liquid-ire	Delirium	Diluted Liquid Ire	Разбавленный жидкий гнев
+Metadata/Items/Currency/DistilledEmotion10	concentrated-liquid-isolation	Delirium	Concentrated Liquid Isolation	Концентрированное жидкое отчуждение
+Metadata/Items/Currency/DistilledEmotion2	diluted-liquid-guilt	Delirium	Diluted Liquid Guilt	Разбавленная жидкая вина
+Metadata/Items/Currency/DistilledEmotion3	diluted-liquid-greed	Delirium	Diluted Liquid Greed	Разбавленная жидкая жадность
+Metadata/Items/Currency/DistilledEmotion4	liquid-paranoia	Delirium	Liquid Paranoia	Жидкая паранойя
+Metadata/Items/Currency/DistilledEmotion5	liquid-envy	Delirium	Liquid Envy	Жидкая зависть
+Metadata/Items/Currency/DistilledEmotion6	liquid-disgust	Delirium	Liquid Disgust	Жидкое отвращение
+Metadata/Items/Currency/DistilledEmotion7	liquid-despair	Delirium	Liquid Despair	Жидкое отчаяние
+Metadata/Items/Currency/DistilledEmotion8	concentrated-liquid-fear	Delirium	Concentrated Liquid Fear	Концентрированный жидкий страх
+Metadata/Items/Currency/DistilledEmotion9	concentrated-liquid-suffering	Delirium	Concentrated Liquid Suffering	Концентрированное жидкое страдание
+Metadata/Items/Currency/DistilledEmotionTimeLost1	ancient-diluted-liquid-ire	Delirium	Ancient Diluted Liquid Ire	Древний разбавленный жидкий гнев
+Metadata/Items/Currency/DistilledEmotionTimeLost10	ancient-concentrated-liquid-isolation	Delirium	Ancient Concentrated Liquid Isolation	Древнее концентрированное жидкое отчуждение
+Metadata/Items/Currency/DistilledEmotionTimeLost2	ancient-diluted-liquid-guilt	Delirium	Ancient Diluted Liquid Guilt	Древняя разбавленная жидкая вина
+Metadata/Items/Currency/DistilledEmotionTimeLost3	ancient-diluted-liquid-greed	Delirium	Ancient Diluted Liquid Greed	Древняя разбавленная жидкая жадность
+Metadata/Items/Currency/DistilledEmotionTimeLost4	ancient-liquid-paranoia	Delirium	Ancient Liquid Paranoia	Древняя жидкая паранойя
+Metadata/Items/Currency/DistilledEmotionTimeLost5	ancient-liquid-envy	Delirium	Ancient Liquid Envy	Древняя жидкая зависть
+Metadata/Items/Currency/DistilledEmotionTimeLost6	ancient-liquid-disgust	Delirium	Ancient Liquid Disgust	Древнее жидкое отвращение
+Metadata/Items/Currency/DistilledEmotionTimeLost7	ancient-liquid-despair	Delirium	Ancient Liquid Despair	Древнее жидкое отчаяние
+Metadata/Items/Currency/DistilledEmotionTimeLost8	ancient-concentrated-liquid-fear	Delirium	Ancient Concentrated Liquid Fear	Древний концентрированный жидкий страх
+Metadata/Items/Currency/DistilledEmotionTimeLost9	ancient-concentrated-liquid-suffering	Delirium	Ancient Concentrated Liquid Suffering	Древнее концентрированное жидкое страдание
+Metadata/Items/Currency/EndgameDistilledEmotion1	potent-liquid-melancholy	Delirium	Potent Liquid Melancholy	Густая жидкая меланхолия
+Metadata/Items/Currency/EndgameDistilledEmotion2	potent-liquid-ferocity	Delirium	Potent Liquid Ferocity	Густая жидкая свирепость
+Metadata/Items/Currency/EndgameDistilledEmotion3	potent-liquid-contempt	Delirium	Potent Liquid Contempt	Густое жидкое презрение
+Metadata/Items/Currency/EndgameDistilledEmotionTimeLost1	ancient-potent-liquid-melancholy	Delirium	Ancient Potent Liquid Melancholy	Древняя густая жидкая меланхолия
+Metadata/Items/Currency/EndgameDistilledEmotionTimeLost2	ancient-potent-liquid-ferocity	Delirium	Ancient Potent Liquid Ferocity	Древняя густая жидкая свирепость
+Metadata/Items/Currency/EndgameDistilledEmotionTimeLost3	ancient-potent-liquid-contempt	Delirium	Ancient Potent Liquid Contempt	Древнее густое жидкое презрение
+Metadata/Items/Currency/Expedition/ExpeditionPinnacleKey	the-triskelion-reforged	Fragments	The Triskelion Reforged	Трискелион Перекованный
+Metadata/Items/Currency/Expedition/ExpeditionPinnacleKeyShard	shattered-triskelion	Fragments	Shattered Triskelion	Расколовшийся Трискелион
+Metadata/Items/Currency/OmenGambleNoGoldCost	omen-of-gambling	Ritual	Omen of Gambling	Предзнаменование азарта
+Metadata/Items/Currency/OmenOnAbyssAddPrefixes	omen-of-sinistral-necromancy	Ritual	Omen of Sinistral Necromancy	Предзнаменование некромантии левши
+Metadata/Items/Currency/OmenOnAbyssAddSuffixes	omen-of-dextral-necromancy	Ritual	Omen of Dextral Necromancy	Предзнаменование некромантии правши
+Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod1	omen-of-the-sovereign	Ritual	Omen of the Sovereign	Предзнаменование правителя
+Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod2	omen-of-the-liege	Ritual	Omen of the Liege	Предзнаменование властителя
+Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod3	omen-of-the-blackblooded	Ritual	Omen of the Blackblooded	Предзнаменование чернокровных
+Metadata/Items/Currency/OmenOnAbyssRerollOptions	omen-of-abyssal-echoes	Ritual	Omen of Abyssal Echoes	Предзнаменование отголосков Бездны
+Metadata/Items/Currency/OmenOnAbyssVeilAllAndCorrupt	omen-of-putrefaction	Ritual	Omen of Putrefaction	Предзнаменование разложения
+Metadata/Items/Currency/OmenOnAlchemyMaximumPrefixes	omen-of-sinistral-alchemy	Ritual	Omen of Sinistral Alchemy	Предзнаменование алхимии левши
+Metadata/Items/Currency/OmenOnAlchemyMaximumSuffixes	omen-of-dextral-alchemy	Ritual	Omen of Dextral Alchemy	Предзнаменование алхимии правши
+Metadata/Items/Currency/OmenOnAnnulRemoveAbyssMod	omen-of-light	Ritual	Omen of Light	Предзнаменование света
+Metadata/Items/Currency/OmenOnAnnulRemovePrefixes	omen-of-sinistral-annulment	Ritual	Omen of Sinistral Annulment	Предзнаменование очищения левши
+Metadata/Items/Currency/OmenOnAnnulRemoveSuffixes	omen-of-dextral-annulment	Ritual	Omen of Dextral Annulment	Предзнаменование очищения правши
+Metadata/Items/Currency/OmenOnAnnulRemoveTwoMods	omen-of-greater-annulment	Ritual	Omen of Greater Annulment	Предзнаменование великого очищения
+Metadata/Items/Currency/OmenOnChanceAncientOrb	omen-of-the-ancients	Ritual	Omen of the Ancients	Предзнаменование древних
+Metadata/Items/Currency/OmenOnChanceNotDestroy	omen-of-chance	Ritual	Omen of Chance	Предзнаменование удачи
+Metadata/Items/Currency/OmenOnChaosLowestLevelMod	omen-of-whittling	Ritual	Omen of Whittling	Предзнаменование оттачивания
+Metadata/Items/Currency/OmenOnChaosMapItemRarity	omen-of-chaotic-rarity	Ritual	Omen of Chaotic Rarity	Предзнаменование хаотичной редкости
+Metadata/Items/Currency/OmenOnChaosMapMonsterEffectiveness	omen-of-chaotic-effectiveness	Ritual	Omen of Chaotic Effectiveness	Предзнаменование хаотичной эффективности
+Metadata/Items/Currency/OmenOnChaosMapMonsterRarity	omen-of-chaotic-monsters	Ritual	Omen of Chaotic Monsters	Предзнаменование хаотичных монстров
+Metadata/Items/Currency/OmenOnChaosMapPackSize	omen-of-chaotic-quantity	Ritual	Omen of Chaotic Quantity	Предзнаменование хаотичного количества
+Metadata/Items/Currency/OmenOnChaosPrefix	omen-of-sinistral-erasure	Ritual	Omen of Sinistral Erasure	Предзнаменование истирания левши
+Metadata/Items/Currency/OmenOnChaosSuffix	omen-of-dextral-erasure	Ritual	Omen of Dextral Erasure	Предзнаменование истирания правши
+Metadata/Items/Currency/OmenOnDeathPreventExpLoss	omen-of-amelioration	Ritual	Omen of Amelioration	Предзнаменование избавления
+Metadata/Items/Currency/OmenOnDivineRerollImplicits	omen-of-the-blessed	Ritual	Omen of the Blessed	Предзнаменование благодатных
+Metadata/Items/Currency/OmenOnDivineSanctify	omen-of-sanctification	Ritual	Omen of Sanctification	Предзнаменование освящения
+Metadata/Items/Currency/OmenOnExaltAddExistingModType	omen-of-homogenising-exaltation	Ritual	Omen of Homogenising Exaltation	Предзнаменование единого возвышения
+Metadata/Items/Currency/OmenOnExaltAddPrefixes	omen-of-sinistral-exaltation	Ritual	Omen of Sinistral Exaltation	Предзнаменование возвышения левши
+Metadata/Items/Currency/OmenOnExaltAddSuffixes	omen-of-dextral-exaltation	Ritual	Omen of Dextral Exaltation	Предзнаменование возвышения правши
+Metadata/Items/Currency/OmenOnExaltAddTwoMods	omen-of-greater-exaltation	Ritual	Omen of Greater Exaltation	Предзнаменование великого возвышения
+Metadata/Items/Currency/OmenOnExaltConsumeQuality	omen-of-catalysing-exaltation	Ritual	Omen of Catalysing Exaltation	Предзнаменование катализованного возвышения
+Metadata/Items/Currency/OmenOnLowLifeFullyHeal	omen-of-resurgence	Ritual	Omen of Resurgence	Предзнаменование возрождения
+Metadata/Items/Currency/OmenOnLowLifeRecoverCharges	omen-of-refreshment	Ritual	Omen of Refreshment	Предзнаменование восполнения
+Metadata/Items/Currency/OmenOnPerfectEssencePrefix	omen-of-sinistral-crystallisation	Ritual	Omen of Sinistral Crystallisation	Предзнаменование кристаллизации левши
+Metadata/Items/Currency/OmenOnPerfectEssenceSuffix	omen-of-dextral-crystallisation	Ritual	Omen of Dextral Crystallisation	Предзнаменование кристаллизации правши
+Metadata/Items/Currency/OmenOnRegalAddExistingModType	omen-of-homogenising-coronation	Ritual	Omen of Homogenising Coronation	Предзнаменование единой коронации
+Metadata/Items/Currency/OmenOnRegalPrefix	omen-of-sinistral-coronation	Ritual	Omen of Sinistral Coronation	Предзнаменование коронации левши
+Metadata/Items/Currency/OmenOnRegalSuffix	omen-of-dextral-coronation	Ritual	Omen of Dextral Coronation	Предзнаменование коронации правши
+Metadata/Items/Currency/OmenOnVaalRemoveDoNothingOutcome	omen-of-corruption	Ritual	Omen of Corruption	Предзнаменование осквернения
+Metadata/Items/Currency/OmenRogueExileSummonsPartyMember	omen-of-reinforcements	Ritual	Omen of Reinforcements	Предзнаменование подкреплений
+Metadata/Items/Currency/OmenSellVendorRandomise	omen-of-bartering	Ritual	Omen of Bartering	Предзнаменование бартера
+Metadata/Items/Currency/OmenShrineAdditionalEffect	omen-of-answered-prayers	Ritual	Omen of Answered Prayers	Предзнаменование услышанных молитв
+Metadata/Items/Currency/OmenStrongboxOpenableAgain	omen-of-secret-compartments	Ritual	Omen of Secret Compartments	Предзнаменование тайных отсеков
+Metadata/Items/Currency/OmenTormentedMonsterReleased	omen-of-the-hunt	Ritual	Omen of the Hunt	Предзнаменование охоты
+Metadata/Items/Currency/Ritual/RitualPinnacleKey	head-of-the-king	Ritual	Head of the King	Голова Хозяина
+Metadata/Items/Currency/StrongboxKey	cryptic-key	Currency	Cryptic Key	Скрытый ключ
+Metadata/Items/Expedition/Expedition2Logbook	expedition-logbook	Expedition	Expedition Logbook	Журнал экспедиции
+Metadata/Items/Expedition/Expedition2LogbookMedved	medveds-saga	Expedition	Medved's Saga	Сага Медведя
+Metadata/Items/Expedition/Expedition2LogbookOlroth	olroths-saga	Expedition	Olroth's Saga	Сага Олрота
+Metadata/Items/Expedition/Expedition2LogbookSpecial	aldurs-saga	Expedition	Aldur's Saga	Сага Альдура
+Metadata/Items/Expedition/Expedition2LogbookUhtred	uhtreds-saga	Expedition	Uhtred's Saga	Сага Утреда
+Metadata/Items/Expedition/Expedition2LogbookVorana	voranas-saga	Expedition	Vorana's Saga	Сага Вораны
+Metadata/Items/Expedition/ExpeditionLogbook	expedition-logbook	Expedition	Expedition Logbook	Журнал экспедиции
+Metadata/Items/Gem/SupportGemAmanamusTithe	amanamus-tithe	LineageSupportGems	Amanamu's Tithe	Десятина Аманаму
+Metadata/Items/Gem/SupportGemAmmoConservationFour	arjuns-medal	LineageSupportGems	Arjun's Medal	Медаль Аржуна
+Metadata/Items/Gem/SupportGemArakaalisLust	arakaalis-lust	LineageSupportGems	Arakaali's Lust	Похоть Аракаали
+Metadata/Items/Gem/SupportGemArbitersIgnition	arbiters-ignition	LineageSupportGems	Arbiter's Ignition	Воспламенение Арбитра
+Metadata/Items/Gem/SupportGemArbitersReach	arbiters-reach	LineageSupportGems	Arbiter's Reach	Охват Арбитра
+Metadata/Items/Gem/SupportGemAtzirisAllure	atziris-allure	LineageSupportGems	Atziri's Allure	Искушение Атзири
+Metadata/Items/Gem/SupportGemAtzirisCommunion	atziris-communion	LineageSupportGems	Atziri's Communion	Причастие Атзири
+Metadata/Items/Gem/SupportGemAtzirisImpatience	atziris-impatience	LineageSupportGems	Atziri's Impatience	Нетерпение Атзири
+Metadata/Items/Gem/SupportGemBreachlordsAmalgam	breachlords-amalgam	LineageSupportGems	Breachlord's Amalgam	Слияние Повелителя Разлома
+Metadata/Items/Gem/SupportGemBreachlordsRift	breachlords-rift	LineageSupportGems	Breachlord's Rift	Разрыв повелителя Разлома
+Metadata/Items/Gem/SupportGemCathasBrilliance	cathas-brilliance	LineageSupportGems	Catha's Brilliance	Великолепие Каты
+Metadata/Items/Gem/SupportGemCombatReload	rathas-assault	LineageSupportGems	Ratha's Assault	Нападение Раты
+Metadata/Items/Gem/SupportGemDaressosPassion	daressos-passion	LineageSupportGems	Daresso's Passion	Страсть Дарессо
+Metadata/Items/Gem/SupportGemDarktonguesReproach	darktongues-reproach	LineageSupportGems	Darktongue's Reproach	Упрёк Темноустов
+Metadata/Items/Gem/SupportGemDiallasDesire	diallas-desire	LineageSupportGems	Dialla's Desire	Желание Диаллы
+Metadata/Items/Gem/SupportGemDoedresUndoing	doedres-undoing	LineageSupportGems	Doedre's Undoing	Пагуба Доэдре
+Metadata/Items/Gem/SupportGemEshsProwess	eshs-prowess	LineageSupportGems	Esh's Prowess	Умение Иш
+Metadata/Items/Gem/SupportGemEshsRadiance	eshs-radiance	LineageSupportGems	Esh's Radiance	Сияние Иш
+Metadata/Items/Gem/SupportGemFlamepierce	innocences-ambition	LineageSupportGems	Innocence's Ambition	Честолюбие Невинности
+Metadata/Items/Gem/SupportGemFlukeTwo	ixchels-torment	LineageSupportGems	Ixchel's Torment	Мука Ишчейла
+Metadata/Items/Gem/SupportGemFreezefork	sins-lament	LineageSupportGems	Sin's Lament	Сожаление Греха
+Metadata/Items/Gem/SupportGemGarukhansResolve	garukhans-resolve	LineageSupportGems	Garukhan's Resolve	Решимость Гарухан
+Metadata/Items/Gem/SupportGemGreatwood	cirels-cultivation	LineageSupportGems	Cirel's Cultivation	Культивация Сирэл
+Metadata/Items/Gem/SupportGemGuatelitzi	guatelitzis-ablation	LineageSupportGems	Guatelitzi's Ablation	Отсечение Гвателитзи
+Metadata/Items/Gem/SupportGemHardyTotemsThree	tawhoas-tending	LineageSupportGems	Tawhoa's Tending	Забота Тахоа
+Metadata/Items/Gem/SupportGemHayoxisFulmination	hayoxis-fulmination	LineageSupportGems	Hayoxi's Fulmination	Взрыв Хайоши
+Metadata/Items/Gem/SupportGemHelbrymsHide	helbryms-hide	LineageSupportGems	Helbrym's Hide	Шкура Хельбрима
+Metadata/Items/Gem/SupportGemHerDeclaration	her-declaration	LineageSupportGems	Her Declaration	Её заявление
+Metadata/Items/Gem/SupportGemKalisasCrescendo	kalisas-crescendo	LineageSupportGems	Kalisa's Crescendo	Крещендо Калисы
+Metadata/Items/Gem/SupportGemKaomsMadness	kaoms-madness	LineageSupportGems	Kaom's Madness	Безумие Каома
+Metadata/Items/Gem/SupportGemKhatalsRejuvenation	khatals-rejuvenation	LineageSupportGems	Khatal's Rejuvenation	Оживление Хаталя
+Metadata/Items/Gem/SupportGemKulemaksDominion	kulemaks-dominion	LineageSupportGems	Kulemak's Dominion	Господство Кулемака
+Metadata/Items/Gem/SupportGemKurgalsLeash	kurgals-leash	LineageSupportGems	Kurgal's Leash	Поводок Каргала
+Metadata/Items/Gem/SupportGemLundarasGale	lundaras-gale	LineageSupportGems	Lundara's Gale	Порыв Лундары
+Metadata/Items/Gem/SupportGemMedvedsFelling	medveds-felling	LineageSupportGems	Medved's Felling	Неистовство Медведя
+Metadata/Items/Gem/SupportGemMeginordsPride	meginords-pride	LineageSupportGems	Meginord's Pride	Гордость Мегинорда
+Metadata/Items/Gem/SupportGemMorganasTempest	morganas-tempest	LineageSupportGems	Morgana's Tempest	Буря Морганы
+Metadata/Items/Gem/SupportGemMorrigansInsight	mórrigans-insight	LineageSupportGems	Mórrigan's Insight	Проницательность Морриган
+Metadata/Items/Gem/SupportGemPietysMercy	dominus-grasp	LineageSupportGems	Dominus' Grasp	Хватка Владыки
+Metadata/Items/Gem/SupportGemPrototypeSeventeen	prototype-seventeen	LineageSupportGems	Prototype Seventeen	Прототип семнадцать
+Metadata/Items/Gem/SupportGemRakiatasFlow	rakiatas-flow	LineageSupportGems	Rakiata's Flow	Поток Ракиаты
+Metadata/Items/Gem/SupportGemRigwaldsFerocity	rigwalds-ferocity	LineageSupportGems	Rigwald's Ferocity	Свирепость Ригвальда
+Metadata/Items/Gem/SupportGemRomirasRequital	romiras-requital	LineageSupportGems	Romira's Requital	Расплата Ромиры
+Metadata/Items/Gem/SupportGemSeraphsHeart	seraphs-heart	LineageSupportGems	Seraph's Heart	Сердце серафима
+Metadata/Items/Gem/SupportGemStyrnsFerocity	styrns-ferocity	LineageSupportGems	Styrn's Ferocity	Свирепость Стирна
+Metadata/Items/Gem/SupportGemStyrnsMountain	styrns-mountain	LineageSupportGems	Styrn's Mountain	Гора Стирна
+Metadata/Items/Gem/SupportGemTacatisIre	tacatis-ire	LineageSupportGems	Tacati's Ire	Гнев Такати
+Metadata/Items/Gem/SupportGemTangmazusThurible	tangmazus-thurible	LineageSupportGems	Tangmazu's Thurible	Кадильница Тангмазу
+Metadata/Items/Gem/SupportGemTasaliosRhythm	tasalios-rhythm	LineageSupportGems	Tasalio's Rhythm	Ритм Тасалио
+Metadata/Items/Gem/SupportGemTecrodsRevenge	tecrods-revenge	LineageSupportGems	Tecrod's Revenge	Месть Текрода
+Metadata/Items/Gem/SupportGemTrickstersShard	tricksters-shard	LineageSupportGems	Trickster's Shard	Осколок Плута
+Metadata/Items/Gem/SupportGemTulsAvalanche	tuls-avalanche	LineageSupportGems	Tul's Avalanche	Лавина Тул
+Metadata/Items/Gem/SupportGemTulsStillness	tuls-stillness	LineageSupportGems	Tul's Stillness	Безмолвие Тул
+Metadata/Items/Gem/SupportGemUhtredsAugury	uhtreds-augury	LineageSupportGems	Uhtred's Augury	Предчувствие Утреда
+Metadata/Items/Gem/SupportGemUhtredsConstellation	uhtreds-constellation	LineageSupportGems	Uhtred's Constellation	Созвездие Утреда
+Metadata/Items/Gem/SupportGemUhtredsExodus	uhtreds-exodus	LineageSupportGems	Uhtred's Exodus	Исход Утреда
+Metadata/Items/Gem/SupportGemUhtredsOmen	uhtreds-omen	LineageSupportGems	Uhtred's Omen	Знамение Утреда
+Metadata/Items/Gem/SupportGemUhtredsRite	uhtreds-rite	LineageSupportGems	Uhtred's Rite	Ритуал Утреда
+Metadata/Items/Gem/SupportGemUulNetolsEmbrace	uul-netols-embrace	LineageSupportGems	Uul-Netol's Embrace	Объятия Уул-Нетол
+Metadata/Items/Gem/SupportGemVarashtasBlessing	varashtas-blessing	LineageSupportGems	Varashta's Blessing	Благословение Варашты
+Metadata/Items/Gem/SupportGemVoranasSiege	voranas-siege	LineageSupportGems	Vorana's Siege	Осада Вораны
+Metadata/Items/Gem/SupportGemVruunsAftermath	vruuns-aftermath	LineageSupportGems	Vruun's Aftermath	Последствие Рууна
+Metadata/Items/Gem/SupportGemVruunsInevitability	vruuns-inevitability	LineageSupportGems	Vruun's Inevitability	Неизбежность Рууна
+Metadata/Items/Gem/SupportGemWildshardsThree	siones-temper	LineageSupportGems	Sione's Temper	Гнев Сионы
+Metadata/Items/Gem/SupportGemXibaquasRending	xibaquas-rending	LineageSupportGems	Xibaqua's Rending	Разрывание Шибаквы
+Metadata/Items/Gem/SupportGemXophsPyre	xophs-pyre	LineageSupportGems	Xoph's Pyre	Костёр Ксофа
+Metadata/Items/Gem/SupportGemZarokhsRefrain	zarokhs-refrain	LineageSupportGems	Zarokh's Refrain	Рефрен Зарока
+Metadata/Items/Gem/SupportGemZerphisLegacy	zerphis-infamy	LineageSupportGems	Zerphi's Infamy	Бесславие Зерфи
+Metadata/Items/Gems/ReservationGemUncut10	uncut-spirit-gem-10	UncutGems	Uncut Spirit Gem (Level 10)	Неогранённый камень духа (уровень 10)
+Metadata/Items/Gems/ReservationGemUncut11	uncut-spirit-gem-11	UncutGems	Uncut Spirit Gem (Level 11)	Неогранённый камень духа (уровень 11)
+Metadata/Items/Gems/ReservationGemUncut12	uncut-spirit-gem-12	UncutGems	Uncut Spirit Gem (Level 12)	Неогранённый камень духа (уровень 12)
+Metadata/Items/Gems/ReservationGemUncut13	uncut-spirit-gem-13	UncutGems	Uncut Spirit Gem (Level 13)	Неогранённый камень духа (уровень 13)
+Metadata/Items/Gems/ReservationGemUncut14	uncut-spirit-gem-14	UncutGems	Uncut Spirit Gem (Level 14)	Неогранённый камень духа (уровень 14)
+Metadata/Items/Gems/ReservationGemUncut15	uncut-spirit-gem-15	UncutGems	Uncut Spirit Gem (Level 15)	Неогранённый камень духа (уровень 15)
+Metadata/Items/Gems/ReservationGemUncut16	uncut-spirit-gem-16	UncutGems	Uncut Spirit Gem (Level 16)	Неогранённый камень духа (уровень 16)
+Metadata/Items/Gems/ReservationGemUncut17	uncut-spirit-gem-17	UncutGems	Uncut Spirit Gem (Level 17)	Неогранённый камень духа (уровень 17)
+Metadata/Items/Gems/ReservationGemUncut18	uncut-spirit-gem-18	UncutGems	Uncut Spirit Gem (Level 18)	Неогранённый камень духа (уровень 18)
+Metadata/Items/Gems/ReservationGemUncut19	uncut-spirit-gem-19	UncutGems	Uncut Spirit Gem (Level 19)	Неогранённый камень духа (уровень 19)
+Metadata/Items/Gems/ReservationGemUncut20	uncut-spirit-gem-20	UncutGems	Uncut Spirit Gem (Level 20)	Неогранённый камень духа (уровень 20)
+Metadata/Items/Gems/ReservationGemUncut4	uncut-spirit-gem-4	UncutGems	Uncut Spirit Gem (Level 4)	Неогранённый камень духа (уровень 4)
+Metadata/Items/Gems/ReservationGemUncut5	uncut-spirit-gem-5	UncutGems	Uncut Spirit Gem (Level 5)	Неогранённый камень духа (уровень 5)
+Metadata/Items/Gems/ReservationGemUncut6	uncut-spirit-gem-6	UncutGems	Uncut Spirit Gem (Level 6)	Неогранённый камень духа (уровень 6)
+Metadata/Items/Gems/ReservationGemUncut7	uncut-spirit-gem-7	UncutGems	Uncut Spirit Gem (Level 7)	Неогранённый камень духа (уровень 7)
+Metadata/Items/Gems/ReservationGemUncut8	uncut-spirit-gem-8	UncutGems	Uncut Spirit Gem (Level 8)	Неогранённый камень духа (уровень 8)
+Metadata/Items/Gems/ReservationGemUncut9	uncut-spirit-gem-9	UncutGems	Uncut Spirit Gem (Level 9)	Неогранённый камень духа (уровень 9)
+Metadata/Items/Gems/SkillGemUncut1	uncut-skill-gem-1	UncutGems	Uncut Skill Gem (Level 1)	Неогранённый камень умения (уровень 1)
+Metadata/Items/Gems/SkillGemUncut10	uncut-skill-gem-10	UncutGems	Uncut Skill Gem (Level 10)	Неогранённый камень умения (уровень 10)
+Metadata/Items/Gems/SkillGemUncut11	uncut-skill-gem-11	UncutGems	Uncut Skill Gem (Level 11)	Неогранённый камень умения (уровень 11)
+Metadata/Items/Gems/SkillGemUncut12	uncut-skill-gem-12	UncutGems	Uncut Skill Gem (Level 12)	Неогранённый камень умения (уровень 12)
+Metadata/Items/Gems/SkillGemUncut13	uncut-skill-gem-13	UncutGems	Uncut Skill Gem (Level 13)	Неогранённый камень умения (уровень 13)
+Metadata/Items/Gems/SkillGemUncut14	uncut-skill-gem-14	UncutGems	Uncut Skill Gem (Level 14)	Неогранённый камень умения (уровень 14)
+Metadata/Items/Gems/SkillGemUncut15	uncut-skill-gem-15	UncutGems	Uncut Skill Gem (Level 15)	Неогранённый камень умения (уровень 15)
+Metadata/Items/Gems/SkillGemUncut16	uncut-skill-gem-16	UncutGems	Uncut Skill Gem (Level 16)	Неогранённый камень умения (уровень 16)
+Metadata/Items/Gems/SkillGemUncut17	uncut-skill-gem-17	UncutGems	Uncut Skill Gem (Level 17)	Неогранённый камень умения (уровень 17)
+Metadata/Items/Gems/SkillGemUncut18	uncut-skill-gem-18	UncutGems	Uncut Skill Gem (Level 18)	Неогранённый камень умения (уровень 18)
+Metadata/Items/Gems/SkillGemUncut19	uncut-skill-gem-19	UncutGems	Uncut Skill Gem (Level 19)	Неогранённый камень умения (уровень 19)
+Metadata/Items/Gems/SkillGemUncut2	uncut-skill-gem-2	UncutGems	Uncut Skill Gem (Level 2)	Неогранённый камень умения (уровень 2)
+Metadata/Items/Gems/SkillGemUncut20	uncut-skill-gem-20	UncutGems	Uncut Skill Gem (Level 20)	Неогранённый камень умения (уровень 20)
+Metadata/Items/Gems/SkillGemUncut3	uncut-skill-gem-3	UncutGems	Uncut Skill Gem (Level 3)	Неогранённый камень умения (уровень 3)
+Metadata/Items/Gems/SkillGemUncut4	uncut-skill-gem-4	UncutGems	Uncut Skill Gem (Level 4)	Неогранённый камень умения (уровень 4)
+Metadata/Items/Gems/SkillGemUncut5	uncut-skill-gem-5	UncutGems	Uncut Skill Gem (Level 5)	Неогранённый камень умения (уровень 5)
+Metadata/Items/Gems/SkillGemUncut6	uncut-skill-gem-6	UncutGems	Uncut Skill Gem (Level 6)	Неогранённый камень умения (уровень 6)
+Metadata/Items/Gems/SkillGemUncut7	uncut-skill-gem-7	UncutGems	Uncut Skill Gem (Level 7)	Неогранённый камень умения (уровень 7)
+Metadata/Items/Gems/SkillGemUncut8	uncut-skill-gem-8	UncutGems	Uncut Skill Gem (Level 8)	Неогранённый камень умения (уровень 8)
+Metadata/Items/Gems/SkillGemUncut9	uncut-skill-gem-9	UncutGems	Uncut Skill Gem (Level 9)	Неогранённый камень умения (уровень 9)
+Metadata/Items/Gems/SkillGemUncutQuest1	uncut-skill-gem-1	UncutGems	Uncut Skill Gem (Level 1)	Неогранённый камень умения (уровень 1)
+Metadata/Items/Gems/SupportGemAhnsCitadel	ahns-citadel	LineageSupportGems	Ahn's Citadel	Цитадель Ахна
+Metadata/Items/Gems/SupportGemAilithLineage	ailiths-chimes	LineageSupportGems	Ailith's Chimes	Мелодия Эйлит
+Metadata/Items/Gems/SupportGemAtaluiBloodletting	ataluis-bloodletting	LineageSupportGems	Atalui's Bloodletting	Кровопускание Аталуи
+Metadata/Items/Gems/SupportGemBhatairsVengeance	bhatairs-vengeance	LineageSupportGems	Bhatair's Vengeance	Возмездие Батира
+Metadata/Items/Gems/SupportGemBrutusBrain	brutus-brain	LineageSupportGems	Brutus' Brain	Мозг Изувера
+Metadata/Items/Gems/SupportGemCorruptingCryThree	paquates-pact	LineageSupportGems	Paquate's Pact	Пакт Паквате
+Metadata/Items/Gems/SupportGemEinharsBeastrite	einhars-beastrite	LineageSupportGems	Einhar's Beastrite	Ритуал Эйнара
+Metadata/Items/Gems/SupportGemEonyrsThunder	eonyrs-thunder	LineageSupportGems	Eonyr's Thunder	Гром Эонира
+Metadata/Items/Gems/SupportGemGreatwolfsBane	greatwolfs-bane	LineageSupportGems	Greatwolf's Bane	Проклятие Великого волка
+Metadata/Items/Gems/SupportGemHyrrisDraw	hyrris-draw	LineageSupportGems	Hyrri's Draw	Натяг Хайрри
+Metadata/Items/Gems/SupportGemLineageViridisLead	viridis-lead	LineageSupportGems	Viridi's Lead	Лидерство Вириди
+Metadata/Items/Gems/SupportGemNgamahusFire	ngamahus-fire	LineageSupportGems	Ngamahu's Fire	Огонь Нгамаху
+Metadata/Items/Gems/SupportGemOisinsOath	oisins-oath	LineageSupportGems	Oisín's Oath	Клятва Исина
+Metadata/Items/Gems/SupportGemOlrothsHubris	olroths-hubris	LineageSupportGems	Olroth's Hubris	Гордыня Олрота
+Metadata/Items/Gems/SupportGemSevirasDevotion	seviras-devotion	LineageSupportGems	Sevira's Devotion	Преданность Севиры
+Metadata/Items/Gems/SupportGemSevirasMalice	seviras-malice	LineageSupportGems	Sevira's Malice	Злоба Севиры
+Metadata/Items/Gems/SupportGemSilasHunger	silas-hunger	LineageSupportGems	Silas' Hunger	Голод Сайласа
+Metadata/Items/Gems/SupportGemSoleraisSpite	solerais-spite	LineageSupportGems	Solerai's Spite	Гневность Солераи
+Metadata/Items/Gems/SupportGemUncut1	uncut-support-gem-1	UncutGems	Uncut Support Gem (Level 1)	Неогранённый камень поддержки (уровень 1)
+Metadata/Items/Gems/SupportGemUncut2	uncut-support-gem-2	UncutGems	Uncut Support Gem (Level 2)	Неогранённый камень поддержки (уровень 2)
+Metadata/Items/Gems/SupportGemUncut3	uncut-support-gem-3	UncutGems	Uncut Support Gem (Level 3)	Неогранённый камень поддержки (уровень 3)
+Metadata/Items/Gems/SupportGemUncut4	uncut-support-gem-4	UncutGems	Uncut Support Gem (Level 4)	Неогранённый камень поддержки (уровень 4)
+Metadata/Items/Gems/SupportGemUncut5	uncut-support-gem-5	UncutGems	Uncut Support Gem (Level 5)	Неогранённый камень поддержки (уровень 5)
+Metadata/Items/Gems/SupportGemUruksSmelting	uruks-smelting	LineageSupportGems	Uruk's Smelting	Плавильня Урука
+Metadata/Items/Gems/SupportGemVilentasPropulsion	vilentas-propulsion	LineageSupportGems	Vilenta's Propulsion	Разгон Виленты
+Metadata/Items/Gems/SupportGemZarokhsRevolt	zarokhs-revolt	LineageSupportGems	Zarokh's Revolt	Мятеж Зарока
+Metadata/Items/Gems/SupportOlrothsConviction	olroths-conviction	LineageSupportGems	Olroth's Conviction	Убеждённость Олрота
+Metadata/Items/MapFragments/CurrencyAfflictionFragment	simulacrum	Delirium	Simulacrum	Симулякр
+Metadata/Items/MapFragments/CurrencyBreachFragment	breachstone	Breach	Breachstone	Камень Разлома
+Metadata/Items/MapFragments/CurrencyRitualBossFragment	an-audience-with-the-king	Ritual	An Audience with the King	Встреча с Хозяином
+Metadata/Items/MapFragments/CurrencyWildwoodFragment	sacred-bloom	Ritual	Sacred Bloom	Священное соцветие
+Metadata/Items/MapFragments/VaultKeyAzmeriSpirits	azmeri-reliquary-key	Fragments	Azmeri Reliquary Key	Ключ от Реликвария азмири
+Metadata/Items/MapFragments/VaultKeyBreach	xeshts-reliquary-key	Fragments	Xesht's Reliquary Key	Ключ от Реликвария Ксешта
+Metadata/Items/MapFragments/VaultKeyDelirium	tangmazus-reliquary-key	Fragments	Tangmazu's Reliquary Key	Ключ от Реликвария Тангмазу
+Metadata/Items/MapFragments/VaultKeyExpedition	olroths-reliquary-key	Fragments	Olroth's Reliquary Key	Ключ от Реликвария Олрота
+Metadata/Items/MapFragments/VaultKeyPinnacle	the-arbiters-reliquary-key	Fragments	The Arbiter's Reliquary Key	Ключ от Реликвария Арбитра
+Metadata/Items/MapFragments/VaultKeyRitual	ritualistic-reliquary-key	Fragments	Ritualistic Reliquary Key	Ключ от Ритуального Реликвария
+Metadata/Items/MapFragments/VaultKeySanctumRelic2	against-the-darkness	Fragments	Zarokh's Reliquary Key: Against the Darkness	Ключ от Реликвария Зарока: Противление тьме
+Metadata/Items/MapFragments/VaultKeySanctumRelic3	sandstorm-visage	Fragments	Zarokh's Reliquary Key: Sandstorm Visage	Ключ от Реликвария Зарока: Образ песчаной бури
+Metadata/Items/MapFragments/VaultKeySanctumRelic4	blessed-bonds	Fragments	Zarokh's Reliquary Key: Blessed Bonds	Ключ от Реликвария Зарока: Благословенные узы
+Metadata/Items/MapFragments/VaultKeySanctumRelic5	sekhemas-resolve	Fragments	Zarokh's Reliquary Key: Sekhema's Resolve	Ключ от Реликвария Зарока: Решимость Сехемы
+Metadata/Items/MapFragments/VaultKeySanctumRelic6	temporalis	Fragments	Zarokh's Reliquary Key: Temporalis	Ключ от Реликвария Зарока: Темпоралис
+Metadata/Items/MapFragments/VaultKeyUltimatum	the-trialmasters-reliquary-key	Fragments	The Trialmaster's Reliquary Key	Ключ от Реликвария Мастера испытаний
+Metadata/Items/MapFragments/VaultKeyWorldDrop	twilight-reliquary-key	Fragments	Twilight Reliquary Key	Ключ от Сумеречного Реликвария
+Metadata/Items/Maps/MapKeyTier1	waystone-1	Waystones	Waystone (Tier 1)	Путевой камень (Ур. 1)
+Metadata/Items/Maps/MapKeyTier10	waystone-10	Waystones	Waystone (Tier 10)	Путевой камень (Ур. 10)
+Metadata/Items/Maps/MapKeyTier11	waystone-11	Waystones	Waystone (Tier 11)	Путевой камень (Ур. 11)
+Metadata/Items/Maps/MapKeyTier12	waystone-12	Waystones	Waystone (Tier 12)	Путевой камень (Ур. 12)
+Metadata/Items/Maps/MapKeyTier13	waystone-13	Waystones	Waystone (Tier 13)	Путевой камень (Ур. 13)
+Metadata/Items/Maps/MapKeyTier14	waystone-14	Waystones	Waystone (Tier 14)	Путевой камень (Ур. 14)
+Metadata/Items/Maps/MapKeyTier15	waystone-15	Waystones	Waystone (Tier 15)	Путевой камень (Ур. 15)
+Metadata/Items/Maps/MapKeyTier16	waystone-16	Waystones	Waystone (Tier 16)	Путевой камень (Ур. 16)
+Metadata/Items/Maps/MapKeyTier2	waystone-2	Waystones	Waystone (Tier 2)	Путевой камень (Ур. 2)
+Metadata/Items/Maps/MapKeyTier3	waystone-3	Waystones	Waystone (Tier 3)	Путевой камень (Ур. 3)
+Metadata/Items/Maps/MapKeyTier4	waystone-4	Waystones	Waystone (Tier 4)	Путевой камень (Ур. 4)
+Metadata/Items/Maps/MapKeyTier5	waystone-5	Waystones	Waystone (Tier 5)	Путевой камень (Ур. 5)
+Metadata/Items/Maps/MapKeyTier6	waystone-6	Waystones	Waystone (Tier 6)	Путевой камень (Ур. 6)
+Metadata/Items/Maps/MapKeyTier7	waystone-7	Waystones	Waystone (Tier 7)	Путевой камень (Ур. 7)
+Metadata/Items/Maps/MapKeyTier8	waystone-8	Waystones	Waystone (Tier 8)	Путевой камень (Ур. 8)
+Metadata/Items/Maps/MapKeyTier9	waystone-9	Waystones	Waystone (Tier 9)	Путевой камень (Ур. 9)
+Metadata/Items/Pinnacle/BurningMonolithKey1	ancient-crisis-fragment	Fragments	Ancient Crisis Fragment	Древний переломный фрагмент
+Metadata/Items/Pinnacle/BurningMonolithKey2	faded-crisis-fragment	Fragments	Faded Crisis Fragment	Истёртый переломный фрагмент
+Metadata/Items/Pinnacle/BurningMonolithKey3	weathered-crisis-fragment	Fragments	Weathered Crisis Fragment	Выцветший переломный фрагмент
+Metadata/Items/Pinnacle/BurningMonolithKeyUber1	primary-calamity-fragment	Fragments	Primary Calamity Fragment	Первичный фрагмент бедствия
+Metadata/Items/Pinnacle/BurningMonolithKeyUber2	secondary-calamity-fragment	Fragments	Secondary Calamity Fragment	Вторичный фрагмент бедствия
+Metadata/Items/Pinnacle/BurningMonolithKeyUber3	tertiary-calamity-fragment	Fragments	Tertiary Calamity Fragment	Третичный фрагмент бедствия
+Metadata/Items/Pinnacle/MothersoulCombined	origin-core	Fragments	Origin Core	Ядро истока
+Metadata/Items/Pinnacle/MothersoulEgg	origin-cradle	Fragments	Origin Cradle	Колыбель истока
+Metadata/Items/Pinnacle/MothersoulEmbryo	origin-spark	Fragments	Origin Spark	Искра истока
+Metadata/Items/Pinnacle/PinnacleKey1	ancient-crisis-fragment	Fragments	Ancient Crisis Fragment	Древний переломный фрагмент
+Metadata/Items/Pinnacle/PinnacleKey2	faded-crisis-fragment	Fragments	Faded Crisis Fragment	Истёртый переломный фрагмент
+Metadata/Items/Pinnacle/PinnacleKey3	weathered-crisis-fragment	Fragments	Weathered Crisis Fragment	Выцветший переломный фрагмент
+Metadata/Items/Pinnacle/PinnacleKeyUber1	primary-calamity-fragment	Fragments	Primary Calamity Fragment	Первичный фрагмент бедствия
+Metadata/Items/Pinnacle/PinnacleKeyUber2	secondary-calamity-fragment	Fragments	Secondary Calamity Fragment	Вторичный фрагмент бедствия
+Metadata/Items/Pinnacle/PinnacleKeyUber3	tertiary-calamity-fragment	Fragments	Tertiary Calamity Fragment	Третичный фрагмент бедствия
+Metadata/Items/Pinnacle/RitualPinnacleEffigyPiece	call-of-the-shadows	Ritual	Call of the Shadows	Зов теней
+Metadata/Items/SoulCores/AmanamusGaze	amanamus-gaze	Abyss	Amanamu's Gaze	Взгляд Аманаму
+Metadata/Items/SoulCores/AugmentAnoint	raven-touched-shard	Ritual	Raven-Touched Shard	Осколок Ворона
+Metadata/Items/SoulCores/CarvedCunning	carved-cunning	Expedition	Carved Cunning	Высеченная хитрость
+Metadata/Items/SoulCores/CarvedMajesty	carved-majesty	Expedition	Carved Majesty	Высеченное величие
+Metadata/Items/SoulCores/CarvedMischief	carved-mischief	Expedition	Carved Mischief	Высеченное озорство
+Metadata/Items/SoulCores/CarvedTenacity	carved-tenacity	Expedition	Carved Tenacity	Высеченная стойкость
+Metadata/Items/SoulCores/EmergentInstinct	emergent-instinct	Expedition	Emergent Instinct	Зародившийся инстинкт
+Metadata/Items/SoulCores/EmergentPossibility	emergent-possibility	Expedition	Emergent Possibility	Зародившаяся возможность
+Metadata/Items/SoulCores/EmergentProtection	emergent-protection	Expedition	Emergent Protection	Зародившаяся защита
+Metadata/Items/SoulCores/EmergentVigour	emergent-vigour	Expedition	Emergent Vigour	Зародившаяся сила
+Metadata/Items/SoulCores/IdolBat	bat-idol	Ritual	Bat Idol	Идол летучей мыши
+Metadata/Items/SoulCores/IdolCorrupted1	idol-of-the-sycophant	Ritual	Idol of the Sycophant	Идол прислужника
+Metadata/Items/SoulCores/IdolCorrupted2	idol-of-the-martyr	Ritual	Idol of the Martyr	Идол жертвы
+Metadata/Items/SoulCores/IdolCorrupted3	idol-of-the-pharisee	Ritual	Idol of the Pharisee	Идол фарисея
+Metadata/Items/SoulCores/IdolHawk	hawk-idol	Ritual	Hawk Idol	Идол ястреба
+Metadata/Items/SoulCores/IdolPanther	panther-idol	Ritual	Panther Idol	Идол пантеры
+Metadata/Items/SoulCores/IdolSpecial1	idol-of-greust	Ritual	Idol of Greust	Идол Груста
+Metadata/Items/SoulCores/IdolSpecial2	idol-of-yeena	Ritual	Idol of Yeena	Идол Йины
+Metadata/Items/SoulCores/IdolSpecial3	idol-of-eramir	Ritual	Idol of Eramir	Идол Эрамира
+Metadata/Items/SoulCores/IdolSpecial4	idol-of-oak	Ritual	Idol of Oak	Идол Дуба
+Metadata/Items/SoulCores/IdolSpecial5	idol-of-alira	Ritual	Idol of Alira	Идол Алиры
+Metadata/Items/SoulCores/IdolSpecial6	idol-of-kraityn	Ritual	Idol of Kraityn	Идол Крайтина
+Metadata/Items/SoulCores/IdolSpecial7	idol-of-silk	Ritual	Idol of Silk	Идол Шёлка
+Metadata/Items/SoulCores/IdolStoat	stoat-idol	Ritual	Stoat Idol	Идол горностая
+Metadata/Items/SoulCores/KurgalsGaze	kurgals-gaze	Abyss	Kurgal's Gaze	Взгляд Каргала
+Metadata/Items/SoulCores/RuneAccuracy	vision-rune	Runes	Vision Rune	Руна видения
+Metadata/Items/SoulCores/RuneAccuracyGreater	greater-vision-rune	Runes	Greater Vision Rune	Большая руна видения
+Metadata/Items/SoulCores/RuneAccuracyLesser	lesser-vision-rune	Runes	Lesser Vision Rune	Малая руна видения
+Metadata/Items/SoulCores/RuneAccuracyPerfect	perfect-vision-rune	Runes	Perfect Vision Rune	Безупречная руна видения
+Metadata/Items/SoulCores/RuneCold	glacial-rune	Runes	Glacial Rune	Руна ледника
+Metadata/Items/SoulCores/RuneColdGreater	greater-glacial-rune	Runes	Greater Glacial Rune	Большая руна ледника
+Metadata/Items/SoulCores/RuneColdLesser	lesser-glacial-rune	Runes	Lesser Glacial Rune	Малая руна ледника
+Metadata/Items/SoulCores/RuneColdPerfect	perfect-glacial-rune	Runes	Perfect Glacial Rune	Безупречная руна ледника
+Metadata/Items/SoulCores/RuneConvertChaos	betrayal-of-aldur	Runes	Betrayal of Aldur	Предательство Альдура
+Metadata/Items/SoulCores/RuneConvertCold	breath-of-aldur	Runes	Breath of Aldur	Дыхание Альдура
+Metadata/Items/SoulCores/RuneConvertFire	passion-of-aldur	Runes	Passion of Aldur	Страсть Альдура
+Metadata/Items/SoulCores/RuneConvertLightning	ire-of-aldur	Runes	Ire of Aldur	Гнев Альдура
+Metadata/Items/SoulCores/RuneDexterity	adept-rune	Runes	Adept Rune	Руна искусности
+Metadata/Items/SoulCores/RuneDexterityGreater	greater-adept-rune	Runes	Greater Adept Rune	Большая руна искусности
+Metadata/Items/SoulCores/RuneDexterityLesser	lesser-adept-rune	Runes	Lesser Adept Rune	Малая руна искусности
+Metadata/Items/SoulCores/RuneDexterityPerfect	perfect-adept-rune	Runes	Perfect Adept Rune	Безупречная руна искусности
+Metadata/Items/SoulCores/RuneEnhance	iron-rune	Runes	Iron Rune	Руна железа
+Metadata/Items/SoulCores/RuneEnhanceGreater	greater-iron-rune	Runes	Greater Iron Rune	Большая руна железа
+Metadata/Items/SoulCores/RuneEnhanceLesser	lesser-iron-rune	Runes	Lesser Iron Rune	Малая руна железа
+Metadata/Items/SoulCores/RuneEnhancePerfect	perfect-iron-rune	Runes	Perfect Iron Rune	Безупречная руна железа
+Metadata/Items/SoulCores/RuneFire	desert-rune	Runes	Desert Rune	Руна пустыни
+Metadata/Items/SoulCores/RuneFireGreater	greater-desert-rune	Runes	Greater Desert Rune	Большая руна пустыни
+Metadata/Items/SoulCores/RuneFireLesser	lesser-desert-rune	Runes	Lesser Desert Rune	Малая руна пустыни
+Metadata/Items/SoulCores/RuneFirePerfect	perfect-desert-rune	Runes	Perfect Desert Rune	Безупречная руна пустыни
+Metadata/Items/SoulCores/RuneIntelligence	resolve-rune	Runes	Resolve Rune	Руна решительности
+Metadata/Items/SoulCores/RuneIntelligenceGreater	greater-resolve-rune	Runes	Greater Resolve Rune	Большая руна решительности
+Metadata/Items/SoulCores/RuneIntelligenceLesser	lesser-resolve-rune	Runes	Lesser Resolve Rune	Малая руна решительности
+Metadata/Items/SoulCores/RuneIntelligencePerfect	perfect-resolve-rune	Runes	Perfect Resolve Rune	Безупречная руна решительности
+Metadata/Items/SoulCores/RuneLife	body-rune	Runes	Body Rune	Руна тела
+Metadata/Items/SoulCores/RuneLifeGreater	greater-body-rune	Runes	Greater Body Rune	Большая руна тела
+Metadata/Items/SoulCores/RuneLifeLesser	lesser-body-rune	Runes	Lesser Body Rune	Малая руна тела
+Metadata/Items/SoulCores/RuneLifePerfect	perfect-body-rune	Runes	Perfect Body Rune	Безупречная руна тела
+Metadata/Items/SoulCores/RuneLifeRecovery	rebirth-rune	Runes	Rebirth Rune	Руна перерождения
+Metadata/Items/SoulCores/RuneLifeRecoveryGreater	greater-rebirth-rune	Runes	Greater Rebirth Rune	Большая руна перерождения
+Metadata/Items/SoulCores/RuneLifeRecoveryLesser	lesser-rebirth-rune	Runes	Lesser Rebirth Rune	Малая руна перерождения
+Metadata/Items/SoulCores/RuneLifeRecoveryPerfect	perfect-rebirth-rune	Runes	Perfect Rebirth Rune	Безупречная руна перерождения
+Metadata/Items/SoulCores/RuneLightning	storm-rune	Runes	Storm Rune	Руна шторма
+Metadata/Items/SoulCores/RuneLightningGreater	greater-storm-rune	Runes	Greater Storm Rune	Большая руна шторма
+Metadata/Items/SoulCores/RuneLightningLesser	lesser-storm-rune	Runes	Lesser Storm Rune	Малая руна шторма
+Metadata/Items/SoulCores/RuneLightningPerfect	perfect-storm-rune	Runes	Perfect Storm Rune	Безупречная руна шторма
+Metadata/Items/SoulCores/RuneMana	mind-rune	Runes	Mind Rune	Руна разума
+Metadata/Items/SoulCores/RuneManaGreater	greater-mind-rune	Runes	Greater Mind Rune	Большая руна разума
+Metadata/Items/SoulCores/RuneManaLesser	lesser-mind-rune	Runes	Lesser Mind Rune	Малая руна разума
+Metadata/Items/SoulCores/RuneManaPerfect	perfect-mind-rune	Runes	Perfect Mind Rune	Безупречная руна разума
+Metadata/Items/SoulCores/RuneManaRecovery	inspiration-rune	Runes	Inspiration Rune	Руна вдохновения
+Metadata/Items/SoulCores/RuneManaRecoveryGreater	greater-inspiration-rune	Runes	Greater Inspiration Rune	Большая руна вдохновения
+Metadata/Items/SoulCores/RuneManaRecoveryLesser	lesser-inspiration-rune	Runes	Lesser Inspiration Rune	Малая руна вдохновения
+Metadata/Items/SoulCores/RuneManaRecoveryPerfect	perfect-inspiration-rune	Runes	Perfect Inspiration Rune	Безупречная руна вдохновения
+Metadata/Items/SoulCores/RuneOfTheAncients1	ancient-rune-of-splinters	Runes	Ancient Rune of Splinters	Древняя руна осколков
+Metadata/Items/SoulCores/RuneOfTheAncients10	ancient-rune-of-the-horde	Runes	Ancient Rune of the Horde	Древняя руна орды
+Metadata/Items/SoulCores/RuneOfTheAncients11	ancient-rune-of-animosity	Runes	Ancient Rune of Animosity	Древняя руна вражды
+Metadata/Items/SoulCores/RuneOfTheAncients12	ancient-rune-of-detonation	Runes	Ancient Rune of Detonation	Древняя руна подрыва
+Metadata/Items/SoulCores/RuneOfTheAncients13	ancient-rune-of-retaliation	Runes	Ancient Rune of Retaliation	Древняя руна расплаты
+Metadata/Items/SoulCores/RuneOfTheAncients14	rune-of-vitality	Runes	Rune of Vitality	Руна живучести
+Metadata/Items/SoulCores/RuneOfTheAncients15	rune-of-the-hunt	Runes	Rune of the Hunt	Руна охоты
+Metadata/Items/SoulCores/RuneOfTheAncients16	rune-of-acrobatics	Runes	Rune of Liberation	Руна освобождения
+Metadata/Items/SoulCores/RuneOfTheAncients17	rune-of-culmination	Runes	Rune of Culmination	Руна кульминации
+Metadata/Items/SoulCores/RuneOfTheAncients18	rune-of-renown	Runes	Rune of Renown	Руна славы
+Metadata/Items/SoulCores/RuneOfTheAncients19	rune-of-accumulation	Runes	Rune of Accumulation	Руна накопления
+Metadata/Items/SoulCores/RuneOfTheAncients2	ancient-rune-of-dueling	Runes	Ancient Rune of Dueling	Древняя руна поединка
+Metadata/Items/SoulCores/RuneOfTheAncients20	rune-of-foundations	Runes	Rune of Foundations	Руна основ
+Metadata/Items/SoulCores/RuneOfTheAncients21	rune-of-the-prism	Runes	Rune of the Prism	Руна призмы
+Metadata/Items/SoulCores/RuneOfTheAncients22	rune-of-the-blossom	Runes	Rune of the Blossom	Руна цветения
+Metadata/Items/SoulCores/RuneOfTheAncients23	rune-of-consistency	Runes	Rune of Consistency	Руна постоянства
+Metadata/Items/SoulCores/RuneOfTheAncients24	rune-of-reach	Runes	Rune of Reach	Руна охвата
+Metadata/Items/SoulCores/RuneOfTheAncients25	rune-of-vital-flame	Runes	Rune of Vital Flame	Руна живого пламени
+Metadata/Items/SoulCores/RuneOfTheAncients26	rune-of-confrontation	Runes	Rune of Confrontation	Руна противоборства
+Metadata/Items/SoulCores/RuneOfTheAncients27	ancient-rune-of-extraction	Runes	Ancient Rune of Extraction	Древняя руна извлечения
+Metadata/Items/SoulCores/RuneOfTheAncients28	ancient-rune-of-blades	Runes	Ancient Rune of Blades	Древняя руна клинков
+Metadata/Items/SoulCores/RuneOfTheAncients29	ancient-rune-of-mechanism	Runes	Ancient Rune of Mechanism	Древняя руна механизма
+Metadata/Items/SoulCores/RuneOfTheAncients3	ancient-rune-of-the-titan	Runes	Ancient Rune of the Titan	Древняя руна Титана
+Metadata/Items/SoulCores/RuneOfTheAncients4	ancient-rune-of-shattering	Runes	Ancient Rune of Shattering	Древняя руна разбивания
+Metadata/Items/SoulCores/RuneOfTheAncients5	ancient-rune-of-prowess	Runes	Ancient Rune of Prowess	Древняя руна мастерства
+Metadata/Items/SoulCores/RuneOfTheAncients6	ancient-rune-of-control	Runes	Ancient Rune of Control	Древняя руна правления
+Metadata/Items/SoulCores/RuneOfTheAncients7	ancient-rune-of-discovery	Runes	Ancient Rune of Discovery	Древняя руна находки
+Metadata/Items/SoulCores/RuneOfTheAncients8	ancient-rune-of-decay	Runes	Ancient Rune of Decay	Древняя руна тлена
+Metadata/Items/SoulCores/RuneOfTheAncients9	ancient-rune-of-witchcraft	Runes	Ancient Rune of Witchcraft	Древняя руна ведьмовства
+Metadata/Items/SoulCores/RuneSpecial1	greater-rune-of-leadership	Runes	Greater Rune of Leadership	Большая руна лидерства
+Metadata/Items/SoulCores/RuneSpecial10	craiceanns-rune-of-warding	Runes	Craiceann's Rune of Warding	Руна барьера Краценна
+Metadata/Items/SoulCores/RuneSpecial11	saqawals-rune-of-memory	Runes	Saqawal's Rune of Memory	Руна памяти Сакаваля
+Metadata/Items/SoulCores/RuneSpecial12	saqawals-rune-of-erosion	Runes	Saqawal's Rune of Erosion	Руна эрозии Сакаваля
+Metadata/Items/SoulCores/RuneSpecial13	farruls-rune-of-the-hunt	Runes	Farrul's Rune of the Hunt	Руна охоты Фаррул
+Metadata/Items/SoulCores/RuneSpecial14	craiceanns-rune-of-recovery	Runes	Craiceann's Rune of Recovery	Руна восстановления Краценна
+Metadata/Items/SoulCores/RuneSpecial15	courtesan-mannans-rune-of-cruelty	Runes	Courtesan Mannan's Rune of Cruelty	Руна жестокости куртизанки Маннан
+Metadata/Items/SoulCores/RuneSpecial16	thane-grannells-rune-of-mastery	Runes	Thane Grannell's Rune of Mastery	Руна мастерства тана Граннеля
+Metadata/Items/SoulCores/RuneSpecial17	fenumus-rune-of-spinning	Runes	Fenumus' Rune of Spinning	Руна плетения Фенумы
+Metadata/Items/SoulCores/RuneSpecial18	countess-seskes-rune-of-archery	Runes	Countess Seske's Rune of Archery	Руна меткости графини Сеске
+Metadata/Items/SoulCores/RuneSpecial19	thane-girts-rune-of-wildness	Runes	Thane Girt's Rune of Wildness	Руна дикости тана Гирта
+Metadata/Items/SoulCores/RuneSpecial2	greater-rune-of-tithing	Runes	Greater Rune of Tithing	Большая руна десятины
+Metadata/Items/SoulCores/RuneSpecial20	fenumus-rune-of-draining	Runes	Fenumus' Rune of Draining	Руна высушивания Фенумы
+Metadata/Items/SoulCores/RuneSpecial21	thane-myrks-rune-of-summer	Runes	Thane Myrk's Rune of Summer	Руна лета тана Мирка
+Metadata/Items/SoulCores/RuneSpecial22	lady-hestras-rune-of-winter	Runes	Lady Hestra's Rune of Winter	Руна зимы леди Гестры
+Metadata/Items/SoulCores/RuneSpecial23	thane-lelds-rune-of-spring	Runes	Thane Leld's Rune of Spring	Руна весны тана Лельда
+Metadata/Items/SoulCores/RuneSpecial24	the-greatwolfs-rune-of-claws	Runes	The Greatwolf's Rune of Claws	Руна когтей Великого волка
+Metadata/Items/SoulCores/RuneSpecial25	the-greatwolfs-rune-of-willpower	Runes	The Greatwolf's Rune of Willpower	Руна воли Великого волка
+Metadata/Items/SoulCores/RuneSpecial3	greater-rune-of-alacrity	Runes	Greater Rune of Alacrity	Большая руна стремления
+Metadata/Items/SoulCores/RuneSpecial4	greater-rune-of-nobility	Runes	Greater Rune of Nobility	Большая руна дворянства
+Metadata/Items/SoulCores/RuneSpecial5	hedgewitch-assandras-rune-of-wisdom	Runes	Hedgewitch Assandra's Rune of Wisdom	Руна мудрости лесной ведьмы Ассандры
+Metadata/Items/SoulCores/RuneSpecial6	saqawals-rune-of-the-sky	Runes	Saqawal's Rune of the Sky	Руна неба Сакаваля
+Metadata/Items/SoulCores/RuneSpecial7	fenumus-rune-of-agony	Runes	Fenumus' Rune of Agony	Руна агонии Фенумы
+Metadata/Items/SoulCores/RuneSpecial8	farruls-rune-of-grace	Runes	Farrul's Rune of Grace	Руна грации Фаррул
+Metadata/Items/SoulCores/RuneSpecial9	farruls-rune-of-the-chase	Runes	Farrul's Rune of the Chase	Руна погони Фаррул
+Metadata/Items/SoulCores/RuneStrength	robust-rune	Runes	Robust Rune	Руна мощи
+Metadata/Items/SoulCores/RuneStrengthGreater	greater-robust-rune	Runes	Greater Robust Rune	Большая руна мощи
+Metadata/Items/SoulCores/RuneStrengthLesser	lesser-robust-rune	Runes	Lesser Robust Rune	Малая руна мощи
+Metadata/Items/SoulCores/RuneStrengthPerfect	perfect-robust-rune	Runes	Perfect Robust Rune	Безупречная руна мощи
+Metadata/Items/SoulCores/RuneStun	stone-rune	Runes	Stone Rune	Руна камня
+Metadata/Items/SoulCores/RuneStunGreater	greater-stone-rune	Runes	Greater Stone Rune	Большая руна камня
+Metadata/Items/SoulCores/RuneStunLesser	lesser-stone-rune	Runes	Lesser Stone Rune	Малая руна камня
+Metadata/Items/SoulCores/RuneStunPerfect	perfect-stone-rune	Runes	Perfect Stone Rune	Безупречная руна камня
+Metadata/Items/SoulCores/RuneUpgrade	masterwork-rune	Runes	Masterwork Rune	Мастерская руна
+Metadata/Items/SoulCores/RuneWard1Greater	greater-ward-rune	Runes	Greater Ward Rune	Большая руна барьера
+Metadata/Items/SoulCores/RuneWard1Lesser	lesser-ward-rune	Runes	Lesser Ward Rune	Малая руна барьера
+Metadata/Items/SoulCores/RuneWard1Normal	ward-rune	Runes	Ward Rune	Руна барьера
+Metadata/Items/SoulCores/RuneWard1Perfect	perfect-ward-rune	Runes	Perfect Ward Rune	Безупречная руна барьера
+Metadata/Items/SoulCores/RuneWard2Greater	greater-charging-rune	Runes	Greater Charging Rune	Большая руна заряда
+Metadata/Items/SoulCores/RuneWard2Lesser	lesser-charging-rune	Runes	Lesser Charging Rune	Малая руна заряда
+Metadata/Items/SoulCores/RuneWard2Normal	charging-rune	Runes	Charging Rune	Руна заряда
+Metadata/Items/SoulCores/RuneWard2Perfect	perfect-charging-rune	Runes	Perfect Charging Rune	Безупречная руна заряда
+Metadata/Items/SoulCores/RuneWardSpecial1	warding-rune-of-reinforcement	Runes	Warding Rune of Reinforcement	Барьерная руна укрепления
+Metadata/Items/SoulCores/RuneWardSpecial10	warding-rune-of-stability	Runes	Warding Rune of Stability	Барьерная руна устойчивости
+Metadata/Items/SoulCores/RuneWardSpecial13	warding-rune-of-glancing	Runes	Warding Rune of Glancing	Барьерная руна скольжения
+Metadata/Items/SoulCores/RuneWardSpecial14	warding-rune-of-heart	Runes	Warding Rune of Heart	Барьерная руна сердца
+Metadata/Items/SoulCores/RuneWardSpecial15	warding-rune-of-nourishment	Runes	Warding Rune of Nourishment	Барьерная руна пропитания
+Metadata/Items/SoulCores/RuneWardSpecial16	warding-rune-of-annihilation	Runes	Warding Rune of Annihilation	Барьерная руна уничтожения
+Metadata/Items/SoulCores/RuneWardSpecial18	warding-rune-of-armature	Runes	Warding Rune of Armature	Барьерная руна панциря
+Metadata/Items/SoulCores/RuneWardSpecial19	warding-rune-of-obsession	Runes	Warding Rune of Obsession	Барьерная руна одержимости
+Metadata/Items/SoulCores/RuneWardSpecial2	warding-rune-of-protection	Runes	Warding Rune of Protection	Барьерная руна защиты
+Metadata/Items/SoulCores/RuneWardSpecial20	warding-rune-of-equinox	Runes	Warding Rune of Equinox	Барьерная руна равноденствия
+Metadata/Items/SoulCores/RuneWardSpecial21	warding-rune-of-salvaging	Runes	Warding Rune of Salvaging	Барьерная руна обломков
+Metadata/Items/SoulCores/RuneWardSpecial23	warding-rune-of-bodyguards	Runes	Warding Rune of Bodyguards	Барьерная руна телохранителей
+Metadata/Items/SoulCores/RuneWardSpecial24	warding-rune-of-hollowing	Runes	Warding Rune of Hollowing	Барьерная руна опустевания
+Metadata/Items/SoulCores/RuneWardSpecial3	warding-rune-of-disintegration	Runes	Warding Rune of Disintegration	Барьерная руна расщепления
+Metadata/Items/SoulCores/RuneWardSpecial4	warding-rune-of-desperation	Runes	Warding Rune of Desperation	Барьерная руна отчаяния
+Metadata/Items/SoulCores/RuneWardSpecial8	warding-rune-of-symbiosis	Runes	Warding Rune of Symbiosis	Барьерная руна симбиоза
+Metadata/Items/SoulCores/RuneWardSpecial9	warding-rune-of-courage	Runes	Warding Rune of Courage	Барьерная руна храбрости
+Metadata/Items/SoulCores/RuneWarpingAdditionalCraftedMod	astrids-creativity	Runes	Astrid's Creativity	Изобретательность Астрид
+Metadata/Items/SoulCores/RuneWarpingAdditionalSuffix	serles-triumph	Runes	Serle's Triumph	Триумф Серли
+Metadata/Items/SoulCores/RuneWarpingBerserkerInfluence	voranas-carnage	Runes	Vorana's Carnage	Резня Вораны
+Metadata/Items/SoulCores/RuneWarpingCreateJewelSocket	cadigans-epiphany	Runes	Cadigan's Epiphany	Озарение Кадигана
+Metadata/Items/SoulCores/RuneWarpingDecayInfluence	katlas-gloom	Runes	Katla's Gloom	Мрачность Катлы
+Metadata/Items/SoulCores/RuneWarpingDestructionInfluence	thruds-might	Runes	Thrud's Might	Сила Трада
+Metadata/Items/SoulCores/RuneWarpingMarksmanInfluence	kolrs-hunt	Runes	Kolr's Hunt	Охота Колра
+Metadata/Items/SoulCores/RuneWarpingOlrothsLegacy	aldurs-legacy	Runes	Aldur's Legacy	Наследие Альдура
+Metadata/Items/SoulCores/RuneWarpingSoulInfluence	medveds-tending	Runes	Medved's Tending	Присмотр Медведя
+Metadata/Items/SoulCores/RuneWarpingTimeInfluence	uhtreds-sidereus	Runes	Uhtred's Sidereus	Сидерий Утреда
+Metadata/Items/SoulCores/SoulCoreBleed	soul-core-of-opiloti	Vaal	Soul Core of Opiloti	Ядро душ Опилоти
+Metadata/Items/SoulCores/SoulCoreChaos	soul-core-of-tacati	Vaal	Soul Core of Tacati	Ядро душ Такати
+Metadata/Items/SoulCores/SoulCoreCrit	soul-core-of-ticaba	Vaal	Soul Core of Ticaba	Ядро душ Тикабы
+Metadata/Items/SoulCores/SoulCoreDexterity	soul-core-of-cholotl	Vaal	Soul Core of Cholotl	Ядро душ Чолотля
+Metadata/Items/SoulCores/SoulCoreElemental	soul-core-of-topotante	Vaal	Soul Core of Topotante	Ядро душ Топотанте
+Metadata/Items/SoulCores/SoulCoreEnlighten	soul-core-of-citaqualotl	Vaal	Soul Core of Citaqualotl	Ядро душ Ситаквалотля
+Metadata/Items/SoulCores/SoulCoreFreeze	soul-core-of-tzamoto	Vaal	Soul Core of Tzamoto	Ядро душ Цамото
+Metadata/Items/SoulCores/SoulCoreIgnite	soul-core-of-puhuarte	Vaal	Soul Core of Puhuarte	Ядро душ Пухварте
+Metadata/Items/SoulCores/SoulCoreIntelligence	soul-core-of-zantipi	Vaal	Soul Core of Zantipi	Ядро душ Зантипи
+Metadata/Items/SoulCores/SoulCoreLight	soul-core-of-azcapa	Vaal	Soul Core of Azcapa	Ядро душ Азкапы
+Metadata/Items/SoulCores/SoulCoreMaxLife	soul-core-of-jiquani	Vaal	Soul Core of Jiquani	Ядро душ Джиквани
+Metadata/Items/SoulCores/SoulCoreMaxMana	soul-core-of-zalatl	Vaal	Soul Core of Zalatl	Ядро душ Залатля
+Metadata/Items/SoulCores/SoulCoreShock	soul-core-of-xopec	Vaal	Soul Core of Xopec	Ядро душ Шопека
+Metadata/Items/SoulCores/SoulCoreSpecial1	hayoxis-soul-core-of-heatproofing	Vaal	Hayoxi's Soul Core of Heatproofing	Ядро душ жаростойкости Хайоши
+Metadata/Items/SoulCores/SoulCoreSpecial10	xopecs-soul-core-of-power	Vaal	Xopec's Soul Core of Power	Ядро душ могущества Шопека
+Metadata/Items/SoulCores/SoulCoreSpecial11	estazuntis-soul-core-of-convalescence	Vaal	Estazunti's Soul Core of Convalescence	Ядро душ оздоровления Эстазунти
+Metadata/Items/SoulCores/SoulCoreSpecial12	tacatis-soul-core-of-affliction	Vaal	Tacati's Soul Core of Affliction	Ядро душ недуга Такати
+Metadata/Items/SoulCores/SoulCoreSpecial13	cholotls-soul-core-of-war	Vaal	Cholotl's Soul Core of War	Ядро душ войны Чолотля
+Metadata/Items/SoulCores/SoulCoreSpecial14	citaqualotls-soul-core-of-foulness	Vaal	Citaqualotl's Soul Core of Foulness	Ядро душ гнусности Ситаквалотля
+Metadata/Items/SoulCores/SoulCoreSpecial15	xipocados-soul-core-of-dominion	Vaal	Xipocado's Soul Core of Dominion	Ядро душ господства Шипокадо
+Metadata/Items/SoulCores/SoulCoreSpecial16	jiquanis-soul-core-of-automation	Vaal	Jiquani's Soul Core of Automation	Ядро душ автоматизации Джиквани
+Metadata/Items/SoulCores/SoulCoreSpecial17	jiquanis-soul-core-of-malediction	Vaal	Jiquani's Soul Core of Malediction	Ядро душ злословия Джиквани
+Metadata/Items/SoulCores/SoulCoreSpecial18	jiquanis-soul-core-of-targeting	Vaal	Jiquani's Soul Core of Targeting	Ядро душ нацеливания Джиквани
+Metadata/Items/SoulCores/SoulCoreSpecial19	jiquanis-soul-core-of-rallying	Vaal	Jiquani's Soul Core of Rallying	Ядро душ сплочения Джиквани
+Metadata/Items/SoulCores/SoulCoreSpecial2	zalatls-soul-core-of-insulation	Vaal	Zalatl's Soul Core of Insulation	Ядро душ изоляции Залатля
+Metadata/Items/SoulCores/SoulCoreSpecial20	jiquanis-soul-core-of-radiance	Vaal	Jiquani's Soul Core of Radiance	Ядро душ сияния Джиквани
+Metadata/Items/SoulCores/SoulCoreSpecial21	jiquanis-soul-core-of-severing	Vaal	Jiquani's Soul Core of Severing	Ядро душ отсечения Джиквани
+Metadata/Items/SoulCores/SoulCoreSpecial22	jiquanis-soul-core-of-rippling	Vaal	Jiquani's Soul Core of Rippling	Ядро душ зыбкости Джиквани
+Metadata/Items/SoulCores/SoulCoreSpecial23	jiquanis-soul-core-of-quaking	Vaal	Jiquani's Soul Core of Quaking	Ядро душ сотрясения Джиквани
+Metadata/Items/SoulCores/SoulCoreSpecial24	jiquanis-soul-core-of-munitions	Vaal	Jiquani's Soul Core of Munitions	Ядро душ боеприпасов Джиквани
+Metadata/Items/SoulCores/SoulCoreSpecial25	jiquanis-soul-core-of-snares	Vaal	Jiquani's Soul Core of Snares	Ядро душ ловушек Джиквани
+Metadata/Items/SoulCores/SoulCoreSpecial26	jiquanis-soul-core-of-abundance	Vaal	Jiquani's Soul Core of Abundance	Ядро душ изобилия Джиквани
+Metadata/Items/SoulCores/SoulCoreSpecial27	jiquanis-soul-core-of-squalls	Vaal	Jiquani's Soul Core of Squalls	Ядро душ шквалов Джиквани
+Metadata/Items/SoulCores/SoulCoreSpecial28	jiquanis-soul-core-of-thundering	Vaal	Jiquani's Soul Core of Thundering	Ядро душ раскатов Джиквани
+Metadata/Items/SoulCores/SoulCoreSpecial29	atziris-soul-core-of-devotion	Vaal	Atziri's Soul Core of Devotion	Ядро душ служения Атзири
+Metadata/Items/SoulCores/SoulCoreSpecial3	topotantes-soul-core-of-dampening	Vaal	Topotante's Soul Core of Dampening	Ядро душ подавления Топотанте
+Metadata/Items/SoulCores/SoulCoreSpecial30	atziris-soul-core-of-vitality	Vaal	Atziri's Soul Core of Vitality	Ядро душ жизнеспособности Атзири
+Metadata/Items/SoulCores/SoulCoreSpecial31	atziris-soul-core-of-alacrity	Vaal	Atziri's Soul Core of Alacrity	Ядро душ ревности Атзири
+Metadata/Items/SoulCores/SoulCoreSpecial32	atziris-soul-core-of-inoculation	Vaal	Atziri's Soul Core of Inoculation	Ядро душ привития Атзири
+Metadata/Items/SoulCores/SoulCoreSpecial4	atmohuas-soul-core-of-retreat	Vaal	Atmohua's Soul Core of Retreat	Ядро душ отступления Атмохвы
+Metadata/Items/SoulCores/SoulCoreSpecial5	quipolatls-soul-core-of-flow	Vaal	Quipolatl's Soul Core of Flow	Ядро душ потока Квиполатля
+Metadata/Items/SoulCores/SoulCoreSpecial6	tzamotos-soul-core-of-ferocity	Vaal	Tzamoto's Soul Core of Ferocity	Ядро душ свирепости Цамото
+Metadata/Items/SoulCores/SoulCoreSpecial7	uromotis-soul-core-of-attenuation	Vaal	Uromoti's Soul Core of Attenuation	Ядро душ истощения Уромоти
+Metadata/Items/SoulCores/SoulCoreSpecial8	opilotis-soul-core-of-assault	Vaal	Opiloti's Soul Core of Assault	Ядро душ нападения Опилоти
+Metadata/Items/SoulCores/SoulCoreSpecial9	guatelitzis-soul-core-of-endurance	Vaal	Guatelitzi's Soul Core of Endurance	Ядро душ выносливости Гвателитзи
+Metadata/Items/SoulCores/SoulCoreSpeed	soul-core-of-quipolatl	Vaal	Soul Core of Quipolatl	Ядро душ Квиполатля
+Metadata/Items/SoulCores/SoulCoreStrength	soul-core-of-atmohua	Vaal	Soul Core of Atmohua	Ядро душ Атмохвы
+Metadata/Items/SoulCores/SoulCoreVision	soul-core-of-vizoma	Vaal	Soul Core of Vizoma	Ядро душ Визомы
+Metadata/Items/SoulCores/TalismanBear	bear-idol	Ritual	Bear Idol	Идол медведя
+Metadata/Items/SoulCores/TalismanBoar	boar-idol	Ritual	Boar Idol	Идол кабана
+Metadata/Items/SoulCores/TalismanCat	cat-idol	Ritual	Cat Idol	Идол кошки
+Metadata/Items/SoulCores/TalismanFox	fox-idol	Ritual	Fox Idol	Идол лисы
+Metadata/Items/SoulCores/TalismanMonkey	primate-idol	Ritual	Primate Idol	Идол примата
+Metadata/Items/SoulCores/TalismanOwl	owl-idol	Ritual	Owl Idol	Идол совы
+Metadata/Items/SoulCores/TalismanOx	ox-idol	Ritual	Ox Idol	Идол быка
+Metadata/Items/SoulCores/TalismanRabbit	rabbit-idol	Ritual	Rabbit Idol	Идол кролика
+Metadata/Items/SoulCores/TalismanSnake	snake-idol	Ritual	Snake Idol	Идол змеи
+Metadata/Items/SoulCores/TalismanSpecial1	idol-of-sirrius	Ritual	Idol of Sirrius	Идол Сирриуса
+Metadata/Items/SoulCores/TalismanSpecial2	idol-of-thruldana	Ritual	Idol of Thruldana	Идол Трулданы
+Metadata/Items/SoulCores/TalismanSpecial3	idol-of-grold	Ritual	Idol of Grold	Идол Грольда
+Metadata/Items/SoulCores/TalismanSpecial4	idol-of-eeshta	Ritual	Idol of Eeshta	Идол Ишты
+Metadata/Items/SoulCores/TalismanSpecial5	idol-of-egrin	Ritual	Idol of Egrin	Идол Эгрина
+Metadata/Items/SoulCores/TalismanSpecial6	idol-of-maxarius	Ritual	Idol of Maxarius	Идол Макерия
+Metadata/Items/SoulCores/TalismanSpecial7	idol-of-ralakesh	Ritual	Idol of Ralakesh	Идол Ралакеша
+Metadata/Items/SoulCores/TalismanStag	stag-idol	Ritual	Stag Idol	Идол оленя
+Metadata/Items/SoulCores/TalismanWolf	wolf-idol	Ritual	Wolf Idol	Идол волка
+Metadata/Items/SoulCores/TecrodsGaze	tecrods-gaze	Abyss	Tecrod's Gaze	Взгляд Текрода
+Metadata/Items/SoulCores/ThesisOfBlood	guatelitzis-thesis	Vaal	Guatelitzi's Thesis	Доклад Гвателитзи
+Metadata/Items/SoulCores/ThesisOfExperiments	quipolatls-thesis	Vaal	Quipolatl's Thesis	Доклад Квиполатля
+Metadata/Items/SoulCores/ThesisOfSacrifice	citaqualotls-thesis	Vaal	Citaqualotl's Thesis	Доклад Ситаквалотля
+Metadata/Items/SoulCores/ThesisOfSouls	jiquanis-thesis	Vaal	Jiquani's Thesis	Доклад Джиквани
+Metadata/Items/SoulCores/UlamansGaze	ulamans-gaze	Abyss	Ulaman's Gaze	Взгляд Уламана
+Metadata/Items/Ultimatum/TrialmasterKey1	cowardly-fate	Fragments	Cowardly Fate	Трусливый конец
+Metadata/Items/Ultimatum/TrialmasterKey2	deadly-fate	Fragments	Deadly Fate	Смертельный конец
+Metadata/Items/Ultimatum/TrialmasterKey3	victorious-fate	Fragments	Victorious Fate	Победный конец

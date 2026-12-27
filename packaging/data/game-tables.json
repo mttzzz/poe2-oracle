@@ -45,6 +45,16 @@
     {
       "name": "Expedition2Runes",
       "columns": ["Id", "TomeArt"]
+    },
+    {
+      "name": "CurrencyExchange",
+      "columns": [
+        "Item",
+        "Category",
+        "SubCategory",
+        "EnabledInStandardLeague",
+        "EnabledInChallengeLeague"
+      ]
     }
   ]
 }

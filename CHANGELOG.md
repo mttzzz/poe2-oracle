@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.1.3] - 2026-12-27
+
+### Fixed
+
+- **Lineage support gems are priced from the Currency Exchange again.** Since Path of Exile 2 1.0 the
+  trade site's list of what the exchange trades has none of them, so a check of one searched trade
+  listings instead. PoE2 Oracle now takes what that list leaves out from the game's own: the market
+  card shows the price, and the check spends none of your trade site requests. The same goes for five
+  omens, Soul Core of Vizoma and Thaumaturgic Flux of levels 5 to 7.
+- **A seller going offline no longer costs you the whole page of listings.** When one left the game
+  between the search and the answer with the listings, the panel showed an error instead of them.
+
 ## [1.1.2] - 2026-12-25
 
 ### Fixed
@@ -640,6 +652,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.1.3]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.3
 [1.1.2]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.2
 [1.1.1]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.1
 [1.1.0]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.0

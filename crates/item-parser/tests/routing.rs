@@ -11,7 +11,8 @@ use item_parser::{IndexedCatalog, ItemLanguage, parse_clipboard};
 use poe2_domain::{ItemRarity, ParsedItem, StatCatalog};
 use stat_filters::SearchProfile;
 use trade_client::catalog::StaticCurrency;
-use trade_client::{RarityFilter, SearchRoute, route_search};
+use trade_client::cx::with_unlisted;
+use trade_client::{RarityFilter, SearchRoute, TradeSite, route_search};
 
 fn exchange(id: &str, name: &str) -> StaticCurrency {
     StaticCurrency {
@@ -410,6 +411,44 @@ fn exchange_kinds_without_a_fixture_route_to_the_market() {
             _ => panic!("{name}: expected the market route"),
         }
     }
+}
+
+#[test]
+fn a_lineage_gem_is_priced_on_the_exchange_though_the_site_lists_none() {
+    // Report #26, 2026-12-17 (1.0.4, EN client), and the owner's own game, 2026-12-27 (1.1.2, RU
+    // client): the exchange trades lineage support gems, but since 1.0 the trade site's list of its
+    // items has none -- like the catalogs here -- and their check searched trade listings.
+    let ru_gem = "Класс предмета: Камни поддержки\nРедкость: Камень\nРитуал Эйнара\n--------\n";
+    for (item, site, id) in [
+        (
+            parse_fixture("report_hyrris_draw_en.txt"),
+            TradeSite::International,
+            "hyrris-draw",
+        ),
+        (
+            parse_clipboard(ru_gem, ItemLanguage::Russian, &IndexedCatalog::default())
+                .expect("a gem's nameplate"),
+            TradeSite::Russian,
+            "einhars-beastrite",
+        ),
+    ] {
+        let listed = match site {
+            TradeSite::International => exchange_catalog(),
+            TradeSite::Russian => ru_exchange_catalog(),
+        };
+        match route_search(&item, &with_unlisted(listed, site, |_| None), &[]) {
+            SearchRoute::Market { trade_id } => assert_eq!(trade_id, id),
+            _ => panic!("{}: expected the market route", item.name),
+        }
+    }
+
+    // A skill gem isn't traded there: its listings are searched by its level and quality.
+    let gem = parse_fixture("meta_skill_gem_en.txt");
+    let catalog = with_unlisted(exchange_catalog(), TradeSite::International, |_| None);
+    assert!(matches!(
+        route_search(&gem, &catalog, &[]),
+        SearchRoute::Filtered { .. }
+    ));
 }
 
 #[test]

@@ -362,33 +362,32 @@ cargo run -p item-parser --example sweep -- <catalog folder> <texts file>
 
 It lists every item or line it can't handle and exits non-zero if there is one.
 
-Three tables come from the game's own data as [RePoE](https://repoe-fork.github.io/poe2/) exports it
-(MIT; the data belongs to Grinding Gear Games), as named in `crates/stat-filters/data/NOTICE`,
-`crates/trade-client/data/NOTICE` and `crates/poe2-oracle/assets/data/NOTICE`: the mod tiers, the
-exchange item ids and the item reference table's bases, for Craft of Exile's link (its command is
-above). After a game patch, download RePoE's `mods.json` and `base_items.json` into a folder, save
-the English trade site's list of exchange items
-(`https://www.pathofexile.com/api/trade2/data/static`) as `static.json`, and run:
+Two tables come from the game's own data as [RePoE](https://repoe-fork.github.io/poe2/) exports it
+(MIT; the data belongs to Grinding Gear Games), as named in `crates/stat-filters/data/NOTICE` and
+`crates/poe2-oracle/assets/data/NOTICE`: the mod tiers and the item reference table's bases, for
+Craft of Exile's link (its command is above). After a game patch, download RePoE's `mods.json` and
+`base_items.json` into a folder and run:
 
 ```sh
 # Mod tiers and the item level each needs: crates/stat-filters/data/mod-tiers.tsv
 python3 packaging/data/generate_mod_tiers.py <RePoE folder> <EE2>/renderer/public/data \
     <trade lists folder>
-
-# The trade id of each item GGG's exchange data names: crates/trade-client/data/cx-items.tsv
-python3 packaging/data/generate_cx_ids.py <RePoE folder>/base_items.json static.json
 ```
 
-Given a saved hour of the exchange data
-(`https://web.poecdn.com/api/currency-exchange/poe2/<unix hour>`) as a third argument,
-`generate_cx_ids.py` also lists the items that hour trades without a trade id. The trade site's
-list can leave out items it listed before while a patch rolls out (hours before 1.0 it had no
-lineage support gems and no Legacy runes): `--keep crates/trade-client/data/cx-items.tsv` keeps
-their rows. The script reads only each base's `name` and `item_class` from `base_items.json`, so
-before RePoE exports a new patch the same file can come from the game's own `BaseItemTypes` and
-`ItemClasses`, read from the patch CDN with
-[pathofexile-dat](https://github.com/SnosMe/poe-dat-viewer) (`crates/trade-client/data/NOTICE`
-names the source each time).
+What the Currency Exchange trades is the game's to say, in its `CurrencyExchange` table:
+
+```sh
+# The exchange's items, their trade ids and names: crates/trade-client/data/cx-items.tsv
+python3 packaging/data/generate_cx_ids.py <game tables folder> <trade lists folder>/static.json
+```
+
+The trade site's list can lack items the exchange trades: since 1.0 its group of lineage support gems
+is empty. Such an item keeps the trade id and group the table has for it, and a new one gets the id
+the site would make of its name; the script prints those, to be checked against poe2scout, whose
+`ApiId` is the same id. The app completes the site's list with them (`cx::with_unlisted`). Given a
+saved hour of the exchange data (`https://web.poecdn.com/api/currency-exchange/poe2/<unix hour>`) as
+a third argument, the script also lists what that hour traded and the table lacks: nothing, if all is
+well.
 
 The combinations of the game's Runeshape Combinations book, and the drawings the app reads them by
 (`src/rune_book.rs`), come from the game alone: its tables, as above, and its art, which

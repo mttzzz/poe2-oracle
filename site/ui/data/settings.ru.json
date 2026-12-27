@@ -13,7 +13,7 @@
   "section": 0,
   "summary": "Лига, языки, масштаб, запуск вместе с Windows и обновления",
   "version": "версия {version}",
-  "app_version": "1.1.2",
+  "app_version": "1.1.3",
   "height": "page",
   "groups": [
     {
@@ -86,7 +86,7 @@
           "control": { "type": "switch", "on": true }
         },
         {
-          "label": "Версия {version} · данные игры 2026122502",
+          "label": "Версия {version} · данные игры 2026122701",
           "note": [
             "Подключено к oracle.pushka.biz",
             "Установлена последняя версия"

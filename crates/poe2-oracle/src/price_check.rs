@@ -2410,6 +2410,8 @@ async fn load_site_catalog(
     )
     .await
     .with_context(|| format!("loading {site_name} static item list"))?;
+    // The cache keeps the site's own list: a newer table (`data_pack`) completes it anew.
+    let currencies = trade_client::cx::with_unlisted(currencies, site, item_refs::exchange_picture);
     // The list keeps each unique's name since 0.1.12 (`ItemTypeEntry::unique`), under a new name:
     // the old one, `item-types[-ru].json`, has none and goes.
     let _ = std::fs::remove_file(cache_dir.join(format!("item-types{suffix}.json")));

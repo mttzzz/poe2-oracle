@@ -265,6 +265,14 @@ pub fn lookup(kind: RefKind, name: &str) -> Option<ItemRef> {
     INDEX.get(&(kind, name)).copied()
 }
 
+/// The picture of the Currency Exchange's item with the English name `name`: one the trade site's
+/// list leaves out has none from there (`cx::with_unlisted`).
+pub fn exchange_picture(name: &str) -> Option<String> {
+    lookup(RefKind::Gem, name)
+        .or_else(|| lookup(RefKind::Item, name))?
+        .icon_url()
+}
+
 /// What a copied item is in the database: a unique by its own name, a gem by its name, anything
 /// else by its base type (a magic or rare item's name is made up) -- an unidentified unique,
 /// whose name is its base, falls back the same way; a magic item's name holds its base
@@ -347,6 +355,19 @@ mod tests {
             base_type: base.map(str::to_owned),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn the_exchanges_items_have_pictures_whatever_their_kind() {
+        // A gem, a currency item and one the trade site lists nowhere.
+        for name in [
+            "Einhar's Beastrite",
+            "Divine Orb",
+            "Thaumaturgic Flux (Level 5)",
+        ] {
+            assert!(exchange_picture(name).is_some(), "{name}");
+        }
+        assert_eq!(exchange_picture("No Such Item"), None);
     }
 
     #[test]

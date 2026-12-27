@@ -21,7 +21,8 @@ use item_parser::{
 };
 use poe2_domain::ParsedItem;
 use trade_client::catalog::{ItemTypeEntry, StaticCurrency};
-use trade_client::{SearchRoute, route_search};
+use trade_client::cx::with_unlisted;
+use trade_client::{SearchRoute, TradeSite, route_search};
 
 struct Catalogs {
     stats: IndexedCatalog,
@@ -42,10 +43,11 @@ macro_rules! cached {
     }};
 }
 
-fn catalogs(dir: &Path, suffix: &str) -> Catalogs {
+fn catalogs(dir: &Path, suffix: &str, site: TradeSite) -> Catalogs {
+    let listed = cached!(dir, format!("static-items{suffix}.json"));
     Catalogs {
         stats: IndexedCatalog::new(cached!(dir, format!("stat-catalog{suffix}.json"))),
-        currencies: cached!(dir, format!("static-items{suffix}.json")),
+        currencies: with_unlisted(listed, site, |_| None),
         item_types: cached!(dir, format!("items{suffix}.json")),
     }
 }
@@ -78,8 +80,8 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     };
     let cache_dir = Path::new(cache_dir);
-    let international = catalogs(cache_dir, "");
-    let russian = catalogs(cache_dir, "-ru");
+    let international = catalogs(cache_dir, "", TradeSite::International);
+    let russian = catalogs(cache_dir, "-ru", TradeSite::Russian);
     let texts = std::fs::read_to_string(texts).expect("the texts file");
 
     let mut routes = BTreeMap::<String, usize>::new();

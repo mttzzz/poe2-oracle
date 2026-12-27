@@ -13,7 +13,7 @@
   "section": 0,
   "summary": "League, languages, scale, starting with Windows and updates",
   "version": "version {version}",
-  "app_version": "1.1.2",
+  "app_version": "1.1.3",
   "height": "page",
   "groups": [
     {
@@ -86,7 +86,7 @@
           "control": { "type": "switch", "on": true }
         },
         {
-          "label": "Version {version} · game data 2026122502",
+          "label": "Version {version} · game data 2026122701",
           "note": [
             "Connected to oracle.pushka.biz",
             "You have the latest version"

@@ -319,6 +319,7 @@ impl Tool {
             trade_client::catalog::fetch_static_currencies(&self.client, site),
         )
         .await?;
+        let currencies = trade_client::cx::with_unlisted(currencies, site, |_| None);
         let item_types: Vec<ItemTypeEntry> = trade_client::cache::load_or_fetch(
             &dir.join(format!("items.{code}.json")),
             CATALOG_AGE,
