@@ -19,7 +19,7 @@ General agent rules are in `~/.omp/agent/AGENTS.md`, lanes in the `lanes` skill:
 ## Owner
 
 - Send him project messages with `tg notify -m` from this project's session (the session's topic in Telegram), not to the TUI feed. A reply from Telegram arrives in the session. Ask him only about truly difficult things: with the `ask` form plus a short message in the same topic saying that a question is waiting (he rarely opens the TUI).
-- Push to main only with his permission. There is a standing permission dated 11.12.2026: release fixes from player feedback and game data packs without asking, following the full release procedure (below), and report the result to him.
+- Push at once what rolls out nothing: ask `push-starts` after the commit. A push that deploys the service, a tag and a release need his permission. There is a standing permission dated 11.12.2026: release fixes from player feedback and game data packs without asking, following the full release procedure (below), and report the result to him.
 - To people on his behalf (Telegram, Steam, GitHub, mail) — only text agreed with him. In Telegram he answers himself. Promotion and mailings are closed: the launch campaign on 23.11.2026, letters to streamers on 11.12.2026. Without his explicit word, do not resume them and do not write to anyone. Never send cold messages from his personal accounts.
 - Builds and checks on his PC only while he is not playing. After a check, restore the installed program and remove the build. Do not install a release draft for him by hand: his program updates itself.
 - Do not print binary content to the feed (base64 from `fs_read` turns into a wall of text).
