@@ -8,7 +8,7 @@
 //! entries' (ids are the same on every site), matched through EE2's `ru/items.ndjson` name pairs.
 
 use item_parser::{IndexedCatalog, ItemLanguage, parse_clipboard};
-use poe2_domain::{ItemRarity, ParsedItem, StatCatalog};
+use poe2_domain::{ItemRarity, ModGeneration, ModifierType, ParsedItem, StatCatalog};
 use stat_filters::SearchProfile;
 use trade_client::catalog::StaticCurrency;
 use trade_client::cx::with_unlisted;
@@ -1018,6 +1018,79 @@ fn a_reported_shields_block_prefix_is_listed_with_the_property_counting_it() {
     assert_eq!(property.roll.as_ref().map(|roll| roll.value), Some(33.0));
     // Life beside it is a stat no property counts.
     assert!(hash_row(&shield, "stat_3299347043").searchable());
+}
+
+#[test]
+fn a_reported_daggers_shortened_modifier_headers_are_read_in_full() {
+    // Report #30, 2026-12-29 (1.1.4, EN client): «trigger engulf darkness is not showing price».
+    // The player's client heads its modifiers `P "Cruel" T3` and `Fractured S "of Blood" T1`: read
+    // as plain lines, they had neither tier nor slot nor kind, so the check picked none of them
+    // and found 10,000 daggers. Ids and texts as the live catalog has them (2026-12-29).
+    let catalog = stat_catalog(&[
+        ("explicit.stat_1509134228", "#% increased Physical Damage"),
+        ("explicit.stat_1940865751", "Adds # to # Physical Damage"),
+        (
+            "explicit.stat_4097332380",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+        ),
+        (
+            "fractured.stat_4097332380",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+        ),
+        (
+            "explicit.stat_1381474422",
+            "#% increased Magnitude of Damaging Ailments you inflict",
+        ),
+        (
+            "explicit.stat_3035140377",
+            "# to Level of all Attack Skills",
+        ),
+        ("crafted.stat_3035140377", "# to Level of all Attack Skills"),
+    ]);
+    let (item, dagger) = reported("report_oblivion_sever_en.txt", &catalog, None);
+    let headers: Vec<_> = item
+        .mods
+        .iter()
+        .filter_map(|modifier| {
+            let info = &modifier.info;
+            Some((
+                info.modifier_type,
+                info.generation?,
+                info.name.as_deref()?,
+                info.tier?,
+            ))
+        })
+        .collect();
+    assert_eq!(
+        headers,
+        [
+            (ModifierType::Explicit, ModGeneration::Prefix, "Cruel", 3),
+            (ModifierType::Explicit, ModGeneration::Prefix, "Gleaming", 5),
+            (
+                ModifierType::Fractured,
+                ModGeneration::Suffix,
+                "of Blood",
+                1
+            ),
+            (
+                ModifierType::Explicit,
+                ModGeneration::Suffix,
+                "of Slow Demise",
+                2
+            ),
+            (
+                ModifierType::Crafted,
+                ModGeneration::Suffix,
+                "of the Essence",
+                1
+            ),
+        ]
+    );
+    assert!(item.is_fractured);
+    // What the dagger is worth: a fractured modifier is searched, fractured, from the start.
+    let trigger = hash_row(&dagger, "stat_4097332380");
+    assert!(trigger.enabled);
+    assert_eq!(trigger.fractured_ids, ["fractured.stat_4097332380"]);
 }
 
 #[test]

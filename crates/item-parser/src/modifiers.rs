@@ -26,6 +26,14 @@ use poe2_domain::{ModGeneration, ModifierInfo, ModifierType, ParsedItem, ParsedM
 use crate::catalog_match::{self, IndexedCatalog};
 use crate::client_strings::ClientStrings;
 
+/// `Prefix Modifier` and `Suffix Modifier` as an English client prints them whose own strings a
+/// tool has shortened: `{ P "Cruel" T3 — Damage }`, `{ Fractured S "of Blood" T1 }`. Player report
+/// #30 (2026-12-29); the strings are tiny-poe2smoother's «Shorter mod lines»
+/// (`src/patches/client_strings.rs`, v0.12.0), which has them for English alone and lets a player
+/// shorten the slots or the tiers by themselves.
+const SHORT_PREFIX: &str = "P";
+const SHORT_SUFFIX: &str = "S";
+
 const SCOURGE_SUFFIX: &str = " (scourge)";
 const AUGMENT_SUFFIX: &str = " (rune)";
 const ADDED_AUGMENT_SUFFIX: &str = " (added rune)";
@@ -185,7 +193,10 @@ fn parse_bracket_form(
                     .name("name")
                     .map(|m| m.as_str().to_string())
                     .filter(|s| !s.is_empty());
-                let tier = caps.name("tier").and_then(|m| m.as_str().parse().ok());
+                let tier = caps
+                    .name("tier")
+                    .or_else(|| caps.name("short_tier"))
+                    .and_then(|m| m.as_str().parse().ok());
                 let rank = caps.name("rank").and_then(|m| m.as_str().parse().ok());
 
                 let mut modifier_type = default_type;
@@ -210,9 +221,13 @@ fn parse_bracket_form(
                 // the flat-suffix-derived default (or the fractured/desecrated/crafted override
                 // above) already determined. Compared case-insensitively: after a stripped
                 // "Fractured"/"Desecrated" word the Russian client continues in lower case.
-                let generation = if type_str.to_lowercase() == cs.prefix_modifier.to_lowercase() {
+                let generation = if type_str == SHORT_PREFIX
+                    || type_str.to_lowercase() == cs.prefix_modifier.to_lowercase()
+                {
                     Some(ModGeneration::Prefix)
-                } else if type_str.to_lowercase() == cs.suffix_modifier.to_lowercase() {
+                } else if type_str == SHORT_SUFFIX
+                    || type_str.to_lowercase() == cs.suffix_modifier.to_lowercase()
+                {
                     Some(ModGeneration::Suffix)
                 } else {
                     None
@@ -336,6 +351,20 @@ mod tests {
         let caps = cs.modifier_line.captures("Implicit Modifier").unwrap();
         assert_eq!(&caps["type"], "Implicit Modifier");
         assert!(caps.name("tier").is_none());
+
+        // Either half of the header shortened alone (report #30).
+        for (header, slot, tier) in [
+            (r#"P "Crackling" (Tier: 7)"#, "P", "tier"),
+            (
+                r#"Prefix Modifier "Crackling" T7"#,
+                "Prefix Modifier",
+                "short_tier",
+            ),
+        ] {
+            let caps = cs.modifier_line.captures(header).unwrap();
+            assert_eq!((&caps["type"], &caps["name"]), (slot, "Crackling"));
+            assert_eq!(&caps[tier], "7", "{header}");
+        }
 
         // No quoted name: the tier text gets swallowed into `type` whole (real, verified
         // upstream behavior -- not a bug in this port).

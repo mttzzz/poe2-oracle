@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.1.5] - 2026-12-29
+
+### Fixed
+
+- **Items with shortened modifier lines are read in full.** Some players shorten the small line over a
+  modifier in their English client: `P "Cruel" T3` instead of `Prefix Modifier "Cruel" (Tier: 3)`.
+  PoE2 Oracle took no tier, prefix, suffix or fractured mark from such lines, so a check of a rare
+  item often selected nothing and found 10,000 listings. It now reads them like the full ones.
+
 ## [1.1.4] - 2026-12-29
 
 ### Fixed
@@ -663,6 +672,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.1.5]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.5
 [1.1.4]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.4
 [1.1.3]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.3
 [1.1.2]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.2

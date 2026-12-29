@@ -134,7 +134,8 @@ pub struct ClientStrings {
     pub item_superior: Regex,
     pub flask_charges: Regex,
     /// `MODIFIER_LINE` -- the bracket `{ <type> ["<name>"] (Tier: N) (Rank: N) }` grammar, named
-    /// groups `type`/`name`/`tier`/`rank`, all but `type` optional.
+    /// groups `type`/`name`/`tier`/`rank`, all but `type` optional. English also takes `T3` for
+    /// `(Tier: 3)`, group `short_tier` (`modifiers::SHORT_PREFIX`).
     pub modifier_line: Regex,
     /// Not a client_strings key (EE2 drops it): the part a bracket line ends with when the game
     /// raises the modifier's values, `— 53% Increased` (`— 62% увеличение`), after its tags.
@@ -237,7 +238,7 @@ pub static EN: LazyLock<ClientStrings> = LazyLock::new(|| {
     item_superior: Regex::new(r"^Superior (?P<rest>.*)$").expect("EN item_superior regex"),
     flask_charges: Regex::new(r"^Currently has \d+ Charges$").expect("EN flask_charges regex"),
     modifier_line: Regex::new(
-        r#"^(?P<type>[^"]+)(?:\s+"(?P<name>[^"]*)")?(?:\s*\(Tier: (?P<tier>\d+)\))?(?:\s*\(Rank: (?P<rank>\d+)\))?$"#,
+        r#"^(?P<type>[^"]+)(?:\s+"(?P<name>[^"]*)")?(?:\s*(?:\(Tier: (?P<tier>\d+)\)|T(?P<short_tier>\d+)))?(?:\s*\(Rank: (?P<rank>\d+)\))?$"#,
     )
     .expect("EN modifier_line regex"),
     modifier_increased: Regex::new(r"^(?P<percent>\d+)% Increased$")

@@ -1,0 +1,32 @@
+Item Class: Daggers
+Rarity: Rare
+Oblivion Sever
+Honed Dagger
+--------
+Quality: +20% (augmented)
+Physical Damage: 100-206 (augmented)
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.90
+--------
+Requires: Level 72, 88 Dex, 67 Int
+--------
+Sockets: S 
+--------
+Item Level: 72
+--------
+Grants Skill: Level 16 Grasp of Darkness
+--------
+{ P "Cruel" T3 — Damage, Physical, Attack }
+138(135-154)% increased Physical Damage
+{ P "Gleaming" T5 — Damage, Physical, Attack }
+Adds 13(10-15) to 21(18-26) Physical Damage
+{ Fractured S "of Blood" T1 }
+Trigger Engulf In Darkness on Hit with Chaos Skills — Unscalable Value
+{ S "of Slow Demise" T2 — Ailment }
+25(20-30)% increased Magnitude of Damaging Ailments you inflict
+{ Crafted S "of the Essence" T1 — Attack }
++2 to Level of all Attack Skills
+--------
+Fractured Item
+--------
+Note: ~b/o 25 divine
