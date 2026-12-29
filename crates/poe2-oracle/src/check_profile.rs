@@ -90,7 +90,8 @@ impl CycleRate {
     pub fn between(earlier: (Duration, u64), later: (Duration, u64)) -> Option<CycleRate> {
         let span = later.0.checked_sub(earlier.0)?;
         let ticks = later.1.checked_sub(earlier.1)?;
-        (span >= Self::MIN_SPAN && ticks > 0).then(|| CycleRate(ticks as f64 / span.as_secs_f64()))
+        (span >= Self::MIN_SPAN && ticks > 0)
+            .then_some(CycleRate(ticks as f64 / span.as_secs_f64()))
     }
 
     /// How long `cycles` ran for at this rate.

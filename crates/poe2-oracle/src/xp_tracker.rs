@@ -1854,7 +1854,7 @@ impl XpTracker {
         XpStatus {
             fraction: self.last.map(|(_, value)| value),
             rate_per_hour: (self.counted >= MIN_RATE_TIME)
-                .then(|| self.weighted_gain / self.weighted_secs * 3600.0),
+                .then_some(self.weighted_gain / self.weighted_secs * 3600.0),
             level: self.level,
             activity: self.activity(),
             map: self.clock.and_then(|now| self.maps.status(now)),

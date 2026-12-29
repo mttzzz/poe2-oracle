@@ -24,7 +24,7 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
           df -h /
 
-      # The project's own lane runner image (lanes/runner.Dockerfile): rust:1-bookworm plus the
+      # The project's own lane runner image (lanes/runner.Dockerfile): the Rust it names plus the
       # mingw-w64 cross toolchain for x86_64-pc-windows-gnu (the app's only target) and the
       # rustfmt/clippy components. Built fresh here rather than pulled from a registry -- only CI
       # and the lane use it, and a from-Dockerfile build is the standard, boring way to use a

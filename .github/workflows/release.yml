@@ -38,8 +38,8 @@ on:
 
 permissions: {}
 
-# The Rust every job builds with: the lane's (lanes/runner.Dockerfile, rust:1-bookworm), which
-# checks the code, on 2026-09-26. Pinned here rather than in a rust-toolchain.toml, which would
+# The Rust every job builds with: the lane's (lanes/runner.Dockerfile), which checks the code, as it
+# was on 2026-09-26. Pinned here rather than in a rust-toolchain.toml, which would
 # switch the lane, CI and the web service's image too: a release just must not change compilers
 # because a runner image moved on. RUSTUP_TOOLCHAIN overrides a runner's default toolchain.
 env:

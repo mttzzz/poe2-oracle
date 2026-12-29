@@ -1,7 +1,7 @@
 # The lane contract for this project.
 #
 # The [image] section: the shared lanes/runner:1 (node/bun/chromium) doesn't carry the Rust toolchain
-# this workspace needs. A custom image based on rust:1-bookworm instead:
+# this workspace needs. A custom image based on the official rust one instead:
 # mingw-w64 (cross-compiling the app for x86_64-pc-windows-gnu, its only platform;
 # the oracle-web server is built for Linux with the same toolchain) plus the
 # rustfmt/clippy components for the CI gate (step 9 of the architecture plan) and Bun: format, lint and

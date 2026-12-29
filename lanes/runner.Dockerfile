@@ -1,4 +1,7 @@
-FROM rust:1-bookworm
+# A named release, not `rust:1`: clippy's lints change with every one, and CI, which builds this image
+# anew each time, went red on 2026-12-29 because 1.101 had come out, while the lane still checked with
+# 1.100. A newer one comes in here on purpose, with whatever its clippy finds.
+FROM rust:1.101-bookworm
 
 # This project ships to Windows exclusively for now -- the runner cross-compiles from this Linux
 # lane via mingw-w64, no MSVC/Windows SDK involved.
@@ -11,7 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       pkg-config git ca-certificates curl \
  && rm -rf /var/lib/apt/lists/*
 RUN rustup target add x86_64-pc-windows-gnu
-# fmt/clippy are not part of the default `rust:1-bookworm` toolchain install; step 9 of the
+# fmt/clippy are not part of the default `rust` image; step 9 of the
 # architecture plan's CI gate (`cargo fmt --check`, `cargo clippy --workspace -- -D warnings`)
 # needs both.
 RUN rustup component add rustfmt clippy
