@@ -17,10 +17,9 @@
   "chips": [
     { "label": "Class:", "value": "Helmets", "toggle": true },
     { "label": "Required Level:", "value": "59" },
-    { "label": "Quality:", "value": "+20%", "color": "value" },
     { "label": "Rarity:", "value": "Rare", "select": true },
     { "value": "Uncorrupted only", "select": true },
-    { "label": "Stats:", "value": "3 of 8", "toggle": true }
+    { "label": "Stats:", "value": "3 of 9", "toggle": true }
   ],
   "profile": { "label": "Profile:", "choice": "Quick price" },
   "bounds": { "min": "min", "max": "max" },
@@ -37,12 +36,44 @@
       ],
       "chips": [
         { "text": "Item Level: #", "value": "63" },
-        { "text": "Sockets: #", "value": "1" }
+        { "text": "Sockets: #", "value": "1" },
+        { "text": "Quality: #%", "value": "20" }
       ]
     },
     {
       "title": "Prefixes · 3",
       "rows": [
+        {
+          "tier": 1,
+          "text": "+# to Evasion Rating",
+          "value": "193",
+          "counted": {
+            "label": "counted in",
+            "text": "Evasion Rating: #",
+            "value": "1317"
+          }
+        },
+        {
+          "tier": 2,
+          "text": "#% increased Evasion Rating",
+          "value": "84",
+          "counted": {
+            "label": "counted in",
+            "text": "Evasion Rating: #",
+            "value": "1317"
+          }
+        },
+        {
+          "tier": 2,
+          "source": { "kind": "desecrated", "label": "desecrated" },
+          "text": "#% increased Evasion Rating",
+          "value": "35",
+          "counted": {
+            "label": "counted in",
+            "text": "Evasion Rating: #",
+            "value": "1317"
+          }
+        },
         {
           "tier": 2,
           "source": { "kind": "desecrated", "label": "desecrated" },
@@ -78,6 +109,21 @@
           "text": "#% reduced Attribute Requirements",
           "value": "15",
           "min": "15"
+        }
+      ]
+    },
+    {
+      "title": "Other modifiers",
+      "rows": [
+        {
+          "source": { "kind": "augment", "label": "augment" },
+          "text": "#% increased Armour, Evasion and Energy Shield",
+          "value": "18",
+          "counted": {
+            "label": "counted in",
+            "text": "Evasion Rating: #",
+            "value": "1317"
+          }
         }
       ]
     },

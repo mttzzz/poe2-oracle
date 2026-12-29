@@ -1494,10 +1494,14 @@ impl PriceCheckApp {
 
     /// Toggles one filter's checkbox. Does NOT trigger a re-search on its own (matches the
     /// reference's own lack of any debounce/auto-search-on-edit -- see `run_search`'s doc
-    /// comment).
+    /// comment). A checked property is shown, as a profile's is: a minor DPS share checked from a
+    /// mod it counts would otherwise be searched out of sight.
     pub fn toggle_filter(&mut self, row: usize, cx: &mut Context<Self>) {
         if let Some(filter) = self.filters.get_mut(row) {
             filter.enabled = !filter.enabled;
+            if filter.tag == stat_filters::FilterTag::Property {
+                filter.hidden &= !filter.enabled;
+            }
             cx.notify();
         }
     }

@@ -58,6 +58,8 @@ import {
  * @property {Slider} [slider]
  * @property {boolean} [free] an empty affix slot
  * @property {string} [note] said under a row the search can't use, which has no checkbox or boxes
+ * @property {{ label: string, text: string, value: string }} [counted] the property that counts
+ * the mod, said at the row's end in place of the boxes; the row has no checkbox either
  */
 
 /**
@@ -300,7 +302,7 @@ function filterSection(section, bounds) {
  * @param {Bounds} bounds
  */
 function filterRow(row, bounds) {
-  const searchable = !row.note
+  const searchable = !row.note && !row.counted
   const badges =
     (row.tier || row.source || row.sum) &&
     h(
@@ -310,9 +312,10 @@ function filterRow(row, bounds) {
       row.source && h('span', `oui-panel-source oui-panel-source--${row.source.kind}`, row.source.label),
       row.sum && h('span', 'oui-panel-sum', row.sum),
     )
-  const text = row.free
+  const stat = row.free
     ? h('div', 'oui-panel-text oui-panel-text--free', row.text)
     : h('div', 'oui-panel-text', statLine(row.text, row.value))
+  const text = row.counted ? h('div', 'oui-panel-counted', stat, countedIn(row.counted)) : stat
   return h(
     'div',
     `oui-panel-row${row.checked && searchable ? ' oui-panel-row--on' : ''}`,
@@ -327,7 +330,7 @@ function filterRow(row, bounds) {
         h('div', 'oui-panel-bounds', boundBox(row.min, bounds.min), boundBox(row.max, bounds.max)),
     ),
     searchable && row.checked && row.slider && rollSlider(row.slider),
-    !searchable && h('div', 'oui-panel-note', row.note),
+    row.note && h('div', 'oui-panel-note', row.note),
   )
 }
 
@@ -343,6 +346,14 @@ function statLine(template, value) {
   const roll = h('b', 'oui-panel-roll', value)
   if (pieces.length === 2) return [pieces[0].replace(/[+-]+$/, ''), roll, pieces[1]]
   return [template, ': ≈', roll]
+}
+
+/**
+ * What a mod's row says of the property that counts it -- `render_counted_in`.
+ * @param {NonNullable<Row['counted']>} counted
+ */
+function countedIn({ label, text, value }) {
+  return h('div', 'oui-panel-counted-in', label, h('span', null, text.replace('#', value)))
 }
 
 /**

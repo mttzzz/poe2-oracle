@@ -167,6 +167,12 @@ pathofexile.com (section **Account** of the [settings](settings.md#account)): th
 stats up only for a signed-in account. Signed out, the modifiers a sum would add up are rows of
 their own. A line the trade site cannot search says **not part of the search**.
 
+A modifier that raises one of the item's own properties, such as **27% increased Block chance** on a
+shield or increased Physical Damage on a weapon, has neither checkbox nor boxes. At its right end it
+says where it went: **counted in Block: 33%**. The search goes by that value, not by the modifier, as
+another item can reach the same block with other modifiers. Click the underlined property to add it
+to the search, and once more to take it out.
+
 An item property left out of the search, such as item level, sockets or quality, is not a row but
 a small chip with an empty checkbox under its section's rows. Click it to add it to the search: its
 row appears, with bounds from the item's value. Untick the row and it folds back into a chip.

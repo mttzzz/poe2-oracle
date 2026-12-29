@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.1.4] - 2026-12-29
+
+### Fixed
+
+- **A modifier counted in one of the item's properties is no longer missing from the list.** A
+  shield's increased Block chance, a weapon's increased Physical Damage, armour's increased Evasion
+  Rating and the like went into the property's value, and their own lines disappeared from the
+  prefixes and suffixes. Each is now listed with its tier and says which value it is in, such as
+  **counted in Block: 33%**. Click that value to add it to the search or take it out. What a check
+  searches for stays the same.
+
 ## [1.1.3] - 2026-12-27
 
 ### Fixed
@@ -652,6 +663,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.1.4]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.4
 [1.1.3]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.3
 [1.1.2]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.2
 [1.1.1]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.1

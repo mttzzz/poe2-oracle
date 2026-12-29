@@ -1,0 +1,24 @@
+Item Class: Tower Shields
+Rarity: Rare
+Grim Fend
+Blacksteel Tower Shield
+--------
+Block chance: 33% (augmented)
+Armour: 192
+--------
+Requires: Level 61, 86 (unmet) Str
+--------
+Item Level: 82
+--------
+Grants Skill: Raise Shield
+--------
+{ Prefix Modifier "Fecund" (Tier: 2) — Life }
++161(160-179) to maximum Life
+{ Prefix Modifier "Adamant" (Tier: 1) }
+27(25-30)% increased Block chance
+{ Suffix Modifier "of Magma" (Tier: 2) — Elemental, Fire, Resistance }
++40(36-40)% to Fire Resistance
+{ Suffix Modifier "of Adamantite Skin" (Tier: 3) }
++181(164-206) to Stun Threshold
+{ Suffix Modifier "of the Sentry" (Tier: 3) — Physical }
+6% additional Physical Damage Reduction

@@ -140,6 +140,7 @@ mod tests {
             weighted_sum: false,
             none_of: false,
             fractured_ids: Vec::new(),
+            counted_in: Vec::new(),
         }
     }
 

@@ -178,14 +178,23 @@ pub struct SearchFilter {
     /// a fractured item is worth its fractured modifier, and a listing like it has the same one
     /// fractured. Empty on every other row.
     pub fractured_ids: Vec<String>,
+    /// The properties whose value already counts the row's stat, by their rows' trade ids: `Block:
+    /// 33%` counts `27% increased Block chance`, `Armour` and `Evasion Rating` both an increase of
+    /// the two. A search takes the stat through them (`property::counted_in`), so such a row is
+    /// shown for the item's sake and never searched. Player report #29 (2026-12-29): a shield's
+    /// block prefix was nowhere among its modifiers. Empty on every other row.
+    pub counted_in: Vec<String>,
 }
 
 impl SearchFilter {
     /// Whether a trade search can use the row at all: it has a trade id -- a line the catalog
     /// doesn't know has none -- and a roll, unless it's a flag stat, which a listing matches by
-    /// having it. A property is always a range.
+    /// having it. A property is always a range. A stat the item's properties count is searched
+    /// through them (`counted_in`).
     pub fn searchable(&self) -> bool {
-        !self.trade_ids.is_empty() && (self.roll.is_some() || self.tag != FilterTag::Property)
+        !self.trade_ids.is_empty()
+            && (self.roll.is_some() || self.tag != FilterTag::Property)
+            && self.counted_in.is_empty()
     }
 }
 
@@ -273,13 +282,13 @@ impl Rows {
             .iter()
             .map(|row| property::merged_mods(item, &row.trade_ids[0]))
             .collect();
-        let (mut mod_rows, mut mod_sources) = per_mod_filters(item, catalog);
+        let (mut mod_rows, mut mod_sources) = per_mod_filters(item, catalog, &filters);
         legacy::settle(item, catalog, &mut mod_rows, &mut mod_sources);
         let weighted_sums = match session {
             Session::SignedIn => weighted::weighted_sums(item, catalog),
             Session::Anonymous => Vec::new(),
         };
-        let totals = pseudo::pseudo_filters(item, catalog, &mut mod_rows)
+        let totals = pseudo::pseudo_filters(item, catalog, &filters, &mut mod_rows)
             .into_iter()
             .chain(weighted_sums);
         for (row, row_sources) in totals {
@@ -406,10 +415,13 @@ impl Rows {
     /// A property row no score reaches (item level, sockets, quality, gem and waystone rows)
     /// keeps EE2's own checkbox in Quick Price and Exact Match. Then every profile checks the
     /// rows PoE Overlay II always searches and the fractured mods' (`always_searched`). A checked
-    /// row is shown.
+    /// row is shown. No profile checks a row the properties count (`SearchFilter::counted_in`).
     fn pick(&mut self, item: &ParsedItem, profile: SearchProfile) {
         let picks = rank::quick_picks(self.candidates());
         for (index, (filter, sources)) in self.filters.iter_mut().zip(&self.sources).enumerate() {
+            if !filter.counted_in.is_empty() {
+                continue;
+            }
             let picked = || picks.contains(&Pick::Row(index));
             let on = match (filter.tag, profile) {
                 (FilterTag::Property, _) if !property::scored(&filter.trade_ids[0]) => {
@@ -549,6 +561,7 @@ fn waystone_modifier_count(item: &ParsedItem, catalog: &StatCatalog) -> Option<S
         weighted_sum: false,
         none_of: false,
         fractured_ids: Vec::new(),
+        counted_in: Vec::new(),
     })
 }
 
@@ -591,6 +604,7 @@ fn unrevealed_modifier_count(item: &ParsedItem, catalog: &StatCatalog) -> Option
         weighted_sum: false,
         none_of: false,
         fractured_ids: Vec::new(),
+        counted_in: Vec::new(),
     })
 }
 
@@ -730,6 +744,7 @@ fn settle_exact_kinds(
                     weighted_sum: false,
                     none_of: false,
                     fractured_ids: Vec::new(),
+                    counted_in: Vec::new(),
                 },
             );
         }
@@ -828,6 +843,8 @@ struct ModStatGroup {
     tier: Option<u32>,
     /// The affix slot every contributing mod shares; `None` once two disagree.
     generation: Option<ModGeneration>,
+    /// The properties counting the stat (`SearchFilter::counted_in`).
+    counted_in: Vec<String>,
 }
 
 impl ModStatGroup {
@@ -836,6 +853,7 @@ impl ModStatGroup {
         bucket: GroupBucket,
         stat: &ParsedStat,
         generation: Option<ModGeneration>,
+        counted_in: Vec<String>,
     ) -> Self {
         Self {
             stat_id,
@@ -852,6 +870,7 @@ impl ModStatGroup {
             modifier_types: Vec::new(),
             tier: None,
             generation,
+            counted_in,
         }
     }
 
@@ -899,14 +918,16 @@ impl ModStatGroup {
             dp: self.dp,
             bound,
         });
+        let searched = self.counted_in.is_empty();
         // The item's own words when one line it prints another way than the catalog is the whole
         // row (`40% шанс наложения оцепенения...` for `Накладывает оцепенение...`); a total of
         // several reads the catalog's way.
         let display_text = match self.printed {
             Some(printed) if self.count == 1 => printed,
-            _ => self.text.clone(),
+            _ if searched => self.text.clone(),
+            _ => without_kind(&self.text).to_owned(),
         };
-        let fractured_ids = if self.stat_id.starts_with("fractured.") {
+        let fractured_ids = if searched && self.stat_id.starts_with("fractured.") {
             same_text_ids(catalog, &self.stat_id)
         } else {
             Vec::new()
@@ -930,20 +951,32 @@ impl ModStatGroup {
             weighted_sum: false,
             none_of: false,
             fractured_ids,
+            counted_in: self.counted_in,
         };
         (filter, self.sources)
+    }
+}
+
+/// `text` without the kind the trade site puts after a stat it files twice, `(Local)` or
+/// `(На предмете)`: the item never prints it, and beside the property counting the stat it says
+/// nothing more.
+fn without_kind(text: &str) -> &str {
+    match text.rsplit_once(" (") {
+        Some((stat, kind)) if kind.ends_with(')') => stat,
+        _ => text,
     }
 }
 
 /// Groups every stat-id-bearing `ParsedStat` across `item.mods` (see `group_bucket`) into one
 /// `SearchFilter` per group, in first-seen order, each with the mods it totals. Stats with
 /// `stat_id: None` are skipped -- unmatched against the trade catalog, they already surface via
-/// `item.unknown_mods` for display elsewhere, not this crate's concern -- and so are stats a
-/// property row already counts (`property::folded_into_properties`). A row carries every trade id
-/// its text has (`same_text_ids`).
+/// `item.unknown_mods` for display elsewhere, not this crate's concern. A stat one of the item's
+/// `properties` already counts gets a row that says so and is never searched
+/// (`SearchFilter::counted_in`). A row carries every trade id its text has (`same_text_ids`).
 fn per_mod_filters(
     item: &ParsedItem,
     catalog: &StatCatalog,
+    properties: &[SearchFilter],
 ) -> (Vec<SearchFilter>, Vec<Vec<usize>>) {
     let mut groups: Vec<ModStatGroup> = Vec::new();
     for (index, modifier) in item.mods.iter().enumerate() {
@@ -952,9 +985,6 @@ fn per_mod_filters(
             let Some(stat_id) = stat.stat_id.as_deref() else {
                 continue;
             };
-            if property::folded_into_properties(item, stat_id) {
-                continue;
-            }
             let group = groups
                 .iter()
                 .position(|g| g.bucket == bucket && g.stat_id == stat_id)
@@ -964,6 +994,9 @@ fn per_mod_filters(
                         bucket,
                         stat,
                         modifier.info.generation,
+                        property::counted_in(properties, stat_id)
+                            .map(str::to_owned)
+                            .collect(),
                     ));
                     groups.len() - 1
                 });
@@ -1075,6 +1108,7 @@ fn empty_affix_filters(item: &ParsedItem, catalog: &StatCatalog) -> Vec<SearchFi
                 weighted_sum: false,
                 none_of: false,
                 fractured_ids: Vec::new(),
+                counted_in: Vec::new(),
             })
         })
         .collect()
@@ -1324,6 +1358,70 @@ mod tests {
     }
 
     #[test]
+    fn a_stat_the_items_properties_count_is_shown_and_searched_by_no_profile() {
+        // A rare crossbow: a prefix that is all in its physical DPS, one half in it, and a
+        // fractured suffix that is all in its attacks per second.
+        let mut crossbow = item(
+            ItemRarity::Rare,
+            "weapon.crossbow",
+            vec![
+                tiered(
+                    Prefix,
+                    1,
+                    rolled("explicit.stat_1509134228", 173.0, 170.0, 179.0),
+                ),
+                affix(Prefix, rolled("explicit.stat_1509134228", 78.0, 75.0, 79.0)),
+                tiered(
+                    Suffix,
+                    1,
+                    rolled("fractured.stat_681332047", 25.0, 23.0, 25.0),
+                ),
+            ],
+        );
+        crossbow.mods[1]
+            .stats
+            .push(rolled("explicit.stat_803737631", 175.0, 175.0, 200.0));
+        crossbow.mods[2].info.modifier_type = ModifierType::Fractured;
+        crossbow.is_fractured = true;
+        crossbow.item_level = Some(82);
+        crossbow.weapon_physical = Some((414, 1043));
+        crossbow.weapon_aps = Some(2.07);
+
+        for profile in [
+            SearchProfile::QuickPrice,
+            SearchProfile::ExactMatch,
+            SearchProfile::Broad,
+            SearchProfile::CraftingBase,
+        ] {
+            let filters = build_filters(
+                &crossbow,
+                profile,
+                &StatCatalog::default(),
+                Session::SignedIn,
+            );
+            // Both prefixes' rolls in one row, as any stat two mods share.
+            let damage = row(&filters, "explicit.stat_1509134228");
+            assert_eq!(damage.counted_in, ["equipment_filters.pdps"]);
+            assert_eq!(damage.roll.as_ref().expect("roll").value, 251.0);
+            assert_eq!(damage.generation, Some(Prefix));
+            let speed = row(&filters, "fractured.stat_681332047");
+            assert_eq!(speed.counted_in, ["equipment_filters.aps"]);
+            assert_eq!(speed.tag, FilterTag::Fractured);
+            for counted in [damage, speed] {
+                assert!(
+                    !counted.enabled && !counted.searchable(),
+                    "{profile:?}: {}",
+                    counted.trade_ids[0]
+                );
+                assert!(counted.fractured_ids.is_empty());
+            }
+            // The other half of the second prefix is a stat no property counts.
+            let accuracy = row(&filters, "explicit.stat_803737631");
+            assert!(accuracy.counted_in.is_empty() && accuracy.searchable());
+        }
+    }
+
+    #[test]
     fn signed_out_the_mods_a_weighted_sum_would_add_up_compete_as_rows_of_their_own() {
         let filters = build_filters(
             &ring(),
@@ -1460,12 +1558,9 @@ mod tests {
         let energy_shield = row(&filters, "equipment_filters.es");
         assert!((energy_shield.score.expect("scored") - 4.55).abs() < 1e-9);
         assert!(energy_shield.enabled);
-        assert!(
-            filters
-                .iter()
-                .all(|filter| filter.trade_ids[0] != "explicit.stat_4015621042"),
-            "the local mod folds into the property"
-        );
+        let increase = row(&filters, "explicit.stat_4015621042");
+        assert_eq!(increase.counted_in, ["equipment_filters.es"]);
+        assert!(!increase.enabled, "searched through the property");
     }
 
     #[test]

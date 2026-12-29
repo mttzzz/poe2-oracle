@@ -379,6 +379,37 @@
   font-style: italic;
 }
 
+/* A mod a property counts: its text, then which one at the row's right end, on a line of its own
+   where the text leaves no room. */
+.oui-panel-counted {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: var(--p8);
+  min-width: 0;
+  min-height: var(--p24);
+}
+
+.oui-panel-counted > .oui-panel-text {
+  flex: none;
+  max-width: 100%;
+}
+
+.oui-panel-counted-in {
+  display: flex;
+  gap: var(--p4);
+  margin-left: auto;
+  padding-top: var(--p2);
+  color: var(--text-dim);
+  font-size: calc(12 * var(--u));
+}
+
+.oui-panel-counted-in > span {
+  border-bottom: 1px dashed var(--border-gold);
+  color: var(--gold);
+}
+
 .oui-panel-roll {
   color: var(--text-value);
   font-weight: 700;

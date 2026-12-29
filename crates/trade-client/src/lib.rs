@@ -850,8 +850,9 @@ fn none_of_group(filter: &stat_filters::SearchFilter) -> Option<StatGroup<'_>> {
 /// in the item's own words (`SearchFilter::inverted`) has its bounds negated and swapped back
 /// into the catalog's terms. The ids are the row's fractured ones among `fractured_listings` only,
 /// where it has them, else its own. `None` for a row without a trade id, for a property row,
-/// which `property_filter` places instead, for a weighted sum (`weighted_sum_group`) and for a
-/// row of stats a listing must have none of (`none_of_group`).
+/// which `property_filter` places instead, for a stat the item's properties count
+/// (`SearchFilter::counted_in`), for a weighted sum (`weighted_sum_group`) and for a row of stats
+/// a listing must have none of (`none_of_group`).
 fn stat_filter_entries(
     filter: &stat_filters::SearchFilter,
     fractured_listings: bool,
@@ -859,7 +860,7 @@ fn stat_filter_entries(
     if filter.tag == stat_filters::FilterTag::Property
         || filter.weighted_sum
         || filter.none_of
-        || filter.trade_ids.is_empty()
+        || !filter.searchable()
     {
         return None;
     }
@@ -3434,6 +3435,7 @@ mod search_request_tests {
             weighted_sum: false,
             none_of: false,
             fractured_ids: Vec::new(),
+            counted_in: Vec::new(),
         }
     }
 
@@ -3498,6 +3500,7 @@ mod search_request_tests {
             weighted_sum: false,
             none_of: false,
             fractured_ids: Vec::new(),
+            counted_in: Vec::new(),
         }
     }
 
@@ -3651,6 +3654,25 @@ mod search_request_tests {
             stats(&SearchScope::default(), &unchecked)[1]["disabled"],
             true
         );
+    }
+
+    #[test]
+    fn a_stat_the_items_properties_count_is_never_sent() {
+        // Player report #29: a shield's block prefix, already in its Block line, is shown for the
+        // item's sake. Sent beside the property, even as an unchecked row, it would ask twice.
+        let counted = SearchFilter {
+            counted_in: vec!["equipment_filters.block".to_owned()],
+            ..strength_filter(Some(27.0), None)
+        };
+        let filters = [counted, strength_filter(Some(22.0), None)];
+        let scope = SearchScope::default();
+        let body = filtered_search_body(&scope, &filters, ListingStatus::Online);
+        let body = serde_json::to_value(body).expect("the body serializes");
+        assert_eq!(
+            body["query"]["stats"][0]["filters"],
+            serde_json::json!([entry_json(&filters[1])])
+        );
+        assert_eq!(enabled_stat_rows(&filters), 1);
     }
 
     #[test]

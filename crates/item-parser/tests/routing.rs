@@ -167,6 +167,12 @@ fn every_fixture_gets_filters_and_a_route() {
             &stats,
             stat_filters::Session::SignedIn,
         );
+        // No modifier the parser knows goes missing from the panel (report #29).
+        for stat in item.mods.iter().flat_map(|modifier| &modifier.stats) {
+            if let Some((_, hash)) = stat.stat_id.as_deref().and_then(|id| id.split_once('.')) {
+                hash_row(&filters, hash);
+            }
+        }
         let route = route_search(&item, &catalog, &[]);
         let kind = match &route {
             SearchRoute::Market { trade_id } => {
@@ -972,6 +978,46 @@ fn reported_desecrated_and_fractured_rows_search_the_stat_of_any_kind() {
     assert_eq!(cold.tag, stat_filters::FilterTag::Fractured);
     assert_eq!(cold.trade_ids, ["explicit.stat_4067062424"]);
     assert_eq!(cold.fractured_ids, ["fractured.stat_4067062424"]);
+}
+
+#[test]
+fn a_reported_shields_block_prefix_is_listed_with_the_property_counting_it() {
+    // Report #29, 2026-12-29 (1.1.3, EN client): «block chance prefix doesnt show». The shield's
+    // Block line counts it, so the search goes by that, and the panel, whose heading said
+    // «Prefixes · 2», listed one. Ids and texts as the live catalog has them (2026-12-29).
+    let catalog = stat_catalog(&[
+        ("explicit.stat_3299347043", "# to maximum Life"),
+        ("explicit.stat_4147897060", "#% increased Block chance"),
+        (
+            "explicit.stat_2481353198",
+            "#% increased Block chance (Local)",
+        ),
+        ("explicit.stat_3372524247", "#% to Fire Resistance"),
+        ("explicit.stat_915769802", "# to Stun Threshold"),
+        (
+            "explicit.stat_3771516363",
+            "#% additional Physical Damage Reduction",
+        ),
+    ]);
+    let (item, shield) = reported("report_grim_fend_en.txt", &catalog, None);
+    assert!(
+        item.unknown_mods.is_empty(),
+        "unread: {:?}",
+        item.unknown_mods
+    );
+    let block = hash_row(&shield, "stat_2481353198");
+    assert_eq!(block.display_text, "#% increased Block chance");
+    assert_eq!(block.roll.as_ref().map(|roll| roll.value), Some(27.0));
+    assert_eq!(block.generation, Some(poe2_domain::ModGeneration::Prefix));
+    assert_eq!(block.counted_in, ["equipment_filters.block"]);
+    assert!(!block.searchable() && !block.enabled);
+    // Its tier badge says what the tier rolls, as any modifier's.
+    let tier = block.tier_info.expect("a tier the table knows");
+    assert_eq!((tier.current, tier.tier_floor), (1, Some(25.0)));
+    let property = row(&shield, "equipment_filters.block");
+    assert_eq!(property.roll.as_ref().map(|roll| roll.value), Some(33.0));
+    // Life beside it is a stat no property counts.
+    assert!(hash_row(&shield, "stat_3299347043").searchable());
 }
 
 #[test]

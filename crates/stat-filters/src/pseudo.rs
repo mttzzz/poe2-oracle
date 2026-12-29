@@ -17,7 +17,7 @@
 
 use poe2_domain::{ItemRarity, ModifierType, ParsedItem, StatCatalog};
 
-use crate::property::{folded_into_properties, uses_exact_preset};
+use crate::property::{counted_in, uses_exact_preset};
 use crate::{FilterTag, RollBound, SearchFilter, SearchFilterRoll, catalog_text};
 
 // Resistance bits of `Stat::Resistance`: an EE2 `RESISTANCES_INFO` entry's elements and chaos.
@@ -368,8 +368,8 @@ struct Row {
 /// EE2's `filterPseudo`: the pseudo rows for `item`, in rule order, each with the mods it sums
 /// (indexes into `item.mods`), and with every row in `mod_filters` that a rule reads deselected
 /// and hidden. Each row searches its pseudo trade id and reads as that id's template in `catalog`
-/// (the site's language), or the English one when `catalog` lacks it. Stats a property row
-/// already counts feed no total: EE2 removes them first (`item-property.ts:165-173`).
+/// (the site's language), or the English one when `catalog` lacks it. Stats one of the item's
+/// `properties` already counts feed no total: EE2 removes them first (`item-property.ts:165-173`).
 ///
 /// EE2 runs it only in its default preset (`create-presets.ts:45-83`), so an item it prices with
 /// the exact preset (`uses_exact_preset`) gets neither; nor do Split Personality and uniques that
@@ -378,6 +378,7 @@ struct Row {
 pub(crate) fn pseudo_filters(
     item: &ParsedItem,
     catalog: &StatCatalog,
+    properties: &[SearchFilter],
     mod_filters: &mut [SearchFilter],
 ) -> Vec<(SearchFilter, Vec<usize>)> {
     if uses_exact_preset(item)
@@ -399,7 +400,7 @@ pub(crate) fn pseudo_filters(
         }
     }
 
-    let sources = sources(item);
+    let sources = sources(item, properties);
     let mut rows: Vec<Row> = RULES
         .iter()
         .filter_map(|rule| evaluate(rule, &sources))
@@ -437,6 +438,7 @@ pub(crate) fn pseudo_filters(
                 weighted_sum: false,
                 none_of: false,
                 fractured_ids: Vec::new(),
+                counted_in: Vec::new(),
             };
             (filter, row.sources)
         })
@@ -463,15 +465,15 @@ fn classify(trade_id: &str) -> Option<Stat> {
         .map(|&(_, stat)| stat)
 }
 
-/// Every stat line on `item` that some rule reads and no property row counts.
-fn sources(item: &ParsedItem) -> Vec<Source> {
+/// Every stat line on `item` that some rule reads and none of its `properties` counts.
+fn sources(item: &ParsedItem, properties: &[SearchFilter]) -> Vec<Source> {
     item.mods
         .iter()
         .enumerate()
         .flat_map(|(index, modifier)| {
             modifier.stats.iter().filter_map(move |stat| {
                 let stat_id = stat.stat_id.as_deref()?;
-                if folded_into_properties(item, stat_id) {
+                if counted_in(properties, stat_id).next().is_some() {
                     return None;
                 }
                 Some(Source {

@@ -72,12 +72,12 @@ pub(crate) fn scored(trade_id: &str) -> bool {
     trade_id.starts_with("equipment_filters.") && trade_id != "equipment_filters.rune_sockets"
 }
 
-/// The mods of `item` a property row counts, whose best score it takes (PoE Overlay II's
-/// property pseudo totals, ~18100): the local ones scaling it, which fold into it
-/// (`folded_into_properties`). Total DPS and reload time have none; block takes the local block
-/// chance mods EE2 folds into it, which PoE Overlay II leaves listed as mods of their own.
-pub(crate) fn merged_mods(item: &ParsedItem, trade_id: &str) -> Vec<usize> {
-    let scaling: &[&[&str]] = match trade_id {
+/// The stats the property row searching `trade_id` counts, by stat hash: the local ones scaling
+/// it (PoE Overlay II's property pseudo totals, ~18100). Total DPS and reload time have none;
+/// block takes the local block chance mods EE2 folds into it, which PoE Overlay II leaves listed
+/// as mods of their own.
+fn counted_stats(trade_id: &str) -> &'static [&'static [&'static str]] {
+    match trade_id {
         "equipment_filters.ar" => &[ARMOUR.flat, ARMOUR.incr],
         "equipment_filters.ev" => &[EVASION.flat, EVASION.incr],
         "equipment_filters.es" => &[ENERGY_SHIELD.flat, ENERGY_SHIELD.incr],
@@ -89,22 +89,47 @@ pub(crate) fn merged_mods(item: &ParsedItem, trade_id: &str) -> Vec<usize> {
         // Its `local_critical_strike_chance` alone: the flat local roll.
         "equipment_filters.crit" => &[CRIT_CHANCE.flat],
         "equipment_filters.spirit" => &[SPIRIT.incr],
-        _ => return Vec::new(),
-    };
-    let merged = |stat_id: &str| {
-        folded_into_properties(item, stat_id)
-            && scaling
-                .iter()
-                .any(|hashes| hashes.contains(&stat_hash(stat_id)))
-    };
+        _ => &[],
+    }
+}
+
+/// Whether the property row searching `trade_id` counts the stat with trade id `stat_id`.
+fn counts(trade_id: &str, stat_id: &str) -> bool {
+    let hash = stat_hash(stat_id);
+    counted_stats(trade_id)
+        .iter()
+        .any(|hashes| hashes.contains(&hash))
+}
+
+/// The property rows among `rows` that count the stat with trade id `stat_id`, by their trade
+/// ids: a search takes the stat through them alone, so the mod and pseudo rows leave it out --
+/// EE2's `removeUsedStats` (`item-property.ts:165-173`, `438-446`). Searched besides, a local
+/// "#% increased Armour" would constrain the search a second time, and under the global id at
+/// that: `item-parser` resolves the clipboard line to it because the local stat's catalog text
+/// ends in " (Local)". EE2 drops every such stat of an armour piece or weapon with any property
+/// row at all; here one that none of the item's properties counts -- "#% increased Block chance"
+/// on an item without a Block line -- stays a mod like any other.
+pub(crate) fn counted_in<'a>(
+    rows: &'a [SearchFilter],
+    stat_id: &str,
+) -> impl Iterator<Item = &'a str> {
+    rows.iter()
+        .filter(|row| row.tag == FilterTag::Property)
+        .map(|row| row.trade_ids[0].as_str())
+        .filter(move |trade_id| counts(trade_id, stat_id))
+}
+
+/// The mods of `item` the property row searching `trade_id` counts, whose best score it takes.
+pub(crate) fn merged_mods(item: &ParsedItem, trade_id: &str) -> Vec<usize> {
     item.mods
         .iter()
         .enumerate()
         .filter(|(_, modifier)| {
-            modifier
-                .stats
-                .iter()
-                .any(|stat| stat.stat_id.as_deref().is_some_and(merged))
+            modifier.stats.iter().any(|stat| {
+                stat.stat_id
+                    .as_deref()
+                    .is_some_and(|id| counts(trade_id, id))
+            })
         })
         .map(|(index, _)| index)
         .collect()
@@ -256,24 +281,6 @@ fn waystone_rows(item: &ParsedItem, exact: bool, rows: &mut Vec<SearchFilter>) {
     }
 }
 
-/// Whether the stat with trade id `stat_id` is folded into one of `item`'s property rows, so the
-/// mod and pseudo rows must leave it out -- EE2's `removeUsedStats` (`item-property.ts:165-173`,
-/// `438-446`), which drops every stat of `ARMOUR_STATS`/`WEAPON_STATS` once an armour piece or
-/// weapon has any property row, before its pseudo and mod rows are built. Left in, a local
-/// "#% increased Armour" would constrain the search a second time, and under the global id at
-/// that: `item-parser` resolves the clipboard line to it because the local stat's catalog text
-/// ends in " (Local)".
-pub(crate) fn folded_into_properties(item: &ParsedItem, stat_id: &str) -> bool {
-    if uses_exact_preset(item) {
-        return false;
-    }
-    let hash = stat_hash(stat_id);
-    let listed = |stats: &[&[&str]]| stats.iter().any(|hashes| hashes.contains(&hash));
-    let category = category_id(item);
-    (is_armour(category) && has_armour_properties(item) && listed(&ARMOUR_STATS))
-        || (is_weapon(category) && has_weapon_properties(item) && listed(&WEAPON_STATS))
-}
-
 /// The stats scaling one property: flat additions and percentage increases, by stat hash (EE2's
 /// `{ flat, incr }` ref pairs, `calc-q20.ts`).
 struct Scaling {
@@ -357,28 +364,6 @@ const SPIRIT: Scaling = Scaling {
     // "#% increased Spirit".
     incr: &["stat_1416406066", "stat_3984865854"],
 };
-
-/// EE2's `ARMOUR_STATS` (`item-property.ts:53-63`).
-const ARMOUR_STATS: [&[&str]; 9] = [
-    ARMOUR.flat,
-    ARMOUR.incr,
-    EVASION.flat,
-    EVASION.incr,
-    ENERGY_SHIELD.flat,
-    ENERGY_SHIELD.incr,
-    RUNIC_WARD.flat,
-    RUNIC_WARD.incr,
-    BLOCK.incr,
-];
-/// EE2's `WEAPON_STATS` (`item-property.ts:176-187`).
-const WEAPON_STATS: [&[&str]; 6] = [
-    PHYSICAL_DAMAGE.flat,
-    PHYSICAL_DAMAGE.incr,
-    ATTACK_SPEED.incr,
-    CRIT_CHANCE.flat,
-    ELEMENTAL_DAMAGE.flat,
-    SPIRIT.incr,
-];
 
 /// The item's summed flat and increased rolls of `scaling`'s stats -- EE2's `calcPropBase` --
 /// as the item has them (`ParsedStat::item_value`).
@@ -496,27 +481,6 @@ fn damage_of(item: &ParsedItem, kinds: impl Fn(ElementKind) -> bool) -> f64 {
         .sum()
 }
 
-fn has_armour_properties(item: &ParsedItem) -> bool {
-    [
-        item.armour,
-        item.evasion,
-        item.energy_shield,
-        item.runic_ward,
-        item.block_chance,
-    ]
-    .into_iter()
-    .any(|value| present(value).is_some())
-}
-
-fn has_weapon_properties(item: &ParsedItem) -> bool {
-    present_f64(item.weapon_aps).is_some()
-        || present_f64(item.weapon_crit).is_some()
-        || elemental_damage(item) != 0.0
-        || chaos_damage(item) != 0.0
-        || physical_damage(item) != 0.0
-        || present(item.spirit).is_some()
-}
-
 /// EE2's `roundRoll` (`filters/util.ts`): the value as its row shows it -- truncated to a whole
 /// number, or, for a decimal property, to 2 places below 2.3 and 1 place below 10. Critical hit
 /// chance keeps 2 places at any size, as the game prints it: `roundRoll`'s whole 12 for a 12.52%
@@ -572,6 +536,7 @@ fn property_row(
         weighted_sum: false,
         none_of: false,
         fractured_ids: Vec::new(),
+        counted_in: Vec::new(),
     }
 }
 
@@ -1052,34 +1017,65 @@ mod tests {
     }
 
     #[test]
-    fn only_properties_of_the_items_own_kind_fold_its_stats() {
-        let local_armour = "explicit.stat_1062208444";
+    fn a_stat_is_counted_by_the_properties_the_item_has() {
+        let counted = |item: &ParsedItem, stat_id: &str| -> Vec<String> {
+            counted_in(&property_filters(item), stat_id)
+                .map(str::to_owned)
+                .collect()
+        };
+        let more_armour = "explicit.stat_1062208444";
+        let more_armour_and_evasion = "explicit.stat_2451402625";
+        let more_block = "explicit.stat_4147897060";
+        let more_physical_damage = "explicit.stat_1509134228";
+
         let body_armour = ParsedItem {
             rarity: Some(ItemRarity::Rare),
             category: category("armour.chest"),
             armour: Some(300),
             ..Default::default()
         };
-        assert!(folded_into_properties(&body_armour, local_armour));
-        assert!(folded_into_properties(&body_armour, "rune.stat_1062208444"));
-        assert!(!folded_into_properties(
-            &body_armour,
-            "explicit.stat_1509134228"
-        ));
+        assert_eq!(counted(&body_armour, more_armour), ["equipment_filters.ar"]);
+        assert_eq!(
+            counted(&body_armour, "rune.stat_1062208444"),
+            ["equipment_filters.ar"],
+            "whatever granted it"
+        );
+        assert!(counted(&body_armour, more_physical_damage).is_empty());
+        // Nothing on a body armour counts block chance: the modifier is searched as any other.
+        assert!(counted(&body_armour, more_block).is_empty());
+
+        let hybrid_shield = ParsedItem {
+            category: category("armour.shield"),
+            evasion: Some(200),
+            block_chance: Some(33),
+            ..body_armour.clone()
+        };
+        assert_eq!(
+            counted(&hybrid_shield, more_armour_and_evasion),
+            ["equipment_filters.ar", "equipment_filters.ev"]
+        );
+        assert_eq!(
+            counted(&hybrid_shield, more_block),
+            ["equipment_filters.block"]
+        );
+        assert_eq!(
+            counted(&rare_mace(), more_physical_damage),
+            ["equipment_filters.pdps"]
+        );
 
         let ring = ParsedItem {
             category: category("accessory.ring"),
             ..body_armour.clone()
         };
-        assert!(!folded_into_properties(&ring, local_armour));
+        assert!(counted(&ring, more_armour).is_empty());
 
         let normal = ParsedItem {
             rarity: Some(ItemRarity::Normal),
             ..body_armour
         };
         assert!(
-            !folded_into_properties(&normal, local_armour),
-            "no property rows to fold into"
+            counted(&normal, more_armour).is_empty(),
+            "no defence rows to count it"
         );
     }
 }

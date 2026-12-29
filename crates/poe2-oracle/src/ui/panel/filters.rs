@@ -2,7 +2,8 @@
 //! row's first line (checkbox, tier and source badge, the stat with its rolled value, min/max
 //! inputs) and, for a checked mod the tier table knows, its roll slider; an unchecked property
 //! folded into a chip under its section's rows; and the toggle that unfolds the rows kept out of
-//! sight. Each heading, row, section's chips and the toggle is a part of the panel (`part`).
+//! sight. A mod the item's properties count has no controls and names them instead. Each heading,
+//! row, section's chips and the toggle is a part of the panel (`part`).
 
 use std::ops::Range;
 
@@ -287,7 +288,8 @@ pub(super) fn render_hidden_toggle(
 /// text dims while the row is out of the search. The tier badge says on hover where the tier sits
 /// among its family's (`tier_hint`), and a checked mod the tier table knows gets its roll slider
 /// under the text (`render_roll_slider`). A `waystone`'s own modifiers also carry the player's
-/// mark, in the mark's colour.
+/// mark, in the mark's colour. A mod the item's properties count has neither checkbox nor inputs:
+/// in their place it says which ones do (`render_counted_in`).
 fn render_filter_row(
     state: &PriceCheckApp,
     row: usize,
@@ -301,6 +303,7 @@ fn render_filter_row(
     // A row the search can't use is shown for information only, without the controls that
     // would suggest otherwise.
     let searchable = filter.searchable();
+    let counted = !filter.counted_in.is_empty();
     let marked_color = mark.as_ref().and_then(|(_, mark)| *mark).map(mark_color);
     let text: AnyElement = if filter.tag == FilterTag::EmptyAffix {
         div()
@@ -317,10 +320,12 @@ fn render_filter_row(
         } else {
             stat_line(filter, site)
         };
+        // Beside what counts it, the text takes the room it needs and no more.
+        let holder = div().min_w_0().when(!counted, |this| this.flex_1());
         ease_state(
             "text",
             filter.enabled,
-            div().flex_1().min_w_0().child(line),
+            holder.child(line),
             move |line, on| {
                 line.text_color(rgb(match marked_color {
                     Some(color) => color,
@@ -330,6 +335,21 @@ fn render_filter_row(
             },
         )
         .into_any_element()
+    };
+    let text = if counted {
+        // What counts it stands at the row's right end, on a line of its own where the text
+        // leaves it no room.
+        div()
+            .flex()
+            .flex_1()
+            .flex_wrap()
+            .min_w_0()
+            .gap_x(rems_from_px(ROW_GAP))
+            .child(text)
+            .child(render_counted_in(state, filter, cx))
+            .into_any_element()
+    } else {
+        text
     };
     let tier = filter.tier.map(|tier| {
         div()
@@ -374,6 +394,8 @@ fn render_filter_row(
         .flex()
         .items_start()
         .gap(rems_from_px(ROW_GAP))
+        // As tall as its neighbours, which have the inputs.
+        .when(counted, |this| this.min_h(rems_from_px(BOUND_INPUT_HEIGHT)))
         .child(
             div()
                 .flex_none()
@@ -411,7 +433,7 @@ fn render_filter_row(
             let dragging = state.roll_drag == Some(row);
             render_roll_slider(row, filter, ui, slider, dragging, cx)
         }))
-        .when(!searchable, |this| {
+        .when(!searchable && !counted, |this| {
             this.child(
                 div()
                     .pl(rems_from_px(CHECK_COLUMN))
@@ -428,6 +450,73 @@ fn render_filter_row(
     } else {
         element.into_any_element()
     }
+}
+
+/// What a mod row says of the properties whose value counts its stat
+/// (`SearchFilter::counted_in`): «учтено в Block: 33%», each property in the words of its own row.
+/// The search goes by them, so a press on one checks it, or unchecks it, as a press on its own row
+/// or chip does.
+fn render_counted_in(
+    state: &PriceCheckApp,
+    filter: &SearchFilter,
+    cx: &Context<PriceCheckApp>,
+) -> impl IntoElement {
+    let properties: Vec<usize> = filter
+        .counted_in
+        .iter()
+        .filter_map(|id| {
+            state.filters.iter().position(|property| {
+                property.tag == FilterTag::Property && property.trade_ids.first() == Some(id)
+            })
+        })
+        .collect();
+    let last = properties.len().saturating_sub(1);
+    let named = properties.into_iter().enumerate().map(|(at, row)| {
+        let property = &state.filters[row];
+        let hint = if property.enabled {
+            tr!(
+                "The modifier is already in this value, so the search goes by the value, not by \
+                 the modifier. Click to take the value out of the search."
+            )
+        } else {
+            tr!(
+                "The modifier is already in this value, so the search goes by the value, not by \
+                 the modifier. Click to add the value to the search."
+            )
+        };
+        let (value, _) = stat_text(property, state.trade_site());
+        let name = div()
+            .id(("counted-in", at))
+            .cursor_pointer()
+            .border_b_1()
+            .border_dashed()
+            .tooltip(hints::hint(hint))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(move |view, _event: &MouseDownEvent, _window, cx| {
+                    view.toggle_filter(row, cx);
+                }),
+            )
+            .child(value);
+        div()
+            .flex()
+            .child(ease_hover(("counted-in", at), name, |name, hover| {
+                name.text_color(rgb(blend(GOLD, GOLD_LIGHT, hover)))
+                    .border_color(rgb(blend(BORDER_GOLD, GOLD, hover)))
+            }))
+            .when(at < last, |this| this.child(","))
+    });
+    div()
+        .flex()
+        .flex_wrap()
+        .justify_end()
+        .ml_auto()
+        .gap_x(rems_from_px(4.))
+        .pt(rems_from_px(2.))
+        .text_size(rems_from_px(12.))
+        .text_color(rgb(TEXT_DIM))
+        .child(tr!("counted in"))
+        .children(named)
 }
 
 /// Row `row`, an unchecked property, folded into a chip under its section's rows: an empty
@@ -803,9 +892,11 @@ fn display_template(filter: &SearchFilter, site: TradeSite) -> &str {
 /// kind is and how the search counts the stat: only as that kind while the row's trade ids are
 /// the kind's own (`rune.`, `fractured.`, `enchant.`, `desecrated.`, `crafted.`), whatever its
 /// kind once they are `explicit.` -- a fractured or desecrated row's -- and a row of fractured
-/// mods only as fractured among fractured listings only (`SearchFilter::fractured_ids`). `None`
+/// mods only as fractured among fractured listings only (`SearchFilter::fractured_ids`). A row
+/// the item's properties count (`SearchFilter::counted_in`) says what the kind is alone. `None`
 /// for the plain ones the section header already names.
 fn source_badge(filter: &SearchFilter) -> Option<impl IntoElement> {
+    let counted = !filter.counted_in.is_empty();
     let any_kind = filter
         .trade_ids
         .first()
@@ -813,22 +904,32 @@ fn source_badge(filter: &SearchFilter) -> Option<impl IntoElement> {
     let (label, hint, bg, fg) = match filter.tag {
         FilterTag::Rune => (
             tr!("augment"),
-            tr!(
-                "Augment: granted by what's socketed in the item — the search counts it only from \
-                 listings' augments."
-            ),
+            if counted {
+                tr!("Augment: granted by what's socketed in the item.")
+            } else {
+                tr!(
+                    "Augment: granted by what's socketed in the item — the search counts it only \
+                     from listings' augments."
+                )
+            },
             BADGE_RUNE_BG,
             BADGE_RUNE_TEXT,
         ),
         FilterTag::Crafted => (
             tr!("crafted"),
-            tr!("Crafted: added by crafting — the search counts it only as a crafted modifier."),
+            if counted {
+                tr!("Crafted: added by crafting.")
+            } else {
+                tr!("Crafted: added by crafting — the search counts it only as a crafted modifier.")
+            },
             BADGE_RUNE_BG,
             BADGE_RUNE_TEXT,
         ),
         FilterTag::Fractured => (
             tr!("fractured"),
-            if any_kind {
+            if counted {
+                tr!("Fractured: locked in, it can't be changed or removed.")
+            } else if any_kind {
                 tr!(
                     "Fractured: locked in, it can't be changed or removed. With Fractured only, \
                      the search counts it only as a fractured modifier; otherwise, the modifier \
@@ -845,16 +946,22 @@ fn source_badge(filter: &SearchFilter) -> Option<impl IntoElement> {
         ),
         FilterTag::Enchant => (
             tr!("enchant"),
-            tr!(
-                "Enchantment: set on the item apart from its modifiers — the search counts it \
-                 only as an enchantment."
-            ),
+            if counted {
+                tr!("Enchantment: set on the item apart from its modifiers.")
+            } else {
+                tr!(
+                    "Enchantment: set on the item apart from its modifiers — the search counts it \
+                     only as an enchantment."
+                )
+            },
             BADGE_ENCHANT_BG,
             BADGE_ENCHANT_TEXT,
         ),
         FilterTag::Desecrated => (
             tr!("desecrated"),
-            if any_kind {
+            if counted {
+                tr!("Desecrated: added by desecration.")
+            } else if any_kind {
                 tr!(
                     "Desecrated: added by desecration. The search counts the modifier whatever its \
                      kind."
