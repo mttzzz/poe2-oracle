@@ -15,6 +15,8 @@ use std::sync::LazyLock;
 
 use poe2_domain::pack_table::{PackTable, TableInUse};
 use poe2_domain::{ItemRarity, ParsedItem, ParsedModifier};
+use trade_client::SearchRoute;
+use trade_client::catalog::ItemTypeEntry;
 
 const DATA: &str = include_str!("../assets/data/item-refs.tsv");
 
@@ -273,6 +275,55 @@ pub fn exchange_picture(name: &str) -> Option<String> {
         .icon_url()
 }
 
+/// Puts the names `route` searches by as the trade site listing `item_types` has them
+/// ([`site_name`]).
+pub fn word_for_site(route: &mut SearchRoute, item_types: &[ItemTypeEntry]) {
+    let types = [RefKind::Item, RefKind::Gem];
+    let word = |kinds: &[RefKind], name: &mut String| {
+        let listed = site_name(kinds, name, item_types);
+        if listed != name {
+            *name = listed.to_owned();
+        }
+    };
+    match route {
+        SearchRoute::Market { .. } => {}
+        SearchRoute::Exact { exact_type } => word(&types, exact_type),
+        SearchRoute::Filtered { scope } => {
+            if let Some(name) = &mut scope.name {
+                word(&[RefKind::Unique], name);
+            }
+            if let Some(base) = &mut scope.base_type {
+                word(&types, base);
+            }
+        }
+    }
+}
+
+/// The name that the trade site listing `item_types` has for the item of one of `kinds` that the
+/// client calls `name`: another one where the site took a new translation before the client, and
+/// refuses the client's (`Unknown item name`: Wings of Caelyn on the Russian site, 2026-12-30). The
+/// table then has both. `name` itself for one the site lists, or one the table doesn't know.
+pub fn site_name<'a>(kinds: &[RefKind], name: &'a str, item_types: &'a [ItemTypeEntry]) -> &'a str {
+    kinds
+        .iter()
+        .find_map(|&kind| {
+            let listed = || {
+                item_types.iter().filter_map(move |entry| match kind {
+                    RefKind::Unique => entry.unique.as_deref(),
+                    RefKind::Gem | RefKind::Item => Some(entry.type_name.as_str()),
+                })
+            };
+            if listed().any(|other| other == name) {
+                return Some(name);
+            }
+            let item = lookup(kind, name)?;
+            listed().find(|other| {
+                lookup(kind, other).is_some_and(|other| other.ref_name == item.ref_name)
+            })
+        })
+        .unwrap_or(name)
+}
+
 /// What a copied item is in the database: a unique by its own name, a gem by its name, anything
 /// else by its base type (a magic or rare item's name is made up) -- an unidentified unique,
 /// whose name is its base, falls back the same way; a magic item's name holds its base
@@ -355,6 +406,61 @@ mod tests {
             base_type: base.map(str::to_owned),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn a_search_goes_by_the_name_the_site_has_for_the_item() {
+        // The game has two bases it calls Shrine Sceptre in English, with a Russian name each: a
+        // site that lists one of them stands in for one that renamed the other.
+        let listed = |type_name: &str, unique: Option<&str>| ItemTypeEntry {
+            group_label: "Оружие".to_owned(),
+            type_name: type_name.to_owned(),
+            unique: unique.map(str::to_owned),
+        };
+        let site = [
+            listed("Скипетр святыни", None),
+            listed("Алмаз", Some("Наказ Бледного владыки")),
+        ];
+        let searched = |name: Option<&str>, base: &str| {
+            let mut route = SearchRoute::Filtered {
+                scope: trade_client::SearchScope {
+                    name: name.map(str::to_owned),
+                    base_type: Some(base.to_owned()),
+                    ..Default::default()
+                },
+            };
+            word_for_site(&mut route, &site);
+            match route {
+                SearchRoute::Filtered { scope } => (scope.name, scope.base_type.unwrap()),
+                _ => unreachable!("the route stays filtered"),
+            }
+        };
+        assert_eq!(
+            searched(None, "Храмовый скипетр"),
+            (None, "Скипетр святыни".to_owned())
+        );
+        // A name the site lists stays, and so does one nobody knows.
+        assert_eq!(
+            searched(Some("Наказ Бледного владыки"), "Алмаз"),
+            (
+                Some("Наказ Бледного владыки".to_owned()),
+                "Алмаз".to_owned()
+            )
+        );
+        assert_eq!(
+            searched(Some("Новый уникальный"), "Новая основа"),
+            (
+                Some("Новый уникальный".to_owned()),
+                "Новая основа".to_owned()
+            )
+        );
+        let mut exact = SearchRoute::Exact {
+            exact_type: "Храмовый скипетр".to_owned(),
+        };
+        word_for_site(&mut exact, &site);
+        assert!(
+            matches!(exact, SearchRoute::Exact { exact_type } if exact_type == "Скипетр святыни")
+        );
     }
 
     #[test]

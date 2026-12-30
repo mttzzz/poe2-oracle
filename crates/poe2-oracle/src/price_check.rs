@@ -3133,8 +3133,9 @@ async fn run_price_check(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
         match parsed {
             Ok(item) => {
                 let catalog = state.catalog(state.site);
-                let route =
+                let mut route =
                     trade_client::route_search(&item, &catalog.currencies, &catalog.item_types);
+                item_refs::word_for_site(&mut route, &catalog.item_types);
                 let filtered = matches!(route, SearchRoute::Filtered { .. });
                 let profile = stat_filters::SearchProfile::default_for(&item);
                 // Rows only where the search sends them: an exact search goes by the item's type
@@ -3450,6 +3451,10 @@ pub async fn run_search(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
         if let (SearchRoute::Filtered { scope }, Some((least, _))) = (&mut route, one_fewer) {
             scope.stat_match = StatMatch::AtLeast(least);
         }
+        let item_types = &state.catalog(state.site).item_types;
+        item_refs::word_for_site(&mut route, item_types);
+        let item_name =
+            item_refs::site_name(&[RefKind::Item, RefKind::Gem], &item.name, item_types).to_owned();
         let key = search_key(
             state.site,
             &state.league,
@@ -3458,7 +3463,6 @@ pub async fn run_search(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
             &state.filters,
         );
         let cached = state.cached_results(&key);
-        let item_name = item.name.clone();
         // One line per check: what was checked and how it's priced -- with the outcome line
         // below, the audit trail of a session's checks.
         log::info!(
@@ -3656,7 +3660,8 @@ struct SearchTarget<'a> {
     status: ListingStatus,
     /// `PriceCheckApp::search_generation` when this search started.
     generation: u64,
-    /// The item's own name: what an exchange item neither market source prices is searched by.
+    /// The item's own name, as the site has it: what an exchange item neither market source prices
+    /// is searched by.
     item_name: &'a str,
 }
 
