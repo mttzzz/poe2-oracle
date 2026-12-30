@@ -83,22 +83,17 @@ the app then connects directly.
 
 ## Request limit messages
 
-- "Trade API request limit — waiting 5s…" is normal: the trade site's limit is close, and the app
-  waits a few seconds before searching.
+- "Trade API request limit — waiting 5s…" is normal: one of the trade site's limits is close, and
+  the app waits until the site takes the next search. After many checks in a row that can be a few
+  minutes.
 - "The trade site has limited searches for a while — try again in 9m 50s." means the trade site
   has stopped taking search requests for a while, often for minutes. PoE2 Oracle sends no trade
   request until then. Wait that long, then search again; Currency Exchange prices keep working.
-- "PoE2 Oracle is holding the search back: …" means besides the limits it publishes, the trade
-  site keeps one more — on how many searches and listing fetches go out in a row — and shows it in
-  no response header. PoE2 Oracle stays under it on its own and holds searches back for a while,
-  so as not to reach a refusal that asks for about ten minutes. The search runs again after the
-  time shown.
 
-Every request from your IP address drains the published limits (see
+Every request from your IP address counts towards the limits (see
 [Request limits](price-check.md#request-limits)): the site in your browser and other trade tools
-use the same ones. Many checks in a row, or several tools at once, run into the unpublished one
-sooner: the app starts holding searches back on its own longer, and it waits the ten minutes
-outright once the site refuses.
+use the same ones. If you run into them, sign in to pathofexile.com in the settings, section
+[Account](settings.md#account): the site then takes twice as many searches.
 
 ## An item is not recognised
 
@@ -195,10 +190,10 @@ item names, modifiers and the trade site's texts keep their own language.
 
 **Does it need my account, password or session cookie?**
 No. Without a sign-in, PoE2 Oracle prices items like a visitor who is not signed in. Signing in is
-optional: it opens private leagues, the "sum" rows and the trade site's buttons on listings. You
-sign in on pathofexile.com's own page in a window of the app; PoE2 Oracle doesn't read or keep your
-password, only the site's session, in Windows Credential Manager. See [Account](settings.md#account)
-and [Privacy](privacy.md).
+optional: it opens private leagues, the "sum" rows and the trade site's buttons on listings, and the
+site takes twice as many searches from you. You sign in on pathofexile.com's own page in a window of
+the app; PoE2 Oracle doesn't read or keep your password, only the site's session, in Windows
+Credential Manager. See [Account](settings.md#account) and [Privacy](privacy.md).
 
 **Does it play for me?**
 No. Each hotkey press does one thing: it copies one item, sends one chat message or pastes one

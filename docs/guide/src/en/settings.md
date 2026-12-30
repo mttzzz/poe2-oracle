@@ -238,7 +238,8 @@ Section **Account**: group **pathofexile.com**, and **Private leagues** while yo
 Signing in to pathofexile.com is needed to search private leagues, for the **sum** rows among the
 [filters](price-check.md#filters) and for the trade site's buttons on listings, **To hideout** and
 **Whisper** (see [The trade site's buttons](price-check.md#the-trade-sites-buttons)). The trade site
-also takes more complex searches from a signed-in account (see
+also takes twice as many searches from a signed-in account (see
+[Request limits](price-check.md#request-limits)), and more complex ones (see
 [When the trade site takes only simple searches](price-check.md#when-the-trade-site-takes-only-simple-searches)).
 
 - **pathofexile.com.** The row tells what is known about your sign-in: "Sign in through the window

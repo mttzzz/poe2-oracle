@@ -21,9 +21,9 @@ pub const FETCH_PAGE_SIZE: usize = 10;
 pub const FETCH_PAGES: usize = 1;
 
 /// Longest wait a request sits out, counting down in the panel, and then goes out (or goes out
-/// again after a refusal): long enough for the ten-minute refusal the trade site's unpublished
-/// limit gives (`Retry-After: 600`, measured live 2026-12-16). A longer wait stops the request
-/// with when to try again.
+/// again after a refusal): long enough for the ten-minute refusal (`Retry-After: 600`) the trade
+/// site gives an address that brings it too many new visitors, as other tools on it may
+/// (`crate::session`). A longer wait stops the request with when to try again.
 pub const MAX_HOLD_WAIT: Duration = Duration::from_secs(900);
 
 /// How many times one request is sent again after the site refused it (`send_when_allowed` in
@@ -166,9 +166,8 @@ mod tests {
 
     #[test]
     fn nothing_learned_means_every_check_goes_out_at_once() {
-        // The app holds nothing back on its own. The trade site's unpublished limit (about 22
-        // requests at once, then a refusal with `Retry-After: 600`, measured live 2026-12-16) is
-        // met by waiting the refusal out when it comes, not by guessing it in advance.
+        // The app holds nothing back on its own: a refusal is waited out when it comes, not
+        // guessed in advance.
         let mut budget = Budget::default();
         for _ in 0..30 {
             check(&mut budget);
@@ -204,9 +203,9 @@ mod tests {
 
     #[test]
     fn a_refusal_is_waited_out_and_holds_every_endpoint() {
-        // The unpublished limit's refusal (`Retry-After: 600`): the request waits it out and is
-        // sent again, and so does a request of another family -- the restriction is on the whole
-        // IP (live 2026-09-23 a refused fetch was followed by a refused search).
+        // A refusal without any window (`Retry-After: 600`): the request waits it out and is sent
+        // again, and so does a request of another family -- the restriction is on the whole IP
+        // (live 2026-09-23 a refused fetch was followed by a refused search).
         let mut budget = Budget::default();
         learned(&mut budget, Endpoint::Fetch, 429, "600");
         for endpoint in [Endpoint::Search, Endpoint::Fetch] {

@@ -609,6 +609,12 @@ trade site."
 The trade site limits how many requests one IP address may make in a given time, and it counts
 every request from it: PoE2 Oracle's, the trade site open in your browser and any other trade tool
 on the same connection. A price check costs one search and one request for the first 10 listings.
+Searches run out first. As of December 2026 the site takes 15 of them a minute, and besides:
+
+- without signing in, 30 in five minutes and 300 in six hours;
+- [signed in](settings.md#account), 60 in five minutes and 600 in three hours. To price a whole
+  stash tab of waystones or tablets one after another, sign in.
+
 PoE2 Oracle sends a request as soon as you ask for it and pauses only when the site itself says
 so, reading its answers:
 
@@ -620,14 +626,6 @@ so, reading its answers:
   again by itself. If the site keeps refusing after two such retries, the panel says when to try
   again: "The trade site has limited searches for a while — try again in 9m 50s." Currency
   Exchange prices keep working meanwhile.
-
-Besides the limits it publishes, the site keeps one more, in no response header: how many searches
-and listing fetches go out one after another — about 22 requests at once, refilling about two a
-minute (measured on 2026-12-16). About eleven quick checks spend it, and the next request is
-refused with a wait of about 10 minutes. PoE2 Oracle doesn't try to guess that limit in advance:
-your checks go out at once, and the wait is served when the site actually asks for it. Over a long
-run of checks that still comes to about one check a minute on average — that is what the site
-gives out.
 
 A check you leave while it waits — you check another item or close the panel — sends nothing when
 the wait ends; whichever check is current then goes. Repeating an identical search within two

@@ -15,6 +15,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Hotkeys with Space.** The price check, quick actions and saved regular expressions can take a
   combination such as `Ctrl+Space`: Space with `Ctrl` or `Alt`. The default stays `Ctrl+E`.
 
+### Fixed
+
+- **Many checks in a row no longer end in a ten-minute wait.** Without signing in, the trade site
+  took every request for a new visitor's, and after about a dozen quick checks it refused the next
+  one for ten minutes. PoE2 Oracle now sends back the cookie the site gives it, as a browser does, so
+  only the site's usual limit is left: 30 checks in five minutes, or 60 signed in.
+- **The wait at that limit is as short as it can be.** The app used to wait until all of your recent
+  searches were forgotten, up to five minutes. Now it searches again as soon as the site has room for
+  one more.
+
 ## [1.1.7] - 2026-12-30
 
 ### Fixed

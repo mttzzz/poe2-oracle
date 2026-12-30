@@ -60,7 +60,7 @@ General agent rules are in `~/.omp/agent/AGENTS.md`, lanes in the `lanes` skill:
 ## Network
 
 - hive and the owner's PC reach the internet from one address, so they share the trade site's limits with his program. From hive, only single requests to the trade API; get lists and art from poe2scout or from the game files. There is one exception: the nightly gem price collector for the price plates of a remnant's book — `stats/gem_prices.py` of the private `poe2-oracle-launch`, unit `poe2-gem-prices`. It sends one request every 30 seconds and stops if the owner is playing.
-- fetch on the trade site has a hidden limit: fewer than 20 requests per 10 minutes from one address. A 429 without `x-rate-limit` headers is a hidden rule; don't call it an IP ban.
+- The trade site counts a request without its cookie as a new visitor: it takes about 25 of those at once from one address and two a minute more, then answers 429 without `x-rate-limit` headers and with ten minutes to wait. It's not an IP ban, don't call it one. A script that asks the site more than a few times keeps the cookie its first answer sets (`POESESSID`, a cookie jar), as the app does (`crates/poe2-oracle/src/session.rs`). Measure limits from the office Mac mini, not from hive.
 
 ## hive
 

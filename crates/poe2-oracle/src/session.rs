@@ -1,6 +1,15 @@
 //! The player's pathofexile.com web session -- the site's `POESESSID` cookie, taken from the
 //! sign-in window (`crate::login`) -- and what carries it. Signed in, searches reach the player's
-//! private leagues and the trade site's weighted sums (`stat_filters::Session`).
+//! private leagues and the trade site's weighted sums (`stat_filters::Session`), and the site
+//! takes twice as many of them.
+//!
+//! Signed out, the site gives the app a `POESESSID` of its own with the first search's answer, as
+//! it does any visitor, and the app sends that one back, as any browser does
+//! ([`TradeSession::keep_given`]). Without it every request was a new visitor to the site, which
+//! takes only some two dozen new ones at once from an address, then two a minute, and refuses the
+//! next for ten minutes: `429` with `Retry-After: 600` and none of the limits it publishes. On
+//! 2026-12-30, from one address and at one pace, it refused the 30th request without the cookie,
+//! and took all 46 with it.
 //!
 //! The session is a key to the player's web account, so it goes nowhere it isn't needed:
 //! - it is kept in the Windows Credential Manager (`platform::credentials`), never in the settings
@@ -12,7 +21,9 @@
 //!   A redirect to another host drops it (reqwest strips `Cookie` on a cross-host redirect), and
 //!   the session check follows no redirect at all.
 //!
-//! [`TradeSession`] holds the value, which the HTTP client shares;
+//! The visitor's cookie goes to the same hosts only and is kept in memory alone, for the run.
+//!
+//! [`TradeSession`] holds both, which the HTTP client shares;
 //! [`SessionStatus`] is what the app knows of it -- checked against the account page at startup,
 //! and before a sign-in keeps it ([`check_candidate`]) -- for the settings window and the panel.
 //! Both are GPUI globals.
@@ -25,8 +36,8 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::task::{Context, Poll};
 
 use gpui::{App, Global};
-use http_client::http::HeaderValue;
-use http_client::http::header::COOKIE;
+use http_client::http::header::{COOKIE, SET_COOKIE};
+use http_client::http::{HeaderMap, HeaderValue};
 use http_client::{AsyncBody, HttpClient, Request, Response, Uri, Url};
 use parking_lot::RwLock;
 use trade_client::account::{self, AccountCheck};
@@ -41,39 +52,94 @@ const CREDENTIAL_USER: &str = "POESESSID";
 /// The hosts the session belongs to: the trade sites, the only ones it is sent to.
 const SESSION_HOSTS: [&str; 2] = ["www.pathofexile.com", "ru.pathofexile.com"];
 
-/// The session itself, or none. Cheap to clone: every clone shares the one value, so the HTTP
-/// client sees a sign-in or sign-out at once.
+/// The session itself, or none, and the cookie the site gave the app as a visitor. Cheap to clone:
+/// every clone shares them, so the HTTP client sees a sign-in or sign-out at once.
 #[derive(Clone, Default)]
-pub struct TradeSession(Arc<RwLock<Option<String>>>);
+pub struct TradeSession(Arc<RwLock<Cookies>>);
+
+#[derive(Default)]
+struct Cookies {
+    /// The player's session, from the sign-in window.
+    session: Option<String>,
+    /// What the site gave whoever came without a cookie, or with one it doesn't know.
+    visitor: Option<String>,
+    /// The site gave `visitor` in place of `session`: it doesn't know that one any more.
+    dropped: bool,
+}
 
 impl Global for TradeSession {}
 
 impl TradeSession {
     pub fn new(session: Option<String>) -> TradeSession {
-        TradeSession(Arc::new(RwLock::new(session)))
+        TradeSession(Arc::new(RwLock::new(Cookies {
+            session,
+            ..Cookies::default()
+        })))
     }
 
     pub fn set(&self, session: String) {
-        *self.0.write() = Some(session);
+        let mut cookies = self.0.write();
+        cookies.session = Some(session);
+        cookies.dropped = false;
     }
 
     pub fn clear(&self) {
-        *self.0.write() = None;
+        *self.0.write() = Cookies::default();
     }
 
     pub fn is_signed_in(&self) -> bool {
-        self.0.read().is_some()
+        self.0.read().session.is_some()
     }
 
-    /// `POESESSID=<session>` for a `Cookie` header to the trade site, marked sensitive so that no
-    /// `Debug` print of a request shows it.
+    /// The `Cookie` header of a request to the trade site: the player's session, or -- signed out,
+    /// or once the site doesn't know that one -- the visitor's.
     pub fn cookie(&self) -> Option<HeaderValue> {
-        let session = self.0.read();
-        let mut cookie =
-            HeaderValue::from_str(&format!("POESESSID={}", session.as_deref()?)).ok()?;
-        cookie.set_sensitive(true);
-        Some(cookie)
+        let cookies = self.0.read();
+        let session = cookies.session.as_deref().filter(|_| !cookies.dropped);
+        cookie_header(session.or(cookies.visitor.as_deref())?)
     }
+
+    /// Keeps the cookie the trade site's `answer` sets, if it sets one, for the next requests, as
+    /// a browser does; `sent` is the `Cookie` its request carried. The site sets one for whoever
+    /// comes without any or with one it doesn't know (checked 2026-12-30), so in answer to the
+    /// player's session it means that this one is gone: the requests go on as a visitor's. The
+    /// session stays saved, and the settings say that it isn't accepted once the account page is
+    /// asked ([`check`]).
+    fn keep_given(&self, sent: Option<&HeaderValue>, answer: &HeaderMap) {
+        let Some(given) = given_session(answer) else {
+            return;
+        };
+        let mut cookies = self.0.write();
+        let session = cookies.session.as_deref();
+        if session == Some(given.as_str()) {
+            return;
+        }
+        let of_session = sent.is_some() && sent == session.and_then(cookie_header).as_ref();
+        if of_session && !cookies.dropped {
+            log::warn!("the trade site doesn't know the pathofexile.com session any more");
+        } else {
+            log::info!("the trade site gave the app a visitor's cookie");
+        }
+        cookies.dropped |= of_session;
+        cookies.visitor = Some(given);
+    }
+}
+
+/// `POESESSID=<session>` for a `Cookie` header, marked sensitive so that no `Debug` print of a
+/// request shows it.
+fn cookie_header(session: &str) -> Option<HeaderValue> {
+    let mut cookie = HeaderValue::from_str(&format!("POESESSID={session}")).ok()?;
+    cookie.set_sensitive(true);
+    Some(cookie)
+}
+
+/// The session an answer's headers set: `Set-Cookie: POESESSID=<session>; path=/; ...`.
+fn given_session(answer: &HeaderMap) -> Option<String> {
+    answer
+        .get_all(SET_COOKIE)
+        .iter()
+        .filter_map(|cookie| cookie.to_str().ok()?.strip_prefix("POESESSID="))
+        .find_map(|cookie| parse(cookie.split(';').next()?))
 }
 
 impl fmt::Debug for TradeSession {
@@ -99,10 +165,10 @@ fn is_session_host(uri: &Uri) -> bool {
         })
 }
 
-/// The app's HTTP client: its own (`http_clients::Clients::app`), plus the session's cookie on
-/// every request to a trade site host (`is_session_host`) while the player is signed in.
-/// Everything else passes through untouched. The app's own requests carry no other cookie, so the
-/// header is set, not merged.
+/// The app's HTTP client: its own (`http_clients::Clients::app`), plus the cookie on every request
+/// to a trade site host (`is_session_host`) -- the player's session or the visitor's -- and what
+/// those hosts' answers say of it ([`TradeSession::keep_given`]). Everything else passes through
+/// untouched. The app's own requests carry no other cookie, so the header is set, not merged.
 ///
 /// Every answer's body is read inside reqwest's tokio runtime ([`InRuntime`]): the app's own client
 /// has a read timeout, and reqwest starts its timer on a body's first read -- a tokio timer,
@@ -132,16 +198,18 @@ impl HttpClient for SessionHttpClient {
         &self,
         mut request: Request<AsyncBody>,
     ) -> Pin<Box<dyn Future<Output = anyhow::Result<Response<AsyncBody>>> + Send + 'static>> {
-        if is_session_host(request.uri())
-            && let Some(cookie) = self.session.cookie()
-        {
-            request.headers_mut().insert(COOKIE, cookie);
+        let session = is_session_host(request.uri()).then(|| self.session.clone());
+        let sent = session.as_ref().and_then(TradeSession::cookie);
+        if let Some(cookie) = &sent {
+            request.headers_mut().insert(COOKIE, cookie.clone());
         }
         let response = self.inner.send(request);
         Box::pin(async move {
-            Ok(response
-                .await?
-                .map(|body| AsyncBody::from_reader(InRuntime(body))))
+            let response = response.await?;
+            if let Some(session) = session {
+                session.keep_given(sent.as_ref(), response.headers());
+            }
+            Ok(response.map(|body| AsyncBody::from_reader(InRuntime(body))))
         })
     }
 }
@@ -357,11 +425,17 @@ mod tests {
     use super::*;
 
     const SESSION: &str = "0123456789abcdef0123456789abcdef";
+    /// Two visitors' cookies, as the site gives them.
+    const VISITOR: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    const NEXT_VISITOR: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    const SEARCH: &str = "https://www.pathofexile.com/api/trade2/search/Standard";
 
-    /// The app's real client stand-in: records each request's URL and `Cookie` header.
+    /// The app's real client stand-in: records each request's URL and `Cookie` header, and answers
+    /// with the cookies in `gives`, one each time while there are any.
     #[derive(Default)]
     struct Recorder {
         requests: Mutex<Vec<(String, Option<String>)>>,
+        gives: Mutex<Vec<&'static str>>,
     }
 
     impl HttpClient for Recorder {
@@ -385,8 +459,31 @@ mod tests {
             self.requests
                 .lock()
                 .push((request.uri().to_string(), cookie));
-            Box::pin(async { Ok(Response::new(AsyncBody::default())) })
+            let given = self.gives.lock().pop();
+            Box::pin(async move {
+                let mut answer = Response::new(AsyncBody::default());
+                if let Some(given) = given {
+                    // As the site sets it (2026-12-30).
+                    let cookie = format!(
+                        "POESESSID={given}; path=/; domain=.pathofexile.com; secure; HttpOnly; \
+                         SameSite=Lax"
+                    );
+                    let cookie = HeaderValue::from_str(&cookie).unwrap();
+                    answer.headers_mut().insert(SET_COOKIE, cookie);
+                }
+                Ok(answer)
+            })
         }
+    }
+
+    /// The `POESESSID` a request to `url` carries, its answer setting `gives`.
+    fn asks(session: &TradeSession, url: &str, gives: Option<&'static str>) -> Option<String> {
+        let recorder = Arc::new(Recorder::default());
+        recorder.gives.lock().extend(gives);
+        let client = SessionHttpClient::new(recorder.clone(), session.clone());
+        block_on(client.get(url, AsyncBody::default(), true)).unwrap();
+        let cookie = recorder.requests.lock()[0].1.clone()?;
+        Some(cookie.strip_prefix("POESESSID=").unwrap().to_owned())
     }
 
     /// Each URL's `Cookie` header as `SessionHttpClient` sends it with `session`.
@@ -456,6 +553,71 @@ mod tests {
             cookies_sent(&client_side, &["https://www.pathofexile.com/my-account"]),
             [Some(format!("POESESSID={SESSION}"))]
         );
+    }
+
+    #[test]
+    fn a_visitor_sends_back_the_cookie_the_site_gave() {
+        let session = TradeSession::default();
+        // Another host's cookie is none of the trade site's.
+        let elsewhere = "https://web.poecdn.com/api/currency-exchange/poe2/1790157600";
+        assert_eq!(asks(&session, elsewhere, Some(NEXT_VISITOR)), None);
+        assert_eq!(asks(&session, SEARCH, Some(VISITOR)), None);
+        assert_eq!(asks(&session, SEARCH, None).as_deref(), Some(VISITOR));
+        let russian = "https://ru.pathofexile.com/api/trade2/fetch/a1?query=Q";
+        assert_eq!(asks(&session, russian, None).as_deref(), Some(VISITOR));
+        assert_eq!(asks(&session, elsewhere, None), None);
+        // One the site has forgotten: it gives another.
+        assert_eq!(
+            asks(&session, SEARCH, Some(NEXT_VISITOR)).as_deref(),
+            Some(VISITOR)
+        );
+        assert_eq!(asks(&session, SEARCH, None).as_deref(), Some(NEXT_VISITOR));
+        // Not a session: a cookie taken back.
+        assert_eq!(
+            asks(&session, SEARCH, Some("deleted")).as_deref(),
+            Some(NEXT_VISITOR)
+        );
+        assert_eq!(asks(&session, SEARCH, None).as_deref(), Some(NEXT_VISITOR));
+        assert!(!session.is_signed_in());
+    }
+
+    #[test]
+    fn the_players_session_goes_until_the_site_forgets_it() {
+        let session = TradeSession::default();
+        asks(&session, SEARCH, Some(VISITOR));
+        session.set(SESSION.to_owned());
+        assert_eq!(asks(&session, SEARCH, None).as_deref(), Some(SESSION));
+        assert_eq!(
+            asks(&session, SEARCH, Some(SESSION)).as_deref(),
+            Some(SESSION)
+        );
+        assert_eq!(
+            asks(&session, SEARCH, Some(NEXT_VISITOR)).as_deref(),
+            Some(SESSION)
+        );
+        // Expired: every request with it would be a new visitor's again.
+        assert_eq!(asks(&session, SEARCH, None).as_deref(), Some(NEXT_VISITOR));
+        assert!(session.is_signed_in(), "still saved, for the account page");
+        let signed_in_anew = "cccccccccccccccccccccccccccccccc";
+        session.set(signed_in_anew.to_owned());
+        assert_eq!(
+            asks(&session, SEARCH, None).as_deref(),
+            Some(signed_in_anew)
+        );
+        session.clear();
+        assert_eq!(asks(&session, SEARCH, None), None);
+    }
+
+    #[test]
+    fn an_answer_to_a_visitor_doesnt_undo_a_sign_in() {
+        let session = TradeSession::default();
+        let recorder = Arc::new(Recorder::default());
+        recorder.gives.lock().push(VISITOR);
+        let client = SessionHttpClient::new(recorder, session.clone());
+        let on_its_way = client.get(SEARCH, AsyncBody::default(), true);
+        session.set(SESSION.to_owned());
+        block_on(on_its_way).unwrap();
+        assert_eq!(asks(&session, SEARCH, None).as_deref(), Some(SESSION));
     }
 
     #[test]

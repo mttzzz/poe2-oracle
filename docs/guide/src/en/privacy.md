@@ -18,12 +18,14 @@ do, with your session (see [Signing in to pathofexile.com](#signing-in-to-pathof
 | `web.poecdn.com` (the game's server for pictures and exchange data) | When the panel shows an item picture or a currency icon, and when a check meets an unidentified unique whose base has several: the pictures of those uniques not downloaded before. At start, when you change the league, and during checks at most every 10 minutes: each complete hour of GGG's record of the Currency Exchange's trades not downloaded yet. | Requests for those pictures, and for the hours of exchange data, which are the same for every league and player: nothing about you or your league. |
 | `oracle.pushka.biz`, PoE2 Oracle's own service | Updates, while **Update automatically** is on (the default): a connection opened about 10 seconds after start and kept open for as long as the app runs, opened again when it drops; downloads when a newer version or newer game data is out. Gem prices, while **Runeshape combination prices** is on (the default): only while an open [remnant's book](remnants.md) shows a skill gem, and not again for six hours after an answer. Statistics, while **Send anonymous statistics** is on (the default): a day's numbers about 30 seconds after the app starts, then every 15 minutes while they change, when the Moscow day turns and when the app exits; and once more when you uninstall the app. Reports: only when you click **Send** in the [report window](report.md). The site: when you open its pages in a browser. | Updates: the connection's request, which carries no cookie, account or id, only the app's User-Agent with its version. The first connection after each start also carries a few flags in its address, which the service counts (see [Counts from requests](#counts-from-requests)): `start=1` and, as they apply, `first=1` (this installation's first start), `from=<version>` (the version that ran last time, if it was another one), `lang=en` or `lang=ru` (the interface language) and `dev=1` (a build the developer made for testing); with statistics off it carries `start=1` and `nostats=1` only; the reconnections after it carry none. Over the connection the service sends the latest app and game data versions, and a keep-alive line every 25 seconds. When something newer is out: a request for the latest release or game data pack, then the installer or the pack, its `SHA256SUMS` and that file's signature, which the service passes on from the project's private GitHub repository. Gem prices: a request with no cookie, account or id, only the app's User-Agent with its version, and nothing about you, your league or your book; the answer lists the prices of the gems in every league it has them for, and the service counts nothing about it. Statistics: the installation's random id and the numbers of a day, field by field as [Anonymous statistics from the app](#anonymous-statistics-from-the-app) lists them; at uninstall, the id, the day the installation began and the version (see [The uninstall message](#the-uninstall-message)). Reports: see [Reports](#reports). The site: your browser's request for a page, as for any site, with the site's cookie (see [The site](#the-site)); the link to the installer carries `?from=<tag>` when you came by a link tagged with where it was published. |
 
-Signed out, no request for prices, pictures or updates carries your account or a cookie. The
-statistics carry the installation's random id (see
+Signed out, no request for prices, pictures or updates carries your account. The trade site gives
+every visitor a cookie, `POESESSID`, to tell one visitor's requests from another's; PoE2 Oracle sends
+it back, as a browser does, to the trade site only, and keeps it only until the app closes: nothing in
+it says who you are. The statistics carry the installation's random id (see
 [Anonymous statistics from the app](#anonymous-statistics-from-the-app)) and nothing else that could
 name you; a report carries what [Reports](#reports) lists, and only when you send it. Signed in, the
-requests to the trade site carry your pathofexile.com session, the cookie `POESESSID`; no other
-request does. Each request carries the same fixed User-Agent string for every player,
+requests to the trade site carry your pathofexile.com session instead, in the cookie of the same
+name; no other request does. Each request carries the same fixed User-Agent string for every player,
 `PoE2-Oracle/<version> (+https://oracle.pushka.biz)`: it names the app, as GGG asks of tools that
 call its sites, and says nothing about you. As with any request on the internet, each service sees
 your IP address.
@@ -274,7 +276,8 @@ below.
 
 Signing in is needed only for private leagues, the **sum** rows among the filters (see
 [Account](settings.md#account)) and the trade site's buttons on listings (see
-[The trade site's buttons](price-check.md#the-trade-sites-buttons)). **Sign in** opens
+[The trade site's buttons](price-check.md#the-trade-sites-buttons)), and the site takes more searches
+from a signed-in account (see [Request limits](price-check.md#request-limits)). **Sign in** opens
 pathofexile.com's own sign-in page in a window of the app, a Microsoft Edge WebView2 browser, where
 you sign in as on the site: with your password, or through Steam, PlayStation or Xbox. PoE2 Oracle
 never sees your password. It takes only the session the site gives that browser, the cookie
