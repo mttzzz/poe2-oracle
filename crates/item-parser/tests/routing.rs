@@ -1130,6 +1130,51 @@ fn a_corrupted_headhunters_enchantment_is_searched_whatever_it_steals() {
 }
 
 #[test]
+fn a_line_that_prints_a_minus_is_searched_by_the_number_after_it() {
+    // A Prospero's Coin on the trade site, 2026-12-30: its name, line and roll are the listing's.
+    // The catalog's text of the stat holds the minus itself, and the site rolls it at 0.3: all
+    // 2,884 coins with the line are found from 0.3 up, none below 0.
+    let catalog = stat_catalog(&[(
+        "explicit.stat_4231559485",
+        "-# second to base Energy Shield Recharge delay",
+    )]);
+    let text = "Item Class: Coin\n\
+                Rarity: Magic\n\
+                Prospero's Coin - The Fourth Teaching\n\
+                --------\n\
+                Item Level: 69\n\
+                --------\n\
+                { Suffix Modifier \"- The Fourth Teaching\" (Tier: 1) }\n\
+                -0.3 seconds to base Energy Shield Recharge delay\n\
+                --------\n\
+                Corrupted\n";
+    let coin = parse_clipboard(text, ItemLanguage::English, &catalog).expect("a coin");
+    let filters = stat_filters::build_filters(
+        &coin,
+        SearchProfile::ExactMatch,
+        &catalog,
+        stat_filters::Session::SignedIn,
+    );
+    let mut delay = hash_row(&filters, "stat_4231559485").clone();
+    // The row shows the number after the text's own minus, as the coin does.
+    assert_eq!(
+        delay.display_text,
+        "-# second to base Energy Shield Recharge delay"
+    );
+    assert_eq!(delay.roll.as_ref().map(|roll| roll.value), Some(0.3));
+    delay.enabled = true;
+    let body = trade_client::filtered_search_request(
+        &trade_client::SearchScope::default(),
+        &[delay],
+        trade_client::ListingStatus::Any,
+    );
+    assert_eq!(
+        body["query"]["stats"][0]["filters"][0]["value"],
+        serde_json::json!({ "min": 0.3 })
+    );
+}
+
+#[test]
 fn a_reported_jewels_affinities_are_read_without_their_left_out_description() {
     // Report #24's diagnostics, 2026-12-15 (1.0.0, EN client): Pale Sovereign's Demand, new in
     // Path of Exile 2 1.0, prints its affinities with the advanced description left out,

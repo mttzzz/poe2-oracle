@@ -12,9 +12,11 @@ catalog's `#% увеличение ...` at -20), a 100% chance as a plain effect
 A row: the printed form (numbers as `#`, without a `+` before them -- the parser templates `+10`
 to `#`, and line breaks as `\\n`), `n` when the form counts the stat the other way (the roll is
 negated), the value a form that prints no number stands for (a flag's 100, "one fewer"'s -1), and
-the trade ids, comma-joined. Left out: option stats (`+# to Level of all Spark Skills`), whose
-options the catalog lists as entries of their own that the parser matches directly, and inverted
-stats (`#% less Damage`), whose trade filter runs against the printed roll.
+the trade ids, comma-joined. The parser templates `-0.3` to `#` too, at -0.3, so a form that prints
+a minus (`-# seconds to base Energy Shield Recharge delay`, a stat of 0.3) is a `#` counted the
+other way. Left out: option stats (`+# to Level of all Spark Skills`), whose options the catalog
+lists as entries of their own that the parser matches directly, and inverted stats (`#% less
+Damage`), whose trade filter runs against the printed roll.
 
 An option stat the catalog lists as one entry, whatever the option (`many` in EE2: a corrupted
 Headhunter's `When stealing #, instead gain a random Shrine buff for 20 seconds`, the option a
@@ -51,7 +53,8 @@ def rows(stats_path):
             continue
         for matcher in stat.get("matchers", []):
             form = matcher["string"].strip().replace("+#", "#").replace("\n", "\\n")
-            negate = "n" if matcher.get("negate") else ""
+            negate = "n" if bool(matcher.get("negate")) != ("-#" in form) else ""
+            form = form.replace("-#", "#")
             value = None if named else matcher.get("value")
             value = "" if value is None else f"{value:g}"
             if "\t" in form:

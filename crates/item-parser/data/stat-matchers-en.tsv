@@ -1384,7 +1384,6 @@ Players have #% to All Resistances			sanctum.stat_3128852541
 #% to all Elemental Resistances per Power Charge			explicit.stat_2593644209
 #% to all Elemental Resistances per Rune in your Equipment			explicit.stat_2136270435
 #% to all Elemental Resistances per Socket filled			explicit.stat_2593651571
--#% to all Elemental Resistances per Socket filled	n		explicit.stat_2593651571
 #% to all Elemental Resistances per socketed Grand Spectrum			explicit.stat_242161915
 #% to all Maximum Elemental Resistances			explicit.stat_1978899297,implicit.stat_1978899297,fractured.stat_1978899297,enchant.stat_1978899297,rune.stat_1978899297,desecrated.stat_1978899297
 #% to all Resistances for each Corrupted Item Equipped			implicit.stat_3100523498
@@ -1395,9 +1394,7 @@ Players have #% to All Resistances			sanctum.stat_3128852541
 # maximum Rage if you've used a Skill that Requires Glory in the past 20 seconds			explicit.stat_3302775221
 # maximum stacks of Puppet Master			explicit.stat_1484026495,fractured.stat_1484026495,desecrated.stat_1484026495,crafted.stat_1484026495
 # to Deflection Rating per 10 maximum Runic Ward			rune.stat_282990844
--# to Deflection Rating per 10 maximum Runic Ward	n		rune.stat_282990844
 # to Stun Threshold per 10 maximum Runic Ward			rune.stat_2838678452
--# to Stun Threshold per 10 maximum Runic Ward	n		rune.stat_2838678452
 # to maximum Fire Infusions			explicit.stat_904670092
 1 to Armour per Strength			explicit.stat_1291132817,rune.stat_1291132817
 1 to Maximum Spirit per # Maximum Life			explicit.stat_1345486764
@@ -1408,9 +1405,9 @@ Players have #% to All Resistances			sanctum.stat_3128852541
 1% to Maximum Lightning Resistance per # Green Support Gems Socketed			explicit.stat_4155166839
 1% to Maximum Lightning Resistance per Green Support Gem Socketed		1	explicit.stat_4155166839
 100% of Armour also applies to Lightning Damage			explicit.stat_2134207902
--# seconds to base Energy Shield Recharge delay			explicit.stat_4231559485
--# second to base Energy Shield Recharge delay		1000	explicit.stat_4231559485
--# seconds to Minion Revival timer when you cast Bunkerbuster			explicit.stat_153446468
+# seconds to base Energy Shield Recharge delay	n		explicit.stat_4231559485
+# second to base Energy Shield Recharge delay	n	1000	explicit.stat_4231559485
+# seconds to Minion Revival timer when you cast Bunkerbuster	n		explicit.stat_153446468
 1% increased Energy Shield Recharge Rate per # maximum Runic Ward			rune.stat_162036024
 1% more Unarmed Damage per # Strength			explicit.stat_3452816629
 1% less Unarmed Damage per # Strength	n		explicit.stat_3452816629
