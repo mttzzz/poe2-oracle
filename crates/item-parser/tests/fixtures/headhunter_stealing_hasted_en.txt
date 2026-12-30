@@ -1,0 +1,34 @@
+Item Class: Belts
+Rarity: Unique
+Headhunter
+Heavy Belt
+--------
+Requires: Level 50
+--------
+Item Level: 79
+--------
+{ Enhancement }
+When stealing Hasted, instead gain a random Shrine buff for 20 seconds
+--------
+{ Implicit Modifier }
+29(20-30)% increased Stun Threshold
+{ Implicit Modifier — Charm }
+Has 1(1-2) Charm Slot
+--------
+{ Unique Modifier — Life }
++50(40-60) to maximum Life
+{ Unique Modifier — Attribute }
++11(10-20) to Strength
+{ Unique Modifier — Attribute }
++18(10-20) to Dexterity
+{ Unique Modifier }
+When you kill a Rare monster, you gain its Modifiers for 60 seconds
+--------
+"A man's soul rules from a cavern of bone, learns and
+judges through flesh-born windows. The heart is meat.
+The head is where the Man is."
+- Lavianga, Advisor to Kaom
+--------
+Corrupted
+--------
+Note: ~b/o 385 divine

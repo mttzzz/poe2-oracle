@@ -1094,6 +1094,42 @@ fn a_reported_daggers_shortened_modifier_headers_are_read_in_full() {
 }
 
 #[test]
+fn a_corrupted_headhunters_enchantment_is_searched_whatever_it_steals() {
+    // The enchantment names one of 73 monster modifiers where the live catalog's one text of it has
+    // a `#` (2026-12-30), so each name is a printed form of its own: without them the line went
+    // unread. The belt is a real copy, from Exiled Exchange 2's issue #1138 (2026-12-22).
+    let catalog = stat_catalog(&[(
+        "enchant.stat_1263439668",
+        "When stealing #, instead gain a random Shrine buff for 20 seconds",
+    )]);
+    let (_, belt) = reported("headhunter_stealing_hasted_en.txt", &catalog, None);
+    let enchantment = hash_row(&belt, "stat_1263439668");
+    assert_eq!(
+        enchantment.display_text,
+        "When stealing Hasted, instead gain a random Shrine buff for 20 seconds"
+    );
+    // Any modifier stolen: the site numbers them, and few belts on sale steal the same one.
+    assert_eq!(enchantment.roll, None);
+    assert!(enchantment.enabled);
+
+    // A name with a number of its own, as the Russian client writes it.
+    let russian = stat_catalog(&[(
+        "enchant.stat_1263439668",
+        "При похищении #, вместо этого вы получаете случайный эффект алтаря на 20 секунд",
+    )]);
+    let line = "При похищении Предотвращает восстановление выше 50%, вместо этого вы получаете \
+                случайный эффект алтаря на 20 секунд";
+    let text = format!(
+        "Класс предмета: Пояса\nРедкость: Уникальный\nОхотник за головами\nТяжёлый ремень\n\
+         --------\nУровень предмета: 79\n--------\n{{ Улучшение }}\n{line}\n--------\nОсквернено\n"
+    );
+    let item = parse_clipboard(&text, ItemLanguage::Russian, &russian).expect("a belt");
+    let stat = &item.mods[0].stats[0];
+    assert_eq!(stat.stat_id.as_deref(), Some("enchant.stat_1263439668"));
+    assert_eq!(stat.printed_text.as_deref(), Some(line));
+}
+
+#[test]
 fn a_reported_jewels_affinities_are_read_without_their_left_out_description() {
     // Report #24's diagnostics, 2026-12-15 (1.0.0, EN client): Pale Sovereign's Demand, new in
     // Path of Exile 2 1.0, prints its affinities with the advanced description left out,

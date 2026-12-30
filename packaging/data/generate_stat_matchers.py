@@ -16,6 +16,11 @@ the trade ids, comma-joined. Left out: option stats (`+# to Level of all Spark S
 options the catalog lists as entries of their own that the parser matches directly, and inverted
 stats (`#% less Damage`), whose trade filter runs against the printed roll.
 
+An option stat the catalog lists as one entry, whatever the option (`many` in EE2: a corrupted
+Headhunter's `When stealing #, instead gain a random Shrine buff for 20 seconds`, the option a
+monster modifier's name), has a form per option, without a value: the site filters it by the
+option's number, which compares to nothing, and few items on sale share one.
+
 Usage (from the repo root):
     python3 packaging/data/generate_stat_matchers.py <EE2 renderer/public/data dir>
 """
@@ -32,7 +37,8 @@ def rows(stats_path):
     out, seen = [], set()
     for stat in load_stats(stats_path):
         trade = stat.get("trade") or {}
-        if trade.get("option") or trade.get("inverted"):
+        named = trade.get("many")
+        if trade.get("inverted") or (trade.get("option") and not named):
             continue
         # An item never prints a pseudo total; those ids only ever point the search.
         ids = [
@@ -46,7 +52,7 @@ def rows(stats_path):
         for matcher in stat.get("matchers", []):
             form = matcher["string"].strip().replace("+#", "#").replace("\n", "\\n")
             negate = "n" if matcher.get("negate") else ""
-            value = matcher.get("value")
+            value = None if named else matcher.get("value")
             value = "" if value is None else f"{value:g}"
             if "\t" in form:
                 sys.exit(f"a form of {stat.get('ref')!r} holds a tab")

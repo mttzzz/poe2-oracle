@@ -4006,6 +4006,361 @@ Wayfarer			explicit.stat_2796170852
 When Corrupted Blood reaches half your maximum Life, remove it to gain Petrified Blood			explicit.stat_623135279
 When a Party Member in your Presence Casts a Spell, you\nSacrifice #% of Mana and they Leech that Mana			explicit.stat_603021645
 When socketed, transforms all Fire and Lightning modifiers to equivalent Cold modifiers			rune.stat_2390027291
+When stealing Stuns, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Hasted, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Evasive, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Enraged, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Armoured, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Accurate, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Haste Aura, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Bombardier, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Soul Eater, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Extra Crits, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Hinder Aura, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Trail of Ice, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Always Bleeds, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Breaks Armour, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Trail of Fire, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Shroud Walker, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Magma Barrier, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Volatile Crag, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Always Poisons, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Stun Resistant, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Fire Resistant, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Cold Resistant, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Slow Resistant, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Crit Resistant, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Chaos Resistant, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Temporal Bubble, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Volatile Plants, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Regenerates Life, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Reviving Minions, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Extra Fire Damage, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Extra Cold Damage, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing All Damage Chills, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing All Damage Shocks, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Volatile Crystals, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Extra Chaos Damage, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing All Damage Ignites, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Trail of Lightning, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Energy Shield Aura, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Extra Energy Shield, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Lightning Resistant, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Conjures Flamewalls, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Periodically Enrages, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Conjures Ice Prisons, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Proximal Tangibility, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Siphons Flask Charges, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Extra Lightning Damage, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Additional Projectiles, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Explodes Nearby Corpses, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Increased Stun Threshold, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Increased Area of Effect, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Periodic Fire Explosions, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Periodic Cold Explosions, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Empowering Volatile Crag, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Elemental Resistance Aura, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Lightning Mirage When Hit, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Conjures Lightning Storms, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Periodically unleashes Ice, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Extra Physical Damage Aura, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Empowered Reviving Minions, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Lightning Mirages When Hit, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Empowering Volatile Plants, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Periodically unleashes Fire, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Prevents Recovery Above 50%, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Periodic Lightning Explosions, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Periodic Elemental Explosions, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Periodic Invulnerability Aura, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Damage Taken From Minions First, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Periodically unleashes Lightning, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Siphons Mana and Deals Lightning Damage, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Empowered Periodic Invulnerability Aura, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Heals Allies and Suppresses Foe Recovery, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
+When stealing Stuns, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Hasted, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Evasive, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Enraged, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Armoured, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Accurate, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Haste Aura, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Bombardier, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Soul Eater, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Extra Crits, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Hinder Aura, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Trail of Ice, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Always Bleeds, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Breaks Armour, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Trail of Fire, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Shroud Walker, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Magma Barrier, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Volatile Crag, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Always Poisons, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Stun Resistant, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Fire Resistant, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Cold Resistant, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Slow Resistant, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Crit Resistant, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Chaos Resistant, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Temporal Bubble, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Volatile Plants, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Regenerates Life, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Reviving Minions, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Extra Fire Damage, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Extra Cold Damage, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing All Damage Chills, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing All Damage Shocks, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Volatile Crystals, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Extra Chaos Damage, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing All Damage Ignites, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Trail of Lightning, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Energy Shield Aura, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Extra Energy Shield, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Lightning Resistant, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Conjures Flamewalls, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Periodically Enrages, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Conjures Ice Prisons, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Proximal Tangibility, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Siphons Flask Charges, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Extra Lightning Damage, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Additional Projectiles, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Explodes Nearby Corpses, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Increased Stun Threshold, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Increased Area of Effect, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Periodic Fire Explosions, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Periodic Cold Explosions, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Empowering Volatile Crag, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Elemental Resistance Aura, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Lightning Mirage When Hit, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Conjures Lightning Storms, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Periodically unleashes Ice, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Extra Physical Damage Aura, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Empowered Reviving Minions, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Lightning Mirages When Hit, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Empowering Volatile Plants, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Periodically unleashes Fire, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Prevents Recovery Above 50%, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Periodic Lightning Explosions, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Periodic Elemental Explosions, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Periodic Invulnerability Aura, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Damage Taken From Minions First, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Periodically unleashes Lightning, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Siphons Mana and Deals Lightning Damage, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Empowered Periodic Invulnerability Aura, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Heals Allies and Suppresses Foe Recovery, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
+When stealing Stuns, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Hasted, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Evasive, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Enraged, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Armoured, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Accurate, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Haste Aura, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Bombardier, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Soul Eater, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Extra Crits, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Hinder Aura, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Trail of Ice, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Always Bleeds, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Breaks Armour, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Trail of Fire, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Shroud Walker, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Magma Barrier, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Volatile Crag, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Always Poisons, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Stun Resistant, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Fire Resistant, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Cold Resistant, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Slow Resistant, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Crit Resistant, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Chaos Resistant, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Temporal Bubble, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Volatile Plants, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Regenerates Life, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Reviving Minions, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Extra Fire Damage, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Extra Cold Damage, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing All Damage Chills, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing All Damage Shocks, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Volatile Crystals, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Extra Chaos Damage, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing All Damage Ignites, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Trail of Lightning, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Energy Shield Aura, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Extra Energy Shield, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Lightning Resistant, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Conjures Flamewalls, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Periodically Enrages, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Conjures Ice Prisons, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Proximal Tangibility, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Siphons Flask Charges, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Extra Lightning Damage, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Additional Projectiles, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Explodes Nearby Corpses, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Increased Stun Threshold, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Increased Area of Effect, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Periodic Fire Explosions, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Periodic Cold Explosions, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Empowering Volatile Crag, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Elemental Resistance Aura, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Lightning Mirage When Hit, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Conjures Lightning Storms, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Periodically unleashes Ice, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Extra Physical Damage Aura, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Empowered Reviving Minions, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Lightning Mirages When Hit, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Empowering Volatile Plants, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Periodically unleashes Fire, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Prevents Recovery Above 50%, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Periodic Lightning Explosions, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Periodic Elemental Explosions, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Periodic Invulnerability Aura, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Damage Taken From Minions First, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Periodically unleashes Lightning, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Siphons Mana and Deals Lightning Damage, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Empowered Periodic Invulnerability Aura, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Heals Allies and Suppresses Foe Recovery, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
+When stealing Stuns, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Hasted, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Evasive, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Enraged, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Armoured, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Accurate, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Haste Aura, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Bombardier, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Soul Eater, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Extra Crits, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Hinder Aura, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Trail of Ice, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Always Bleeds, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Breaks Armour, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Trail of Fire, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Shroud Walker, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Magma Barrier, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Volatile Crag, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Always Poisons, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Stun Resistant, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Fire Resistant, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Cold Resistant, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Slow Resistant, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Crit Resistant, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Chaos Resistant, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Temporal Bubble, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Volatile Plants, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Regenerates Life, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Reviving Minions, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Extra Fire Damage, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Extra Cold Damage, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing All Damage Chills, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing All Damage Shocks, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Volatile Crystals, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Extra Chaos Damage, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing All Damage Ignites, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Trail of Lightning, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Energy Shield Aura, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Extra Energy Shield, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Lightning Resistant, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Conjures Flamewalls, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Periodically Enrages, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Conjures Ice Prisons, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Proximal Tangibility, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Siphons Flask Charges, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Extra Lightning Damage, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Additional Projectiles, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Explodes Nearby Corpses, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Increased Stun Threshold, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Increased Area of Effect, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Periodic Fire Explosions, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Periodic Cold Explosions, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Empowering Volatile Crag, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Elemental Resistance Aura, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Lightning Mirage When Hit, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Conjures Lightning Storms, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Periodically unleashes Ice, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Extra Physical Damage Aura, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Empowered Reviving Minions, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Lightning Mirages When Hit, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Empowering Volatile Plants, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Periodically unleashes Fire, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Prevents Recovery Above 50%, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Periodic Lightning Explosions, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Periodic Elemental Explosions, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Periodic Invulnerability Aura, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Damage Taken From Minions First, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Periodically unleashes Lightning, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Siphons Mana and Deals Lightning Damage, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Empowered Periodic Invulnerability Aura, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Heals Allies and Suppresses Foe Recovery, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
+When stealing Stuns, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Hasted, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Evasive, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Enraged, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Armoured, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Accurate, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Haste Aura, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Bombardier, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Soul Eater, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Extra Crits, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Hinder Aura, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Trail of Ice, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Always Bleeds, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Breaks Armour, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Trail of Fire, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Shroud Walker, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Magma Barrier, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Volatile Crag, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Always Poisons, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Stun Resistant, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Fire Resistant, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Cold Resistant, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Slow Resistant, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Crit Resistant, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Chaos Resistant, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Temporal Bubble, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Volatile Plants, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Regenerates Life, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Reviving Minions, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Extra Fire Damage, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Extra Cold Damage, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing All Damage Chills, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing All Damage Shocks, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Volatile Crystals, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Extra Chaos Damage, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing All Damage Ignites, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Trail of Lightning, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Energy Shield Aura, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Extra Energy Shield, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Lightning Resistant, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Conjures Flamewalls, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Periodically Enrages, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Conjures Ice Prisons, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Proximal Tangibility, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Siphons Flask Charges, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Extra Lightning Damage, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Additional Projectiles, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Explodes Nearby Corpses, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Increased Stun Threshold, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Increased Area of Effect, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Periodic Fire Explosions, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Periodic Cold Explosions, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Empowering Volatile Crag, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Elemental Resistance Aura, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Lightning Mirage When Hit, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Conjures Lightning Storms, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Periodically unleashes Ice, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Extra Physical Damage Aura, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Empowered Reviving Minions, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Lightning Mirages When Hit, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Empowering Volatile Plants, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Periodically unleashes Fire, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Prevents Recovery Above 50%, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Periodic Lightning Explosions, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Periodic Elemental Explosions, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Periodic Invulnerability Aura, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Damage Taken From Minions First, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Periodically unleashes Lightning, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Siphons Mana and Deals Lightning Damage, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Empowered Periodic Invulnerability Aura, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
+When stealing Heals Allies and Suppresses Foe Recovery, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
 When you Consume a Charge Trigger Chaotic Surge to gain # Chaos Surges			explicit.stat_447757144
 When you Consume a Charge Trigger Chaotic Surge to gain # Chaos Surge		1	explicit.stat_447757144
 When you Reload, triggers Gemini Surge to alternately\ngain # Cold Surges or # Fire Surge			explicit.stat_331648983
