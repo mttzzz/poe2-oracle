@@ -197,6 +197,12 @@ impl SessionStatus {
     }
 }
 
+/// Whether the app holds a session the site hasn't refused ([`SessionStatus::signed_in`]).
+pub fn held(cx: &App) -> bool {
+    cx.try_global::<SessionStatus>()
+        .is_some_and(SessionStatus::signed_in)
+}
+
 /// Bumped by every sign-in, sign-out and check: a check's answer is taken only while it still
 /// speaks for the stored session.
 static CHECKS: AtomicU64 = AtomicU64::new(0);

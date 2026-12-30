@@ -60,8 +60,9 @@ crates/
   item-parser/     clipboard item text -> ParsedItem (English and Russian clients)
   stat-filters/    ParsedItem -> the trade search's filter rows (built as in Exiled Exchange 2;
                    which ones a search starts with, and their bounds, as in PoE Overlay II)
-  trade-client/    trade API (leagues, catalogs, search, fetch, rate limits), the Currency Exchange
-                   market from GGG's hourly exchange data, poe2scout prices
+  trade-client/    trade API (leagues, catalogs, search and how complex a one the site takes, fetch,
+                   rate limits), the Currency Exchange market from GGG's hourly exchange data,
+                   poe2scout prices
   poe2-domain/     shared item and stat types, no I/O
   item-synth/      items made from real trade listings, written as the game copies them in English
                    and Russian: a library of them that CI parses back, and the stand-in build's

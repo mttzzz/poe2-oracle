@@ -11,6 +11,7 @@ use item_parser::{IndexedCatalog, ItemLanguage, parse_clipboard};
 use poe2_domain::{ItemRarity, ModGeneration, ModifierType, ParsedItem, StatCatalog};
 use stat_filters::SearchProfile;
 use trade_client::catalog::StaticCurrency;
+use trade_client::complexity::{LeftOut, Light, STRICTEST, lighten, of_search};
 use trade_client::cx::with_unlisted;
 use trade_client::{RarityFilter, SearchRoute, TradeSite, route_search};
 
@@ -766,6 +767,147 @@ fn a_waystone_is_searched_by_its_properties_and_how_many_modifiers_it_has() {
         .expect("the count of modifiers");
     assert_eq!(count["value"], serde_json::json!({ "min": 8.0 }));
     assert_eq!(count["disabled"], false);
+}
+
+/// The usual search of the item in fixture `name` as a player who isn't signed in sends it, kept
+/// within `limit`: how complex it was, the rows it had, and what is left of it.
+fn lightened(
+    name: &str,
+    entries: &[(&str, &str)],
+    limit: u32,
+) -> (u32, Vec<stat_filters::SearchFilter>, Light) {
+    let catalog = stat_catalog(entries);
+    let (item, _) = reported(name, &catalog, None);
+    let profile = SearchProfile::default_for(&item);
+    let filters =
+        stat_filters::build_filters(&item, profile, &catalog, stat_filters::Session::Anonymous);
+    let SearchRoute::Filtered { scope } = route_search(&item, &[], &[]) else {
+        panic!("{name} is searched by its rows");
+    };
+    let status = trade_client::ListingStatus::Securable;
+    let whole = of_search(&scope, &filters, status);
+    let light = lighten(&scope, &filters, status, limit).expect("too complex as it is");
+    let complexity = of_search(&light.scope, &light.filters, status);
+    assert!(complexity <= limit, "{name}: {complexity} of {light:?}");
+    (whole, filters, light)
+}
+
+/// The rows a lightened search still asks for, by their text.
+fn kept(light: &Light) -> Vec<&str> {
+    let kept = light.filters.iter().filter(|row| row.enabled);
+    kept.map(|row| row.display_text.as_str()).collect()
+}
+
+#[test]
+fn a_rare_item_too_complex_for_the_site_keeps_its_modifiers() {
+    // On 2026-12-30 the trade site refused report #29's shield from a player who isn't signed in:
+    // it took searches of complexity 50 at most, and its usual check is 85.
+    let entries = [
+        ("explicit.stat_3299347043", "# to maximum Life"),
+        ("explicit.stat_3372524247", "#% to Fire Resistance"),
+    ];
+    let (whole, filters, light) = lightened("report_grim_fend_en.txt", &entries, STRICTEST);
+    assert_eq!(whole, 85);
+    assert_eq!(light.filters, filters, "both totals stay");
+    assert_eq!(light.scope.rarity, Some(RarityFilter::Rare));
+    assert_eq!(
+        light.left_out,
+        [LeftOut::Corrupted(false), LeftOut::Fractured(false)]
+    );
+    // Where the site takes a little more, fractured shields stay out before corrupted ones.
+    let (_, _, light) = lightened("report_grim_fend_en.txt", &entries, STRICTEST + 5);
+    assert_eq!(light.scope.misc.fractured, Some(false));
+    assert_eq!(light.left_out, [LeftOut::Corrupted(false)]);
+}
+
+#[test]
+fn a_fractured_item_too_complex_for_the_site_is_still_searched_by_its_fractured_modifier() {
+    // Report #30's dagger. The row asks for its stat fractured, which finds fractured daggers
+    // alone, so the filter saying the same goes and nothing is lost.
+    let entries = [
+        (
+            "explicit.stat_4097332380",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+        ),
+        (
+            "fractured.stat_4097332380",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+        ),
+    ];
+    let (_, _, light) = lightened("report_oblivion_sever_en.txt", &entries, STRICTEST);
+    let status = trade_client::ListingStatus::Securable;
+    let body = trade_client::filtered_search_request(&light.scope, &light.filters, status);
+    let query = &body["query"];
+    assert_eq!(
+        query["stats"][0]["filters"][0]["id"],
+        "fractured.stat_4097332380"
+    );
+    assert_eq!(
+        query["filters"]["misc_filters"]["filters"],
+        serde_json::json!({ "corrupted": { "option": "false" } })
+    );
+    assert_eq!(light.left_out, []);
+}
+
+#[test]
+fn a_unique_too_complex_for_the_site_keeps_what_tells_its_copies_apart() {
+    // Adonia's Ego: of its seven rows the best rolls stay; what every copy has at least as good,
+    // and the socket anyone can add, go first.
+    let (_, filters, light) = lightened(
+        "report_adonias_ego_en.txt",
+        &[
+            ("skill.power_siphon", "Grants Skill: Level # Power Siphon"),
+            ("explicit.stat_1050105434", "# to maximum Mana"),
+            ("explicit.stat_124131830", "# to Level of all Spell Skills"),
+            ("explicit.stat_2891184298", "#% increased Cast Speed"),
+            ("explicit.stat_227523295", "# to Maximum Power Charges"),
+            (
+                "explicit.stat_2593644209",
+                "#% to all Elemental Resistances per Power Charge",
+            ),
+        ],
+        STRICTEST,
+    );
+    let mut left_out = Vec::new();
+    for part in &light.left_out {
+        if let LeftOut::Row(row) = *part {
+            left_out.push(filters[row].display_text.as_str());
+        }
+    }
+    assert_eq!(
+        left_out,
+        [
+            "Sockets: #",
+            "Grants Skill: Level # Power Siphon",
+            "# to Level of all Spell Skills",
+        ]
+    );
+    assert_eq!(kept(&light).len(), 4, "{:?}", kept(&light));
+
+    // The Adorned's one row leaves room for the filter its price turns on (report #8): on
+    // 2026-12-30, 1032 of the 1492 listed were cultivated, from 2 chaos up.
+    let (_, _, light) = lightened(
+        "report_the_adorned_en.txt",
+        &[(
+            "explicit.stat_461663422",
+            "#% increased Effect of Jewel Socket Passive Skills\ncontaining Corrupted Magic Jewels",
+        )],
+        STRICTEST,
+    );
+    assert_eq!(kept(&light).len(), 1);
+    assert_eq!(light.scope.misc.mutated, Some(false));
+
+    // A Mageblood's own legacies stay; the row against the twelve others costs too much.
+    let legacies = [
+        ("explicit.stat_264262054|5", "Legacy of Gold"),
+        ("explicit.stat_264262054|8", "Legacy of Quicksilver"),
+        ("explicit.stat_264262054|1", "Legacy of Amethyst"),
+    ];
+    let (_, _, light) = lightened("report_mageblood_duplicates_en.txt", &legacies, 45);
+    assert_eq!(
+        kept(&light),
+        ["Legacy of Quicksilver ×#", "Legacy of Gold ×#"]
+    );
 }
 
 #[test]

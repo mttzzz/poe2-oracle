@@ -147,6 +147,7 @@ mod tests {
                 min,
                 max: None,
                 bound: RollBound::Higher,
+                share: None,
                 dp: false,
             }),
             enabled,

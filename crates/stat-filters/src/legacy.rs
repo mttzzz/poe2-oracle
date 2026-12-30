@@ -50,6 +50,7 @@ pub(crate) fn settle(
             max: None,
             dp: false,
             bound: RollBound::AtLeast,
+            share: None,
         });
         row.display_text.push_str(" ×#");
         own.extend(row.trade_ids.iter().cloned());

@@ -15,9 +15,10 @@ use trade_client::account::AccountCheck;
 
 use crate::i18n;
 use crate::platform::login_window::{self, LoginEvent};
+use crate::platform::win32::Win32Overlay;
 use crate::session;
 
-/// The sign-in window as the settings window shows it.
+/// The sign-in window as the settings window and the price panel show it.
 pub struct Login {
     /// From «Войти» until the window closes: another «Войти» brings it forward.
     open: bool,
@@ -30,14 +31,37 @@ pub struct Login {
 
 impl Global for Login {}
 
-impl Login {
-    pub fn is_open(&self) -> bool {
-        self.open
-    }
+/// Whether the sign-in window is up.
+pub fn is_open(cx: &App) -> bool {
+    cx.try_global::<Login>().is_some_and(|login| login.open)
+}
 
-    pub fn problem(&self) -> Option<&LoginProblem> {
-        self.problem.as_ref()
+/// Why the last sign-in didn't finish, till the next one.
+pub fn problem(cx: &App) -> Option<&LoginProblem> {
+    cx.try_global::<Login>()?.problem.as_ref()
+}
+
+/// Keeps `overlay`'s window above the game -- except while the sign-in window is up: that one
+/// isn't topmost, and must show in front of the window whose «Войти» opened it. `topmost` is what
+/// the window was given last; `None` until the first.
+pub fn make_way(overlay: Win32Overlay, topmost: &mut Option<bool>, cx: &App) {
+    let above = !is_open(cx);
+    if *topmost == Some(above) {
+        return;
     }
+    *topmost = Some(above);
+    // `SetWindowPos` sends messages into GPUI's window procedure: not from inside an update.
+    cx.spawn(async move |_| {
+        if let Err(err) = overlay.set_topmost(above) {
+            log::warn!("{err:#}");
+        }
+        // Stepping down puts the window first among those that aren't topmost -- over the sign-in
+        // window, when that opened first (its task ran before this one): it comes forward again.
+        if !above {
+            login_window::bring_forward();
+        }
+    })
+    .detach();
 }
 
 /// Why a sign-in didn't finish.

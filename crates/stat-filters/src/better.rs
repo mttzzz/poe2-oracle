@@ -16,6 +16,8 @@
 //! used, ignite, chill and shock on you, and `#% less Damage taken if you have not been Hit
 //! Recently` (EE2 flags the first three `trade.inverted`; the live catalog words all six so).
 
+use std::ops::RangeInclusive;
+
 use crate::RollBound;
 
 /// Stats a lower roll is better on (`NegativeRoll`). "Require 4 fewer enemies to be Surrounded"
@@ -73,5 +75,53 @@ pub(crate) fn bound(trade_id: &str, fixed: bool) -> RollBound {
         RollBound::AtLeast
     } else {
         RollBound::Higher
+    }
+}
+
+/// How far `value` is up the `range` its mods roll, from 0 at the end `bound` calls the worse one
+/// to 1 at the better (`SearchFilterRoll::share`). A stat its mods roll at one number is at 0, as
+/// every copy has it so, unless corruption moved this one past that number; where only the same
+/// number matches, few copies have it.
+pub(crate) fn share(value: f64, range: RangeInclusive<f64>, bound: RollBound) -> f64 {
+    let (low, high) = range.into_inner();
+    let (worse, better) = match bound {
+        RollBound::Exactly => return 1.0,
+        RollBound::Lower | RollBound::AtMost => (high, low),
+        RollBound::Higher | RollBound::AtLeast | RollBound::AtLeastCapped(_) => (low, high),
+    };
+    if worse == better {
+        let past = value != better && (value > better) == (bound != RollBound::AtMost);
+        return f64::from(u8::from(past));
+    }
+    ((value - worse) / (better - worse)).clamp(0.0, 1.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_roll_is_placed_from_its_worse_end_to_its_better() {
+        for (value, range, bound, placed) in [
+            (146.0, 100.0..=150.0, RollBound::Higher, 0.92),
+            // A lower roll is better: 20% increased Attribute Requirements of 20 to 40.
+            (20.0, 20.0..=40.0, RollBound::Lower, 1.0),
+            (35.0, 20.0..=40.0, RollBound::Lower, 0.25),
+            // What an item's catalysts raise past the range is no better than its best.
+            (32.0, 15.0..=30.0, RollBound::Higher, 1.0),
+            // Every copy has a fixed one, or better, unless corruption moved this one up.
+            (3.0, 3.0..=3.0, RollBound::AtLeast, 0.0),
+            (2.0, 3.0..=3.0, RollBound::AtLeast, 0.0),
+            (4.0, 3.0..=3.0, RollBound::AtLeast, 1.0),
+            (2.0, 3.0..=3.0, RollBound::AtMost, 1.0),
+            // A number that names something matches itself alone.
+            (7000.0, 100.0..=8000.0, RollBound::Exactly, 1.0),
+        ] {
+            let share = share(value, range.clone(), bound);
+            assert!(
+                (share - placed).abs() < 1e-9,
+                "{value} of {range:?}: {share}"
+            );
+        }
     }
 }

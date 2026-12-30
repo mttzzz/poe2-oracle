@@ -235,7 +235,9 @@ Section **XP overlay**, group **XP line**. See [XP overlay](xp-overlay.md) for w
 Section **Account**: group **pathofexile.com**, and **Private leagues** while you are signed in.
 Signing in to pathofexile.com is needed to search private leagues, for the **sum** rows among the
 [filters](price-check.md#filters) and for the trade site's buttons on listings, **To hideout** and
-**Whisper** (see [The trade site's buttons](price-check.md#the-trade-sites-buttons)).
+**Whisper** (see [The trade site's buttons](price-check.md#the-trade-sites-buttons)). The trade site
+also takes more complex searches from a signed-in account (see
+[When the trade site takes only simple searches](price-check.md#when-the-trade-site-takes-only-simple-searches)).
 
 - **pathofexile.com.** The row tells what is known about your sign-in: "Sign in through the window
   that opened" while the sign-in window is open, "Not signed in", "Checking the sign-in…", "Signed

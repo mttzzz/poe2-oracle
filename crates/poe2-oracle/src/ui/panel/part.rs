@@ -29,6 +29,7 @@ use gpui::{
     StyleRefinement, Subscription, WeakEntity, Window, canvas, div, prelude::*, px,
 };
 
+use crate::login::Login;
 use crate::platform::check_clock;
 use crate::price_check::PriceCheckApp;
 use crate::session::SessionStatus;
@@ -139,8 +140,10 @@ pub(super) struct Part {
     /// shorter.
     changed: bool,
     _app_changed: Subscription,
-    /// A listing row's trade-site button is the signed-in player's (`results::render_listing`).
-    _session_changed: Option<Subscription>,
+    /// A listing row's trade-site button is the signed-in player's (`results::render_listing`),
+    /// and the note over listings a simpler search found offers to sign in -- and says why the
+    /// sign-in window didn't open.
+    _sign_in_changed: Option<[Subscription; 2]>,
 }
 
 impl Part {
@@ -154,9 +157,20 @@ impl Part {
                 part.changed = true;
                 cx.notify();
             }),
-            _session_changed: matches!(piece, Piece::Listing(_))
-                .then(|| cx.observe_global::<SessionStatus>(|_, cx| cx.notify())),
+            _sign_in_changed: matches!(piece, Piece::Listing(_) | Piece::Outcome).then(|| {
+                [
+                    cx.observe_global::<SessionStatus>(Part::sign_in_changed),
+                    cx.observe_global::<Login>(Part::sign_in_changed),
+                ]
+            }),
         }
+    }
+}
+
+impl Part {
+    fn sign_in_changed(&mut self, cx: &mut Context<Self>) {
+        self.changed = true;
+        cx.notify();
     }
 }
 

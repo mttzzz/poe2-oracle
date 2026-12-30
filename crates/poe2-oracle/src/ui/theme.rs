@@ -41,6 +41,8 @@ pub const TEXT: u32 = 0xdcdcdc;
 pub const TEXT_DIM: u32 = 0x9d9da3;
 pub const TEXT_MUTED: u32 = 0x66666c;
 pub const TEXT_WARNING: u32 = 0xe0664f;
+/// A note on how the listings under it were found.
+pub const TEXT_NOTE: u32 = 0xc9b27c;
 /// The game's colour for rolled values in item tooltips.
 pub const TEXT_VALUE: u32 = 0x8888ff;
 pub const TIER_TOP: u32 = 0xecc94b;

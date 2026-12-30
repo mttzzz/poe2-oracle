@@ -48,7 +48,7 @@ use oracle_protocol::{DataVersion, EVENTS_PATH, Versions};
 use crate::data_pack;
 use crate::i18n;
 use crate::logging;
-use crate::login::Login;
+use crate::login::{self, Login};
 use crate::paths;
 use crate::platform::instance;
 use crate::platform::network::{self, NetworkWatch};
@@ -780,7 +780,7 @@ fn showing(app: &Entity<PriceCheckApp>, cx: &App) -> Showing {
             .windows()
             .iter()
             .any(|window| window.downcast::<ReportView>().is_some()),
-        sign_in: cx.try_global::<Login>().is_some_and(Login::is_open),
+        sign_in: login::is_open(cx),
         tour: tour::under_way(cx),
         hotkey: state.hotkey_busy,
     }

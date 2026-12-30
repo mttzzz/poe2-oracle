@@ -12,7 +12,7 @@ use poe2_domain::{ItemRarity, ParsedItem, StatCatalog};
 
 use crate::property::uses_exact_preset;
 use crate::tiers::stat_hash;
-use crate::{FilterTag, RollBound, SearchFilter, SearchFilterRoll};
+use crate::{FilterTag, RollBound, SearchFilter, SearchFilterRoll, better};
 
 /// One weighted-sum total.
 struct Sum {
@@ -272,6 +272,7 @@ pub(crate) fn weighted_sums(
                     max: None,
                     dp,
                     bound,
+                    share: Some(better::share(value, min..=max, bound)),
                 }),
                 enabled: false,
                 hidden: sum.hidden,

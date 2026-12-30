@@ -526,6 +526,7 @@ fn property_row(
             max: None,
             dp,
             bound,
+            share: None,
         }),
         enabled,
         hidden: false,

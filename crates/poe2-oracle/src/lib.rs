@@ -13,6 +13,7 @@ pub mod item_refs;
 pub mod launch;
 pub mod league_chip;
 pub mod league_lookup;
+pub mod lighter_note;
 pub mod listing_match;
 pub mod overlay_layout;
 pub mod paths;

@@ -18,7 +18,7 @@
 use poe2_domain::{ItemRarity, ModifierType, ParsedItem, StatCatalog};
 
 use crate::property::{counted_in, uses_exact_preset};
-use crate::{FilterTag, RollBound, SearchFilter, SearchFilterRoll, catalog_text};
+use crate::{FilterTag, RollBound, SearchFilter, SearchFilterRoll, better, catalog_text};
 
 // Resistance bits of `Stat::Resistance`: an EE2 `RESISTANCES_INFO` entry's elements and chaos.
 const FIRE: u8 = 1;
@@ -428,6 +428,11 @@ pub(crate) fn pseudo_filters(
                     max: None,
                     dp: false,
                     bound,
+                    share: Some(better::share(
+                        row.total.value,
+                        row.total.min..=row.total.max,
+                        bound,
+                    )),
                 }),
                 enabled: false,
                 hidden: row.hidden,

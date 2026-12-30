@@ -23,6 +23,7 @@
 pub mod account;
 pub mod cache;
 pub mod catalog;
+pub mod complexity;
 pub mod cx;
 pub mod private_leagues;
 pub mod rate_limit;
@@ -338,6 +339,11 @@ pub struct SearchScope {
     pub misc: MiscChoices,
     /// The currency a listing's price must be in.
     pub price: PriceCurrency,
+    /// The search is kept light (`complexity::lighten`), so what changes no listing it finds is
+    /// left out of it: folding a seller's listings of one item, which the app does with those it
+    /// shows (`group_listings`), and asking for fractured items beside a row that asks for its
+    /// stat fractured.
+    pub light: bool,
 }
 
 /// The currency a listing's price must be in (`trade_filters.filters.price.option`): EE2's
@@ -581,7 +587,8 @@ pub fn one_fewer_match(filters: &[stat_filters::SearchFilter]) -> Option<(u32, u
 /// enabled: EE2 leaves an unchecked property out of the query (`createTradeRequest` skips a
 /// disabled row before placing it, `pathofexile-trade.ts:900`). Either kind carries only the
 /// bounds actually set (`roll.min`/`roll.max`): an unset bound stays open. Every search folds a
-/// seller's listings of one item into one (`trade_filters.collapse`), as PoE Overlay II's does.
+/// seller's listings of one item into one (`trade_filters.collapse`), as PoE Overlay II's does,
+/// but for one kept light (`SearchScope::light`).
 pub async fn search_with_filters(
     client: &Arc<dyn HttpClient>,
     site: TradeSite,
@@ -622,16 +629,31 @@ fn filtered_search_body<'a>(
             group.filters.insert(key, choice);
         }
     }
-    for (key, filter) in scope.misc.filters() {
+    let fractured_listings = scope.misc.fractured == Some(true);
+    let asks_fractured = fractured_listings
+        && scope.stat_match == StatMatch::All
+        && filters
+            .iter()
+            .any(|filter| filter.enabled && !filter.fractured_ids.is_empty());
+    let misc = MiscChoices {
+        fractured: scope
+            .misc
+            .fractured
+            .filter(|_| !(scope.light && asks_fractured)),
+        ..scope.misc
+    };
+    for (key, filter) in misc.filters() {
         let group = query_filters.entry("misc_filters").or_default();
         group.filters.insert(key, filter);
     }
-    let trade_filters = query_filters.entry("trade_filters").or_default();
-    trade_filters.filters.insert("collapse", COLLAPSE);
-    if let Some(option) = scope.price.option() {
-        trade_filters
-            .filters
-            .insert("price", QueryFilter::Option(OptionField { option }));
+    let collapse = (!scope.light).then_some(("collapse", COLLAPSE));
+    let price = scope
+        .price
+        .option()
+        .map(|option| ("price", QueryFilter::Option(OptionField { option })));
+    for (key, filter) in collapse.into_iter().chain(price) {
+        let group = query_filters.entry("trade_filters").or_default();
+        group.filters.insert(key, filter);
     }
     for (group, key, bounds) in filters.iter().filter_map(property_filter) {
         let group = query_filters.entry(group).or_default();
@@ -644,11 +666,7 @@ fn filtered_search_body<'a>(
             },
             name: scope.name.as_deref(),
             type_: scope.base_type.as_deref(),
-            stats: stat_groups(
-                filters,
-                scope.stat_match,
-                scope.misc.fractured == Some(true),
-            ),
+            stats: stat_groups(filters, scope.stat_match, fractured_listings),
             filters: query_filters,
         },
         sort: SearchSort { price: "asc" },
@@ -1108,6 +1126,7 @@ fn filtered_scope(item: &ParsedItem, item_types: &[ItemTypeEntry]) -> SearchScop
         stat_match: StatMatch::All,
         misc,
         price: PriceCurrency::Any,
+        light: false,
     }
 }
 
@@ -2998,6 +3017,7 @@ mod route_search_tests {
                 // In its own state, like any item: uncorrupted, unmirrored, unsanctified.
                 misc: clean_gear(),
                 price: PriceCurrency::Any,
+                light: false,
             }
         );
     }
@@ -3424,6 +3444,7 @@ mod search_request_tests {
                 min,
                 max,
                 bound: RollBound::Higher,
+                share: None,
                 dp: false,
             }),
             enabled: true,
@@ -3489,6 +3510,7 @@ mod search_request_tests {
                 min: Some(min),
                 max: None,
                 bound: RollBound::AtLeast,
+                share: None,
                 dp: false,
             }),
             enabled,

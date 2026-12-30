@@ -123,6 +123,7 @@ mod tests {
                 max: None,
                 dp,
                 bound,
+                share: None,
             }),
             enabled: true,
             hidden: false,

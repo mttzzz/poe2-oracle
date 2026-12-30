@@ -771,30 +771,11 @@ impl SettingsView {
         cx.notify();
     }
 
-    /// Keeps the window above the game -- except while the sign-in window it opened is up: that
-    /// one isn't topmost, and must show in front of this one.
+    /// Keeps the window above the game, but behind the sign-in window it opened.
     fn sync_topmost(&mut self, cx: &mut Context<Self>) {
-        let Some(overlay) = self.overlay else {
-            return;
-        };
-        let topmost = !cx.try_global::<Login>().is_some_and(Login::is_open);
-        if self.topmost == Some(topmost) {
-            return;
+        if let Some(overlay) = self.overlay {
+            login::make_way(overlay, &mut self.topmost, cx);
         }
-        self.topmost = Some(topmost);
-        // `SetWindowPos` sends messages into GPUI's window procedure: not from inside an update.
-        cx.spawn(async move |_, _| {
-            if let Err(err) = overlay.set_topmost(topmost) {
-                log::warn!("{err:#}");
-            }
-            // Stepping down puts this window first among those that aren't topmost -- over the
-            // sign-in window, when that opened first (its task ran before this one): it comes
-            // forward again.
-            if !topmost {
-                crate::platform::login_window::bring_forward();
-            }
-        })
-        .detach();
     }
 
     /// Sizes the window for the UI scale `scale` once it moved: its content is in rems, whose size
@@ -2256,11 +2237,10 @@ impl SettingsView {
             .try_global::<SessionStatus>()
             .cloned()
             .unwrap_or_default();
-        let login = cx.try_global::<Login>();
         let signed_in = status.signed_in();
-        let signing_in = login.is_some_and(Login::is_open) && !signed_in;
+        let signing_in = login::is_open(cx) && !signed_in;
         let (label, label_color, about) = session_line(&status, signing_in);
-        let problem = login.and_then(Login::problem).map(login_problem);
+        let problem = login::problem(cx).map(login_problem);
         let buttons = div()
             .flex()
             .gap(rems_from_px(8.))
@@ -3088,7 +3068,7 @@ fn session_line(status: &SessionStatus, signing_in: bool) -> (SharedString, u32,
 }
 
 /// Why the last «Войти» didn't finish, under the account's status.
-fn login_problem(problem: &LoginProblem) -> AnyElement {
+pub(super) fn login_problem(problem: &LoginProblem) -> AnyElement {
     match problem {
         LoginProblem::NoRuntime => div()
             .flex()
@@ -3096,10 +3076,11 @@ fn login_problem(problem: &LoginProblem) -> AnyElement {
             .gap_x(rems_from_px(6.))
             .text_size(rems_from_px(12.))
             .text_color(rgb(TEXT_WARNING))
-            .child(tr!(
+            // Wraps where it's narrow: the price panel says it too.
+            .child(div().max_w_full().child(tr!(
                 "Signing in needs the Microsoft Edge WebView2 Runtime, and this computer doesn't \
                  have it."
-            ))
+            )))
             .child(link(
                 "webview2",
                 tr!("Download from Microsoft"),

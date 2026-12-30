@@ -450,6 +450,41 @@ nothing either, the panel says "Nothing found — not even with N of M selected 
 You can also widen the search yourself: untick some rows, lower some **min** values, search by
 class instead of base, or let other sellers in with the sellers choice beside **Search**.
 
+### When the trade site takes only simple searches
+
+The trade site limits how complex one search may be. Every part of it counts: the item's class or
+base, each ticked row, each choice such as **Uncorrupted only**. A signed-in account may ask for
+more. The site doesn't say where the limit is and moves it without notice: on 2026-12-30 it fell so
+low for players who aren't signed in that the site refused the usual check of almost any rare or
+unique item, even with every row unticked.
+
+When the site refuses a search as too complex, PoE2 Oracle makes it simpler and sends it again by
+itself. It keeps what says most about the price and leaves the rest out, starting with what matters
+least:
+
+1. what hardly changes the listings: the filters against mirrored and sanctified items, a rune, a
+   socket, a line that every copy of a unique has;
+2. the choice of corruption, then of fracture;
+3. the ticked rows that say least about the price: on a rare item the lowest-scored ones (see
+   [Search profiles](#search-profiles)), on a unique the lowest rolls.
+
+A note over the listings then says what was left out: "Without signing in, the trade site takes only
+simple searches now. It was made simpler: corrupted items and fractured items may be among the
+listings." Ticked rows that didn't fit are named: "Left out of the search: “Sockets: 1”." Each
+listing then shows how many of the ticked rows it has, for example `3/4`, when every ticked row that
+counts is a modifier, not a total or an empty slot. No note means that nothing that matters was left
+out.
+
+A price found this way is rougher, and usually on the low side. To get the whole search:
+
+- **Sign in**, beside the note, opens pathofexile.com's sign-in page in front of the panel. The
+  panel waits behind it, also while you fetch the site's code from your mail. Once you are in, the
+  same search goes out again by itself, whole.
+- Or wait: every half hour the app tries a whole search again, so once the site raises its limit the
+  note goes away by itself.
+- To make room for a row, untick another one, or switch **Class: …** to **Base: …**: the site counts
+  a base for less than a class.
+
 ## Currency and exchange items
 
 <img src="../images/en/market.webp" width="512" alt="The market card for a currency item">
@@ -556,7 +591,9 @@ trade site."
 | "Can't reach the trade site — check your internet connection and try again." | The trade site could not be reached. Check your connection and search again. |
 | "The trade API refused the request (HTTP …): …" | The trade site refused the search; its own message follows. |
 | "The trade site searches the “sum” rows only for a signed-in account, and it isn't accepting this app's sign-in now…" | The search had a ticked **sum** row, and the trade site did not accept PoE2 Oracle's sign-in. **Search without sums** builds the rows again without sums, as a signed-out search does, and searches once; **Sign in** opens the pathofexile.com sign-in page. |
-| "The trade site finds this search too complex: uncheck some rows and search again. Signed in, the site allows more." | The search has more rows than the trade site takes. Untick some rows and search again, or sign in to pathofexile.com in the [settings](settings.md#account). |
+| "Without signing in, the trade site takes only simple searches now. …" or, signed in, "The trade site takes only simpler searches now. …" | Over the listings: the trade site refused the whole search as too complex, and a simpler one found these. The rest of the note says what was left out. See [When the trade site takes only simple searches](#when-the-trade-site-takes-only-simple-searches). |
+| "Without signing in, the trade site doesn't take even a simple search now. Sign in, or try again later." | The trade site refused the search however simple the app made it. **Sign in** opens the pathofexile.com sign-in page; once you are in, the search goes out again by itself. |
+| "The trade site finds this search too complex: uncheck some rows and search again." | The same for a player who is signed in. |
 | "Search failed: …" | Any other search error. |
 | "Cheaper ones may be further down: the trade site compares currencies at its own rates. Choose Exalted or Divine in the price currency beside Search to look" | Under **Found**: the first 10 listings give reason to think that listings in Exalted or Divine Orbs, worth less than some of them by the exchange's rates, lie beyond the page. No search is made for them: choose Exalted or Divine in the price currency beside **Search** to search those listings alone. See [Listings in Exalted or Divine Orbs](#listings-in-exalted-or-divine-orbs). |
 | "Nothing found" | No listings match. Buttons under it offer broader searches, one trade search each: **Broad −10%**, **Match N of M** and, under **Instant Buyout**, **Buyout or In Person**. "Nothing found — not even with N of M selected stats" means that **Match N of M** found nothing either. See [When nothing matches exactly](#when-nothing-matches-exactly). |

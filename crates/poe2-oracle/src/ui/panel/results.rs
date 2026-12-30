@@ -14,6 +14,7 @@ use gpui::{
 use oracle_protocol::UsageCount;
 use poe2_domain::ParsedItem;
 use stat_filters::SearchProfile;
+use trade_client::complexity::LeftOut;
 use trade_client::rates::PriceUnit;
 use trade_client::whisper::{Action, Outcome};
 use trade_client::{AccountStatus, ListedItem, ListedMod, ListingStatus, PriceCurrency};
@@ -21,30 +22,32 @@ use trade_client::{AccountStatus, ListedItem, ListedMod, ListingStatus, PriceCur
 use crate::i18n;
 use crate::item_refs::{self, RefKind};
 use crate::league_chip;
+use crate::lighter_note;
 use crate::listing_match::{self, Asked, WantedStat};
 use crate::price_check::{
     ActionState, ListingRow, PriceCheckApp, Recognition, SearchFailure, SearchState, UniqueChoice,
 };
 use crate::relative_time;
 use crate::results_sort::{ResultsSort, SortColumn};
-use crate::session::SessionStatus;
 use crate::tour::Stop;
 use crate::tr;
 use crate::ui::fonts;
 use crate::ui::hint as hints;
 use crate::ui::item_card::{CardPrice, ItemCard, ModMark, render_item_card};
+use crate::ui::settings_view::login_problem;
 use crate::ui::style::{
     ButtonKind, CONTROL_RADIUS, alpha, button, ease_hover, glow, inner_glow, link, menu_row, plate,
     select, small_button,
 };
 use crate::ui::theme::{
     BORDER_GOLD, BORDER_ROW, GOLD, GOLD_LIGHT, MARK_WARNING, PRICE_RISE, STATUS_AFK,
-    STATUS_OFFLINE, STATUS_ONLINE, TEXT, TEXT_DIM, TEXT_MUTED, TEXT_WARNING, TIER_TOP, blend,
-    rems_from_px,
+    STATUS_OFFLINE, STATUS_ONLINE, TEXT, TEXT_DIM, TEXT_MUTED, TEXT_NOTE, TEXT_WARNING, TIER_TOP,
+    blend, rems_from_px,
 };
 use crate::ui::tour;
 use crate::usage;
 
+use super::filters::stat_text;
 use super::format::{amount_in, currency_img, format_value};
 use super::market::render_market_card;
 use super::menu::render_menu;
@@ -617,8 +620,28 @@ fn render_search_outcome(
         SearchState::Failed(
             failure @ SearchFailure::TooComplex {
                 weighted_sums: true,
+                ..
             },
         ) => render_sums_refused(failure, cx).into_any_element(),
+        SearchState::Failed(
+            failure @ SearchFailure::TooComplex {
+                signed_in: false, ..
+            },
+        ) => div()
+            .mt(rems_from_px(12.))
+            .flex()
+            .flex_col()
+            .items_center()
+            .gap(rems_from_px(8.))
+            .child(
+                div()
+                    .text_center()
+                    .text_color(rgb(TEXT_WARNING))
+                    .child(failure.message()),
+            )
+            .child(sign_in_button(cx))
+            .children(sign_in_problem(cx))
+            .into_any_element(),
         SearchState::Failed(failure) => status(failure.message().into(), TEXT_WARNING),
         SearchState::Empty { .. } if state.priced_by_market => div()
             .flex()
@@ -649,11 +672,13 @@ fn render_search_outcome(
             trade_url,
             relaxed,
             cheaper_further_down,
+            left_out,
             ..
         } => div()
             .flex()
             .flex_col()
             .pt(rems_from_px(12.))
+            .children(render_lighter_note(state, left_out, cx))
             .children(
                 state
                     .priced_by_market
@@ -804,6 +829,60 @@ fn render_sums_refused(failure: &SearchFailure, cx: &Context<PriceCheckApp>) -> 
                     cx,
                 )),
         )
+        .children(sign_in_problem(cx))
+}
+
+/// Over listings a simpler search found: what it left out for the trade site to take it
+/// (`lighter_note`), and -- for a player who isn't signed in -- the way to the whole search, which
+/// goes out by itself once they are (`PriceCheckApp::search_again_signed_in`). Nothing over a
+/// search that lost nothing.
+fn render_lighter_note(
+    state: &PriceCheckApp,
+    left_out: &[LeftOut],
+    cx: &Context<PriceCheckApp>,
+) -> Option<impl IntoElement> {
+    let signed_in = crate::session::held(cx);
+    let site = state.trade_site();
+    let note = lighter_note::text(left_out, signed_in, |row| {
+        Some(stat_text(state.filters.get(row)?, site).0)
+    })?;
+    Some(
+        div()
+            .mb(rems_from_px(10.))
+            .flex()
+            .items_center()
+            .gap(rems_from_px(12.))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .text_size(rems_from_px(13.))
+                    .line_height(rems_from_px(18.))
+                    .text_color(rgb(TEXT_NOTE))
+                    .child(note)
+                    .children(sign_in_problem(cx)),
+            )
+            .children((!signed_in).then(|| sign_in_button(cx))),
+    )
+}
+
+/// «Войти» where only signing in lets the trade site take the whole search.
+fn sign_in_button(cx: &Context<PriceCheckApp>) -> impl IntoElement {
+    action_button(
+        "too-complex-sign-in",
+        tr!("Sign in"),
+        tr!(
+            "Opens the pathofexile.com sign-in page. The trade site takes more complex searches \
+             from a signed-in account: once you're in, this one goes out again whole."
+        ),
+        |_, cx| crate::login::open(cx),
+        cx,
+    )
+}
+
+/// Why the sign-in the panel offered didn't finish, as the settings say it.
+fn sign_in_problem(cx: &App) -> Option<AnyElement> {
+    crate::login::problem(cx).map(login_problem)
 }
 
 /// The results' header: how many the search found, and the trade site link -- and under them, in
@@ -976,6 +1055,7 @@ pub(super) fn render_listing(
         rows,
         order,
         relaxed,
+        left_out,
         ..
     } = &state.search
     else {
@@ -989,14 +1069,19 @@ pub(super) fn render_listing(
     // The stats the search asks for, for the row's tooltip to check the listing against.
     let wanted: Rc<[WantedStat]> = WantedStat::from_filters(&state.filters).into();
     // Pseudo totals and free slots count toward a relaxed search too, but no listed mod shows
-    // them: the rows' counts only add up to the banner's when every searched row is a mod's.
-    let count_matches = relaxed.is_some_and(|(_, of)| of as usize == wanted.len());
+    // them: the rows' counts only add up to the banner's when every searched row is a mod's. The
+    // same for checked rows a simpler search left out: a listing may have them all the same.
+    let rows_left_out = left_out.iter().any(|part| matches!(part, LeftOut::Row(_)));
+    let counted = if rows_left_out {
+        Some(trade_client::enabled_stat_rows(&state.filters))
+    } else {
+        relaxed.map(|(_, of)| of)
+    };
+    let count_matches = counted.is_some_and(|of| of as usize == wanted.len());
     let last = rows.len().saturating_sub(1);
     // The trade site's buttons are the signed-in player's: the tokens are the account's, and the
     // site acts through its session.
-    let signed_in = cx
-        .try_global::<SessionStatus>()
-        .is_some_and(SessionStatus::signed_in);
+    let signed_in = crate::session::held(cx);
     let listed = relative_time::listed_ago(&row.indexed, now_unix).unwrap_or_default();
     let action = row.action.as_ref().filter(|_| signed_in);
     let pressed = action.and_then(|_| state.listing_action_state(&row.id));

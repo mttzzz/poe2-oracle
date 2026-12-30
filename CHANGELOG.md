@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.1.7] - 2026-12-30
+
+### Fixed
+
+- **Price checks work again without signing in.** On December 30 the trade site cut how complex a
+  search may be for players who aren't signed in, and refused the usual check of almost any rare or
+  unique item. PoE2 Oracle now makes such a search simpler by itself: it keeps the modifiers that say
+  most about the price and leaves lesser filters out first. A note over the listings says what was
+  left out, and **Sign in** beside it brings the whole search back.
+- **The sign-in window opens in front of the price panel.** Opened from the panel, it used to come up
+  behind it, half covered. The panel now waits behind the window, and says so when the window can't
+  open.
+
 ## [1.1.6] - 2026-12-30
 
 ### Fixed
@@ -681,6 +694,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.1.7]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.7
 [1.1.6]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.6
 [1.1.5]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.5
 [1.1.4]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.4

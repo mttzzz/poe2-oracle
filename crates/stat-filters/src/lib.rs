@@ -85,6 +85,11 @@ pub struct SearchFilterRoll {
     pub max: Option<f64>,
     pub dp: bool,
     pub bound: RollBound,
+    /// How far the roll is up the range its mods roll, from 0 at the worse end to 1 at the better
+    /// one: about the share of a unique's copies a search for a roll at least this good leaves
+    /// out ([`better::share`]). `None` where the item prints no such range: on a property, a
+    /// count, a waystone's bonus.
+    pub share: Option<f64>,
 }
 
 /// Where a mod row's tier sits in its family on this kind of item, from the RePoE tier table
@@ -551,6 +556,7 @@ fn waystone_modifier_count(item: &ParsedItem, catalog: &StatCatalog) -> Option<S
             max: None,
             dp: false,
             bound: RollBound::AtLeast,
+            share: None,
         }),
         enabled: false,
         hidden: false,
@@ -594,6 +600,7 @@ fn unrevealed_modifier_count(item: &ParsedItem, catalog: &StatCatalog) -> Option
             max: None,
             dp: false,
             bound: RollBound::AtLeast,
+            share: None,
         }),
         enabled: true,
         hidden: false,
@@ -734,6 +741,7 @@ fn settle_exact_kinds(
                         max: None,
                         dp: false,
                         bound: RollBound::AtLeast,
+                        share: None,
                     }),
                     enabled: !crafting,
                     hidden: false,
@@ -835,6 +843,8 @@ struct ModStatGroup {
     /// The mods the row totals (indexes into `item.mods`), in first-seen order.
     sources: Vec<usize>,
     value: f64,
+    /// The total of what the lines print, before the game raises it: what `min` and `max` bound.
+    printed_value: f64,
     min: f64,
     max: f64,
     dp: bool,
@@ -863,6 +873,7 @@ impl ModStatGroup {
             count: 0,
             sources: Vec::new(),
             value: 0.0,
+            printed_value: 0.0,
             min: 0.0,
             max: 0.0,
             dp: false,
@@ -880,9 +891,10 @@ impl ModStatGroup {
             self.sources.push(modifier);
         }
         // The value the item has and the trade site searches, raised where its header says the
-        // game raises it (`ParsedStat::raised`, player report #13); `min` and `max` only tell a
-        // fixed roll from a rolled one.
+        // game raises it (`ParsedStat::raised`, player report #13); `min` and `max`, which it
+        // doesn't, tell a fixed roll from a rolled one and how good a rolled one is.
         self.value += stat.item_value();
+        self.printed_value += stat.value;
         self.min += stat.min;
         self.max += stat.max;
         self.dp |= stat.dp;
@@ -917,6 +929,11 @@ impl ModStatGroup {
             max: None,
             dp: self.dp,
             bound,
+            share: Some(better::share(
+                self.printed_value,
+                self.min..=self.max,
+                bound,
+            )),
         });
         let searched = self.counted_in.is_empty();
         // The item's own words when one line it prints another way than the catalog is the whole
@@ -1098,6 +1115,7 @@ fn empty_affix_filters(item: &ParsedItem, catalog: &StatCatalog) -> Vec<SearchFi
                     max: None,
                     dp: false,
                     bound: RollBound::AtLeast,
+                    share: None,
                 }),
                 enabled: false,
                 hidden: false,

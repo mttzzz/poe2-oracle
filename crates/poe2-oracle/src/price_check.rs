@@ -32,6 +32,7 @@ use item_parser::{IndexedCatalog, ItemLanguage, ParseError};
 use oracle_protocol::{GemPrice, UsageCount};
 use poe2_domain::{ItemRarity, ParsedItem};
 use trade_client::catalog::{ItemTypeEntry, StaticCurrency, uniques_of_base};
+use trade_client::complexity::{self, Gauge, LeftOut, Light};
 use trade_client::cx::{Market, MarketPrice};
 use trade_client::private_leagues::{self, PrivateLeague};
 use trade_client::rate_limit::RateLimiter;
@@ -53,6 +54,7 @@ use crate::i18n;
 use crate::item_refs::{self, RefKind};
 use crate::league_chip;
 use crate::league_lookup::{LeagueLookup, Ticket};
+use crate::login::{self, Login};
 use crate::overlay_layout::{self, PanelSide, PhysicalRect};
 use crate::paths;
 use crate::platform::game_window::{Foreground, GameScreen};
@@ -272,6 +274,11 @@ pub enum SearchState {
         /// Whether the note under "Found:" says cheaper listings in exalted or divine may be
         /// further down (`results_sort::cheaper_may_be_further_down`).
         cheaper_further_down: bool,
+        /// What the search left out to be simple enough for the trade site
+        /// (`complexity::lighten`), rows by their places in `PriceCheckApp::filters`: the note
+        /// over the listings says it (`lighter_note`). Empty for a whole search, and for one that
+        /// lost nothing that matters.
+        left_out: Vec<LeftOut>,
     },
     /// A Currency Exchange item, priced by GGG's record of the exchange: the exchange is an
     /// auction the trade site's listings don't reflect (`trade_client::SearchRoute::Market`).
@@ -352,11 +359,15 @@ pub enum SearchFailure {
     Paused(u64),
     /// The trade API refused the request, with its HTTP status and message.
     Refused { status: u16, message: String },
-    /// The site found the query too complex (`TradeApiError::is_too_complex`). With
-    /// `weighted_sums` it searched a checked «сумма» row, which the site takes only from a
-    /// signed-in account (`stat_filters::Session`): the sign-in the app sent, if any, isn't
-    /// accepted any more.
-    TooComplex { weighted_sums: bool },
+    /// The site found the query too complex (`TradeApiError::is_too_complex`), made as simple as
+    /// it can be too (`search_within_limit`). With `weighted_sums` it searched a checked «сумма»
+    /// row, which the site takes only from a signed-in account (`stat_filters::Session`): the
+    /// sign-in the app sent, if any, isn't accepted any more. Without, `signed_in` says whether
+    /// signing in is still to try.
+    TooComplex {
+        weighted_sums: bool,
+        signed_in: bool,
+    },
     /// The request never got through -- no network, no DNS, a refused or dropped connection: the
     /// player's connection, not the search. With the error's own words.
     Unreachable(String),
@@ -366,8 +377,8 @@ pub enum SearchFailure {
 
 impl SearchFailure {
     /// What a failed search's `err` means for the player; `weighted_sums`: whether the search had
-    /// a checked weighted sum.
-    fn of(err: &anyhow::Error, weighted_sums: bool) -> Self {
+    /// a checked weighted sum; `signed_in`: whether the player is signed in to the site.
+    fn of(err: &anyhow::Error, weighted_sums: bool, signed_in: bool) -> Self {
         if let Some(limited) = err.downcast_ref::<RateLimitedFor>() {
             let secs = limited.wait.as_secs();
             return if limited.refused {
@@ -381,7 +392,10 @@ impl SearchFailure {
                 return SearchFailure::RateLimited(api.retry_after_secs);
             }
             if api.is_too_complex() {
-                return SearchFailure::TooComplex { weighted_sums };
+                return SearchFailure::TooComplex {
+                    weighted_sums,
+                    signed_in,
+                };
             }
             return SearchFailure::Refused {
                 status: api.status,
@@ -413,6 +427,7 @@ impl SearchFailure {
             ),
             SearchFailure::TooComplex {
                 weighted_sums: true,
+                ..
             } => tr!(
                 "The trade site searches the “sum” rows only for a signed-in account, and it isn't \
                  accepting this app's sign-in now. Search without them, or sign in again in the \
@@ -421,9 +436,17 @@ impl SearchFailure {
             .to_owned(),
             SearchFailure::TooComplex {
                 weighted_sums: false,
+                signed_in: true,
             } => tr!(
-                "The trade site finds this search too complex: uncheck some rows and search again. \
-                 Signed in, the site allows more."
+                "The trade site finds this search too complex: uncheck some rows and search again."
+            )
+            .to_owned(),
+            SearchFailure::TooComplex {
+                weighted_sums: false,
+                signed_in: false,
+            } => tr!(
+                "Without signing in, the trade site doesn't take even a simple search now. Sign \
+                 in, or try again later."
             )
             .to_owned(),
             SearchFailure::Unreachable(error) => tr!(
@@ -676,6 +699,11 @@ pub struct PriceCheckApp {
     russian: SiteCatalog,
     /// The trade API's request limits as the checks spend them.
     budget: Budget,
+    /// How complex a search the trade site takes now, by `stat_filters::Session`: it allows a
+    /// signed-in account more.
+    gauges: [Gauge; 2],
+    /// How the latest search went out: signed in or not (`search_session`).
+    searched_as: stat_filters::Session,
     advanced_mod_desc_key: VIRTUAL_KEY,
 
     pub bootstrap: BootstrapState,
@@ -863,6 +891,8 @@ impl PriceCheckApp {
             search_generation: 0,
             check_generation: 0,
             search_cache: Vec::new(),
+            gauges: Default::default(),
+            searched_as: stat_filters::Session::Anonymous,
             site: TradeSite::International,
             market: None,
             scout: None,
@@ -872,6 +902,25 @@ impl PriceCheckApp {
     /// The current league name, for the panel header. Empty until `bootstrap` resolves.
     pub fn league(&self) -> &str {
         &self.league
+    }
+
+    /// How complex a search the trade site takes now from `session`.
+    fn gauge(&mut self, session: stat_filters::Session) -> &mut Gauge {
+        &mut self.gauges[session as usize]
+    }
+
+    /// The player signed in, which lets the trade site take more complex searches: one that went
+    /// out before that and was refused as too complex, or was made simpler for it, goes out again
+    /// -- what the note over its listings offered to sign in for.
+    fn search_again_signed_in(&mut self, cx: &mut Context<Self>) {
+        let simpler = match &self.search {
+            SearchState::Matched { left_out, .. } => !left_out.is_empty(),
+            SearchState::Failed(failure) => matches!(failure, SearchFailure::TooComplex { .. }),
+            _ => false,
+        };
+        if self.visible && simpler && self.searched_as == stat_filters::Session::Anonymous {
+            self.spawn_search(cx);
+        }
     }
 
     /// Every league the trade site lists, current first. Empty until `bootstrap` resolves.
@@ -2066,9 +2115,10 @@ impl PriceCheckApp {
     /// The player went to another program: the panel closes, an open menu with it -- always on top,
     /// it would stay over whatever they went to, and Esc is that program's to take (report #27).
     /// Not while the tour is under way: to it a closed panel means the player is done with the
-    /// panel's stops.
+    /// panel's stops. Nor while the sign-in window is up: the panel is on top of nothing then
+    /// (`login::make_way`), and a player off to their mail for the site's code comes back to it.
     fn leave_game(&mut self, cx: &mut Context<Self>) {
-        if !self.visible || tour::under_way(cx) {
+        if !self.visible || tour::under_way(cx) || login::is_open(cx) {
             return;
         }
         self.league_menu = false;
@@ -2124,8 +2174,8 @@ impl PriceCheckApp {
     /// going down since the last look, with the pointer's place and the game's client area at that
     /// moment -- `None` for no press, or where either is unknown. A press on the game outside the
     /// panel (`overlay_layout::clicks_away`) dismisses it; never while the tour is under way,
-    /// whose cards stand on that ground, and never without a place for the panel, since nothing
-    /// is outside what has none. `false` once there is nothing left to watch -- the panel hidden,
+    /// whose cards stand on that ground, or the sign-in window up, where the press may be; and
+    /// never without a place for the panel, since nothing is outside what has none. `false` once there is nothing left to watch -- the panel hidden,
     /// the setting turned off -- which ends the watch until `sync_click_away` starts it again.
     fn click_away(
         &mut self,
@@ -2140,6 +2190,7 @@ impl PriceCheckApp {
             && let Some(panel) = self.placement
             && overlay_layout::clicks_away(cursor, panel, game)
             && !tour::under_way(cx)
+            && !login::is_open(cx)
         {
             self.dismiss(cx);
         }
@@ -2713,11 +2764,9 @@ async fn art_at(client: &Arc<dyn HttpClient>, url: &str) -> Result<image::RgbaIm
     Ok(art.into_rgba8())
 }
 
-/// Whether there's no session to look the account's private leagues up with: none stored, or the
-/// site refused it (`SessionStatus::signed_in`).
+/// Whether there's no session to look the account's private leagues up with.
 fn signed_out(cx: &App) -> bool {
-    !cx.try_global::<SessionStatus>()
-        .is_some_and(SessionStatus::signed_in)
+    !crate::session::held(cx)
 }
 
 /// Opens the price-check `Entity`, immediately in `BootstrapState::Loading`, and spawns the task
@@ -2732,15 +2781,21 @@ pub fn create_app(
     let view = cx.new(|_cx| PriceCheckApp::loading(http_client.clone(), settings));
 
     // The account's private leagues follow the session: looked up once the site accepts it or
-    // couldn't be asked about it, forgotten once it's gone -- not while a check is under way.
+    // couldn't be asked about it, forgotten once it's gone -- not while a check is under way. So
+    // does a search the site took only made simpler, or not at all, from a player signed out.
     let weak = view.downgrade();
     cx.observe_global::<SessionStatus>(move |cx| {
-        if !matches!(
-            cx.try_global::<SessionStatus>(),
-            Some(SessionStatus::Checking)
-        ) {
-            let _ = weak.update(cx, |app, cx| app.refresh_private_leagues(false, cx));
+        let status = cx.try_global::<SessionStatus>();
+        if matches!(status, Some(SessionStatus::Checking)) {
+            return;
         }
+        let signed_in = matches!(status, Some(SessionStatus::SignedIn { .. }));
+        let _ = weak.update(cx, |app, cx| {
+            app.refresh_private_leagues(false, cx);
+            if signed_in {
+                app.search_again_signed_in(cx);
+            }
+        });
     })
     .detach();
 
@@ -2871,9 +2926,30 @@ pub fn register_hotkeys(cx: &mut App, view: Entity<PriceCheckApp>) -> Result<()>
     })
     .detach();
 
-    // Esc is taken from the game exactly while the panel is shown; the hook goes in with it.
-    cx.observe(&view, |view, cx| esc_hook::set_armed(view.read(cx).visible))
+    // Esc is taken from the game exactly while the panel is shown, and the hook goes in with it --
+    // but the sign-in window's Esc is the page's.
+    let arm_esc = |view: &Entity<PriceCheckApp>, cx: &App| {
+        esc_hook::set_armed(view.read(cx).visible && !login::is_open(cx));
+    };
+    cx.observe(&view, move |view, cx| arm_esc(&view, cx))
         .detach();
+    let weak = view.downgrade();
+    cx.observe_global::<Login>(move |cx| {
+        let Some(view) = weak.upgrade() else {
+            return;
+        };
+        arm_esc(&view, cx);
+        // A sign-in that finished by itself, the player still in another program: the panel is on
+        // top again, and goes as it would have when they left.
+        cx.spawn(async move |cx| {
+            cx.background_executor().timer(FOREGROUND_SETTLE).await;
+            if game_window::foreground() == Foreground::Other {
+                view.update(cx, |state, cx| state.leave_game(cx));
+            }
+        })
+        .detach();
+    })
+    .detach();
     // With the setting on, the watch for a click outside the panel starts as the panel is shown.
     cx.observe(&view, |view, cx| {
         view.update(cx, |state, cx| state.sync_click_away(cx))
@@ -3455,10 +3531,13 @@ pub async fn run_search(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
         item_refs::word_for_site(&mut route, item_types);
         let item_name =
             item_refs::site_name(&[RefKind::Item, RefKind::Gem], &item.name, item_types).to_owned();
+        let session = search_session(cx);
+        state.searched_as = session;
         let key = search_key(
             state.site,
             &state.league,
             state.listing_status,
+            session,
             &route,
             &state.filters,
         );
@@ -3583,22 +3662,13 @@ pub async fn run_search(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
                 trade_url: results.trade_url,
                 relaxed: results.relaxed,
                 cheaper_further_down: results.cheaper_further_down,
+                left_out: results.left_out,
             },
             Err(err) if err.downcast_ref::<Abandoned>().is_some() => SearchState::NotSearched,
-            Err(err) => SearchState::Failed(SearchFailure::of(&err, summed)),
+            Err(err) => {
+                SearchState::Failed(SearchFailure::of(&err, summed, crate::session::held(cx)))
+            }
         };
-        // A weighted sum refused: the site doesn't take the session the app holds for a signed-in
-        // one. No search sends a sum until the account page accepts the session again
-        // (`session::sum_refused`): the next one builds its rows without them.
-        if matches!(
-            state.search,
-            SearchState::Failed(SearchFailure::TooComplex {
-                weighted_sums: true
-            })
-        ) {
-            log::warn!("the trade site refused a weighted sum; checking the session again");
-            crate::session::sum_refused(cx);
-        }
         cx.notify();
     });
     check_clock::with(|check| check.results(check_clock::now_thread()));
@@ -3642,6 +3712,8 @@ struct SearchResults {
     /// Whether the note under "Found:" says cheaper listings in exalted or divine may be further
     /// down: kept with the rows, so a repeated search answered from the cache says it too.
     cheaper_further_down: bool,
+    /// See `SearchState::Matched::left_out`.
+    left_out: Vec<LeftOut>,
 }
 
 /// What pricing an item produced: trade listings, an exchange item's market price, or -- for one
@@ -3674,11 +3746,9 @@ async fn execute_route(
 ) -> Result<RouteOutcome> {
     let SearchTarget {
         client,
-        site,
         league,
-        status,
-        generation,
         item_name,
+        ..
     } = *target;
     match route {
         SearchRoute::Market { trade_id } => {
@@ -3704,39 +3774,127 @@ async fn execute_route(
             }
         }
         SearchRoute::Filtered { scope } => {
-            // One search, as the player asked for it: when it finds nothing the panel offers the
-            // broader ones (`choose_profile`, `search_one_fewer`) rather than spending the trade
-            // site's limit on them unasked.
-            let scope_ref = &scope;
-            let result = send_when_allowed(
-                view,
-                cx,
-                generation,
-                Endpoint::Search,
-                |mut limiter| async move {
-                    let asked = Instant::now();
-                    let result = trade_client::search_with_filters(
-                        client,
-                        site,
-                        league,
-                        scope_ref,
-                        filters,
-                        status,
-                        &mut limiter,
-                    )
-                    .await;
-                    check_clock::with(|check| check.searched(asked.elapsed()));
-                    (result, limiter)
-                },
-            )
-            .await?;
-            let mut results = fetch_listings(view, cx, target, result, scope.price).await?;
+            // One search, as the player asked for it or as near to it as the site takes: when it
+            // finds nothing the panel offers the broader ones (`choose_profile`,
+            // `search_one_fewer`) rather than spending the trade site's limit on them unasked.
+            let (found, light) = search_within_limit(view, cx, target, &scope, filters).await?;
+            let (scope, filters, left_out) = match light {
+                Some(light) => (light.scope, light.filters, light.left_out),
+                None => (scope, filters.to_vec(), Vec::new()),
+            };
+            let mut results = fetch_listings(view, cx, target, found, scope.price).await?;
             if let StatMatch::AtLeast(least) = scope.stat_match {
-                results.relaxed = Some((least, trade_client::enabled_stat_rows(filters)));
+                results.relaxed = Some((least, trade_client::enabled_stat_rows(&filters)));
             }
+            results.left_out = left_out;
             Ok(RouteOutcome::Listings(results))
         }
         SearchRoute::Exact { exact_type } => exact_listings(view, cx, target, &exact_type).await,
+    }
+}
+
+/// How many times one check's search may be refused as too complex: whole, at the most the site
+/// was known to take, and at its strictest.
+const MAX_TOO_COMPLEX: usize = 3;
+
+/// Sends the search of `filters` in `scope`: whole, or -- where the trade site takes nothing this
+/// complex now (`complexity::Gauge`) -- as much of it as it takes (`complexity::lighten`), which
+/// comes with the answer. A search refused as too complex goes out again simpler: the site tells
+/// its limit in no other way, and moves it without a word.
+async fn search_within_limit(
+    view: &Entity<PriceCheckApp>,
+    cx: &mut AsyncApp,
+    target: &SearchTarget<'_>,
+    scope: &SearchScope,
+    filters: &[stat_filters::SearchFilter],
+) -> Result<(SearchOutcome, Option<Light>)> {
+    let SearchTarget {
+        client,
+        site,
+        league,
+        status,
+        generation,
+        ..
+    } = *target;
+    let session = cx.update(|cx| search_session(cx));
+    let whole = complexity::of_search(scope, filters, status);
+    // The refusals so far: how complex the last search refused was, and what the site said.
+    let mut refusals = 0;
+    let mut refused: Option<(u32, anyhow::Error)> = None;
+    loop {
+        let limit = view.update(cx, |state, _| {
+            state.gauge(session).limit(whole, Instant::now())
+        });
+        let light = limit.and_then(|limit| complexity::lighten(scope, filters, status, limit));
+        let (scope, filters) = match &light {
+            Some(light) => (&light.scope, light.filters.as_slice()),
+            None => (scope, filters),
+        };
+        let complexity = complexity::of_search(scope, filters, status);
+        // No simpler than what was refused: this is as simple as it gets.
+        if let Some((_, err)) = refused.take_if(|(refused, _)| complexity >= *refused) {
+            return Err(err);
+        }
+        let result = send_when_allowed(
+            view,
+            cx,
+            generation,
+            Endpoint::Search,
+            |mut limiter| async move {
+                let asked = Instant::now();
+                let result = trade_client::search_with_filters(
+                    client,
+                    site,
+                    league,
+                    scope,
+                    filters,
+                    status,
+                    &mut limiter,
+                )
+                .await;
+                check_clock::with(|check| check.searched(asked.elapsed()));
+                (result, limiter)
+            },
+        )
+        .await;
+        let err = match result {
+            Ok(found) => {
+                view.update(cx, |state, _| state.gauge(session).took(complexity));
+                if let Some(light) = &light {
+                    log::info!(
+                        "  searched simpler, {complexity} of {whole}, without {:?}",
+                        light.left_out
+                    );
+                }
+                return Ok((found, light));
+            }
+            Err(err) => err,
+        };
+        let too_complex = err
+            .downcast_ref::<TradeApiError>()
+            .is_some_and(TradeApiError::is_too_complex);
+        if !too_complex {
+            return Err(err);
+        }
+        log::info!("  too complex for the trade site now: {complexity}");
+        view.update(cx, |state, _| {
+            state.gauge(session).refused(complexity, Instant::now());
+        });
+        // A weighted sum refused may be the session's doing: the site takes none from a session
+        // that isn't signed in any more. No search is built with a sum until the account page
+        // accepts the session again (`session::sum_refused`).
+        if filters
+            .iter()
+            .any(|filter| filter.enabled && filter.weighted_sum)
+        {
+            log::warn!("the trade site refused a weighted sum; checking the session again");
+            cx.update(crate::session::sum_refused);
+        }
+        refusals += 1;
+        if refusals == MAX_TOO_COMPLEX {
+            return Err(err);
+        }
+        refused = Some((complexity, err));
     }
 }
 
@@ -3780,12 +3938,14 @@ const SEARCH_CACHE_TTL: Duration = Duration::from_secs(120);
 /// How many recent searches are kept.
 const SEARCH_CACHE_ENTRIES: usize = 8;
 
-/// Everything that decides a search's listings: site, league, sellers, how the item is routed,
-/// and every filter row as it stands.
+/// Everything that decides a search's listings: site, league, sellers, whether the player is
+/// signed in -- the site then takes more complex searches (`search_within_limit`) -- how the item
+/// is routed, and every filter row as it stands.
 fn search_key(
     site: TradeSite,
     league: &str,
     status: ListingStatus,
+    session: stat_filters::Session,
     route: &SearchRoute,
     filters: &[stat_filters::SearchFilter],
 ) -> String {
@@ -3794,7 +3954,7 @@ fn search_key(
         SearchRoute::Exact { exact_type } => format!("exact {exact_type}"),
         SearchRoute::Filtered { scope } => format!("filtered {scope:?}"),
     };
-    format!("{site:?} {league} {status:?} {route} {filters:?}")
+    format!("{site:?} {league} {status:?} {session:?} {route} {filters:?}")
 }
 
 /// The first listings of a search -- the `Filtered` and `Exact` routes' shared second step --
@@ -3826,6 +3986,7 @@ async fn fetch_listings(
         trade_url,
         relaxed: None,
         cheaper_further_down,
+        left_out: Vec::new(),
     })
 }
 

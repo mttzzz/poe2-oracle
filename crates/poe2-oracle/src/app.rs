@@ -46,7 +46,7 @@ use crate::http_clients::Clients;
 use crate::i18n::{self, Lang};
 use crate::launch::{Knock, Launch};
 use crate::logging;
-use crate::login;
+use crate::login::{self, Login};
 use crate::overlay_layout::{Cover, PanelResize, PanelWindow, PhysicalRect};
 use crate::platform::instance::{self, Request};
 use crate::platform::taskbar::{self, ButtonEvent, TaskbarButton};
@@ -108,6 +108,8 @@ struct PriceCheckRoot {
     size: PanelWindow,
     /// Last applied OS-window visibility; `None` until the first sync.
     last_shown: Option<bool>,
+    /// Last applied topmost state (`login::make_way`).
+    topmost: Option<bool>,
     /// EE2's inventory-side placement, used until the first check picks its own, and the UI
     /// scale it was sized for (the panel's width follows the scale).
     default_bounds: Option<PhysicalRect>,
@@ -1117,6 +1119,16 @@ pub fn run() {
                         },
                     )
                     .detach();
+                    // The sign-in window the panel offers comes in front of it, and leaves why it
+                    // didn't open.
+                    cx.observe_global::<Login>(|this: &mut PriceCheckRoot, cx| {
+                        if let Some(overlay) = this.overlay {
+                            login::make_way(overlay, &mut this.topmost, cx);
+                        }
+                        this.sync_window(cx);
+                        cx.notify();
+                    })
+                    .detach();
                     // A click on the game takes the keyboard from a bound box the player typed
                     // in: the box lets go of it, like any field whose window loses the keyboard.
                     cx.observe_window_activation(
@@ -1137,6 +1149,8 @@ pub fn run() {
                         last_click_through: None,
                         size: PanelWindow::Opened,
                         last_shown: None,
+                        // As a `WindowKind::PopUp` is created.
+                        topmost: Some(true),
                         default_bounds: None,
                         default_bounds_scale: None,
                         was_visible: false,

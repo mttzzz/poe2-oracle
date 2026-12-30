@@ -12,6 +12,7 @@
 use poe2_domain::{ItemRarity, ModifierType, ParsedItem, ParsedModifier, ParsedStat};
 
 use crate::tiers::{Family, Tag, printed, stat_hash};
+use crate::{FilterTag, SearchFilter};
 
 /// Whether PoE Overlay II ranks `item`'s mods at all: never a unique's or a map item's (its
 /// `enrich` returns for a unique frame and every `map*` category).
@@ -355,6 +356,57 @@ pub(crate) fn quick_picks(mut candidates: Vec<Candidate>) -> Vec<Pick> {
         }
     }
     picks
+}
+
+/// The properties that say what an item is, before how good it is.
+const WHAT_IT_IS: [&str; 4] = [
+    "map_filters.map_tier",
+    "misc_filters.gem_level",
+    "misc_filters.area_level",
+    "type_filters.ilvl",
+];
+
+impl SearchFilter {
+    /// How much the row tells a search of what the item is worth, next to its other rows: which
+    /// ones a search that can't ask for all of them had better keep
+    /// (`trade_client::complexity`). On the scale of PoE Overlay II's score, which a ranked row
+    /// goes by; 0 for one that tells nothing. What has no score is placed by what it is:
+    /// - a property that says what the item is, a waystone's tier or a gem's level, above all;
+    /// - what the site lists by name -- a Mageblood's legacy, a passive a unique allocates -- like
+    ///   a good modifier: it is what makes one copy of the unique another;
+    /// - a count -- of unrevealed modifiers, of free slots, of a waystone's modifiers -- and a
+    ///   corruption's enhancement, like an ordinary one;
+    /// - a roll by the copies it leaves out (`SearchFilterRoll::share`): a unique's modifiers are
+    ///   the same on every copy, so what tells one from another is how well they rolled;
+    /// - sockets, runes, a line without a roll and a row of stats an item must have none of: next
+    ///   to nothing. Every copy has the line, and any owner adds the sockets and the runes.
+    ///
+    /// A fractured modifier counts for more than the same one unfractured: it is what its item is
+    /// bought for.
+    pub fn worth(&self) -> f64 {
+        let id = self.trade_ids.first().map_or("", String::as_str);
+        if WHAT_IT_IS.contains(&id) {
+            return 100.0;
+        }
+        if self.none_of || self.tag == FilterTag::Rune || id == "equipment_filters.rune_sockets" {
+            return 0.0;
+        }
+        let fractured = if self.fractured_ids.is_empty() {
+            0.0
+        } else {
+            3.0
+        };
+        let share = self.roll.as_ref().and_then(|roll| roll.share);
+        fractured
+            + match (self.score, self.tag) {
+                (Some(score), _) => score,
+                (None, FilterTag::Enchant) => 1.5,
+                (None, FilterTag::Pseudo | FilterTag::EmptyAffix) => share.unwrap_or(2.0),
+                (None, FilterTag::Property) => 1.0,
+                (None, _) if id.contains('|') => 3.0,
+                (None, _) => share.unwrap_or(0.0),
+            }
+    }
 }
 
 #[cfg(test)]
