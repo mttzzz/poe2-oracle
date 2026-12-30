@@ -4,7 +4,7 @@ Exile 2's own data, owned by Grinding Gear Games.
 What the game's Currency Exchange takes, and each item's metadata id, names (English and Russian)
 and class, are patch 1.0.1.2.3's CurrencyExchange, BaseItemTypes and ItemClasses tables, read from
 the game's patch CDN (https://patch-poe2.poecdn.com/1.0.1.2.3/) with pathofexile-dat
-(https://github.com/SnosMe/poe-dat-viewer, MIT) on 2026-12-27.
+(https://github.com/SnosMe/poe-dat-viewer, MIT) on 2026-12-30.
 
 The trade ids and their groups come from the Path of Exile trade site's list of Currency Exchange
 items (GET https://www.pathofexile.com/api/trade2/data/static), fetched 2026-12-27. An item that list
