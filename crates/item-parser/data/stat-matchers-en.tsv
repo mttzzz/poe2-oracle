@@ -126,7 +126,7 @@ Lose # Mana when you Block	n		explicit.stat_2122183138,enchant.stat_2122183138,d
 # to maximum Mana per Socket filled			explicit.stat_1036267537
 # to maximum Sockets			implicit.stat_962347445
 # to maximum number of Elemental Infusions			explicit.stat_4097212302,implicit.stat_4097212302,fractured.stat_4097212302,desecrated.stat_4097212302,crafted.stat_4097212302
-# to maximum number of Summoned Totems			explicit.stat_429867172
+# to maximum number of Summoned Totems			explicit.stat_429867172,fractured.stat_429867172
 # to maximum number of Summoned Totems which cast Spells			explicit.stat_2534271310,desecrated.stat_2534271310
 # to maximum number of Summoned Totems which use Melee Attacks			explicit.stat_102379172,desecrated.stat_102379172
 #% Chance to Block			rune.stat_4253454700
@@ -237,8 +237,6 @@ Gain an additional random Charge when you gain a Charge		100	explicit.stat_50421
 Always inflict Bleeding		100	explicit.stat_2174054121,fractured.stat_2174054121,rune.stat_2174054121,desecrated.stat_2174054121
 #% chance to inflict Bleeding on Critical Hit with Spells			explicit.stat_458230294
 #% chance to inflict Bleeding on Hit			explicit.stat_1519615863,implicit.stat_1519615863,enchant.stat_1519615863,rune.stat_1519615863
-#% chance to inflict Exposure on Hit			explicit.stat_3602667353
-Inflict Exposure on Hit		100	explicit.stat_3602667353
 #% chance to inflict Withered with Hits against targets affected by Abyssal Wasting			explicit.stat_2614251226
 #% chance to load a bolt into all Crossbow skills on Kill			explicit.stat_3823990000
 #% chance to not destroy Corpses when Consuming them			explicit.stat_965913123
@@ -404,8 +402,8 @@ Gain an additional Endurance Charge when you gain an Endurance Charge		100	expli
 #% increased Corrupted Charms effect duration			explicit.stat_1571268546
 #% increased Cost Efficiency			explicit.stat_263495202,rune.stat_263495202,desecrated.stat_263495202
 #% reduced Cost Efficiency	n		explicit.stat_263495202,rune.stat_263495202,desecrated.stat_263495202
-#% increased Cost Efficiency of Attacks			explicit.stat_3350279336,desecrated.stat_3350279336
-#% reduced Cost Efficiency of Attacks	n		explicit.stat_3350279336,desecrated.stat_3350279336
+#% increased Cost Efficiency of Attacks			explicit.stat_3350279336,fractured.stat_3350279336,desecrated.stat_3350279336
+#% reduced Cost Efficiency of Attacks	n		explicit.stat_3350279336,fractured.stat_3350279336,desecrated.stat_3350279336
 #% increased Cost Efficiency of Skills if you've consumed a Power Charge Recently			explicit.stat_2369495153
 #% reduced Cost Efficiency of Skills if you've consumed a Power Charge Recently	n		explicit.stat_2369495153
 #% increased Cost Efficiency of Skills used by Totems			explicit.stat_1397301201
@@ -477,8 +475,8 @@ Gain an additional Endurance Charge when you gain an Endurance Charge		100	expli
 #% increased Damage while at least 5 Buried Blades are in your Presence			explicit.stat_2504304878,desecrated.stat_2504304878
 #% increased Damage while on Low Life			explicit.stat_1513447578,rune.stat_1513447578
 #% reduced Damage while on Low Life	n		explicit.stat_1513447578,rune.stat_1513447578
-#% increased Damage while on Low Mana			explicit.stat_1482170859
-#% reduced Damage while on Low Mana	n		explicit.stat_1482170859
+#% increased Damage while on Low Mana			explicit.stat_1482170859,rune.stat_1482170859
+#% reduced Damage while on Low Mana	n		explicit.stat_1482170859,rune.stat_1482170859
 #% increased Damage while you have a Totem			explicit.stat_2543331226,desecrated.stat_2543331226
 #% reduced Damage while you have a Totem	n		explicit.stat_2543331226,desecrated.stat_2543331226
 #% increased Damage while you have an active Charm			explicit.stat_627767961,fractured.stat_627767961,desecrated.stat_627767961
@@ -555,6 +553,8 @@ Gain an additional Endurance Charge when you gain an Endurance Charge		100	expli
 #% reduced Effect of Notable Passive Skills in Radius	n		explicit.stat_4234573345,fractured.stat_4234573345,desecrated.stat_4234573345
 #% increased Effect of Prefixes			explicit.stat_1443502073,fractured.stat_1443502073,crafted.stat_1443502073
 #% reduced Effect of Prefixes	n		explicit.stat_1443502073,fractured.stat_1443502073,crafted.stat_1443502073
+#% increased Effect of Puppet Master			explicit.stat_2692607668,fractured.stat_2692607668
+#% reduced Effect of Puppet Master	n		explicit.stat_2692607668,fractured.stat_2692607668
 #% increased Effect of Small Passive Skills in Radius			explicit.stat_1060572482,fractured.stat_1060572482,desecrated.stat_1060572482,crafted.stat_1060572482
 #% reduced Effect of Small Passive Skills in Radius	n		explicit.stat_1060572482,fractured.stat_1060572482,desecrated.stat_1060572482,crafted.stat_1060572482
 #% increased Effect of Suffixes			explicit.stat_2475221757,fractured.stat_2475221757,crafted.stat_2475221757
@@ -1264,6 +1264,7 @@ Current Energy Shield also grants Elemental Damage reduction		100	explicit.stat_
 #% of Damage from Deflected Hits is taken from Damageable Companion's Life before you			explicit.stat_3918757604
 #% of Damage from Hits is taken from your Damageable Companion's Life before you			explicit.stat_1150343007,rune.stat_1150343007
 #% of Damage from Hits is taken from your Spectres' Life before you			explicit.stat_54812069,fractured.stat_54812069,desecrated.stat_54812069,crafted.stat_54812069
+#% of Damage from Hits is taken from your nearest Shade's Life before you			explicit.stat_240994661
 #% of Damage from Hits is taken from your nearest Totem's Life before you			explicit.stat_2762445213
 #% of Damage is taken from Mana before Life			explicit.stat_458438597,implicit.stat_458438597,fractured.stat_458438597,rune.stat_458438597,desecrated.stat_458438597,crafted.stat_458438597
 #% of Damage is taken from Mana before Life while not on Low Mana			explicit.stat_679019978
@@ -1273,6 +1274,7 @@ Current Energy Shield also grants Elemental Damage reduction		100	explicit.stat_
 #% of Damage taken during effect Recouped as Life			explicit.stat_3598623697
 #% of Damage taken from Deflected Hits Recouped as Life			explicit.stat_3471443885
 #% of Damage taken from Hits bypasses Energy Shield if Energy Shield is below half			explicit.stat_1311130924,implicit.stat_1311130924,rune.stat_1311130924
+#% of Damage with Werewolf and Ice Fragment Skills Converted to Lightning Damage			explicit.stat_4158776678
 #% of Elemental Damage Converted to Chaos Damage			explicit.stat_2295988214
 #% of Elemental Damage Converted to Cold Damage			explicit.stat_210092264
 #% of Elemental Damage Converted to Fire Damage			explicit.stat_40154188
@@ -1387,7 +1389,7 @@ Players have #% to All Resistances			sanctum.stat_3128852541
 #% to all Maximum Elemental Resistances			explicit.stat_1978899297,implicit.stat_1978899297,fractured.stat_1978899297,enchant.stat_1978899297,rune.stat_1978899297,desecrated.stat_1978899297
 #% to all Resistances for each Corrupted Item Equipped			implicit.stat_3100523498
 #% to all maximum Resistances			explicit.stat_569299859,implicit.stat_569299859,desecrated.stat_569299859
-#% to maximum Block chance			explicit.stat_480796730,enchant.stat_480796730,desecrated.stat_480796730
+#% to maximum Block chance			explicit.stat_480796730,fractured.stat_480796730,enchant.stat_480796730,desecrated.stat_480796730
 #% to maximum Block chance if you've Blocked a Hit with a Blocking Skill Recently			rune.stat_3617372509
 # maximum Rage for each time you've used a Skill that Requires Glory in the past 6 seconds, up to 5 times			explicit.stat_233359425
 # maximum Rage if you've used a Skill that Requires Glory in the past 20 seconds			explicit.stat_3302775221
@@ -1502,16 +1504,18 @@ All Damage from Hits with this Weapon Contributes to Pin Buildup			explicit.stat
 All Damage taken from Hits Contributes to Magnitude of Chill inflicted on you			explicit.stat_1705072014
 All Damage taken from Hits while Bleeding Contributes to Magnitude of Chill on you			explicit.stat_2420248029
 All Damage taken from Hits while Poisoned Contributes to Magnitude of Chill on you			explicit.stat_1291285202
+All Extra Content in Map has a chance to be infuenced by the Sanguar			explicit.stat_4103496559
 All Mage's Legacies have #% increased effect per duplicate Mage's Legacy you have			explicit.stat_3874491706
 All damage taken bypasses Runic Ward			rune.stat_3814102597
 All damage with this Weapon causes Electrocution buildup			explicit.stat_1910743684,rune.stat_1910743684
 Allies in your Presence Gain #% of Damage as Extra Chaos Damage			explicit.stat_4258251165
 Allies in your Presence Gain #% of Damage as Extra Fire Damage			explicit.stat_2173791158
 Allies in your Presence Regenerate # Life per second			explicit.stat_4010677958,fractured.stat_4010677958,rune.stat_4010677958,desecrated.stat_4010677958
+Allies in your Presence Regenerate # Rage per second if you have gained Rage Recently			explicit.stat_678416802,fractured.stat_678416802
 Allies in your Presence Regenerate #% of their Maximum Life per second			explicit.stat_3081479811
 Allies in your Presence Regenerate #% of your Maximum Life per second			rune.stat_1911097163
-Allies in your Presence Regenerate Life equal to #% of your maximum Life per second			explicit.stat_839061788
-Allies in your Presence Regenerate Mana equal to #% of your maximum Mana per second			explicit.stat_420762674
+Allies in your Presence Regenerate Life equal to #% of your maximum Life per second			explicit.stat_839061788,rune.stat_839061788
+Allies in your Presence Regenerate Mana equal to #% of your maximum Mana per second			explicit.stat_420762674,rune.stat_420762674
 Allies in your Presence deal # to # added Attack Chaos Damage			explicit.stat_262946222,rune.stat_262946222,desecrated.stat_262946222
 Allies in your Presence deal # to # added Attack Cold Damage			explicit.stat_2347036682,fractured.stat_2347036682,desecrated.stat_2347036682
 Allies in your Presence deal # to # added Attack Fire Damage			explicit.stat_849987426,fractured.stat_849987426,desecrated.stat_849987426
@@ -1605,6 +1609,8 @@ Attacks Chain # additional times			explicit.stat_3868118796,desecrated.stat_3868
 Attacks Chain an additional time		1	explicit.stat_3868118796,desecrated.stat_3868118796
 Attacks Gain #% of Damage as Extra Cold Damage			explicit.stat_1484500028
 Attacks Gain #% of Damage as Extra Fire Damage			explicit.stat_1049080093
+Attacks Gain #% of Damage as Extra Physical Damage			explicit.stat_2707870225
+Attacks Gain #% of Damage as extra Chaos Damage			explicit.stat_1288439911
 Attacks Gain #% of Physical Damage as extra Chaos Damage			explicit.stat_261503687
 Attacks cost an additional #% of your maximum Mana			explicit.stat_2157692677
 Attacks gain added Physical damage equal to #% of their Life Cost			explicit.stat_755071031
@@ -1710,6 +1716,7 @@ Bonded: #% increased Cooldown Recovery Rate			rune.stat_232299587
 Bonded: #% increased Critical Damage Bonus			rune.stat_4221147896
 Bonded: #% increased Critical Hit Chance			rune.stat_2651867031
 Bonded: #% increased Critical Hit Chance while Shapeshifted			rune.stat_3311629379
+Bonded: #% increased Critical Hit chance with Ambushing Skills			rune.stat_759088670
 Bonded: #% increased Crossbow Reload speed			rune.stat_2453678274
 Bonded: #% increased Curse Magnitudes			rune.stat_217649179
 Bonded: #% increased Damage against Immobilised Enemies			rune.stat_3823333703
@@ -1757,6 +1764,8 @@ Bonded: #% increased Mana Recovery rate while your Companion is in your Presence
 Bonded: #% increased Mana Regeneration Rate			rune.stat_1007312071
 Bonded: #% increased Movement Speed			rune.stat_4106964676
 Bonded: #% increased Movement Speed while Sprinting			rune.stat_3842722415
+Bonded: #% increased Parry Damage			rune.stat_2140782379
+Bonded: #% increased Parry Hit Area of Effect			rune.stat_561862007
 Bonded: #% increased Parry Range			rune.stat_3126632036
 Bonded: #% increased Presence Area of Effect			rune.stat_2894111835
 Bonded: #% increased Projectile Damage			rune.stat_2418344131
@@ -1806,6 +1815,7 @@ Bonded: #% to Maximum Cold Resistance			rune.stat_4042480703
 Bonded: #% to Maximum Fire Resistance			rune.stat_408302348
 Bonded: #% to Maximum Lightning Resistance			rune.stat_3788647247
 Bonded: #% to Quality of all Skills			rune.stat_1134865274
+Bonded: #% to Thorns Critical Hit Chance			rune.stat_3257673347
 Bonded: #% to all Elemental Resistances			rune.stat_953010920
 Bonded: #% to all Maximum Elemental Resistances while on full Runic Ward			rune.stat_1404850498
 Bonded: #% to maximum Block chance			rune.stat_859452080
@@ -1850,6 +1860,7 @@ Bonded: Knocks Enemies Back on Hit			rune.stat_1512261731
 Bonded: Leeches #% of maximum Life when you Cast a Spell			rune.stat_1584590139
 Bonded: Loads an additional bolt			rune.stat_770512872
 Bonded: Meta Skills have #% increased Reservation Efficiency			rune.stat_4254029169
+Bonded: Minions Leeching Life from their Hits also causes\nyou to Leech #% of that much Life			rune.stat_3555293444
 Bonded: Minions Revive #% faster			rune.stat_839375491
 Bonded: Minions deal #% increased Damage			rune.stat_1728593484
 Bonded: Minions have #% additional Physical Damage Reduction			rune.stat_129783399
@@ -1866,6 +1877,7 @@ Bonded: Recover #% of maximum Life when one of your Minions is Revived			rune.st
 Bonded: Regenerate # Runic Ward per second			rune.stat_2420303482
 Bonded: Regenerate #% of maximum Energy Shield per second			rune.stat_3134782172
 Bonded: Regenerate #% of maximum Life per second			rune.stat_1981392722
+Bonded: Regenerate #% of maximum Life per second while Sprinting			rune.stat_839196018
 Bonded: Regenerate #% of maximum Life per second while Surrounded			rune.stat_2549764820
 Bonded: Remnants can be collected from #% further away			rune.stat_3373098634
 Bonded: Remnants you create have #% increased effect			rune.stat_3227486464
@@ -1976,6 +1988,7 @@ Cannot be Light Stunned while Channeling			explicit.stat_4227400694
 Cannot be Poisoned			explicit.stat_3835551335
 Cannot be Shocked			explicit.stat_491899612
 Cannot be Used manually			explicit.stat_1237409891
+Cannot be applied to Hunting Grounds			explicit.stat_3674114622
 Cannot be used while Manifested			explicit.stat_398335579
 Cannot be used with Trials below level #			sanctum.stat_1512067281
 #% more Immobilisation buildup			explicit.stat_266106022
@@ -2072,6 +2085,8 @@ Consume a Corpse in your Presence every # seconds			explicit.stat_1499447468
 Consume all Power Charges every 8 seconds to cause Mana Flasks to gain # Flask Charges per Power Charge Consumed			explicit.stat_1857497347
 Consume all Power Charges when you enter Stealth to gain equivalent Reaper's Touch			explicit.stat_3148791135
 Consumes all charges when used to grant Bloodwell for # seconds			explicit.stat_3108160764
+Contains # additional Shrines to Romira			explicit.stat_900830418
+Contains an additional Shrine to Romira		1	explicit.stat_900830418
 Convert #% of Fire Damage with Mace Skills to Cold Damage			explicit.stat_1683568809
 Convert #% of Requirements to Dexterity			rune.stat_1496740334
 Convert #% of Requirements to Intelligence			rune.stat_2913012734
@@ -2096,6 +2111,8 @@ Critical Hits ignore Enemy Monster Elemental Resistances			explicit.stat_1094937
 Critical Hits ignore non-negative Enemy Monster Elemental Resistances			explicit.stat_2550130596
 Critical Hits with Spells apply # Stacks of Critical Weakness			explicit.stat_1550131834
 Critical Hits with Spells apply # Stack of Critical Weakness		1	explicit.stat_1550131834
+Critical Hits with this weapon inflicts Corrupted Blood on\nHit equal to #% of Damage Dealt			explicit.stat_3731939127,fractured.stat_3731939127,crafted.stat_3731939127
+Critical Hits with this weapon are Corrupting		100	explicit.stat_3731939127,fractured.stat_3731939127,crafted.stat_3731939127
 Critical Strikes have Culling Strike			explicit.stat_2996445420,fractured.stat_2996445420
 Crushes Enemies on Hit			implicit.stat_1503146834
 Culling Strike against Frozen Enemies			explicit.stat_1158324489
@@ -2201,6 +2218,7 @@ Destroys all Augment Sockets on the item to create a Jewel Socket			rune.stat_19
 Divine Flight			explicit.stat_2971398565
 Dodge Roll avoids all Hits			explicit.stat_3518087336
 Dodge Roll passes through Enemies			explicit.stat_1298316550
+Drop Blood Ground while moving, dealing 25% of your\nmaximum Life per second as Physical Damage			rune.stat_1931730620
 Drop Ignited Ground while moving, which lasts 8 seconds and Ignites as though dealing Fire Damage equal to #% of your maximum Life			explicit.stat_2356156926
 Drop Shocked Ground while moving, lasting 8 seconds			explicit.stat_65133983
 Duplicates up to # random Offer Rewards upon defeating the Herald of the Scourge			sanctum.stat_502549687
@@ -2217,6 +2235,8 @@ Elemental Ailments other than Freeze you inflict are Reflected to you			explicit
 Elemental Damage from Hits Contributes to Flammability, Ignite, and Chill Magnitudes, Freeze Buildup, and Shock Chance			explicit.stat_2678924815
 Empowered Attacks deal #% increased Damage			explicit.stat_1569101201,fractured.stat_1569101201,desecrated.stat_1569101201
 Empowered Attacks deal #% reduced Damage	n		explicit.stat_1569101201,fractured.stat_1569101201,desecrated.stat_1569101201
+Empowered Spells inflict Corrupted Blood on\nHit equal to #% of Damage Dealt			explicit.stat_1027907703,crafted.stat_1027907703
+Empowered Spells are Corrupting		100	explicit.stat_1027907703,crafted.stat_1027907703
 Empowers the Map Boss of a Map\n# uses remaining			implicit.stat_3376302538
 Empowers the Map Boss of a Map\n# use remaining		1	implicit.stat_3376302538
 Enemies Chilled by your Hits can be Shattered as though Frozen			explicit.stat_3119292058
@@ -2279,6 +2299,7 @@ Engage applies Parried on Hit while in Off-hand\n Hits do not remove the Parried
 Equipment and Skill Gems have #% increased Attribute Requirements			explicit.stat_752930724,desecrated.stat_752930724
 Equipment and Skill Gems have #% reduced Attribute Requirements	n		explicit.stat_752930724,desecrated.stat_752930724
 Equipment has no Attribute Requirements			explicit.stat_2480151124
+Essence Monsters in Map are Bloodbound		100	explicit.stat_1987995822
 Evasion Rating is doubled if you have not been Hit Recently			explicit.stat_1272938854
 Evasion Rating is doubled while Sprinting			explicit.stat_3013194536
 Evasion Rating is increased by Uncapped Lightning Resistance			explicit.stat_419098854
@@ -2351,7 +2372,7 @@ Fragment Skills deal #% increased Damage			explicit.stat_3127297696,fractured.st
 Fragment Skills deal #% reduced Damage	n		explicit.stat_3127297696,fractured.stat_3127297696,desecrated.stat_3127297696
 Freeze you inflict can be Consumed # times before being removed			explicit.stat_1799735797,implicit.stat_1799735797,fractured.stat_1799735797
 Freezes Enemies that are on Full Life			explicit.stat_2260055669
-Freezes targets with Opening Blows			explicit.stat_4029077262
+Freezes targets with Opening Blows, no more than once per enemy			explicit.stat_4029077262
 Fully Armour Broken enemies you kill with Hits Shatter			explicit.stat_3278008231
 Gain # Daresso's Dance whenever you Consume a Frenzy Charge			explicit.stat_985081054
 Gain # Darkness on Hit with Chaos Skills			explicit.stat_3834562438,fractured.stat_3834562438
@@ -2402,6 +2423,7 @@ Gain #% of Damage as Extra Fire Damage per Sacrificial Flame			explicit.stat_319
 Gain #% of Damage as Extra Fire Damage while you are missing Runic Ward			explicit.stat_589361270,fractured.stat_589361270,crafted.stat_589361270
 Gain #% of Damage as Extra Fire Damage with Spells			explicit.stat_1321054058,fractured.stat_1321054058,desecrated.stat_1321054058,crafted.stat_1321054058
 Gain #% of Damage as Extra Lightning Damage			explicit.stat_3278136794,fractured.stat_3278136794,rune.stat_3278136794,desecrated.stat_3278136794,crafted.stat_3278136794
+Gain #% of Damage as Extra Lightning Damage against Frozen targets			explicit.stat_1629698196
 Gain #% of Damage as Extra Lightning Damage while you are missing Runic Ward			explicit.stat_457920946,crafted.stat_457920946
 Gain #% of Damage as Extra Lightning Damage with Spells			explicit.stat_323800555,fractured.stat_323800555,desecrated.stat_323800555,crafted.stat_323800555
 Gain #% of Damage as Extra Physical Damage			explicit.stat_4019237939,fractured.stat_4019237939,desecrated.stat_4019237939,crafted.stat_4019237939
@@ -2607,6 +2629,7 @@ Grants Skill: Level # Impurity			skill.impurity
 Grants Skill: Level # Infernal Step			skill.infernal_step
 Grants Skill: Level # Iron Ward			skill.iron_ward
 Grants Skill: Level # Jagged Edge			skill.jagged_edge
+Grants Skill: Level # Kinetic Overload			skill.kinetic_overload
 Grants Skill: Level # Life Remnants			skill.life_remnants
 Grants Skill: Level # Lightless Stalker			skill.lightless_stalker
 Grants Skill: Level # Lingering Illusion			skill.lingering_illusion
@@ -2685,6 +2708,7 @@ Grants Skill: Level # Spirits of Ngamahu			skill.summon_spirit_of_ngamahu
 Grants Skill: Level # Spirits of Solerai			skill.spirits_of_solerai
 Grants Skill: Level # Starborn Onslaught			skill.starborn_onslaught
 Grants Skill: Level # Stone Ward			skill.stone_ward
+Grants Skill: Level # Stormhunt			skill.stormhunt
 Grants Skill: Level # Suspend in Time			skill.suspend_in_time
 Grants Skill: Level # Tasalio's Charge			skill.tasalios_charge
 Grants Skill: Level # Tear Through Reality			skill.tear_through_reality
@@ -2832,7 +2856,7 @@ Heavy Stuns targets with Opening Blows			explicit.stat_2239359438
 Herald Skills deal #% increased Damage			explicit.stat_21071013,fractured.stat_21071013,desecrated.stat_21071013
 Herald Skills deal #% reduced Damage	n		explicit.stat_21071013,fractured.stat_21071013,desecrated.stat_21071013
 Historic			explicit.stat_3787436548
-Hits Daze enemies that are on full life			explicit.stat_973826230
+Hits Daze enemies that are on full life			explicit.stat_973826230,rune.stat_973826230
 Hits against you Break Armour equal to #% of Physical Damage			explicit.stat_1181142821
 Hits against you have #% increased Critical Hit Chance while you are Chilled			explicit.stat_3923947492
 Hits against you have #% reduced Critical Hit Chance while you are Chilled	n		explicit.stat_3923947492
@@ -2873,6 +2897,7 @@ Hits with this weapon Penetrate infinite Lightning Resistance of Shocked monster
 Hits with this weapon do not count towards the number of Hits Bells take to destroy			explicit.stat_3000747923
 Hits with this weapon have # to # Added Physical Damage per 1% Block Chance			explicit.stat_2036307261,rune.stat_2036307261
 Hits with this weapon have # to # Added Physical Damage per 10 Spirit			explicit.stat_1593330890
+Hulking Form			explicit.stat_3444701933
 Ice Crystals have #% increased maximum Life per 5% Cold Resistance you have			explicit.stat_740421489
 Ice Crystals have #% reduced maximum Life per 5% Cold Resistance you have	n		explicit.stat_740421489
 If Map was not previously Irradiated, completing Map adds Irradiation instead			explicit.stat_2371108370
@@ -2932,14 +2957,15 @@ Inflict Sundered Armour on Knocking back enemies with\nFully Broken Armour			exp
 Inflicts Bleeding on Hit			explicit.stat_2091621414,rune.stat_2091621414
 Inflicts Corrupted Blood equal to #% of Physical Hit Damage			explicit.stat_4272554393,fractured.stat_4272554393
 Inflicts Elemental Exposure when this Weapon Fully Breaks Armour			explicit.stat_359380213
+Inflicts Molten Gold on Hit if you have Heavy Stunned a target in the past 10 seconds			explicit.stat_1095321948
 Inflicts Runefather's Challenge on enemies # metres in front of you when Raised, no more than once every 2 seconds			explicit.stat_774222208
 Inflicts a random Curse on you when your Totems die, ignoring Curse limit			explicit.stat_2918129907
 Inherent Rage loss starts # seconds later			explicit.stat_3987691524,fractured.stat_3987691524,desecrated.stat_3987691524
 Inherent Rage loss starts 1 second later		1000	explicit.stat_3987691524,fractured.stat_3987691524,desecrated.stat_3987691524
 Instant Recovery			explicit.stat_1526933524
 Insufficient Mana doesn't prevent your Sword Skills			explicit.stat_2053574682
-Intimidate Enemies on Block for # seconds			explicit.stat_3703496511
-Intimidate Enemies on Block for # second		1000	explicit.stat_3703496511
+Intimidate Enemies on Block for # seconds			explicit.stat_3703496511,rune.stat_3703496511
+Intimidate Enemies on Block for # second		1000	explicit.stat_3703496511,rune.stat_3703496511
 Intimidate enemies for # seconds when they Hit you			implicit.stat_2163604775
 Intimidate enemies when they Hit you		4	implicit.stat_2163604775
 Invocated Spells deal #% increased Damage			explicit.stat_2880392358,desecrated.stat_2880392358
@@ -3041,6 +3067,19 @@ Area contains #% increased number of Runic Monster Markers			explicit.stat_16409
 #% reduced number of Runic Monster Markers	n		explicit.stat_1640965354,implicit.stat_1640965354
 Map contains #% reduced number of Runic Monster Markers	n		explicit.stat_1640965354,implicit.stat_1640965354
 Area contains #% reduced number of Runic Monster Markers	n		explicit.stat_1640965354,implicit.stat_1640965354
+Map contains Caedron, the Hyena Lord and many packs of lesser beasts			explicit.stat_1869653754
+Map contains Chetza, the Feathered Plague and many packs of mutated wildlife			explicit.stat_2389318376
+Map contains Gorian, the Moving Earth and many packs of their brood of vermin			explicit.stat_286272493
+Map contains Karash, The Dune Dweller and many packs of arachnoids			explicit.stat_3289135505
+Map contains The Black Crow and many packs of bramble beasts			explicit.stat_1592393706
+Map contains The Crimson Wildwood			explicit.stat_2862642443
+Map contains The Sandstrider and many packs aquatic mutations			explicit.stat_2331158889
+Map contains Xilozoma, the Maw-Beast and many packs of beasts infused with the elements			explicit.stat_2771409108
+Map contains Zekoa, the Headcrusher and many packs of brutish quadrapeds			explicit.stat_1269385073
+Map contains # Bloodbound Feeders			explicit.stat_856054164
+Map contains a Bloodbound Feeder		1	explicit.stat_856054164
+Map contains # additional Bloodbound Rogue Exiles			explicit.stat_3289741000
+Map contains an additional Bloodbound Rogue Exile		1	explicit.stat_3289741000
 Map contains # additional Rare Chests			explicit.stat_231864447
 Area contains # additional Rare Chests			explicit.stat_231864447
 Your Maps contain # additional Rare Chests			explicit.stat_231864447
@@ -3144,6 +3183,7 @@ Meta Skills have #% increased Reservation Efficiency			explicit.stat_1672384027
 Meta Skills have #% reduced Reservation Efficiency	n		explicit.stat_1672384027
 Minions Break Armour equal to #% of Physical damage dealt			explicit.stat_195270549,fractured.stat_195270549,desecrated.stat_195270549,crafted.stat_195270549
 Minions Gain #% of their Physical Damage as Extra Lightning Damage			rune.stat_1433756169
+Minions Leech #% of Physical Attack Damage as Life			rune.stat_3097991065
 Minions Regenerate #% of maximum Life per second			explicit.stat_2479683456,desecrated.stat_2479683456
 Minions Revive #% faster			explicit.stat_2639966148,fractured.stat_2639966148,desecrated.stat_2639966148
 Minions Revive #% slower	n		explicit.stat_2639966148,fractured.stat_2639966148,desecrated.stat_2639966148
@@ -3266,7 +3306,9 @@ Non-Channelling Skills have #% increased Spell Critical Hit Chance per 100 maxim
 Non-Channelling Skills have #% reduced Spell Critical Hit Chance per 100 maximum Life	n		explicit.stat_170426423
 Non-Channelling Skills have #% increased Spell Critical Hit Chance per 100 maximum Mana			explicit.stat_1367999357
 Non-Channelling Skills have #% reduced Spell Critical Hit Chance per 100 maximum Mana	n		explicit.stat_1367999357
+Non-Channelling Spells Gain #% of Damage as extra Fire damage for each 100 current Mana you have			explicit.stat_2095463804
 Non-Channelling Spells cost an additional #% of your maximum Life			explicit.stat_1920747151
+Non-Channelling Spells cost an additional #% of your maximum Mana			explicit.stat_772107001
 Non-Channelling Spells have #% increased Magnitude of Ailments per 100 maximum Life			explicit.stat_4245905059
 Non-Channelling Spells have #% reduced Magnitude of Ailments per 100 maximum Life	n		explicit.stat_4245905059
 Notable Passive Skills in Radius also grant # to Maximum Rage			explicit.stat_1846980580,fractured.stat_1846980580,desecrated.stat_1846980580,crafted.stat_1846980580
@@ -3403,8 +3445,8 @@ Onslaught			explicit.stat_1520059289
 Opening Blows Leech #% of Physical Attack Damage as Life			explicit.stat_2352969338,fractured.stat_2352969338
 Other Idols socketed in this item gain the benefits of their Bonded modifiers			rune.stat_3177172878
 Packleader			explicit.stat_4174155542
-Parried Debuff lasts for an additional # seconds			explicit.stat_1156833964,implicit.stat_1156833964
-Parried Debuff lasts for an additional # second		1000	explicit.stat_1156833964,implicit.stat_1156833964
+Parried Debuff lasts for an additional # seconds			explicit.stat_1156833964,implicit.stat_1156833964,rune.stat_1156833964
+Parried Debuff lasts for an additional # second		1000	explicit.stat_1156833964,implicit.stat_1156833964,rune.stat_1156833964
 Parried enemies take more Spell Damage instead of more Attack Damage			explicit.stat_3488640354
 Parried lasts for an additional # seconds			implicit.stat_2427429583
 Parried lasts for an additional # second		1	implicit.stat_2427429583
@@ -3588,7 +3630,7 @@ Repeatable Attacks with this Bow Repeat # time if no enemies are in your Presenc
 Repeatable Spells have #% chance to Repeat an additional time			explicit.stat_3813829651
 Require # additional enemies to be Surrounded			explicit.stat_2267564181
 Require # fewer enemies to be Surrounded	n		explicit.stat_2267564181
-Requires no charge to use			explicit.stat_239702896
+Requires no charge to use\nCannot be used more than once per second			explicit.stat_239702896
 Rerolling Favours at Ritual Altars costs #% increased Tribute			explicit.stat_2282052746
 Rerolling Favours at Ritual Altars in Map costs #% increased Tribute			explicit.stat_2282052746
 Rerolling Favours at Ritual Altars in Area costs #% increased Tribute			explicit.stat_2282052746
@@ -3661,6 +3703,7 @@ Skills Gain #% of damage as Extra Lightning damage per 50 Runic Ward Cost			impl
 Skills can build and retain Combo regardless of Weapon Set			explicit.stat_650991853
 Skills deal #% increased Damage per Connected Red Support Gem			explicit.stat_3947148752
 Skills deal #% reduced Damage per Connected Red Support Gem	n		explicit.stat_3947148752
+Skills detonated by Detonators deal #% more Damage			explicit.stat_7517087
 Skills from Corrupted Gems have #% increased Cost Efficiency during any Flask Effect			explicit.stat_2638381947
 Skills from Corrupted Gems have #% of Mana Costs Converted to Life Costs			explicit.stat_2035336006
 Skills from Corrupted Gems have Mana Costs Converted to Life Costs		100	explicit.stat_2035336006
@@ -3683,8 +3726,8 @@ Skills reserve 50% less Spirit			explicit.stat_2838161567
 Skills used while Readied have #% increased Area of Effect			explicit.stat_530097047,implicit.stat_530097047,desecrated.stat_530097047
 Skills used while Readied have #% reduced Area of Effect	n		explicit.stat_530097047,implicit.stat_530097047,desecrated.stat_530097047
 Skills which Empower an Attack have #% chance to not count that Attack			explicit.stat_2538411280
-Skills which Throw Traps have # Cooldown Uses			explicit.stat_4001105802,implicit.stat_4001105802,desecrated.stat_4001105802
-Skills which Throw Traps have # Cooldown Use		1	explicit.stat_4001105802,implicit.stat_4001105802,desecrated.stat_4001105802
+Skills which Throw Traps have # Cooldown uses			explicit.stat_4001105802,implicit.stat_4001105802,desecrated.stat_4001105802
+Skills which Throw Traps have # Cooldown use		1	explicit.stat_4001105802,implicit.stat_4001105802,desecrated.stat_4001105802
 Skills which can be boosted by Elemental Ground Surfaces can\nalso be Boosted by Blood Ground			explicit.stat_1094683419,fractured.stat_1094683419
 Skills which create Bells have # to Limit			explicit.stat_277471322
 Skills which create Fissures have a #% chance to create an additional Fissure			explicit.stat_2544540062,implicit.stat_2544540062,fractured.stat_2544540062,desecrated.stat_2544540062
@@ -3827,7 +3870,9 @@ Strength can satisfy other Attribute Requirements of Melee Weapons and Melee Ski
 Strike skills which create Bells are Ancestrally Boosted			explicit.stat_1356652854
 Strikes are Ancestrally Boosted, no more than once every # seconds			implicit.stat_515817883
 Strikes deal Splash Damage			explicit.stat_3675300253,implicit.stat_3675300253,fractured.stat_3675300253,rune.stat_3675300253
+Strongboxes in Map summon Bloodbound Rare monsters		100	explicit.stat_2392272770
 Stun Threshold is Doubled while Blocking			explicit.stat_3686997387,rune.stat_3686997387
+Summoning Circles are bent to the will of Romira		100	explicit.stat_4095432077
 Surprise enemies in your Presence when you break Stealth			explicit.stat_2091914619
 Sword Skills Convert #% of Physical Damage to Chaos Damage			explicit.stat_1161309333
 Sword Skills used from Ready Stance have #% chance to be Echoed			explicit.stat_1669696904,desecrated.stat_1669696904
@@ -3911,6 +3956,7 @@ Trigger Toxic Pustule when you Poison an enemy			explicit.stat_784771706,fractur
 Triggered Spells deal #% increased Spell Damage			explicit.stat_3067892458,fractured.stat_3067892458,desecrated.stat_3067892458
 Triggered Spells deal #% reduced Spell Damage	n		explicit.stat_3067892458,fractured.stat_3067892458,desecrated.stat_3067892458
 Triggers Level # Manifest Dancing Dervishes on Rampage			explicit.stat_4007938693
+Unaffected by Bleeding			explicit.stat_3509044263
 Unblockable			implicit.stat_1137147997
 Undead Minions cannot be killed			explicit.stat_1687516250
 Undead Minions deal #% more damage per 5% of maximum Life they have missing			explicit.stat_3563595647
@@ -3931,7 +3977,7 @@ Unstable Breaches take # additional seconds to collapse after timer is filled			
 Unstable Breaches in Map take # additional seconds to collapse after timer is filled			explicit.stat_4104094246
 Unstable Breaches take an additional second to collapse after timer is filled		1	explicit.stat_4104094246
 Unstable Breaches in Map take an additional second to collapse after timer is filled		1	explicit.stat_4104094246
-Use a Random Charm when you Deflect a Hit			explicit.stat_1207517985
+Use a Random Charm when you Deflect a Hit			explicit.stat_1207517985,rune.stat_1207517985
 Used when you are affected by a Slow			implicit.stat_2778646494
 Used when you become Frozen			implicit.stat_1691862754
 Used when you become Ignited			implicit.stat_585126960
@@ -3960,11 +4006,6 @@ Wayfarer			explicit.stat_2796170852
 When Corrupted Blood reaches half your maximum Life, remove it to gain Petrified Blood			explicit.stat_623135279
 When a Party Member in your Presence Casts a Spell, you\nSacrifice #% of Mana and they Leech that Mana			explicit.stat_603021645
 When socketed, transforms all Fire and Lightning modifiers to equivalent Cold modifiers			rune.stat_2390027291
-When stealing #, instead become possessed by a random Azmerian Spirit for 20 seconds			enchant.stat_4029996157
-When stealing #, instead gain a random Abyss Modifier for 20 seconds			enchant.stat_3139889462
-When stealing #, instead gain a random Rare Monster Modifier for 20 seconds			enchant.stat_1030618737
-When stealing #, instead gain a random Runic Modifier for 20 seconds			enchant.stat_507999380
-When stealing #, instead gain a random Shrine buff for 20 seconds			enchant.stat_1263439668
 When you Consume a Charge Trigger Chaotic Surge to gain # Chaos Surges			explicit.stat_447757144
 When you Consume a Charge Trigger Chaotic Surge to gain # Chaos Surge		1	explicit.stat_447757144
 When you Reload, triggers Gemini Surge to alternately\ngain # Cold Surges or # Fire Surge			explicit.stat_331648983
@@ -4012,6 +4053,8 @@ You are Blind			explicit.stat_3774577097
 You are Blood-Soaked			explicit.stat_2366265328
 You are Cursed with Despair			explicit.stat_2177148618
 You are Immune to Bleeding			implicit.stat_1133045724
+You are Unaffected by Ignite			explicit.stat_2635869389
+You are Unaffected by Poison			explicit.stat_1953432004
 You are considered on Low Life while at #% of maximum Life or below instead			explicit.stat_356835700
 You can Socket # additional copies of each Lineage Support Gem, in different Skills			explicit.stat_664024640
 You can Socket an additional copy of each Lineage Support Gem, in different Skills		1	explicit.stat_664024640
@@ -4088,6 +4131,7 @@ Your Minions Gain Unholy Might for # second when they Revive		1000	explicit.stat
 Your Minions are Gigantic if they have Revived Recently			explicit.stat_1265767008,fractured.stat_1265767008,desecrated.stat_1265767008,crafted.stat_1265767008
 Your Sand Disks are Vampiric			explicit.stat_2092597503,fractured.stat_2092597503
 Your Sand Disks deal #% more Damage against Frozen enemies			implicit.stat_3324146951
+Your Skills treat Electrocuted targets as though also Frozen\nCan Consume Electrocution from targets as though it was Freeze			explicit.stat_1956823238
 Your Strikes are Holyflame Boosted once every # seconds			implicit.stat_2415342869
 Your Strikes are Vampirically Boosted once every # seconds			implicit.stat_3950762415
 Your Strikes are Vampirically Boosted once every 6 seconds			explicit.stat_2957328852
@@ -4282,6 +4326,10 @@ Dazes on Hit		100	explicit.stat_3146310524,fractured.stat_3146310524,desecrated.
 # to maximum Runic Ward			explicit.stat_774059442,implicit.stat_774059442,rune.stat_774059442
 #% additional Physical Damage Reduction			explicit.stat_3771516363,fractured.stat_3771516363,enchant.stat_3771516363,desecrated.stat_3771516363
 #% additional Physical Damage Reduction			sanctum.stat_3470883829
+#% chance to inflict Exposure on Hit			explicit.stat_3602667353
+Inflict Exposure on Hit		100	explicit.stat_3602667353
+#% chance to inflict Exposure on Hit			explicit.stat_4265906483
+Inflict Exposure on Hit		100	explicit.stat_4265906483
 #% increased Armour, Evasion and Energy Shield			explicit.stat_3523867985,fractured.stat_3523867985,rune.stat_3523867985,desecrated.stat_3523867985
 #% reduced Armour, Evasion and Energy Shield	n		explicit.stat_3523867985,fractured.stat_3523867985,rune.stat_3523867985,desecrated.stat_3523867985
 #% increased Armour, Evasion and Energy Shield			sanctum.stat_1016362888
