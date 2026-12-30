@@ -26,10 +26,11 @@ pub struct NumericRun {
 
 fn numeric_run_regex() -> &'static regex::Regex {
     // `[+-]?` (not just `-?`): a leading `+` must be consumed as PART of the matched span so it
-    // gets templated away with the digits -- real trade-catalog stat text never carries a sign
+    // gets templated away with the digits -- real trade-catalog stat text never carries a `+`
     // (confirmed live: `{"text":"# to Strength", ...}`) even though real clipboard text shows
     // `"+8(5-8) to Strength"`; leaving the `+` as literal text in the template would make every
-    // positive additive stat fail to match the catalog.
+    // positive additive stat fail to match the catalog. The two texts with a `-` of their own
+    // (`-# second to base Energy Shield Recharge delay`, 2026-12-30) are met through `stat_forms`.
     static RE: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(
             r"([+-]?\d+(?:\.\d+)?)(?:\(([+-]?\d+(?:\.\d+)?)(?:-([+-]?\d+(?:\.\d+)?))?\))?",

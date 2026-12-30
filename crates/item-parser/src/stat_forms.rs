@@ -123,6 +123,24 @@ pub fn use_tables(en: StatForms, ru: StatForms) -> Result<(), TableInUse> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::roll::{find_numeric_runs, template_candidates};
+
+    #[test]
+    fn a_line_in_any_form_of_the_tables_is_looked_up_by_that_form() {
+        // The parser looks a line up with its numbers made `#`, their signs included, so a form
+        // that writes a number another way is one no line ever meets: `-# seconds to base Energy
+        // Shield Recharge delay` was, up to game data 2026123002.
+        for (language, forms) in [("en", &*EN), ("ru", &*RU)] {
+            for form in forms.keys() {
+                let line = form.replace('#', "12");
+                let looked_up = template_candidates(&line, &find_numeric_runs(&line));
+                assert!(
+                    looked_up.iter().any(|(text, _)| text == form),
+                    "{language}: {form:?}"
+                );
+            }
+        }
+    }
 
     #[test]
     fn a_table_with_a_malformed_row_is_refused() {
