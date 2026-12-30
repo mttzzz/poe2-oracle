@@ -243,9 +243,12 @@ pub enum BootstrapState {
 /// The current pricing outcome for whatever item is currently parsed.
 pub enum SearchState {
     NotSearched,
-    /// Sitting out the trade API's limits before the next request, counting down.
+    /// Sitting out the trade API's limits before the next request, counting down. `sign_in`:
+    /// signing in would spare the wait or most of it (`trade_budget::Held`), so the panel offers
+    /// it.
     RateLimiting {
         wait_secs: u64,
+        sign_in: bool,
     },
     Searching,
     Failed(SearchFailure),
@@ -355,8 +358,9 @@ pub enum SearchFailure {
     /// The trade site restricted this IP: the seconds until it takes requests again, if it said.
     RateLimited(Option<u64>),
     /// The wait the trade site's own answers ask for is longer than a request sits out
-    /// (`trade_budget::MAX_HOLD_WAIT`): the seconds until it may go again.
-    Paused(u64),
+    /// (`trade_budget::MAX_HOLD_WAIT`): the seconds until it may go again. `sign_in` as in
+    /// `SearchState::RateLimiting`.
+    Paused { secs: u64, sign_in: bool },
     /// The trade API refused the request, with its HTTP status and message.
     Refused { status: u16, message: String },
     /// The site found the query too complex (`TradeApiError::is_too_complex`), made as simple as
@@ -384,7 +388,10 @@ impl SearchFailure {
             return if limited.refused {
                 SearchFailure::RateLimited(Some(secs))
             } else {
-                SearchFailure::Paused(secs)
+                SearchFailure::Paused {
+                    secs,
+                    sign_in: limited.sign_in,
+                }
             };
         }
         if let Some(api) = err.downcast_ref::<TradeApiError>() {
@@ -415,7 +422,7 @@ impl SearchFailure {
     pub fn message(&self) -> String {
         match self {
             SearchFailure::RateLimited(retry_after_secs) => rate_limit_message(*retry_after_secs),
-            SearchFailure::Paused(secs) => tr!(
+            SearchFailure::Paused { secs, .. } => tr!(
                 "The trade site's own limit asks for a long wait before the next search. Try \
                  again {when}.\n\nCurrency Exchange prices still work.",
                 when = tr!("in {wait}", wait = i18n::duration_secs(*secs))
@@ -704,6 +711,8 @@ pub struct PriceCheckApp {
     gauges: [Gauge; 2],
     /// How the latest search went out: signed in or not (`search_session`).
     searched_as: stat_filters::Session,
+    /// Whether the latest search was the relaxed one (`search_one_fewer`).
+    searched_one_fewer: bool,
     advanced_mod_desc_key: VIRTUAL_KEY,
 
     pub bootstrap: BootstrapState,
@@ -893,6 +902,7 @@ impl PriceCheckApp {
             search_cache: Vec::new(),
             gauges: Default::default(),
             searched_as: stat_filters::Session::Anonymous,
+            searched_one_fewer: false,
             site: TradeSite::International,
             market: None,
             scout: None,
@@ -909,16 +919,23 @@ impl PriceCheckApp {
         &mut self.gauges[session as usize]
     }
 
-    /// The player signed in, which lets the trade site take more complex searches: one that went
-    /// out before that and was refused as too complex, or was made simpler for it, goes out again
-    /// -- what the note over its listings offered to sign in for.
+    /// The player signed in, and the trade site takes more searches from them, and more complex
+    /// ones. The search they made as a visitor goes out again if it was made simpler or refused as
+    /// too complex, or is still waiting for the site's limits: what the panel offered to sign in
+    /// for.
     fn search_again_signed_in(&mut self, cx: &mut Context<Self>) {
-        let simpler = match &self.search {
+        self.budget.sign_in();
+        let held_up = match &self.search {
             SearchState::Matched { left_out, .. } => !left_out.is_empty(),
-            SearchState::Failed(failure) => matches!(failure, SearchFailure::TooComplex { .. }),
+            SearchState::RateLimiting { .. } => true,
+            SearchState::Failed(failure) => matches!(
+                failure,
+                SearchFailure::TooComplex { .. } | SearchFailure::Paused { sign_in: true, .. }
+            ),
             _ => false,
         };
-        if self.visible && simpler && self.searched_as == stat_filters::Session::Anonymous {
+        if self.visible && held_up && self.searched_as == stat_filters::Session::Anonymous {
+            self.one_fewer_next = self.searched_one_fewer;
             self.spawn_search(cx);
         }
     }
@@ -2782,7 +2799,8 @@ pub fn create_app(
 
     // The account's private leagues follow the session: looked up once the site accepts it or
     // couldn't be asked about it, forgotten once it's gone -- not while a check is under way. So
-    // does a search the site took only made simpler, or not at all, from a player signed out.
+    // does a search the site took only made simpler, not at all, or not yet, from a player signed
+    // out.
     let weak = view.downgrade();
     cx.observe_global::<SessionStatus>(move |cx| {
         let status = cx.try_global::<SessionStatus>();
@@ -3533,6 +3551,7 @@ pub async fn run_search(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
             item_refs::site_name(&[RefKind::Item, RefKind::Gem], &item.name, item_types).to_owned();
         let session = search_session(cx);
         state.searched_as = session;
+        state.searched_one_fewer = one_fewer.is_some();
         let key = search_key(
             state.site,
             &state.league,
@@ -4128,7 +4147,9 @@ async fn limiter_for_request(
     generation: u64,
     endpoint: Endpoint,
 ) -> Result<RateLimiter> {
-    let mut held = false;
+    // Whether the panel offers to sign in, settled as the wait starts: an offer that came or went
+    // with the last seconds would move what the player is about to click.
+    let mut offer = None;
     loop {
         let (hold, left) = view.read_with(cx, |state, _| {
             (
@@ -4139,14 +4160,14 @@ async fn limiter_for_request(
         match hold {
             Hold::Go if !left || endpoint != Endpoint::Search => break,
             Hold::Stop(limited) if !left => return Err(limited.into()),
-            Hold::Wait(Held { wait }) if !left => {
-                held = true;
+            Hold::Wait(Held { wait, sign_in }) if !left => {
                 show_search_state(
                     view,
                     cx,
                     generation,
                     SearchState::RateLimiting {
                         wait_secs: wait.as_secs_f64().ceil() as u64,
+                        sign_in: *offer.get_or_insert(sign_in),
                     },
                 );
                 cx.background_executor()
@@ -4156,7 +4177,7 @@ async fn limiter_for_request(
             _ => return Err(Abandoned.into()),
         }
     }
-    if held {
+    if offer.is_some() {
         show_search_state(view, cx, generation, SearchState::Searching);
     }
     Ok(view.update(cx, |state, _| state.budget.spend(endpoint)))

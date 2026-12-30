@@ -31,6 +31,10 @@ pub const MAX_HOLD_WAIT: Duration = Duration::from_secs(900);
 /// and again ends in the message that says when to try again, not in another wait.
 pub const MAX_REFUSALS: u32 = 2;
 
+/// The least signing in has to spare of a wait for the panel to offer it there: a shorter one is
+/// over before the player gets to the button.
+pub const WORTH_SIGNING_IN: Duration = Duration::from_secs(10);
+
 /// The trade API's endpoint families, each under a rate-limit policy of its own: one
 /// `RateLimiter` each, indexing `Budget::limiters`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,11 +47,12 @@ pub enum Endpoint {
 
 /// A request the app stops before sending (`Hold::Stop`): the wait the site's answers ask for
 /// outlasts what a request sits out. `refused`: the site itself restricted the IP (a `429`, on
-/// any endpoint); otherwise a published window's wait was the long one.
+/// any endpoint); otherwise a published window's wait was the long one. `sign_in` as in [`Held`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RateLimitedFor {
     pub wait: Duration,
     pub refused: bool,
+    pub sign_in: bool,
 }
 
 impl std::fmt::Display for RateLimitedFor {
@@ -64,10 +69,12 @@ impl std::fmt::Display for RateLimitedFor {
 impl std::error::Error for RateLimitedFor {}
 
 /// A wait a request sits out (`Hold::Wait`): the site's answers ask for it -- a window one
-/// request from full, an active restriction, or a refusal's `Retry-After`.
+/// request from full, an active restriction, or a refusal's `Retry-After`. `sign_in`: the player
+/// isn't signed in, and signing in would spare enough of the wait to be worth offering.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Held {
     pub wait: Duration,
+    pub sign_in: bool,
 }
 
 /// What the next request does about the trade API's limits (`Budget::hold`).
@@ -91,18 +98,32 @@ impl Budget {
     /// required_wait`); or stop, when that wait is longer than a request sits out
     /// (`MAX_HOLD_WAIT`).
     pub fn hold(&self, endpoint: Endpoint) -> Hold {
-        let Some(wait) = self.limiters[endpoint as usize].required_wait() else {
+        let limiter = &self.limiters[endpoint as usize];
+        let Some(wait) = limiter.required_wait() else {
             return Hold::Go;
         };
+        let sign_in = limiter.spared_by_sign_in() >= WORTH_SIGNING_IN;
         let now = Instant::now();
         let refused = self
             .limiters
             .iter()
             .any(|limiter| limiter.refused_until().is_some_and(|until| until > now));
         if wait > MAX_HOLD_WAIT {
-            return Hold::Stop(RateLimitedFor { wait, refused });
+            return Hold::Stop(RateLimitedFor {
+                wait,
+                refused,
+                sign_in,
+            });
         }
-        Hold::Wait(Held { wait })
+        Hold::Wait(Held { wait, sign_in })
+    }
+
+    /// The player signed in, and the site takes more requests from them: what held only a
+    /// visitor's back is forgotten (`RateLimiter::sign_in`).
+    pub fn sign_in(&mut self) {
+        for limiter in &mut self.limiters {
+            limiter.sign_in();
+        }
     }
 
     /// A request to `endpoint` goes out now: it gets a copy of its family's limiter, which the
@@ -188,7 +209,9 @@ mod tests {
             panic!("the search didn't wait for the ten-second window");
         };
         assert!((9..=10).contains(&held.wait.as_secs()), "{held:?}");
+        assert!(!held.sign_in, "a signed-in player waits for it too");
         // A five-minute window one request from full is waited out too.
+        let mut budget = Budget::default();
         learned(
             &mut budget,
             Endpoint::Search,
@@ -199,6 +222,27 @@ mod tests {
             panic!("the search didn't wait for the five-minute window");
         };
         assert!((299..=300).contains(&held.wait.as_secs()), "{held:?}");
+        // Signed in, the player has twice the room in it: the search goes on.
+        assert!(held.sign_in);
+        budget.sign_in();
+        assert_eq!(budget.hold(Endpoint::Search), Hold::Go);
+        // Six hours' searches spent: the wait is too long to sit out, but not for want of a way on.
+        learned(
+            &mut budget,
+            Endpoint::Search,
+            200,
+            "1:10:0,1:60:0,1:300:0,599:21600:0",
+        );
+        assert!(matches!(
+            budget.hold(Endpoint::Search),
+            Hold::Stop(RateLimitedFor {
+                refused: false,
+                sign_in: true,
+                ..
+            })
+        ));
+        budget.sign_in();
+        assert_eq!(budget.hold(Endpoint::Search), Hold::Go);
     }
 
     #[test]
@@ -213,6 +257,10 @@ mod tests {
                 panic!("a {endpoint:?} request didn't wait the refusal out");
             };
             assert!((599..=600).contains(&held.wait.as_secs()), "{held:?}");
+            assert!(
+                !held.sign_in,
+                "a refusal is the address's, signed in or not"
+            );
         }
         // A refusal of a few seconds is waited out too.
         let mut budget = Budget::default();

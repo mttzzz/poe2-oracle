@@ -14,6 +14,11 @@
 //! 2026-12-30: a 300-second window forgot requests 245 to 300 seconds old). So a full window opens
 //! again as its oldest request leaves, which the limiter tells by the times of the app's own.
 //!
+//! A signed-in player's requests are counted by the same windows of their address and by the
+//! account's, and the longer windows take more of them ([`SAME_FOR_ALL`]). So the limiter knows two
+//! waits: the one the next request has to sit out, and what would be left of it after signing in
+//! ([`RateLimiter::spared_by_sign_in`]).
+//!
 //! UI/runtime-agnostic per this crate's module doc comment: [`RateLimiter::required_wait`] only
 //! says how long to hold off. Sleeping -- and telling the user why -- is the caller's job, on
 //! whatever executor it owns.
@@ -27,6 +32,16 @@ use http_client::http::{HeaderMap, header::RETRY_AFTER};
 /// is real even when it says nothing about its length. The trade site's own refusals were always
 /// seen to carry one (`retry-after: 259` live 2026-09-22, `600` live 2026-12-16).
 const DEFAULT_REFUSAL_WAIT_SECS: u64 = 60;
+
+/// The longest window that takes as many requests from a visitor as from a signed-in player.
+/// Answers to both on 2026-12-30: 15 searches a minute either way; then 30 in five minutes against
+/// 60, and 300 in six hours against 600 in three. Fetches: 16 in 12 seconds, then 50 in five
+/// minutes against 100.
+const SAME_FOR_ALL: Duration = Duration::from_secs(60);
+
+/// The rule that counts a signed-in player's requests by their account: an answer showing it was
+/// given to one.
+const ACCOUNT_RULE: &str = "x-rate-limit-account";
 
 /// One `<hits>:<period_secs>:<restrict_secs>` triple, the format both headers share. In a policy
 /// header: at most `hits` requests per rolling `period_secs`-second window, exceeding which
@@ -61,6 +76,9 @@ pub struct RateLimiter {
     /// When the next request becomes safe, per the latest response that carried rate-limit
     /// information; `None` until one has.
     ready_at: Option<Instant>,
+    /// When it would be once the player signs in: no later than `ready_at`, and the same for one
+    /// who is signed in.
+    ready_signed_in: Option<Instant>,
     /// When the latest refusal (`429`) this limiter learned of ends; `None` if it never saw one.
     refused_until: Option<Instant>,
     /// When the answers to this family's requests came, oldest first, as far back as the longest
@@ -96,15 +114,22 @@ impl RateLimiter {
         let refusal = (status == 429).then(|| {
             Duration::from_secs(retry_after_secs(headers).unwrap_or(DEFAULT_REFUSAL_WAIT_SECS))
         });
-        let wait = windows
-            .iter()
-            .map(|(window, cap)| self.wait_for_room(window, *cap, now))
-            .chain(refusal)
-            .max();
-        if let Some(wait) = wait {
+        let signed_in = headers.contains_key(ACCOUNT_RULE);
+        let mut wait = refusal;
+        let mut wait_signed_in = refusal;
+        for (window, cap) in &windows {
+            let restricted = Duration::from_secs(window.restrict_secs.into());
+            let room = self.wait_for_room(window, *cap, now).max(restricted);
+            wait = wait.max(Some(room));
+            // A restriction already earned is the address's: signing in isn't known to lift it.
+            let same = signed_in || window.period() <= SAME_FOR_ALL;
+            wait_signed_in = wait_signed_in.max(Some(if same { room } else { restricted }));
+        }
+        if let (Some(wait), Some(wait_signed_in)) = (wait, wait_signed_in) {
             // `checked_add`: the seconds are server-controlled, and an absurd value must not
             // panic -- it just fails to arm the limiter.
             self.ready_at = now.checked_add(wait);
+            self.ready_signed_in = now.checked_add(wait_signed_in);
             if status == 429 {
                 self.refused_until = self.ready_at;
             }
@@ -117,18 +142,16 @@ impl RateLimiter {
             .partition_point(|at| now.saturating_duration_since(*at) >= period)
     }
 
-    /// How long from `now`, when the site showed `window`, until it takes one more request; a
-    /// restriction in it is served out first. `cap`: the policy's limit for the window, `None` when
-    /// it names none.
+    /// How long from `now`, when the site showed `window`, until it has room for one more request.
+    /// `cap`: the policy's limit for the window, `None` when it names none.
     fn wait_for_room(&self, window: &RateWindow, cap: Option<u32>, now: Instant) -> Duration {
-        let restricted = Duration::from_secs(window.restrict_secs.into());
         // One short of a cap already waits. A steady run of checks drew a 429 and a ten-minute
         // lockout on 2026-09-23 while stopping only AT the cap: that leaves no room for the
         // requests the state doesn't show yet -- another tool on the same IP, or a request of this
         // app's still in flight -- and a window's overrun costs minutes.
         let over = cap.map_or(0, |cap| (window.hits + 2).saturating_sub(cap));
         if over == 0 {
-            return restricted;
+            return Duration::ZERO;
         }
         // Room comes as the `over` oldest requests leave. The app knows when its own do; those of
         // others on the same IP may have been made just now, so they leave last. And when it made
@@ -137,11 +160,9 @@ impl RateLimiter {
         let first = self.counted_since(period, now);
         let own = self.counted.len() - first;
         let forgotten = own.saturating_sub(window.hits as usize);
-        let room = self
-            .counted
+        self.counted
             .get(first + forgotten + over as usize - 1)
-            .map_or(period, |at| period - now.saturating_duration_since(*at));
-        restricted.max(room)
+            .map_or(period, |at| period - now.saturating_duration_since(*at))
     }
 
     /// When the latest refusal this limiter learned of ends. A refusal restricts the player's
@@ -156,6 +177,7 @@ impl RateLimiter {
     /// refusal (see [`Self::refused_until`]).
     pub fn hold_until(&mut self, deadline: Instant) {
         self.ready_at = self.ready_at.max(Some(deadline));
+        self.ready_signed_in = self.ready_signed_in.max(Some(deadline));
     }
 
     /// How long from now until the next request to this endpoint family is safe; `None` if it
@@ -173,12 +195,34 @@ impl RateLimiter {
         (!wait.is_zero()).then_some(wait)
     }
 
+    /// How much of [`Self::required_wait`] signing in to the trade site would spare: what the wait
+    /// for a window longer than [`SAME_FOR_ALL`] adds to the others'. Nothing for a player who is
+    /// signed in, and nothing of a refusal.
+    pub fn spared_by_sign_in(&self) -> Duration {
+        self.spared_by_sign_in_at(Instant::now())
+    }
+
+    fn spared_by_sign_in_at(&self, now: Instant) -> Duration {
+        let left = |ready: Option<Instant>| {
+            ready.map_or(Duration::ZERO, |at| at.saturating_duration_since(now))
+        };
+        left(self.ready_at).saturating_sub(left(self.ready_signed_in))
+    }
+
+    /// The player signed in: the next request waits only for what the site asks of a signed-in
+    /// player too. Its answer shows their windows, which count the visitor's requests as well
+    /// (seen in the owner's log, 2026-12-27).
+    pub fn sign_in(&mut self) {
+        self.ready_at = self.ready_signed_in;
+    }
+
     /// Folds in what another copy of this limiter learned, keeping the later of the two
     /// deadlines and every request of both: two requests of one family can run at once, each on
     /// its own copy, and the one that finishes last must not erase a restriction the other just
     /// learned.
     pub fn merge(&mut self, other: &RateLimiter) {
         self.ready_at = self.ready_at.max(other.ready_at);
+        self.ready_signed_in = self.ready_signed_in.max(other.ready_signed_in);
         self.refused_until = self.refused_until.max(other.refused_until);
         let mut counted: Vec<Instant> =
             self.counted.iter().chain(&other.counted).copied().collect();
@@ -395,6 +439,61 @@ mod tests {
         // From then on, one check as each of those five seconds apart leaves.
         limiter.record_response_at(200, &search_headers("1:10:0,1:60:0,29:300:0"), now);
         assert_eq!(limiter.required_wait_at(now), Some(secs(5)));
+    }
+
+    /// `search_headers` as a signed-in player's search gets them (live 2026-12-27): the account's
+    /// rule beside the address's, whose longer windows take twice as many.
+    fn account_headers(state: &str) -> HeaderMap {
+        let mut headers = search_headers(state);
+        headers.insert(
+            "x-rate-limit-ip",
+            HeaderValue::from_static("8:10:60,15:60:120,60:300:1800"),
+        );
+        headers.insert("x-rate-limit-account", HeaderValue::from_static("3:5:60"));
+        headers.insert(
+            "x-rate-limit-account-state",
+            HeaderValue::from_static("1:5:0"),
+        );
+        headers
+    }
+
+    #[test]
+    fn signing_in_spares_the_wait_for_the_longer_windows() {
+        let t0 = Instant::now();
+        let mut limiter = RateLimiter::new();
+        // A visitor's five minutes are full; so is the minute, which a signed-in player shares.
+        limiter.record_response_at(200, &search_headers("1:10:0,14:60:0,29:300:0"), t0);
+        assert_eq!(limiter.required_wait_at(t0), Some(secs(300)));
+        assert_eq!(limiter.spared_by_sign_in_at(t0), secs(240));
+        assert_eq!(limiter.spared_by_sign_in_at(t0 + secs(100)), secs(200));
+        limiter.sign_in();
+        assert_eq!(limiter.required_wait_at(t0), Some(secs(60)));
+        assert_eq!(limiter.spared_by_sign_in_at(t0), secs(0));
+
+        // A signed-in player's own five minutes: there is nothing more to sign in for.
+        let mut limiter = RateLimiter::new();
+        limiter.record_response_at(200, &account_headers("1:10:0,1:60:0,59:300:0"), t0);
+        assert_eq!(limiter.spared_by_sign_in_at(t0), secs(0));
+        limiter.sign_in();
+        assert_eq!(limiter.required_wait_at(t0), Some(secs(300)));
+    }
+
+    #[test]
+    fn signing_in_spares_nothing_of_a_refusal() {
+        let t0 = Instant::now();
+        let mut limiter = RateLimiter::new();
+        limiter.record_response_at(429, &refusal_headers(), t0);
+        assert_eq!(limiter.spared_by_sign_in_at(t0), secs(0));
+        limiter.sign_in();
+        assert_eq!(limiter.required_wait_at(t0), Some(secs(259)));
+
+        // Nor of a restriction the site shows on a longer window, or of another family's refusal.
+        let mut limiter = RateLimiter::new();
+        limiter.record_response_at(200, &search_headers("1:10:0,1:60:0,29:300:120"), t0);
+        limiter.hold_until(t0 + secs(200));
+        assert_eq!(limiter.spared_by_sign_in_at(t0), secs(100));
+        limiter.sign_in();
+        assert_eq!(limiter.required_wait_at(t0), Some(secs(200)));
     }
 
     #[test]

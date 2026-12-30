@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.1.9] - 2026-12-30
+
+### Added
+
+- **Sign in right where the limit holds you.** The trade site lets signed-in players search twice as
+  much. When a check waits at such a limit and you aren't signed in, the panel now says so and shows
+  **Sign in** under the countdown. Once you are in, the check goes on by itself.
+
 ## [1.1.8] - 2026-12-30
 
 ### Added
@@ -711,6 +719,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.1.9]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.9
 [1.1.8]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.8
 [1.1.7]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.7
 [1.1.6]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.6

@@ -609,14 +609,19 @@ fn render_search_outcome(
             status(tr!("Loading exchange prices…").into(), TEXT_DIM)
         }
         SearchState::Searching => status(tr!("Searching…").into(), TEXT_DIM),
-        SearchState::RateLimiting { wait_secs } => status(
+        SearchState::RateLimiting { wait_secs, sign_in } => render_limited(
             tr!(
                 "Trade API request limit — waiting {secs}s…",
                 secs = wait_secs
-            )
-            .into(),
+            ),
             TEXT_DIM,
-        ),
+            *sign_in,
+            cx,
+        )
+        .into_any_element(),
+        SearchState::Failed(failure @ SearchFailure::Paused { sign_in, .. }) => {
+            render_limited(failure.message(), TEXT_WARNING, *sign_in, cx).into_any_element()
+        }
         SearchState::Failed(
             failure @ SearchFailure::TooComplex {
                 weighted_sums: true,
@@ -639,7 +644,7 @@ fn render_search_outcome(
                     .text_color(rgb(TEXT_WARNING))
                     .child(failure.message()),
             )
-            .child(sign_in_button(cx))
+            .child(sign_in_button(whole_search_hint(), cx))
             .children(sign_in_problem(cx))
             .into_any_element(),
         SearchState::Failed(failure) => status(failure.message().into(), TEXT_WARNING),
@@ -821,11 +826,8 @@ fn render_sums_refused(failure: &SearchFailure, cx: &Context<PriceCheckApp>) -> 
                     PriceCheckApp::search_without_sums,
                     cx,
                 ))
-                .child(action_button(
-                    "sums-refused-sign-in",
-                    tr!("Sign in"),
+                .child(sign_in_button(
                     tr!("Opens the pathofexile.com sign-in page. The sums work once you're in."),
-                    |_, cx| crate::login::open(cx),
                     cx,
                 )),
         )
@@ -846,37 +848,74 @@ fn render_lighter_note(
     let note = lighter_note::text(left_out, signed_in, |row| {
         Some(stat_text(state.filters.get(row)?, site).0)
     })?;
-    Some(
-        div()
-            .mb(rems_from_px(10.))
-            .flex()
-            .items_center()
-            .gap(rems_from_px(12.))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .text_size(rems_from_px(13.))
-                    .line_height(rems_from_px(18.))
-                    .text_color(rgb(TEXT_NOTE))
-                    .child(note)
-                    .children(sign_in_problem(cx)),
-            )
-            .children((!signed_in).then(|| sign_in_button(cx))),
+    let button = (!signed_in).then(|| sign_in_button(whole_search_hint(), cx));
+    Some(render_sign_in_note(note, button, cx).mb(rems_from_px(10.)))
+}
+
+/// A search the trade site's limits hold back (`text`: for how long) -- and, where a signed-in
+/// player would have more room in them, the way there: the search then goes out by itself
+/// (`PriceCheckApp::search_again_signed_in`).
+fn render_limited(
+    text: String,
+    color: u32,
+    sign_in: bool,
+    cx: &Context<PriceCheckApp>,
+) -> impl IntoElement {
+    let offer = (sign_in && !crate::session::held(cx)).then(|| {
+        let hint = tr!(
+            "Opens the pathofexile.com sign-in page. Once you're in, this search goes on by itself."
+        );
+        render_sign_in_note(
+            tr!("The trade site lets signed-in players search twice as much.").to_owned(),
+            Some(sign_in_button(hint, cx)),
+            cx,
+        )
+    });
+    div()
+        .mt(rems_from_px(12.))
+        .flex()
+        .flex_col()
+        .gap(rems_from_px(10.))
+        .child(div().text_color(rgb(color)).child(text))
+        .children(offer)
+}
+
+/// What the trade site doesn't give a player who isn't signed in, with the button that signs in
+/// beside it, and under it why the last sign-in didn't finish.
+fn render_sign_in_note(note: String, button: Option<impl IntoElement>, cx: &App) -> gpui::Div {
+    div()
+        .flex()
+        .items_center()
+        .gap(rems_from_px(12.))
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .text_size(rems_from_px(13.))
+                .line_height(rems_from_px(18.))
+                .text_color(rgb(TEXT_NOTE))
+                .child(note)
+                .children(sign_in_problem(cx)),
+        )
+        .children(button)
+}
+
+/// «Войти» in the panel; `hint` says on hover what the check gains by it.
+fn sign_in_button(hint: &'static str, cx: &Context<PriceCheckApp>) -> impl IntoElement + use<> {
+    action_button(
+        "sign-in",
+        tr!("Sign in"),
+        hint,
+        |_, cx| crate::login::open(cx),
+        cx,
     )
 }
 
-/// «Войти» where only signing in lets the trade site take the whole search.
-fn sign_in_button(cx: &Context<PriceCheckApp>) -> impl IntoElement {
-    action_button(
-        "too-complex-sign-in",
-        tr!("Sign in"),
-        tr!(
-            "Opens the pathofexile.com sign-in page. The trade site takes more complex searches \
-             from a signed-in account: once you're in, this one goes out again whole."
-        ),
-        |_, cx| crate::login::open(cx),
-        cx,
+/// The hint of «Войти» where only signing in lets the trade site take the whole search.
+fn whole_search_hint() -> &'static str {
+    tr!(
+        "Opens the pathofexile.com sign-in page. The trade site takes more complex searches \
+         from a signed-in account: once you're in, this one goes out again whole."
     )
 }
 

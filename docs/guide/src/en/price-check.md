@@ -587,7 +587,7 @@ trade site."
 | "Loading exchange prices…" | Loading the Currency Exchange's prices for an exchange item. |
 | "Trade API request limit — waiting Ns…" | The trade site's own answer asks for a wait — one of its limits, or a refusal with the seconds to wait. The app counts N seconds down and then sends the request by itself. See [Request limits](#request-limits). |
 | "The trade site has limited searches for a while — try again in 9m 50s." | Searches are on hold: the trade site has stopped taking search requests for a while, and kept refusing after the app waited its wait out and tried again. Search again after that time; Currency Exchange prices keep working. See [Request limits](#request-limits). |
-| "The trade site's own limit asks for a long wait before the next search…" | One of the trade site's limits asks for a wait longer than the app sits out (15 minutes). Search again after the time shown. See [Request limits](#request-limits). |
+| "The trade site's own limit asks for a long wait before the next search…" | One of the trade site's limits asks for a wait longer than the app sits out (15 minutes). Search again after the time shown, or press **Sign in** under the message if it is there: signed-in players have a higher limit. See [Request limits](#request-limits). |
 | "Can't reach the trade site — check your internet connection and try again." | The trade site could not be reached. Check your connection and search again. |
 | "The trade API refused the request (HTTP …): …" | The trade site refused the search; its own message follows. |
 | "The trade site searches the “sum” rows only for a signed-in account, and it isn't accepting this app's sign-in now…" | The search had a ticked **sum** row, and the trade site did not accept PoE2 Oracle's sign-in. **Search without sums** builds the rows again without sums, as a signed-out search does, and searches once; **Sign in** opens the pathofexile.com sign-in page. |
@@ -620,7 +620,8 @@ so, reading its answers:
 
 - when the site's answers say the next request would break one of its limits, the app waits,
   counting the seconds down in the panel ("Trade API request limit — waiting Ns…"), and then
-  searches by itself;
+  searches by itself. If it is a limit that is higher for signed-in players, **Sign in** stands
+  under the countdown: once you are in, the search goes on by itself, without waiting for the end;
 - when the trade site refuses a request, it says how long to wait — often minutes. The app sends
   no trade request until the wait ends, counting it down the same way, and then sends the request
   again by itself. If the site keeps refusing after two such retries, the panel says when to try
