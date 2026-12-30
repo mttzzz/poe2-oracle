@@ -1808,7 +1808,7 @@ impl SettingsView {
                         Recorder::PriceCheck,
                         capturing,
                         tr!(
-                            "Ctrl or Alt with a letter or digit, or F1–F12 · Esc keeps the old one"
+                            "Ctrl or Alt with a letter, a digit or Space, or F1–F12 · Esc keeps the old one"
                         ),
                         Some(tr!(
                             "Hover over an item in the game and press this combination"
@@ -1965,7 +1965,7 @@ impl SettingsView {
                 Recorder::Action(index),
                 capturing,
                 tr!(
-                    "F1–F12, or Ctrl or Alt with a letter or digit · Backspace for no key · Esc \
+                    "F1–F12, or Ctrl or Alt with a letter, a digit or Space · Backspace for no key · Esc \
                      keeps the old one"
                 ),
                 None,
@@ -2092,7 +2092,7 @@ impl SettingsView {
                 Recorder::Regex(index),
                 capturing,
                 tr!(
-                    "F1–F12, or Ctrl or Alt with a letter or digit · Backspace for no key · Esc keeps \
+                    "F1–F12, or Ctrl or Alt with a letter, a digit or Space · Backspace for no key · Esc keeps \
                      the old one"
                 ),
                 None,
@@ -3197,7 +3197,8 @@ fn recorded_hotkey(keystroke: &Keystroke) -> Result<Hotkey, &'static str> {
     let (key, shift) = match KeyName::from_label(&keystroke.key) {
         Some(key) => (key, modifiers.shift),
         None => (
-            shifted_digit().ok_or_else(|| tr!("Only letters A–Z, digits 0–9 and F1–F12 work"))?,
+            shifted_digit()
+                .ok_or_else(|| tr!("Only letters A–Z, digits 0–9, Space and F1–F12 work"))?,
             true,
         ),
     };
@@ -3212,7 +3213,7 @@ fn recorded_hotkey(keystroke: &Keystroke) -> Result<Hotkey, &'static str> {
         .map(|()| hotkey)
         .map_err(|problem| match problem {
             HotkeyProblem::NeedsModifier => {
-                tr!("Letters and digits need Ctrl or Alt — otherwise the key would stop typing")
+                tr!("Letters, digits and Space need Ctrl or Alt — otherwise the key would stop typing")
             }
             HotkeyProblem::CopyCombo => tr!("Ctrl+C is taken: the app copies items with it"),
             HotkeyProblem::CloseCombo => tr!("Alt+F4 closes windows, the game included"),

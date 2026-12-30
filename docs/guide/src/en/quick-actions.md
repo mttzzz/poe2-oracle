@@ -14,7 +14,7 @@ Out of the box there is one action, `/hideout`, without a hotkey: record a key f
    thanks…`), or a search string for the stash (the box suggests "Search text, e.g. from
    poe2.re"). The action is saved as soon as you press <kbd>Enter</kbd> or leave the box.
 4. Click the key field, which reads "no key", and press a combination: one of
-   <kbd>F1</kbd>–<kbd>F12</kbd>, or <kbd>Ctrl</kbd> or <kbd>Alt</kbd> with a letter or a digit.
+   <kbd>F1</kbd>–<kbd>F12</kbd>, or <kbd>Ctrl</kbd> or <kbd>Alt</kbd> with a letter, a digit or Space.
    The key works once you close the settings window: while it is open, hotkeys do nothing.
    <kbd>Backspace</kbd> leaves the action without a key; <kbd>Esc</kbd> keeps the old one.
 

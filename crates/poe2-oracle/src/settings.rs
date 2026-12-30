@@ -480,8 +480,8 @@ impl Default for Hotkey {
 /// combination away from every program while the app runs.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum HotkeyProblem {
-    /// A letter or digit without Ctrl or Alt: that key (or, with Shift, its capital) would stop
-    /// typing everywhere, game chat included. F-keys may stand alone.
+    /// A letter, a digit or Space without Ctrl or Alt: that key (or, with Shift, its capital)
+    /// would stop typing everywhere, game chat included. F-keys may stand alone.
     NeedsModifier,
     /// Ctrl with C: the price check itself makes the game copy the item by sending Ctrl+C or
     /// Ctrl+Alt+C (`platform::synth_input`), and a hotkey on it would swallow that very copy.
@@ -534,32 +534,40 @@ pub fn modifier_names(ctrl: bool, shift: bool, alt: bool) -> impl Iterator<Item 
 /// Windows' virtual-key code for F1; F2-F12 follow it (`winuser.h`: `VK_F1` 0x70 .. `VK_F12` 0x7B).
 const VK_F1: u8 = 0x70;
 const VK_F12: u8 = VK_F1 + 11;
+/// Windows' virtual-key code for Space, and its label.
+const VK_SPACE: u8 = 0x20;
+const SPACE: &str = "Space";
 
-/// A hotkey's main key: a letter A-Z, a digit 0-9 or F1-F12 -- keys `RegisterHotKey` takes as they
-/// are, and letters stay on the same physical keys in the Russian layout. Held as its Windows
-/// virtual-key code (letters and digits are their ASCII codes); stored as its label, `"E"`, `"7"`
-/// or `"F5"`.
+/// A hotkey's main key: a letter A-Z, a digit 0-9, Space (player report #31) or F1-F12 -- keys
+/// `RegisterHotKey` takes as they are, and letters stay on the same physical keys in the Russian
+/// layout. Held as its Windows virtual-key code (letters and digits are their ASCII codes); stored
+/// as its label, `"E"`, `"7"`, `"Space"` or `"F5"`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(try_from = "String", into = "String")]
 pub struct KeyName(u8);
 
 impl KeyName {
-    /// The key a label names, in either case: `"E"`/`"e"`, `"7"`, `"F5"`/`"f5"` -- this type's own
-    /// labels and GPUI's key names (`Keystroke::key`, lower case).
+    /// The key a label names, in either case: `"E"`/`"e"`, `"7"`, `"Space"`/`"space"`,
+    /// `"F5"`/`"f5"` -- this type's own labels and GPUI's key names (`Keystroke::key`, lower case).
     pub fn from_label(label: &str) -> Option<KeyName> {
         match *label.as_bytes() {
             [c] if c.is_ascii_alphanumeric() => Some(KeyName(c.to_ascii_uppercase())),
             [b'F' | b'f', digit @ b'1'..=b'9'] => Some(KeyName(VK_F1 + (digit - b'1'))),
             [b'F' | b'f', b'1', digit @ b'0'..=b'2'] => Some(KeyName(VK_F1 + 9 + (digit - b'0'))),
-            _ => None,
+            _ => label
+                .eq_ignore_ascii_case(SPACE)
+                .then_some(KeyName(VK_SPACE)),
         }
     }
 
     /// The key with this Windows virtual-key code, if it's one of the supported keys.
     pub fn from_virtual_key(vk: u16) -> Option<KeyName> {
         let vk = u8::try_from(vk).ok()?;
-        (vk.is_ascii_uppercase() || vk.is_ascii_digit() || (VK_F1..=VK_F12).contains(&vk))
-            .then_some(KeyName(vk))
+        (vk.is_ascii_uppercase()
+            || vk.is_ascii_digit()
+            || vk == VK_SPACE
+            || (VK_F1..=VK_F12).contains(&vk))
+        .then_some(KeyName(vk))
     }
 
     /// Windows' virtual-key code for the key.
@@ -630,6 +638,7 @@ impl KeyName {
         match self.0 {
             b'A'..=b'Z' => LETTERS[usize::from(self.0 - b'A')],
             b'0'..=b'9' => DIGITS[usize::from(self.0 - b'0')],
+            VK_SPACE => Code::Space,
             vk => FUNCTION_KEYS[usize::from(vk - VK_F1)],
         }
     }
@@ -637,10 +646,10 @@ impl KeyName {
 
 impl fmt::Display for KeyName {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if self.is_function_key() {
-            write!(f, "F{}", self.0 - VK_F1 + 1)
-        } else {
-            write!(f, "{}", char::from(self.0))
+        match self.0 {
+            VK_SPACE => f.write_str(SPACE),
+            _ if self.is_function_key() => write!(f, "F{}", self.0 - VK_F1 + 1),
+            ascii => write!(f, "{}", char::from(ascii)),
         }
     }
 }
@@ -1312,6 +1321,7 @@ mod tests {
         assert_eq!(hotkey(false, false, true, "Q").check(), Ok(()));
         assert_eq!(hotkey(false, false, false, "F5").check(), Ok(()));
         assert_eq!(hotkey(true, true, false, "4").check(), Ok(()));
+        assert_eq!(hotkey(true, false, false, "Space").check(), Ok(()));
         assert_eq!(
             hotkey(false, false, false, "E").check(),
             Err(HotkeyProblem::NeedsModifier)
@@ -1319,6 +1329,11 @@ mod tests {
         assert_eq!(
             hotkey(false, true, false, "1").check(),
             Err(HotkeyProblem::NeedsModifier)
+        );
+        assert_eq!(
+            hotkey(false, false, false, "Space").check(),
+            Err(HotkeyProblem::NeedsModifier),
+            "the dodge roll's own key"
         );
         assert_eq!(
             hotkey(true, false, true, "C").check(),
@@ -1339,7 +1354,8 @@ mod tests {
         let labels = ('A'..='Z')
             .chain('0'..='9')
             .map(String::from)
-            .chain((1..=12).map(|n| format!("F{n}")));
+            .chain((1..=12).map(|n| format!("F{n}")))
+            .chain(["Space".to_owned()]);
         for label in labels {
             let parsed = key(&label);
             assert_eq!(parsed.to_string(), label);
@@ -1364,7 +1380,8 @@ mod tests {
         }
         assert_eq!(key("E").virtual_key(), 0x45);
         assert_eq!(key("F12").virtual_key(), 0x7B);
-        for rejected in ["", "F0", "F13", "f1 ", "Й", "Esc", "10"] {
+        assert_eq!(key("Space").virtual_key(), 0x20);
+        for rejected in ["", " ", "F0", "F13", "f1 ", "Й", "Esc", "10"] {
             assert_eq!(KeyName::from_label(rejected), None, "{rejected:?}");
         }
     }

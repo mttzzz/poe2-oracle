@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.1.8] - 2026-12-30
+
+### Added
+
+- **Hotkeys with Space.** The price check, quick actions and saved regular expressions can take a
+  combination such as `Ctrl+Space`: Space with `Ctrl` or `Alt`. The default stays `Ctrl+E`.
+
 ## [1.1.7] - 2026-12-30
 
 ### Fixed
@@ -694,6 +701,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.1.8]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.8
 [1.1.7]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.7
 [1.1.6]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.6
 [1.1.5]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.5

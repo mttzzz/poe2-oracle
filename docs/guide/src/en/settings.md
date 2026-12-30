@@ -154,17 +154,19 @@ over from the old one as soon as you close the settings window. <kbd>Esc</kbd> o
 the box keeps the old one.
 
 A combination can be <kbd>Ctrl</kbd> or <kbd>Alt</kbd> (with or without <kbd>Shift</kbd>) plus a
-letter A–Z or a digit 0–9, or one of <kbd>F1</kbd>–<kbd>F12</kbd>, alone or with modifiers. Letters
-are physical keys: <kbd>Ctrl</kbd>+<kbd>E</kbd> stays the same key when the Russian keyboard layout
-is on. The box refuses a combination and says why:
+letter A–Z, a digit 0–9 or <kbd>Space</kbd>, or one of <kbd>F1</kbd>–<kbd>F12</kbd>, alone or with
+modifiers. Letters are physical keys: <kbd>Ctrl</kbd>+<kbd>E</kbd> stays the same key when the
+Russian keyboard layout is on. While the game is in front the combination goes to PoE2 Oracle and
+not to the game: with <kbd>Ctrl</kbd>+<kbd>Space</kbd>, for one, there is no dodge roll while you
+hold <kbd>Ctrl</kbd>. The box refuses a combination and says why:
 
 | Message | Reason |
 |---|---|
-| "Letters and digits need Ctrl or Alt — otherwise the key would stop typing" | Without Ctrl or Alt the letter or digit would stop typing everywhere |
+| "Letters, digits and Space need Ctrl or Alt — otherwise the key would stop typing" | Without Ctrl or Alt the key would stop typing everywhere |
 | "Ctrl+C is taken: the app copies items with it" | Ctrl+C is how the item gets copied |
 | "Alt+F4 closes windows, the game included" | Alt+F4 closes windows, the game included |
 | "Combinations with the Windows key aren't supported" | Combinations with the Windows key are not supported |
-| "Only letters A–Z, digits 0–9 and F1–F12 work" | Other keys can't be used |
+| "Only letters A–Z, digits 0–9, Space and F1–F12 work" | Other keys can't be used |
 | "Another quick action already uses this combination" | A quick action already uses it |
 
 If another program already holds the combination, the box says so, for example "F7 is taken by
