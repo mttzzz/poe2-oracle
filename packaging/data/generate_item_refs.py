@@ -13,6 +13,8 @@ Runemastered ones, which the site lists once somebody has put one up for sale) a
 Currency Exchange takes that nothing else lists. Where the game has several items of one English
 name, their Russian names are those the Russian trade site lists, a row each; an item it lists none
 of keeps the database's Russian name if the game has it, or takes the game's first.
+An item the Russian site has renamed ahead of the client gets a second row with the site's name
+(`renamed_on_site`): the client's copy carries the one, the site searches by the other.
 
 An art URL can't be made up: it holds a hash the CDN checks. But it names the game's art file and
 the item's size, so an item takes any known URL of its own file at its own size: the database's
@@ -225,6 +227,35 @@ def russian_names(names, listed, database):
     return on_site or ([database] if database in names else names[:1])
 
 
+def renamed_on_site(game, trade_dir):
+    """(kind, English name) -> the Russian name the trade site has for an item, where that is no
+    name of the game's: the site can take a new translation before the client prints it (Wings of
+    Caelyn, 2026-12-30), and then knows the item by the new one alone. The two lists aren't aligned,
+    so a new name is told by its group: the one name there the game doesn't know, for the one item
+    whose name there the site doesn't know."""
+    of_game = defaultdict(set)
+    for (kind, _), (names, _) in game.items():
+        of_game[kind].update(names)
+    english, russian = defaultdict(set), defaultdict(set)
+    for path, listed in (("items-en.json", english), ("items-ru.json", russian)):
+        for group, entry in trade_entries(Path(trade_dir) / path):
+            listed["gem" if group == "gem" else "item", group].add(entry["type"])
+            if (entry.get("flags") or {}).get("unique"):
+                listed["unique", group].add(entry["name"])
+    renamed = {}
+    for (kind, group), names in sorted(russian.items()):
+        new = sorted(name for name in names - of_game[kind] if not name.startswith("Неогранённый камень "))
+        gone = sorted(
+            name for name in english[kind, group] if (kind, name) in game and names.isdisjoint(game[kind, name][0])
+        )
+        if len(new) == len(gone) == 1:
+            renamed[kind, gone[0]] = new[0]
+            print(f"{gone[0]} is {new[0]} on the Russian site, {game[kind, gone[0]][0][0]} in the game")
+        elif new:
+            print(f"the Russian site's names the game doesn't have, {kind} in {group}: {', '.join(new)}; for: {gone}")
+    return renamed
+
+
 def main(ee2_dir, repoe_dir, tables_dir, trade_dir):
     en = load_ndjson(Path(ee2_dir) / "en" / "items.ndjson")
     ru = load_ndjson(Path(ee2_dir) / "ru" / "items.ndjson")
@@ -233,6 +264,7 @@ def main(ee2_dir, repoe_dir, tables_dir, trade_dir):
     game = game_items(tables_dir)
     bases = crafted_bases(ee2_dir, repoe_dir, trade_dir)
     overlay = unique_art()
+    renamed = renamed_on_site(game, trade_dir)
 
     # Every item to write, once: (kind, English name) -> (the database's Russian name, its art).
     items = {}
@@ -287,7 +319,8 @@ def main(ee2_dir, repoe_dir, tables_dir, trade_dir):
         crafted += bool(base_ids)
         rows += [
             (kind, name, russian, icon, base_ids)
-            for russian in russian_names(names, listed_ru, database_ru)
+            for russian in [*russian_names(names, listed_ru, database_ru), renamed.get((kind, name))]
+            if russian
         ]
     if unnamed:
         print(f"left out, no such name in the game: {', '.join(unnamed)}")
