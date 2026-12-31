@@ -27,6 +27,7 @@ General agent rules are in `~/.omp/agent/AGENTS.md`, lanes in the `lanes` skill:
 ## Owner's decisions (do not revisit without his word)
 
 - The price model and the market collector are a dead end, removed 31.10.2026. Price is searched with stat filters with checkboxes.
+- A batch of waystones past the trade site's limits: 1.1.10 is enough (31.12.2026). Neither answering a map from listings already loaded nor a queue that prices held checks behind the player is wanted; the numbers are in the journal.
 - There is no code signing and there will be none for now: SignPath refused twice, other authorities are unavailable. Do not raise the topic, do not suggest Microsoft Store.
 - WinGet: a PR for a new version to `microsoft/winget-pkgs` only at his request (templates in `packaging/winget/`).
 - Do not release empty versions with no changes.
