@@ -74,6 +74,7 @@ use std::future::Future;
 
 use crate::trade_budget::{
     Budget, Endpoint, FETCH_PAGE_SIZE, FETCH_PAGES, Held, Hold, MAX_REFUSALS, RateLimitedFor,
+    WORTH_SAYING,
 };
 use crate::ui::tour;
 use crate::unique_art;
@@ -4161,15 +4162,17 @@ async fn limiter_for_request(
             Hold::Go if !left || endpoint != Endpoint::Search => break,
             Hold::Stop(limited) if !left => return Err(limited.into()),
             Hold::Wait(Held { wait, sign_in }) if !left => {
-                show_search_state(
-                    view,
-                    cx,
-                    generation,
-                    SearchState::RateLimiting {
-                        wait_secs: wait.as_secs_f64().ceil() as u64,
-                        sign_in: *offer.get_or_insert(sign_in),
-                    },
-                );
+                if offer.is_some() || wait > WORTH_SAYING {
+                    show_search_state(
+                        view,
+                        cx,
+                        generation,
+                        SearchState::RateLimiting {
+                            wait_secs: wait.as_secs_f64().ceil() as u64,
+                            sign_in: *offer.get_or_insert(sign_in),
+                        },
+                    );
+                }
                 cx.background_executor()
                     .timer(wait.min(LIMIT_COUNTDOWN_STEP))
                     .await;

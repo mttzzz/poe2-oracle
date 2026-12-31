@@ -30,3 +30,6 @@ stat-filters = { path = "../stat-filters" }
 # A listing action's token is a JSON Web Token whose claims (base64url JSON) say how long the site
 # takes it (`whisper::token_lifetime`).
 base64 = "0.22"
+# The `Date` of the site's answers: its rate limits go by its own clock (`rate_limit`). `hyper`,
+# under the app's HTTP client, brings it anyway.
+httpdate = "1"

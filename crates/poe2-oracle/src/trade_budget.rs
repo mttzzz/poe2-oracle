@@ -3,10 +3,12 @@
 //! site's answers ask for -- go, sit it out, or stop (`Budget::hold`). The app never spaces
 //! requests out on its own: a request goes out at once and pauses only when the site says so --
 //! in a response's rate-limit headers, or by refusing the request with a `429` and its
-//! `Retry-After`, which is then waited out and the request sent again by itself.
+//! `Retry-After`, which is then waited out and the request sent again by itself. What the site
+//! takes is spent to the last request; those still under way are kept count of here.
 //! `price_check` sends the requests, waits and tells the player why; the rules are here, plain
 //! data, so that their tests run on every target.
 
+use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
 use trade_client::rate_limit::RateLimiter;
@@ -34,6 +36,14 @@ pub const MAX_REFUSALS: u32 = 2;
 /// The least signing in has to spare of a wait for the panel to offer it there: a shorter one is
 /// over before the player gets to the button.
 pub const WORTH_SIGNING_IN: Duration = Duration::from_secs(10);
+
+/// The shortest wait the panel says anything of: a shorter one passes as part of the search, which
+/// takes most of a second itself.
+pub const WORTH_SAYING: Duration = Duration::from_secs(2);
+
+/// How long a request sent is taken for one under way: past the HTTP client's own timeout
+/// (`app::READ_TIMEOUT`) no answer comes.
+const UNDER_WAY: Duration = Duration::from_secs(60);
 
 /// The trade API's endpoint families, each under a rate-limit policy of its own: one
 /// `RateLimiter` each, indexing `Budget::limiters`.
@@ -68,8 +78,8 @@ impl std::fmt::Display for RateLimitedFor {
 
 impl std::error::Error for RateLimitedFor {}
 
-/// A wait a request sits out (`Hold::Wait`): the site's answers ask for it -- a window one
-/// request from full, an active restriction, or a refusal's `Retry-After`. `sign_in`: the player
+/// A wait a request sits out (`Hold::Wait`): the site's answers ask for it -- a full window, an
+/// active restriction, or a refusal's `Retry-After`. `sign_in`: the player
 /// isn't signed in, and signing in would spare enough of the wait to be worth offering.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Held {
@@ -90,20 +100,27 @@ pub enum Hold {
 pub struct Budget {
     /// One per `Endpoint`, indexed by it.
     limiters: [RateLimiter; 3],
+    /// When each family's requests that aren't answered yet went out, oldest first: the site may
+    /// have counted them already, and no answer has shown it.
+    under_way: [VecDeque<Instant>; 3],
 }
 
 impl Budget {
     /// What the next request to `endpoint` does: go now, when nothing learned from the site
-    /// stands in its way; wait as long as its family's latest answer asks (`RateLimiter::
-    /// required_wait`); or stop, when that wait is longer than a request sits out
-    /// (`MAX_HOLD_WAIT`).
+    /// stands in its way; wait as long as its family's latest answer and the requests under way ask
+    /// (`RateLimiter::required_wait_beside`); or stop, when that wait is longer than a request sits
+    /// out (`MAX_HOLD_WAIT`).
     pub fn hold(&self, endpoint: Endpoint) -> Hold {
         let limiter = &self.limiters[endpoint as usize];
-        let Some(wait) = limiter.required_wait() else {
+        let now = Instant::now();
+        let beside = self.under_way[endpoint as usize]
+            .iter()
+            .filter(|sent| now.saturating_duration_since(**sent) < UNDER_WAY)
+            .count();
+        let Some(wait) = limiter.required_wait_beside(beside) else {
             return Hold::Go;
         };
         let sign_in = limiter.spared_by_sign_in() >= WORTH_SIGNING_IN;
-        let now = Instant::now();
         let refused = self
             .limiters
             .iter()
@@ -130,6 +147,7 @@ impl Budget {
     /// network call teaches the response's limits outside any borrow of the app and `learn`
     /// merges back.
     pub fn spend(&mut self, endpoint: Endpoint) -> RateLimiter {
+        self.under_way[endpoint as usize].push_back(Instant::now());
         self.limiters[endpoint as usize].clone()
     }
 
@@ -143,7 +161,12 @@ impl Budget {
     /// every endpoint, not only the refused one: the trade API restricts the whole IP then
     /// (`RateLimiter::refused_until`), and a request sent anyway only earns another refusal.
     pub fn learn(&mut self, endpoint: Endpoint, limiter: &RateLimiter) {
-        self.limiters[endpoint as usize].merge(limiter);
+        let family = &mut self.limiters[endpoint as usize];
+        family.merge(limiter);
+        let sent = self.under_way[endpoint as usize].pop_front();
+        if sent.is_some_and(|sent| !limiter.answered_since(sent)) {
+            family.count_unanswered();
+        }
         if let Some(until) = limiter.refused_until() {
             for other in &mut self.limiters {
                 other.hold_until(until);
@@ -196,8 +219,9 @@ mod tests {
     }
 
     #[test]
-    fn a_published_window_one_request_from_full_is_waited_out() {
-        // Four searches of five in ten seconds: the next one waits the window out.
+    fn a_published_window_is_waited_out() {
+        // Four searches of five in ten seconds, three of them not the app's: the next one leaves
+        // the fifth place to whoever makes them, and waits the window out.
         let mut budget = Budget::default();
         learned(
             &mut budget,
@@ -243,6 +267,23 @@ mod tests {
         ));
         budget.sign_in();
         assert_eq!(budget.hold(Endpoint::Search), Hold::Go);
+    }
+
+    #[test]
+    fn a_search_under_way_takes_its_place_before_it_is_answered() {
+        let mut budget = Budget::default();
+        for state in ["1:10:0,1:60:0", "2:10:0,2:60:0", "3:10:0,3:60:0"] {
+            learned(&mut budget, Endpoint::Search, 200, state);
+        }
+        let first = budget.spend(Endpoint::Search);
+        assert_eq!(budget.hold(Endpoint::Search), Hold::Go);
+        budget.spend(Endpoint::Search);
+        // Five of five, two of them on their way.
+        assert!(matches!(budget.hold(Endpoint::Search), Hold::Wait(_)));
+        assert_eq!(budget.hold(Endpoint::Fetch), Hold::Go);
+        // One never gets an answer: the site may have counted it all the same.
+        budget.learn(Endpoint::Search, &first);
+        assert!(matches!(budget.hold(Endpoint::Search), Hold::Wait(_)));
     }
 
     #[test]

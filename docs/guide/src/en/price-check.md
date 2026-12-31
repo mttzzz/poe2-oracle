@@ -612,11 +612,11 @@ on the same connection. A price check costs one search and one request for the f
 Searches run out first. As of December 2026 the site takes 15 of them a minute, and besides:
 
 - without signing in, 30 in five minutes and 300 in six hours;
-- [signed in](settings.md#account), 60 in five minutes and 600 in three hours. To price a whole
+- [signed in](settings.md#account), 60 in five minutes and 600 in six hours. To price a whole
   stash tab of waystones or tablets one after another, sign in.
 
-PoE2 Oracle sends a request as soon as you ask for it and pauses only when the site itself says
-so, reading its answers:
+PoE2 Oracle sends a request as soon as you ask for it, uses these limits in full and pauses only
+when the site itself says so, reading its answers:
 
 - when the site's answers say the next request would break one of its limits, the app waits,
   counting the seconds down in the panel ("Trade API request limit — waiting Ns…"), and then

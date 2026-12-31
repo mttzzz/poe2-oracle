@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.1.10] - 2026-12-31
+
+### Fixed
+
+- **No more pauses after every other check.** PoE2 Oracle stopped one search short of each of the
+  trade site's limits, so checking items in quick succession paused for a second or two almost every
+  time. It now uses each limit in full. It keeps one search in reserve only while your browser or
+  another trade tool is searching from the same connection.
+- **A shorter wait once a limit is reached.** The site forgets past searches in steps, a quarter of a
+  minute's worth at a time. The app now knows those steps and searches again up to 15 seconds sooner,
+  or up to a minute sooner at the five-minute limit.
+
 ## [1.1.9] - 2026-12-30
 
 ### Added
@@ -719,6 +731,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.1.10]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.10
 [1.1.9]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.9
 [1.1.8]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.8
 [1.1.7]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.7

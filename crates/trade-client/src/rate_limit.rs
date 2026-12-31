@@ -9,10 +9,20 @@
 //! same day, no `X-Rate-Limit-*` headers at all, so that `Retry-After` is the refusal's only
 //! timing signal.
 //!
-//! The windows slide: a request leaves one no later than its period after it was made, and often
-//! sooner, as the site keeps the older ones in coarse steps (seen in 1100 answers in players' logs,
-//! 2026-12-30: a 300-second window forgot requests 245 to 300 seconds old). So a full window opens
-//! again as its oldest request leaves, which the limiter tells by the times of the app's own.
+//! A window takes as many requests as its cap says and restricts the address for the next: five of
+//! five, fifteen of fifteen and thirty of thirty were answered as usual on 2026-12-31, and the
+//! thirty-first cost half an hour. So the limiter spends a window whole and counts closely:
+//!
+//! - what the latest answer showed, less the app's own requests that have left the window since;
+//! - the requests of others at the player's address -- their browser, another trade tool -- which
+//!   show as hits the app didn't make. Another may come at any moment, so while there are any, the
+//!   window's last place is left to them;
+//! - the app's own requests still under way, which the caller knows of
+//!   ([`RateLimiter::required_wait_beside`]).
+//!
+//! The windows slide, but not by the second: the site forgets a window's requests by whole steps of
+//! its own clock ([`step_secs`]), which its answers' `Date` tells. A minute's are forgotten a
+//! quarter of it at a time, so what was asked at 12:00:14 is gone at 12:01:00 already.
 //!
 //! A signed-in player's requests are counted by the same windows of their address and by the
 //! account's, and the longer windows take more of them ([`SAME_FOR_ALL`]). So the limiter knows two
@@ -24,9 +34,10 @@
 //! whatever executor it owns.
 
 use std::collections::VecDeque;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, UNIX_EPOCH};
 
-use http_client::http::{HeaderMap, header::RETRY_AFTER};
+use http_client::http::HeaderMap;
+use http_client::http::header::{DATE, RETRY_AFTER};
 
 /// How long a refusal (`429`) without a `Retry-After` header holds the next request: the refusal
 /// is real even when it says nothing about its length. The trade site's own refusals were always
@@ -35,13 +46,34 @@ const DEFAULT_REFUSAL_WAIT_SECS: u64 = 60;
 
 /// The longest window that takes as many requests from a visitor as from a signed-in player.
 /// Answers to both on 2026-12-30: 15 searches a minute either way; then 30 in five minutes against
-/// 60, and 300 in six hours against 600 in three. Fetches: 16 in 12 seconds, then 50 in five
+/// 60, and 300 in six hours against 600. Fetches: 16 in 12 seconds, then 50 in five
 /// minutes against 100.
 const SAME_FOR_ALL: Duration = Duration::from_secs(60);
 
 /// The rule that counts a signed-in player's requests by their account: an answer showing it was
 /// given to one.
 const ACCOUNT_RULE: &str = "x-rate-limit-account";
+
+/// The steps of the site's clock by which a window of `period_secs` forgets its requests: those of
+/// one step leave together, once the step is a whole period old. Read off the counts in 1,900
+/// answers (players' logs, 2026-12-30: steps of these lengths, and of no other, explain them) and
+/// foretold right at every edge on 2026-12-31. `None` where they don't tell.
+fn step_secs(period_secs: u32) -> Option<u64> {
+    match period_secs {
+        10 => Some(5),
+        60 => Some(15),
+        300 => Some(60),
+        _ => None,
+    }
+}
+
+/// How long after a step should have left its window the next request goes: the clocks of the
+/// site's servers needn't agree to the tick, and one request too many costs minutes.
+const STEP_MARGIN: Duration = Duration::from_millis(300);
+
+/// How long one answer's reading of the site's clock ([`Moment`]) serves, however good it is: two
+/// clocks drift apart, by a tenth of a second in this time at worst.
+const CLOCK_SERVES: Duration = Duration::from_secs(600);
 
 /// One `<hits>:<period_secs>:<restrict_secs>` triple, the format both headers share. In a policy
 /// header: at most `hits` requests per rolling `period_secs`-second window, exceeding which
@@ -67,23 +99,44 @@ impl RateWindow {
 /// family, never a shared instance -- but a refusal restricts the whole IP, not its family alone
 /// (see [`Self::refused_until`]).
 ///
-/// Keeps the resulting deadline rather than the raw policy/state: every constraint one response
-/// carries counts down from the same moment, so together they pin a single instant -- and a later
-/// response with no rate-limit information at all (a header-less 5xx) leaves that instant as it
-/// is, instead of re-anchoring stale state to a newer timestamp.
+/// Keeps what the latest answer showed and when the app's own requests were answered, and works the
+/// wait out when asked: it depends on the requests under way by then. A later response with no
+/// rate-limit information at all (a header-less 5xx) leaves what is known as it is.
 #[derive(Debug, Clone, Default)]
 pub struct RateLimiter {
-    /// When the next request becomes safe, per the latest response that carried rate-limit
-    /// information; `None` until one has.
-    ready_at: Option<Instant>,
-    /// When it would be once the player signs in: no later than `ready_at`, and the same for one
-    /// who is signed in.
-    ready_signed_in: Option<Instant>,
+    /// What the latest response that carried rate-limit information showed; `None` until one has.
+    shown: Option<Shown>,
+    /// Until when nothing may be sent, whatever the windows show: a refusal's `Retry-After`, a
+    /// restriction still to serve, or another family's refusal ([`Self::hold_until`]).
+    held_until: Option<Instant>,
     /// When the latest refusal (`429`) this limiter learned of ends; `None` if it never saw one.
     refused_until: Option<Instant>,
-    /// When the answers to this family's requests came, oldest first, as far back as the longest
-    /// window reaches: the site counted each request no later than that.
-    counted: VecDeque<Instant>,
+    /// When this family's requests were answered, oldest first, as far back as the longest window
+    /// reaches: the site counted each no later than that.
+    counted: VecDeque<Moment>,
+    /// The answer that puts the site's clock the furthest ahead of the app's, hence the closest to
+    /// the truth: each is late by its way back and by the fraction of a second a `Date` leaves out.
+    clock: Option<Moment>,
+    /// The site refused a request though the limiter had let it go. The rest of the run is careful:
+    /// no window is spent to its last request or taken to open by the site's steps.
+    wary: bool,
+}
+
+/// What one answer showed.
+#[derive(Debug, Clone)]
+struct Shown {
+    at: Moment,
+    /// Its windows, each with its cap in the policy, if that names one.
+    windows: Vec<(RateWindow, Option<u32>)>,
+    /// Whether the answer was given to a signed-in player.
+    signed_in: bool,
+}
+
+/// When an answer came: by the app's clock and, if it said so, by the site's, in unix seconds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Moment {
+    at: Instant,
+    site_secs: Option<u64>,
 }
 
 impl RateLimiter {
@@ -95,74 +148,136 @@ impl RateLimiter {
 
     /// Learns from one response of this limiter's endpoint family. Call it for EVERY response,
     /// error statuses included, before judging the status: the `429` refusing a request carries
-    /// exactly the `Retry-After` the next one has to honour. The wait a response implies (see
-    /// [`Self::required_wait`]) replaces whatever an earlier one implied -- the server's latest
-    /// word is authoritative, all-clears included -- while a response carrying no rate-limit
-    /// information at all leaves the known wait untouched.
+    /// exactly the `Retry-After` the next one has to honour. What a response shows replaces what
+    /// an earlier one did -- the server's latest word is authoritative, all-clears included --
+    /// while a response carrying no rate-limit information at all only counts as a request made.
     pub fn record_response(&mut self, status: u16, headers: &HeaderMap) {
         self.record_response_at(status, headers, Instant::now());
     }
 
     fn record_response_at(&mut self, status: u16, headers: &HeaderMap, now: Instant) {
+        let answer = Moment {
+            at: now,
+            site_secs: site_secs(headers),
+        };
+        self.set_clock(answer);
+        self.count(answer);
         let windows = capped_windows(headers);
-        if let Some(longest) = windows.iter().map(|(window, _)| window.period()).max() {
-            // An answer that shows the windows counts its request in them.
-            self.counted.push_back(now);
-            let forgotten = self.counted_since(longest, now);
-            self.counted.drain(..forgotten);
-        }
-        let refusal = (status == 429).then(|| {
-            Duration::from_secs(retry_after_secs(headers).unwrap_or(DEFAULT_REFUSAL_WAIT_SECS))
-        });
-        let signed_in = headers.contains_key(ACCOUNT_RULE);
-        let mut wait = refusal;
-        let mut wait_signed_in = refusal;
-        for (window, cap) in &windows {
-            let restricted = Duration::from_secs(window.restrict_secs.into());
-            let room = self.wait_for_room(window, *cap, now).max(restricted);
-            wait = wait.max(Some(room));
-            // A restriction already earned is the address's: signing in isn't known to lift it.
-            let same = signed_in || window.period() <= SAME_FOR_ALL;
-            wait_signed_in = wait_signed_in.max(Some(if same { room } else { restricted }));
-        }
-        if let (Some(wait), Some(wait_signed_in)) = (wait, wait_signed_in) {
+        let restricted = windows.iter().map(|(window, _)| window.restrict_secs).max();
+        let refused =
+            (status == 429).then(|| retry_after_secs(headers).unwrap_or(DEFAULT_REFUSAL_WAIT_SECS));
+        let held = restricted.map(u64::from).max(refused);
+        if let Some(held) = held {
             // `checked_add`: the seconds are server-controlled, and an absurd value must not
             // panic -- it just fails to arm the limiter.
-            self.ready_at = now.checked_add(wait);
-            self.ready_signed_in = now.checked_add(wait_signed_in);
-            if status == 429 {
-                self.refused_until = self.ready_at;
+            self.held_until = now
+                .checked_add(Duration::from_secs(held))
+                .filter(|_| held > 0);
+        }
+        if refused.is_some() {
+            self.refused_until = self.held_until;
+            self.wary = true;
+        }
+        if !windows.is_empty() {
+            self.shown = Some(Shown {
+                at: answer,
+                windows,
+                signed_in: headers.contains_key(ACCOUNT_RULE),
+            });
+        }
+    }
+
+    /// A request of this family went out and no answer came back: the site may have counted it.
+    pub fn count_unanswered(&mut self) {
+        let now = Instant::now();
+        let site_secs = self
+            .clock
+            .and_then(|clock| Some((clock.at, clock.site_secs?)))
+            .map(|(at, secs)| secs + now.saturating_duration_since(at).as_secs() + 2);
+        self.count(Moment { at: now, site_secs });
+    }
+
+    /// Whether a response came since `at`.
+    pub fn answered_since(&self, at: Instant) -> bool {
+        self.counted.back().is_some_and(|answer| answer.at >= at)
+    }
+
+    fn count(&mut self, made: Moment) {
+        self.counted.push_back(made);
+        let longest = self.shown.iter().flat_map(|shown| &shown.windows);
+        if let Some(longest) = longest.map(|(window, _)| window.period()).max() {
+            let forgotten = self
+                .counted
+                .partition_point(|was| made.at.saturating_duration_since(was.at) >= longest);
+            self.counted.drain(..forgotten);
+        }
+    }
+
+    /// Takes `answer`'s reading of the site's clock if it's the closest yet, or the one in use has
+    /// served its time.
+    fn set_clock(&mut self, answer: Moment) {
+        let better = match (self.clock, answer.site_secs) {
+            (_, None) => false,
+            (None, _) => true,
+            (Some(clock), Some(_)) => {
+                answer.at.saturating_duration_since(clock.at) >= CLOCK_SERVES
+                    || clock.site_reaches(answer) > Some(answer.at)
             }
+        };
+        if better {
+            self.clock = Some(answer);
         }
     }
 
-    /// The place in `counted` of the oldest request a window of `period` may still count at `now`.
-    fn counted_since(&self, period: Duration, now: Instant) -> usize {
-        self.counted
-            .partition_point(|at| now.saturating_duration_since(*at) >= period)
+    /// When a request answered at `made` has left a window of `period_secs`, at the latest.
+    fn leaves(&self, made: Moment, period_secs: u32) -> Instant {
+        let slid = made.at + Duration::from_secs(period_secs.into());
+        let step = step_secs(period_secs).filter(|_| !self.wary);
+        let stepped = step.zip(made.site_secs).and_then(|(step, secs)| {
+            let gone = Moment {
+                at: made.at,
+                site_secs: Some(secs - secs % step + u64::from(period_secs)),
+            };
+            Some(self.clock?.site_reaches(gone)? + STEP_MARGIN)
+        });
+        stepped.map_or(slid, |stepped| stepped.min(slid))
     }
 
-    /// How long from `now`, when the site showed `window`, until it has room for one more request.
-    /// `cap`: the policy's limit for the window, `None` when it names none.
-    fn wait_for_room(&self, window: &RateWindow, cap: Option<u32>, now: Instant) -> Duration {
-        // One short of a cap already waits. A steady run of checks drew a 429 and a ten-minute
-        // lockout on 2026-09-23 while stopping only AT the cap: that leaves no room for the
-        // requests the state doesn't show yet -- another tool on the same IP, or a request of this
-        // app's still in flight -- and a window's overrun costs minutes.
-        let over = cap.map_or(0, |cap| (window.hits + 2).saturating_sub(cap));
-        if over == 0 {
+    /// How long from `now` until the window `shown` showed has room for one more request, `beside`
+    /// requests being under way. `cap`: the policy's limit for the window, `None` when it names
+    /// none.
+    fn wait_for_room(
+        &self,
+        shown: &Shown,
+        (window, cap): (RateWindow, Option<u32>),
+        beside: usize,
+        now: Instant,
+    ) -> Duration {
+        let Some(cap) = cap else {
             return Duration::ZERO;
-        }
-        // Room comes as the `over` oldest requests leave. The app knows when its own do; those of
-        // others on the same IP may have been made just now, so they leave last. And when it made
-        // more than the site counts, the site has forgotten its oldest.
-        let period = window.period();
-        let first = self.counted_since(period, now);
+        };
+        let leaves = |made: &Moment| self.leaves(*made, window.period_secs);
+        let left_by = |at: Instant| self.counted.partition_point(|made| leaves(made) <= at);
+        // Of the hits shown, the app's own are those it made by then that hadn't left; the rest
+        // are others'. Fewer hits than the app's own prove nothing: of two requests at once, the
+        // one counted first may be answered last, and shows itself alone.
+        let made = self.counted.partition_point(|made| made.at <= shown.at.at);
+        let own = made.saturating_sub(left_by(shown.at.at));
+        let others = (window.hits as usize).saturating_sub(own);
+        // Now: others' requests may have been made just before the answer, so they leave last.
+        let first = left_by(now);
         let own = self.counted.len() - first;
-        let forgotten = own.saturating_sub(window.hits as usize);
-        self.counted
-            .get(first + forgotten + over as usize - 1)
-            .map_or(period, |at| period - now.saturating_duration_since(*at))
+        let others_leave = leaves(&shown.at);
+        let others = if others_leave > now { others } else { 0 };
+        let spared = usize::from(self.wary || others > 0);
+        let over = (own + others + beside + 1 + spared).saturating_sub(cap as usize);
+        let room_at = match over {
+            0 => return Duration::ZERO,
+            over if over <= own => leaves(&self.counted[first + over - 1]),
+            over if over <= own + others => others_leave,
+            _ => now + window.period(),
+        };
+        room_at.saturating_duration_since(now)
     }
 
     /// When the latest refusal this limiter learned of ends. A refusal restricts the player's
@@ -176,60 +291,104 @@ impl RateLimiter {
     /// Holds this family's next request until `deadline` at the earliest: another family's
     /// refusal (see [`Self::refused_until`]).
     pub fn hold_until(&mut self, deadline: Instant) {
-        self.ready_at = self.ready_at.max(Some(deadline));
-        self.ready_signed_in = self.ready_signed_in.max(Some(deadline));
+        self.held_until = self.held_until.max(Some(deadline));
     }
 
     /// How long from now until the next request to this endpoint family is safe; `None` if it
-    /// already is, or nothing has been learned yet. The latest response's wait is the largest of:
-    /// an active restriction's remaining seconds (a `-State` triple's trailing field, or a `429`'s
-    /// `Retry-After`), and, for every window its state shows one short of the policy's cap or
-    /// fuller, the time until enough of its requests leave it (`wait_for_room`) -- one too many
-    /// earns a far longer restriction. Time elapsed since that response is subtracted.
+    /// already is, or nothing has been learned yet: the longest of a refusal's or a restriction's
+    /// remaining time and, for every window, the time until it has room (`wait_for_room`).
     pub fn required_wait(&self) -> Option<Duration> {
-        self.required_wait_at(Instant::now())
+        self.required_wait_beside(0)
     }
 
-    fn required_wait_at(&self, now: Instant) -> Option<Duration> {
-        let wait = self.ready_at?.checked_duration_since(now)?;
+    /// [`Self::required_wait`] with `beside` requests of this family sent and not answered yet.
+    pub fn required_wait_beside(&self, beside: usize) -> Option<Duration> {
+        self.required_wait_at(beside, Instant::now())
+    }
+
+    fn required_wait_at(&self, beside: usize, now: Instant) -> Option<Duration> {
+        let wait = self.wait(beside, now, |_| true);
         (!wait.is_zero()).then_some(wait)
+    }
+
+    /// The wait for the windows `counts` picks, and for what holds the address in any case.
+    fn wait(&self, beside: usize, now: Instant, counts: impl Fn(&RateWindow) -> bool) -> Duration {
+        let held = self
+            .held_until
+            .map_or(Duration::ZERO, |until| until.saturating_duration_since(now));
+        let windows = self.shown.iter().flat_map(|shown| {
+            let windows = shown.windows.iter().filter(|(window, _)| counts(window));
+            windows.map(|capped| self.wait_for_room(shown, *capped, beside, now))
+        });
+        windows.fold(held, Duration::max)
     }
 
     /// How much of [`Self::required_wait`] signing in to the trade site would spare: what the wait
     /// for a window longer than [`SAME_FOR_ALL`] adds to the others'. Nothing for a player who is
-    /// signed in, and nothing of a refusal.
+    /// signed in, and nothing of a refusal or a restriction: those are the address's, and signing
+    /// in isn't known to lift one.
     pub fn spared_by_sign_in(&self) -> Duration {
         self.spared_by_sign_in_at(Instant::now())
     }
 
     fn spared_by_sign_in_at(&self, now: Instant) -> Duration {
-        let left = |ready: Option<Instant>| {
-            ready.map_or(Duration::ZERO, |at| at.saturating_duration_since(now))
-        };
-        left(self.ready_at).saturating_sub(left(self.ready_signed_in))
+        if self.shown.as_ref().is_none_or(|shown| shown.signed_in) {
+            return Duration::ZERO;
+        }
+        let signed_in = self.wait(0, now, |window| window.period() <= SAME_FOR_ALL);
+        self.wait(0, now, |_| true).saturating_sub(signed_in)
     }
 
     /// The player signed in: the next request waits only for what the site asks of a signed-in
     /// player too. Its answer shows their windows, which count the visitor's requests as well
     /// (seen in the owner's log, 2026-12-27).
     pub fn sign_in(&mut self) {
-        self.ready_at = self.ready_signed_in;
+        if let Some(shown) = self.shown.as_mut().filter(|shown| !shown.signed_in) {
+            shown
+                .windows
+                .retain(|(window, _)| window.period() <= SAME_FOR_ALL);
+        }
     }
 
-    /// Folds in what another copy of this limiter learned, keeping the later of the two
-    /// deadlines and every request of both: two requests of one family can run at once, each on
-    /// its own copy, and the one that finishes last must not erase a restriction the other just
-    /// learned.
+    /// Folds in what another copy of this limiter learned: the later answer's windows, the later
+    /// of two deadlines and every request of both. Two requests of one family can run at once,
+    /// each on its own copy, and the one that finishes last must not erase what the other learned.
     pub fn merge(&mut self, other: &RateLimiter) {
-        self.ready_at = self.ready_at.max(other.ready_at);
-        self.ready_signed_in = self.ready_signed_in.max(other.ready_signed_in);
+        let shown_at = |limiter: &RateLimiter| limiter.shown.as_ref().map(|shown| shown.at.at);
+        if shown_at(other) > shown_at(self) {
+            self.shown.clone_from(&other.shown);
+        }
+        self.held_until = self.held_until.max(other.held_until);
         self.refused_until = self.refused_until.max(other.refused_until);
-        let mut counted: Vec<Instant> =
-            self.counted.iter().chain(&other.counted).copied().collect();
-        counted.sort_unstable();
+        self.wary |= other.wary;
+        if let Some(clock) = other.clock {
+            self.set_clock(clock);
+        }
+        let mut counted: Vec<Moment> = self.counted.iter().chain(&other.counted).copied().collect();
+        counted.sort_unstable_by_key(|made| made.at);
         counted.dedup();
         self.counted = counted.into();
     }
+}
+
+impl Moment {
+    /// When, by the app's clock, the site's shows what it shows in `then` -- if it shows what this
+    /// moment says, or is ahead of it: at the latest, that is.
+    fn site_reaches(&self, then: Moment) -> Option<Instant> {
+        let (here, there) = (self.site_secs?, then.site_secs?);
+        if there >= here {
+            self.at.checked_add(Duration::from_secs(there - here))
+        } else {
+            self.at.checked_sub(Duration::from_secs(here - there))
+        }
+    }
+}
+
+/// A response's `Date` in unix seconds: the site's clock.
+fn site_secs(headers: &HeaderMap) -> Option<u64> {
+    let date = headers.get(DATE)?.to_str().ok()?;
+    let date = httpdate::parse_http_date(date).ok()?;
+    Some(date.duration_since(UNIX_EPOCH).ok()?.as_secs())
 }
 
 /// Every window one response shows, each with its cap in the policy, if that names one. Every rule
@@ -382,10 +541,10 @@ mod tests {
     fn nothing_learned_means_no_wait() {
         let t0 = Instant::now();
         let mut limiter = RateLimiter::new();
-        assert_eq!(limiter.required_wait_at(t0), None);
+        assert_eq!(limiter.required_wait_at(0, t0), None);
 
         limiter.record_response_at(200, &HeaderMap::new(), t0);
-        assert_eq!(limiter.required_wait_at(t0), None);
+        assert_eq!(limiter.required_wait_at(0, t0), None);
     }
 
     #[test]
@@ -393,7 +552,7 @@ mod tests {
         let t0 = Instant::now();
         let mut limiter = RateLimiter::new();
         limiter.record_response_at(200, &search_headers("1:10:0,1:60:0,1:300:0"), t0);
-        assert_eq!(limiter.required_wait_at(t0), None);
+        assert_eq!(limiter.required_wait_at(0, t0), None);
     }
 
     #[test]
@@ -402,19 +561,204 @@ mod tests {
         let mut limiter = RateLimiter::new();
         // Only the tightest window (5 hits / 10s) is at its cap.
         limiter.record_response_at(200, &search_headers("5:10:0,5:60:0,5:300:0"), t0);
-        assert_eq!(limiter.required_wait_at(t0), Some(secs(10)));
-        assert_eq!(limiter.required_wait_at(t0 + secs(4)), Some(secs(6)));
-        assert_eq!(limiter.required_wait_at(t0 + secs(10)), None);
+        assert_eq!(limiter.required_wait_at(0, t0), Some(secs(10)));
+        assert_eq!(limiter.required_wait_at(0, t0 + secs(4)), Some(secs(6)));
+        assert_eq!(limiter.required_wait_at(0, t0 + secs(10)), None);
     }
 
     #[test]
-    fn one_short_of_a_cap_already_waits() {
+    fn the_last_place_of_a_window_is_left_to_others_only_where_there_are_any() {
+        let t0 = Instant::now();
+        // The app alone made all four of the ten seconds' five: the fifth is its own to spend.
+        let mut limiter = RateLimiter::new();
+        for made in 1..=4 {
+            let state = format!("{made}:10:0,{made}:60:0,{made}:300:0");
+            limiter.record_response_at(200, &search_headers(&state), t0);
+        }
+        assert_eq!(limiter.required_wait_at(0, t0), None);
+        limiter.record_response_at(200, &search_headers("5:10:0,5:60:0,5:300:0"), t0);
+        assert_eq!(limiter.required_wait_at(0, t0), Some(secs(10)));
+
+        // The long window (30 hits / 300s) is one hit short, and most hits are the player's
+        // browser's: its next could be the one that trips the half-hour restriction.
+        let mut limiter = RateLimiter::new();
+        limiter.record_response_at(200, &search_headers("1:10:0,3:60:0,29:300:0"), t0);
+        assert_eq!(limiter.required_wait_at(0, t0), Some(secs(300)));
+    }
+
+    #[test]
+    fn requests_under_way_take_their_places() {
         let t0 = Instant::now();
         let mut limiter = RateLimiter::new();
-        // The long window (30 hits / 300s) is one hit short: the next request could be the one
-        // that trips its half-hour restriction.
-        limiter.record_response_at(200, &search_headers("1:10:0,3:60:0,29:300:0"), t0);
-        assert_eq!(limiter.required_wait_at(t0), Some(secs(300)));
+        for made in 1..=3 {
+            let state = format!("{made}:10:0,{made}:60:0,{made}:300:0");
+            limiter.record_response_at(200, &search_headers(&state), t0 + secs(made));
+        }
+        let now = t0 + secs(3);
+        assert_eq!(limiter.required_wait_at(1, now), None);
+        // Two more on their way fill the five: the next goes as the first leaves.
+        assert_eq!(limiter.required_wait_at(2, now), Some(secs(8)));
+        // Even those that aren't counted yet have to leave before a sixth beyond them goes.
+        assert_eq!(limiter.required_wait_at(5, now), Some(secs(10)));
+    }
+
+    /// `search_headers` with the `Date` the site's clock showed, `secs` past 12:00:00.
+    fn dated(state: &str, secs: u64) -> HeaderMap {
+        let noon = 1_798_718_400;
+        let mut headers = search_headers(state);
+        let date = httpdate::fmt_http_date(UNIX_EPOCH + Duration::from_secs(noon + secs));
+        headers.insert(DATE, HeaderValue::from_str(&date).expect("a header value"));
+        headers
+    }
+
+    #[test]
+    fn a_window_opens_by_the_steps_of_the_sites_clock() {
+        // The live run of 2026-12-31, fifteen searches within half a minute: the first six were
+        // made in the same quarter of the site's minute, and left it together.
+        let t0 = Instant::now();
+        let mut limiter = RateLimiter::new();
+        for (made, at) in (1..=15).zip([3, 5, 7, 9, 11, 14, 16, 18, 20, 22, 24, 26, 28, 31, 33]) {
+            let state = format!("2:10:0,{made}:60:0,{made}:300:0");
+            limiter.record_response_at(200, &dated(&state, at), t0 + secs(at));
+        }
+        // 12:01:00, not a minute past the first search at 12:00:03.
+        let now = t0 + secs(33);
+        let opens = secs(27) + STEP_MARGIN;
+        assert_eq!(limiter.required_wait_at(0, now), Some(opens));
+        assert_eq!(limiter.required_wait_at(0, now + opens), None);
+        // Six places: those under way take them all but one, or all. The seventh search, of
+        // 12:00:16, leaves with its own quarter, at 12:01:15.
+        let minute = |beside| limiter.wait(beside, now + opens, |window| window.period_secs == 60);
+        assert_eq!((minute(5), minute(6)), (secs(0), secs(15)));
+
+        // The site refuses one after all: the rest of the run goes by the plain minute, and leaves
+        // every window's last place.
+        limiter.record_response_at(429, &refusal_headers(), now + opens);
+        let now = now + opens + secs(300);
+        for made in 1..=14 {
+            let state = format!("2:10:0,{made}:60:0,{made}:300:0");
+            limiter.record_response_at(200, &dated(&state, 360 + made), now + secs(made));
+        }
+        assert_eq!(limiter.required_wait_at(0, now + secs(14)), Some(secs(47)));
+    }
+
+    /// The trade site as measured on 2026-12-31: it counts a request in every window by the steps
+    /// of its own clock, and one past a cap is the refusal the limiter is there to spare.
+    struct Site {
+        /// Each window's cap, period and step, in seconds.
+        windows: &'static [(usize, u64, u64)],
+        /// When each request was counted, in milliseconds of the site's clock.
+        counted: Vec<u64>,
+    }
+
+    impl Site {
+        /// The headers of the answer to a request counted at `at` and answered at `answered`.
+        fn answer(&mut self, at: u64, answered: u64) -> HeaderMap {
+            self.counted.push(at);
+            let (mut policy, mut state) = (Vec::new(), Vec::new());
+            for &(cap, period, step) in self.windows {
+                let current = at / 1000 / step;
+                let counts = |made: &&u64| current - **made / 1000 / step < period / step;
+                let hits = self.counted.iter().filter(counts).count();
+                assert!(hits <= cap, "request {hits} of {cap} per {period}s");
+                policy.push(format!("{cap}:{period}:1800"));
+                state.push(format!("{hits}:{period}:0"));
+            }
+            let mut headers = HeaderMap::new();
+            let date = httpdate::fmt_http_date(UNIX_EPOCH + Duration::from_millis(answered));
+            for (name, value) in [
+                ("x-rate-limit-ip", policy.join(",")),
+                ("x-rate-limit-ip-state", state.join(",")),
+                ("date", date),
+            ] {
+                headers.insert(name, value.parse().expect("a header value"));
+            }
+            headers
+        }
+    }
+
+    #[test]
+    fn a_player_in_a_hurry_gets_all_the_site_takes_and_not_one_more() {
+        // Signed in, and not; a quarter of an hour of checks as fast as the limits let them go,
+        // now and then two at once.
+        const SIGNED_IN: &[(usize, u64, u64)] =
+            &[(3, 5, 1), (8, 10, 5), (15, 60, 15), (60, 300, 60)];
+        const VISITOR: &[(usize, u64, u64)] = &[(5, 10, 5), (15, 60, 15), (30, 300, 60)];
+        for (windows, least) in [(SIGNED_IN, 180), (VISITOR, 90)] {
+            for seed in 1..=40_u64 {
+                let mut random = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15);
+                let mut upto = |most: u64| {
+                    random ^= random << 13;
+                    random ^= random >> 7;
+                    random ^= random << 17;
+                    random % most
+                };
+                let mut site = Site {
+                    windows,
+                    counted: Vec::new(),
+                };
+                // The site's clock when the player starts, apart from theirs by any part of a step.
+                let started = 1_798_718_400_000 + upto(300_000);
+                let t0 = Instant::now();
+                let at = |millis: u64| t0 + Duration::from_millis(millis);
+                let mut limiter = RateLimiter::new();
+                let mut now = 0;
+                while now < 900_000 {
+                    if let Some(wait) = limiter.required_wait_at(0, at(now)) {
+                        now += wait.as_millis() as u64 + 1;
+                        continue;
+                    }
+                    // Another item checked before the first is answered.
+                    let hurried = upto(4) == 0 && limiter.required_wait_at(1, at(now)).is_none();
+                    let mut answers = Vec::new();
+                    for _ in 0..=u32::from(hurried) {
+                        let counted = now + 20 + upto(200);
+                        let answered = counted + 20 + upto(500);
+                        answers.push((answered + 10 + upto(200), counted, answered));
+                    }
+                    answers.sort_unstable_by_key(|(_, counted, _)| *counted);
+                    let mut answers = answers
+                        .into_iter()
+                        .map(|(got, counted, answered)| {
+                            (got, site.answer(started + counted, started + answered))
+                        })
+                        .collect::<Vec<_>>();
+                    answers.sort_unstable_by_key(|(got, _)| *got);
+                    let copies = vec![limiter.clone(); answers.len()];
+                    for (nth, ((got, headers), mut copy)) in
+                        (0..).zip(answers.into_iter().zip(copies))
+                    {
+                        // No two answers come at the very same moment.
+                        copy.record_response_at(200, &headers, at(got) + Duration::from_nanos(nth));
+                        limiter.merge(&copy);
+                        now = got;
+                    }
+                    now += upto(400);
+                }
+                let made = site.counted.len();
+                assert!(made >= least, "seed {seed}: {made} searches");
+            }
+        }
+    }
+
+    #[test]
+    fn the_sites_clock_is_told_by_its_promptest_answer() {
+        let t0 = Instant::now();
+        let mut limiter = RateLimiter::new();
+        // 12:00:07.9, a slow answer, read as :07; then one that came as its second began.
+        let state = "1:10:0,1:60:0,1:300:0";
+        limiter.record_response_at(200, &dated(state, 7), t0);
+        limiter.record_response_at(200, &dated(state, 12), t0 + Duration::from_millis(4_100));
+        limiter.record_response_at(200, &dated(state, 13), t0 + Duration::from_millis(5_900));
+        limiter.record_response_at(
+            200,
+            &dated("5:10:0,5:60:0,5:300:0", 14),
+            t0 + Duration::from_millis(6_100),
+        );
+        // Ten seconds go by halves: the search of :07 leaves at :15, which by the second answer is
+        // 7.1 s from the first. The site shows two hits more than the app made: those leave last.
+        let wait = limiter.required_wait_at(0, t0 + Duration::from_millis(6_100));
+        assert_eq!(wait, Some(secs(6) + STEP_MARGIN));
     }
 
     #[test]
@@ -425,20 +769,24 @@ mod tests {
         let mut now = t0;
         for made in 1..=28 {
             now = t0 + secs(5 * (made - 1));
-            assert_eq!(limiter.required_wait_at(now), None, "search {made}");
+            assert_eq!(limiter.required_wait_at(0, now), None, "search {made}");
             let state = format!("2:10:0,{}:60:0,{made}:300:0", made.min(12));
             limiter.record_response_at(200, &search_headers(&state), now);
         }
-        // The 29th leaves room for one more; the next goes once the first is 300 seconds old.
-        now += secs(5);
-        limiter.record_response_at(200, &search_headers("2:10:0,12:60:0,29:300:0"), now);
-        assert_eq!(now, t0 + secs(140));
-        assert_eq!(limiter.required_wait_at(now), Some(secs(160)));
+        // The 30th fills it; the next goes once the first is 300 seconds old.
+        for made in [29, 30] {
+            now += secs(5);
+            assert_eq!(limiter.required_wait_at(0, now), None, "search {made}");
+            let state = format!("2:10:0,12:60:0,{made}:300:0");
+            limiter.record_response_at(200, &search_headers(&state), now);
+        }
+        assert_eq!(now, t0 + secs(145));
+        assert_eq!(limiter.required_wait_at(0, now), Some(secs(155)));
         now = t0 + secs(300);
-        assert_eq!(limiter.required_wait_at(now), None);
+        assert_eq!(limiter.required_wait_at(0, now), None);
         // From then on, one check as each of those five seconds apart leaves.
-        limiter.record_response_at(200, &search_headers("1:10:0,1:60:0,29:300:0"), now);
-        assert_eq!(limiter.required_wait_at(now), Some(secs(5)));
+        limiter.record_response_at(200, &search_headers("1:10:0,1:60:0,30:300:0"), now);
+        assert_eq!(limiter.required_wait_at(0, now), Some(secs(5)));
     }
 
     /// `search_headers` as a signed-in player's search gets them (live 2026-12-27): the account's
@@ -463,11 +811,11 @@ mod tests {
         let mut limiter = RateLimiter::new();
         // A visitor's five minutes are full; so is the minute, which a signed-in player shares.
         limiter.record_response_at(200, &search_headers("1:10:0,14:60:0,29:300:0"), t0);
-        assert_eq!(limiter.required_wait_at(t0), Some(secs(300)));
+        assert_eq!(limiter.required_wait_at(0, t0), Some(secs(300)));
         assert_eq!(limiter.spared_by_sign_in_at(t0), secs(240));
         assert_eq!(limiter.spared_by_sign_in_at(t0 + secs(100)), secs(200));
         limiter.sign_in();
-        assert_eq!(limiter.required_wait_at(t0), Some(secs(60)));
+        assert_eq!(limiter.required_wait_at(0, t0), Some(secs(60)));
         assert_eq!(limiter.spared_by_sign_in_at(t0), secs(0));
 
         // A signed-in player's own five minutes: there is nothing more to sign in for.
@@ -475,7 +823,7 @@ mod tests {
         limiter.record_response_at(200, &account_headers("1:10:0,1:60:0,59:300:0"), t0);
         assert_eq!(limiter.spared_by_sign_in_at(t0), secs(0));
         limiter.sign_in();
-        assert_eq!(limiter.required_wait_at(t0), Some(secs(300)));
+        assert_eq!(limiter.required_wait_at(0, t0), Some(secs(300)));
     }
 
     #[test]
@@ -485,7 +833,7 @@ mod tests {
         limiter.record_response_at(429, &refusal_headers(), t0);
         assert_eq!(limiter.spared_by_sign_in_at(t0), secs(0));
         limiter.sign_in();
-        assert_eq!(limiter.required_wait_at(t0), Some(secs(259)));
+        assert_eq!(limiter.required_wait_at(0, t0), Some(secs(259)));
 
         // Nor of a restriction the site shows on a longer window, or of another family's refusal.
         let mut limiter = RateLimiter::new();
@@ -493,7 +841,7 @@ mod tests {
         limiter.hold_until(t0 + secs(200));
         assert_eq!(limiter.spared_by_sign_in_at(t0), secs(100));
         limiter.sign_in();
-        assert_eq!(limiter.required_wait_at(t0), Some(secs(200)));
+        assert_eq!(limiter.required_wait_at(0, t0), Some(secs(200)));
     }
 
     #[test]
@@ -504,29 +852,29 @@ mod tests {
         limiter.record_response_at(200, &search_headers("1:10:0,1:60:0,1:300:0"), t0);
         let now = t0 + secs(6);
         limiter.record_response_at(200, &search_headers("4:10:0,4:60:0,4:300:0"), now);
-        assert_eq!(limiter.required_wait_at(now), Some(secs(4)));
+        assert_eq!(limiter.required_wait_at(0, now), Some(secs(4)));
         // Two have to leave, and only one of the app's own is that old.
         let mut limiter = RateLimiter::new();
         limiter.record_response_at(200, &search_headers("5:10:0,5:60:0,5:300:0"), t0);
-        assert_eq!(limiter.required_wait_at(t0), Some(secs(10)));
+        assert_eq!(limiter.required_wait_at(0, t0), Some(secs(10)));
     }
 
     #[test]
-    fn requests_the_site_has_forgotten_dont_open_a_window_again() {
+    fn requests_the_site_has_forgotten_open_no_window_twice() {
         let t0 = Instant::now();
         let mut limiter = RateLimiter::new();
-        for at in [0, 2, 4, 6] {
+        for at in [0, 2, 4, 6, 7] {
             limiter.record_response_at(
                 200,
                 &search_headers("1:10:0,1:60:0,1:300:0"),
                 t0 + secs(at),
             );
         }
-        // Five made within ten seconds, four of them still counted: the next to leave is the one
+        // Six made within ten seconds, five of them still counted: the next to leave is the one
         // made at 2, not the forgotten one.
         let now = t0 + secs(8);
-        limiter.record_response_at(200, &search_headers("4:10:0,5:60:0,5:300:0"), now);
-        assert_eq!(limiter.required_wait_at(now), Some(secs(4)));
+        limiter.record_response_at(200, &search_headers("5:10:0,6:60:0,6:300:0"), now);
+        assert_eq!(limiter.required_wait_at(0, now), Some(secs(4)));
     }
 
     #[test]
@@ -541,9 +889,11 @@ mod tests {
         limiter.merge(&one);
         let now = t0 + secs(7);
         limiter.record_response_at(200, &search_headers("4:10:0,4:60:0,4:300:0"), now);
-        assert_eq!(limiter.required_wait_at(now), Some(secs(3)));
-        limiter.record_response_at(200, &search_headers("4:10:0,5:60:0,5:300:0"), t0 + secs(10));
-        assert_eq!(limiter.required_wait_at(t0 + secs(10)), Some(secs(2)));
+        assert_eq!(limiter.required_wait_at(1, now), Some(secs(3)));
+        limiter.record_response_at(200, &search_headers("5:10:0,5:60:0,5:300:0"), now);
+        assert_eq!(limiter.required_wait_at(0, now), Some(secs(3)));
+        limiter.record_response_at(200, &search_headers("5:10:0,6:60:0,6:300:0"), t0 + secs(10));
+        assert_eq!(limiter.required_wait_at(0, t0 + secs(10)), Some(secs(2)));
     }
 
     #[test]
@@ -552,8 +902,8 @@ mod tests {
         let mut limiter = RateLimiter::new();
         // Under every cap again, but 37s of a restriction still to serve.
         limiter.record_response_at(200, &search_headers("2:10:37,2:60:0,2:300:0"), t0);
-        assert_eq!(limiter.required_wait_at(t0), Some(secs(37)));
-        assert_eq!(limiter.required_wait_at(t0 + secs(30)), Some(secs(7)));
+        assert_eq!(limiter.required_wait_at(0, t0), Some(secs(37)));
+        assert_eq!(limiter.required_wait_at(0, t0 + secs(30)), Some(secs(7)));
     }
 
     #[test]
@@ -561,9 +911,9 @@ mod tests {
         let t0 = Instant::now();
         let mut limiter = RateLimiter::new();
         limiter.record_response_at(429, &refusal_headers(), t0);
-        assert_eq!(limiter.required_wait_at(t0), Some(secs(259)));
-        assert_eq!(limiter.required_wait_at(t0 + secs(200)), Some(secs(59)));
-        assert_eq!(limiter.required_wait_at(t0 + secs(259)), None);
+        assert_eq!(limiter.required_wait_at(0, t0), Some(secs(259)));
+        assert_eq!(limiter.required_wait_at(0, t0 + secs(200)), Some(secs(59)));
+        assert_eq!(limiter.required_wait_at(0, t0 + secs(259)), None);
     }
 
     #[test]
@@ -579,7 +929,7 @@ mod tests {
         headers.extend(search_headers("1:10:0,1:60:0,1:300:0"));
         let mut limiter = RateLimiter::new();
         limiter.record_response_at(200, &headers, t0);
-        assert_eq!(limiter.required_wait_at(t0), Some(secs(5)));
+        assert_eq!(limiter.required_wait_at(0, t0), Some(secs(5)));
     }
 
     #[test]
@@ -590,12 +940,12 @@ mod tests {
 
         // A header-less failure says nothing about rate limiting: the restriction stands.
         limiter.record_response_at(502, &HeaderMap::new(), t0 + secs(9));
-        assert_eq!(limiter.required_wait_at(t0 + secs(9)), Some(secs(250)));
+        assert_eq!(limiter.required_wait_at(0, t0 + secs(9)), Some(secs(250)));
 
         // A fresh all-clear is the server's latest word, even ahead of the old deadline.
         let all_clear = search_headers("1:10:0,1:60:0,1:300:0");
         limiter.record_response_at(200, &all_clear, t0 + secs(10));
-        assert_eq!(limiter.required_wait_at(t0 + secs(10)), None);
+        assert_eq!(limiter.required_wait_at(0, t0 + secs(10)), None);
     }
 
     #[test]
@@ -608,7 +958,7 @@ mod tests {
         assert_eq!(search.refused_until(), None, "an all-clear is no refusal");
 
         search.hold_until(fetch.refused_until().expect("the 429 is remembered"));
-        assert_eq!(search.required_wait_at(t0 + secs(9)), Some(secs(250)));
+        assert_eq!(search.required_wait_at(0, t0 + secs(9)), Some(secs(250)));
         // A copy merged back keeps the refusal, so it reaches the other families from there too.
         let mut merged = RateLimiter::new();
         merged.merge(&fetch);
@@ -641,12 +991,12 @@ mod tests {
         let t0 = Instant::now();
         let mut limiter = RateLimiter::new();
         limiter.record_response_at(429, &HeaderMap::new(), t0);
-        assert_eq!(limiter.required_wait_at(t0), Some(secs(60)));
-        assert_eq!(limiter.required_wait_at(t0 + secs(59)), Some(secs(1)));
-        assert_eq!(limiter.required_wait_at(t0 + secs(60)), None);
+        assert_eq!(limiter.required_wait_at(0, t0), Some(secs(60)));
+        assert_eq!(limiter.required_wait_at(0, t0 + secs(59)), Some(secs(1)));
+        assert_eq!(limiter.required_wait_at(0, t0 + secs(60)), None);
         assert_eq!(limiter.refused_until(), Some(t0 + secs(60)));
         // A later all-clear still lifts it.
         limiter.record_response_at(200, &search_headers("1:10:0,1:60:0,1:300:0"), t0 + secs(5));
-        assert_eq!(limiter.required_wait_at(t0 + secs(5)), None);
+        assert_eq!(limiter.required_wait_at(0, t0 + secs(5)), None);
     }
 }
