@@ -29,16 +29,20 @@ pub mod private_leagues;
 pub mod rate_limit;
 pub mod rates;
 pub mod scout;
+pub mod week;
 pub mod whisper;
 
 use std::collections::BTreeMap;
 use std::fmt;
+use std::io::Read;
 use std::ops::Range;
 use std::sync::Arc;
 
 use anyhow::{Context, Result, ensure};
+use flate2::read::GzDecoder;
 use futures::AsyncReadExt;
 use http_client::http::HeaderMap;
+use http_client::http::header::CONTENT_ENCODING;
 use http_client::{AsyncBody, HttpClient, Json, Response, StatusCode};
 use serde::{Deserialize, Serialize};
 
@@ -182,7 +186,8 @@ pub(crate) fn capped(body: &str) -> String {
 /// `Retry-After` the next request has to honour. A 2xx body is handed back for the caller's typed
 /// JSON parse; anything else becomes a [`TradeApiError`] under `"{method} {url}"` context, even
 /// when its body fails to read (the status is the verdict, the body only explains it). `what`
-/// names the body in a read-failure context (`"reading {what} response body"`).
+/// names the body in a read-failure context (`"reading {what} response body"`). A request that
+/// asked for gzip has its body unpacked here: the app's HTTP client leaves that to the asker.
 pub(crate) async fn checked_body(
     request: impl Future<Output = Result<Response<AsyncBody>>>,
     method: &str,
@@ -207,8 +212,20 @@ pub(crate) async fn checked_body(
             None => {}
         }
     }
+    let gzipped = response
+        .headers()
+        .get(CONTENT_ENCODING)
+        .is_some_and(|encoding| encoding.as_bytes().eq_ignore_ascii_case(b"gzip"));
     let mut body = String::new();
-    let read = response.body_mut().read_to_string(&mut body).await;
+    let read = if gzipped {
+        let mut packed = Vec::new();
+        match response.body_mut().read_to_end(&mut packed).await {
+            Ok(_) => GzDecoder::new(packed.as_slice()).read_to_string(&mut body),
+            Err(err) => Err(err),
+        }
+    } else {
+        response.body_mut().read_to_string(&mut body).await
+    };
     if !status.is_success() {
         let error = api_error(status.as_u16(), response.headers(), &body);
         return Err(anyhow::Error::new(error).context(request_context()));

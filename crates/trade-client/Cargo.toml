@@ -33,3 +33,7 @@ base64 = "0.22"
 # The `Date` of the site's answers: its rate limits go by its own clock (`rate_limit`). `hyper`,
 # under the app's HTTP client, brings it anyway.
 httpdate = "1"
+# GGG's record of the exchange travels gzipped (`cx::download_hour`): an eighteenth of its size. The
+# app's HTTP client, built without reqwest's own gzip, leaves the unpacking to `checked_body`. The
+# backend is the one the app's zips already have.
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }

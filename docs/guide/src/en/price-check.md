@@ -499,8 +499,11 @@ without an internet connection the card shows the last ones saved. The market ca
 - **≈ price** with the icon of a Divine Orb or an Exalted Orb, and under it the same value in the
   other core currencies, each with its icon;
 - for cheap items, how many of them one Divine Orb buys;
-- **Last 7 days**: the price change in percent over the last seven days on poe2scout, with a chart
-  of daily prices; days without a price are gaps. "not enough data" means what it says;
+- **Last 7 days**: the price change in percent over the last seven days, in Exalted Orbs, with a
+  chart of daily prices; days without a price are gaps. It comes from poe2scout, and for an item
+  poe2scout has no history of, such as a new league's currency, from GGG's own record: the first
+  such item you check loads that week, which shows a moment after the price. "not enough data" means
+  what it says: fewer than two days on which enough of the item changed hands;
 - **Volume per hour**, in Divine Orbs;
 - **Most traded pair**: the rate of the pair this item is traded in most;
 - **Your stack**: "×N ≈ …", what the whole stack you checked is worth;

@@ -27,7 +27,7 @@ use super::format::{amount_in, currency_img};
 use super::results::render_link;
 
 /// A Currency Exchange item's market: the value in the unit that reads best with its icon, the
-/// other units, how many a divine buys when it's cheap, poe2scout's week of prices and change,
+/// other units, how many a divine buys when it's cheap, its last week of prices and the change,
 /// the hourly volume, the most traded pair, what the copied stack is worth, and the hours the
 /// value comes from. In a private league, whose public league's market it is, first.
 pub(super) fn render_market_card(
@@ -159,6 +159,7 @@ pub(super) fn render_market_card(
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .child(match price.change_7d {
                                     Some(change) => i18n::percent(format!("{change:+.0}")),
+                                    None if state.week_loading() => "…".to_owned(),
                                     None => tr!("not enough data").to_owned(),
                                 }),
                         ),
@@ -284,6 +285,8 @@ fn category_name(category: &str) -> &str {
     match category {
         "Currency" => tr!("Currency"),
         "Fragments" => tr!("Fragments"),
+        // The Russian site leaves this one in English; the Russian words are the game's.
+        "Forgemarks" => tr!("Forgemarks & Bloodmarks"),
         "Verisium" => tr!("Verisium"),
         "Runes" => tr!("Runes"),
         "Expedition" => tr!("Expedition"),
@@ -336,7 +339,7 @@ fn local_time(unix: u64) -> SYSTEMTIME {
     local
 }
 
-/// poe2scout's week: the day-by-day change (percent against its first day) as a line over a
+/// The item's week: the day-by-day change (percent against its first day) as a line over a
 /// fading area, in the colour of the week's change -- points evenly spaced by day, the line broken
 /// where a day had no price, and a y axis that always spans at least -5..+5 % so a flat week reads
 /// flat.

@@ -76,7 +76,7 @@ use crate::usage_sync;
 /// A server that goes quiet this long -- before its answer or in the middle of it -- fails the
 /// request, and the caller's own retry or error takes over (the catalog load retries), instead of
 /// "Loading…" for the rest of the run. Each part of the answer that arrives starts it anew, so a
-/// long download that keeps coming -- an hour of the exchange's record (2.7 MB) -- isn't cut short.
+/// long download that keeps coming -- the trade site's catalogs on a slow line -- isn't cut short.
 /// Until the answer begins, though, it runs from the request's start, an upload included: reports
 /// go through a client of their own (`report::send`). So does the updater (`Clients::updater`):
 /// something on the way -- an antivirus checking the installer, say -- can hold a download back

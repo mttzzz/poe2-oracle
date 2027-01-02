@@ -836,6 +836,9 @@ pub struct PriceCheckApp {
     /// (`market_league`). Shared: each search that uses it takes a handle, not a copy of its
     /// thousands of entries.
     market: Option<(Arc<Market>, Instant)>,
+    /// The league whose days of GGG's week are being downloaded (`load_week`), a private league's
+    /// reference league.
+    week_loading: Option<String>,
     /// The league's poe2scout prices of uniques, which the exchange doesn't trade, and when they
     /// were loaded (reloaded after `MARKET_MAX_AGE`, like the market); a private league's, its
     /// reference league's.
@@ -906,6 +909,7 @@ impl PriceCheckApp {
             searched_one_fewer: false,
             site: TradeSite::International,
             market: None,
+            week_loading: None,
             scout: None,
         }
     }
@@ -2448,6 +2452,11 @@ impl PriceCheckApp {
         self.market.as_ref().map(|(market, _)| market.as_ref())
     }
 
+    /// Whether a week that poe2scout doesn't tell is on its way (`load_week`).
+    pub fn week_loading(&self) -> bool {
+        self.week_loading.is_some()
+    }
+
     /// A currency's (or other exchange item's) name on the displayed item's site, by trade id.
     pub fn currency_name(&self, id: &str) -> Option<&str> {
         self.catalog(self.site)
@@ -2531,7 +2540,7 @@ async fn bootstrap_catalogs(client: &Arc<dyn HttpClient>) -> Result<(SiteCatalog
 
 /// The league's exchange market, asked for again once `MARKET_MAX_AGE` old (`fetch_market` keeps
 /// GGG's hours and poe2scout's copy, so a reload downloads at most GGG's newest hour). The reload
-/// runs on the background executor: an hour of the exchange's record is up to 2.7 MB of JSON to
+/// runs on the background executor: an hour of the exchange's record is over 4 MB of JSON to
 /// parse and write to disk, and the UI thread draws the panel meanwhile.
 async fn current_market(
     view: &Entity<PriceCheckApp>,
@@ -2571,6 +2580,64 @@ async fn current_market(
         }
     });
     Ok(market)
+}
+
+/// Completes the week of the exchange item the panel shows where poe2scout has none of it
+/// (`Market::week_wanted`): the card shows its price meanwhile, and the week fills in as GGG's
+/// days arrive (`trade_client::week`). They come for the whole league at once, so the next such
+/// item has its week from the start; a check made while they do leaves it to the one under way.
+async fn load_week(
+    view: &Entity<PriceCheckApp>,
+    cx: &mut AsyncApp,
+    client: &Arc<dyn HttpClient>,
+    league: &str,
+) {
+    let market_league = view.update(cx, |state, cx| {
+        let SearchState::Market(price) = &state.search else {
+            return None;
+        };
+        if state.league != league || !state.market()?.week_wanted(&price.id) {
+            return None;
+        }
+        let market_league = state.market_league().to_owned();
+        if state.week_loading.as_ref() == Some(&market_league) {
+            return None;
+        }
+        state.week_loading = Some(market_league.clone());
+        cx.notify();
+        Some(market_league)
+    });
+    let Some(market_league) = market_league else {
+        return;
+    };
+    let week = {
+        let (client, league) = (Arc::clone(client), market_league.clone());
+        cx.background_executor()
+            .spawn(async move {
+                trade_client::week::fetch_week(&client, &league, &paths::cache_dir()).await
+            })
+            .await
+    };
+    view.update(cx, |state, cx| {
+        // Another league's by now: its own week is loading, or will be when it's needed.
+        if state.week_loading.as_ref() != Some(&market_league) {
+            return;
+        }
+        state.week_loading = None;
+        if state.market_league() == market_league
+            && let Some((market, _)) = &mut state.market
+        {
+            let market = Arc::make_mut(market);
+            market.add_week(&week);
+            if let SearchState::Market(shown) = &mut state.search
+                && let Some(price) = market.price(&shown.id)
+            {
+                shown.change_7d = price.change_7d;
+                shown.sparkline.clone_from(&price.sparkline);
+            }
+        }
+        cx.notify();
+    });
 }
 
 /// Has [`PriceCheckApp::market`] ready and no older than `MARKET_MAX_AGE`, as a price check does:
@@ -3632,6 +3699,7 @@ pub async fn run_search(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
     }
     let listed =
         matches!(&outcome, Ok(RouteOutcome::Listings(results)) if !results.rows.is_empty());
+    let on_exchange = matches!(&outcome, Ok(RouteOutcome::Market(_)));
 
     match &outcome {
         Ok(RouteOutcome::Market(price)) => {
@@ -3697,6 +3765,9 @@ pub async fn run_search(view: &Entity<PriceCheckApp>, cx: &mut AsyncApp) {
     // arrives, and go without it when it doesn't.
     if listed {
         let _ = current_market(view, cx, &client, &league).await;
+    }
+    if on_exchange {
+        load_week(view, cx, &client, &league).await;
     }
 }
 

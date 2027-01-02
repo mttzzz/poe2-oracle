@@ -24,7 +24,7 @@ affiliated with or endorsed by Grinding Gear Games in any way.
   from a quick price to an exact match, and adjust the numbers. `Esc` closes the panel.
 - **Currency priced from real trades.** Currency, omens, runes, essences and everything else
   traded on the game's Currency Exchange are priced from the trades made on the exchange, which GGG
-  publishes every hour, with a seven-day chart from poe2scout. The price shows at once, with no
+  publishes every hour, with a seven-day chart. The price shows at once, with no
   wait for the trade site. Unique items also show poe2scout's price.
 - **Remnant prices.** While a remnant's book of rune combinations is open, a plate left of each row
   shows what its reward sells for: on the Currency Exchange, or, for a skill gem, what sellers ask

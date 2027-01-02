@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.1.11] - 2027-01-02
+
+### Fixed
+
+- **The last seven days show for the new league's currency.** That chart came from poe2scout, which
+  has none of Path of Exile 2 1.0's Forgemarks and Bloodmarks, nor some fifty other exchange items,
+  new lineage gems and soul cores among them: their card said "not enough data". Their week now
+  comes from GGG's own record of the exchange. The first time it shows a moment after the price.
+
+### Changed
+
+- **Exchange prices take less to download.** An hour of GGG's record now travels compressed, a
+  quarter of a megabyte instead of more than four, so the first price after a start shows sooner on
+  a slow connection.
+
 ## [1.1.10] - 2026-12-31
 
 ### Fixed
@@ -731,6 +746,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.1.11]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.11
 [1.1.10]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.10
 [1.1.9]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.9
 [1.1.8]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.8

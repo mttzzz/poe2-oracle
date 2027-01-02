@@ -2,7 +2,7 @@
 //! currency, fragments, omens, runes, essences, catalysts, soul cores... -- is worth in a league,
 //! from GGG's own record of the trades the exchange executed, with poe2scout's week of prices and
 //! item page beside each item (see `scout`), and poe2scout's price for an item the record doesn't
-//! price.
+//! price. An item without a week there has it from the record too (see `week`).
 //!
 //! GGG's record, verified live 2026-09-23:
 //! - `GET https://web.poecdn.com/api/currency-exchange/poe2/{hour}` (no auth; `hour` is the unix
@@ -17,7 +17,8 @@
 //! - The hour under way answers 404 (`{"next_change_id":<that hour>,"markets":[]}`). A complete
 //!   hour is out minutes after it ends (10:00 was there at 11:04) and never changes (served with
 //!   `cache-control: max-age=31535722`), so each is downloaded once and kept -- in memory and as
-//!   `cx-hour-{hour}.json` in the cache folder -- while it is in the window.
+//!   `cx-hour-{hour}.json` in the cache folder -- while it is in the window. An hour of three weeks
+//!   into 1.0 was 4.3 MB of JSON, and 240 KB gzipped (2027-01-02), which the CDN serves when asked.
 //! - Items are named by their base item's metadata id. `data/cx-items.tsv` gives each its trade
 //!   site id, group and names: every item on the trade site's exchange list, and those the list
 //!   leaves out of what the game's exchange takes (its generator, `packaging/data/generate_cx_ids.py`,
@@ -49,7 +50,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result, anyhow};
 use futures::future::join;
-use http_client::{AsyncBody, HttpClient};
+use http_client::http::header::ACCEPT_ENCODING;
+use http_client::{AsyncBody, HttpClient, HttpRequestExt, RedirectPolicy, Request};
 use poe2_domain::pack_table::{PackTable, TableInUse};
 use serde::{Deserialize, Serialize};
 
@@ -57,11 +59,12 @@ use crate::cache::{read_stale_cache, write_cache};
 use crate::catalog::StaticCurrency;
 use crate::rates::PriceUnit;
 use crate::scout::{self, ScoutExchange};
+use crate::week::{self, Week};
 use crate::{TradeApiError, TradeSite, checked_body};
 
 const CX_BASE_URL: &str = "https://web.poecdn.com/api/currency-exchange/poe2";
 
-const HOUR: u64 = 3600;
+pub(crate) const HOUR: u64 = 3600;
 /// Complete hours a market is made of, at most (VibeTools' `HOURS_WINDOW`).
 const WINDOW_HOURS: usize = 3;
 /// How many complete hours back the window's hours are looked for: the newest may not be out yet,
@@ -194,7 +197,7 @@ static READ_HOURS: LazyLock<Mutex<HashMap<PathBuf, Arc<CxHour>>>> = LazyLock::ne
 
 /// One hour of GGG's record, as served and as cached: the fields read here only.
 #[derive(Serialize, Deserialize)]
-struct CxHour {
+pub(crate) struct CxHour {
     markets: Vec<CxMarket>,
 }
 
@@ -233,10 +236,11 @@ pub struct MarketPrice {
     /// Units of the item one `most_traded_with` bought there: alch 150 per divine, a mirror
     /// 0.0002 per divine.
     pub most_traded_rate: f64,
-    /// The change over poe2scout's week in percent; `None` without two days of prices.
+    /// The change over the last week in percent, by poe2scout or, for an item it has no week of,
+    /// by GGG's record (see `week`); `None` without two days of prices.
     pub change_7d: Option<f64>,
-    /// poe2scout's week day by day, oldest first, as percent changes against its first day with a
-    /// price; a `None` day had no price. Empty where `change_7d` is `None`.
+    /// That week day by day, oldest first, as percent changes against its first day with a price; a
+    /// `None` day had no price. Empty where `change_7d` is `None`.
     pub sparkline: Vec<Option<f64>>,
     /// The item's poe2scout page, when poe2scout lists it.
     pub details_url: Option<String>,
@@ -256,6 +260,8 @@ pub struct Market {
     /// GGG's prices by trade id; every `divine_value` is finite and positive, as are both rates.
     prices: HashMap<String, MarketPrice>,
     scout: Option<ScoutExchange>,
+    /// Whether every day of GGG's week is in `prices` ([`Market::add_week`]).
+    week_whole: bool,
 }
 
 impl Market {
@@ -263,6 +269,55 @@ impl Market {
     /// against a core currency.
     pub fn price(&self, trade_id: &str) -> Option<&MarketPrice> {
         self.prices.get(trade_id)
+    }
+
+    /// GGG's price of every item that traded in the window.
+    pub(crate) fn prices(&self) -> impl Iterator<Item = &MarketPrice> {
+        self.prices.values()
+    }
+
+    /// Whether the week of the item with trade id `trade_id` is for GGG's record to tell -- it has
+    /// a price there, and no week on poe2scout -- and days of it are still to be downloaded
+    /// (`week::fetch_week`).
+    pub fn week_wanted(&self, trade_id: &str) -> bool {
+        !self.week_whole && self.prices.contains_key(trade_id) && !self.scout_has_week(trade_id)
+    }
+
+    /// Whether poe2scout has two days of prices of `trade_id`, which make a week ([`week::change`]).
+    fn scout_has_week(&self, trade_id: &str) -> bool {
+        let days_of = if trade_id == EXALTED {
+            DIVINE
+        } else {
+            trade_id
+        };
+        self.scout
+            .as_ref()
+            .and_then(|scout| scout.items.get(days_of))
+            .is_some_and(|item| item.week.iter().flatten().nth(1).is_some())
+    }
+
+    /// Gives every price without a week on poe2scout the one `week` tells: its days, and the price
+    /// now as the last. That one, like the days', counts only with [`LIQUID_MIN`] units behind it.
+    pub fn add_week(&mut self, week: &Week) {
+        self.week_whole = week.is_whole();
+        let now = |id: &str| {
+            let price = self.prices.get(id)?;
+            (price.units >= LIQUID_MIN).then_some(price.divine_value * self.exalted_per_divine)
+        };
+        let weeks: Vec<_> = self
+            .prices
+            .keys()
+            .filter(|id| !self.scout_has_week(id))
+            .map(|id| {
+                let change = week::change(id, |id| week.of(id).chain([now(id)]).collect());
+                (id.clone(), change)
+            })
+            .collect();
+        for (id, (change, points)) in weeks {
+            if let Some(price) = self.prices.get_mut(&id) {
+                (price.change_7d, price.sparkline) = (change, points);
+            }
+        }
     }
 
     /// poe2scout's price of the item with trade id `trade_id`, at poe2scout's own rate and in the
@@ -299,7 +354,12 @@ impl Market {
     /// Adds poe2scout's week and page to every price, and its prices of the rest.
     fn with_scout(mut self, scout: ScoutExchange) -> Market {
         for price in self.prices.values_mut() {
-            (price.change_7d, price.sparkline) = week(&scout, &price.id);
+            (price.change_7d, price.sparkline) = week::change(&price.id, |id| {
+                scout
+                    .items
+                    .get(id)
+                    .map_or_else(Vec::new, |item| item.week.clone())
+            });
             price.details_url = scout
                 .items
                 .get(&price.id)
@@ -312,9 +372,10 @@ impl Market {
 
 /// `league`'s market (`league` is the trade league id; `cache_dir` the app's cache root). GGG's
 /// hours come from the cache folder when kept there; poe2scout's view of the exchange from its
-/// half-hour copy there (see `scout`). Without GGG's record -- the CDN out of reach and no hour
-/// kept, or no Divine Orb traded for Exalted Orbs in the league -- poe2scout's prices and rates
-/// stand in; the error surfaces only without both.
+/// half-hour copy there (see `scout`); and the week of an item poe2scout has none of from the days
+/// kept there ([`Market::week_wanted`] says when some are missing). Without GGG's record -- the CDN
+/// out of reach and no hour kept, or no Divine Orb traded for Exalted Orbs in the league --
+/// poe2scout's prices and rates stand in; the error surfaces only without both.
 pub async fn fetch_market(
     client: &Arc<dyn HttpClient>,
     league: &str,
@@ -326,7 +387,7 @@ pub async fn fetch_market(
     fetch_market_at(client, league, cache_dir, now).await
 }
 
-async fn fetch_market_at(
+pub(crate) async fn fetch_market_at(
     client: &Arc<dyn HttpClient>,
     league: &str,
     cache_dir: &Path,
@@ -341,8 +402,14 @@ async fn fetch_market_at(
         .inspect_err(|err| log::warn!("poe2scout's exchange prices are unavailable: {err:#}"))
         .ok();
     match (hours.and_then(|hours| build_market(league, &hours)), scout) {
-        (Ok(market), Some(scout)) => Ok(market.with_scout(scout)),
-        (Ok(market), None) => Ok(market),
+        (Ok(market), scout) => {
+            let mut market = match scout {
+                Some(scout) => market.with_scout(scout),
+                None => market,
+            };
+            market.add_week(&Week::kept(league, cache_dir, now));
+            Ok(market)
+        }
         (Err(err), Some(scout)) => {
             log::warn!("{err:#}; pricing the exchange from poe2scout");
             scout_market(scout)
@@ -410,24 +477,41 @@ async fn load_hour(
     if !download {
         return Ok(None);
     }
+    let Some(hour) = download_hour(client, start).await? else {
+        return Ok(None);
+    };
+    if let Err(err) = write_cache(&path, &hour) {
+        log::warn!("keeping {}: {err:#}", path.display());
+    }
+    Ok(Some(remember(path, hour)))
+}
+
+/// Hour `start` of GGG's record from the CDN, gzipped on the way; `None` for one it doesn't have.
+pub(crate) async fn download_hour(
+    client: &Arc<dyn HttpClient>,
+    start: u64,
+) -> Result<Option<CxHour>> {
     let url = format!("{CX_BASE_URL}/{start}");
-    let request = client.get(&url, AsyncBody::default(), true);
-    let body = match checked_body(request, "GET", &url, None, "exchange hour").await {
-        Ok(body) => body,
+    let request = Request::builder()
+        .uri(&url)
+        .header(ACCEPT_ENCODING, "gzip")
+        .follow_redirects(RedirectPolicy::FollowAll)
+        .body(AsyncBody::default())
+        .with_context(|| format!("building GET {url}"))?;
+    let request = client.send(request);
+    match checked_body(request, "GET", &url, None, "exchange hour").await {
+        Ok(body) => serde_json::from_str(&body)
+            .map(Some)
+            .with_context(|| format!("parsing {url}")),
         Err(err)
             if err
                 .downcast_ref::<TradeApiError>()
                 .is_some_and(|err| err.status == 404) =>
         {
-            return Ok(None);
+            Ok(None)
         }
-        Err(err) => return Err(err),
-    };
-    let hour: CxHour = serde_json::from_str(&body).with_context(|| format!("parsing {url}"))?;
-    if let Err(err) = write_cache(&path, &hour) {
-        log::warn!("keeping {}: {err:#}", path.display());
+        Err(err) => Err(err),
     }
-    Ok(Some(remember(path, hour)))
 }
 
 fn hour_path(cache_dir: &Path, start: u64) -> PathBuf {
@@ -703,7 +787,7 @@ fn value(trades: &[CoreTrades], worth: impl Fn(&str) -> f64) -> Option<Valuation
 
 /// `league`'s market by GGG's `hours` (newest first) alone. An error without a Divine Orb traded
 /// for Exalted Orbs or Chaos Orbs traded for either: nothing is valued without the core rates.
-fn build_market(league: &str, hours: &[(u64, Arc<CxHour>)]) -> Result<Market> {
+pub(crate) fn build_market(league: &str, hours: &[(u64, Arc<CxHour>)]) -> Result<Market> {
     let trades = LeagueTrades::read(league, hours);
     let anchor = trades.with_core(DIVINE, EXALTED).with_context(|| {
         format!(
@@ -769,6 +853,7 @@ fn build_market(league: &str, hours: &[(u64, Arc<CxHour>)]) -> Result<Market> {
         hours: Some(anchor.hours),
         prices,
         scout: None,
+        week_whole: false,
     })
 }
 
@@ -783,36 +868,8 @@ fn scout_market(scout: ScoutExchange) -> Result<Market> {
         hours: None,
         prices: HashMap::new(),
         scout: Some(scout),
+        week_whole: false,
     })
-}
-
-/// poe2scout's week of `trade_id` as the market card draws it: each day's change in percent
-/// against the first day with a price, and the change over the week. poe2scout prices in Exalted
-/// Orbs, so the Exalted Orb's own week -- flat at one -- is the Divine Orb's turned over: its worth
-/// in divines.
-fn week(scout: &ScoutExchange, trade_id: &str) -> (Option<f64>, Vec<Option<f64>>) {
-    let (days_of, turned) = if trade_id == EXALTED {
-        (DIVINE, true)
-    } else {
-        (trade_id, false)
-    };
-    let Some(item) = scout.items.get(days_of) else {
-        return (None, Vec::new());
-    };
-    let days: Vec<Option<f64>> = item
-        .week
-        .iter()
-        .map(|day| day.map(|price| if turned { 1.0 / price } else { price }))
-        .collect();
-    let mut priced = days.iter().flatten();
-    let (Some(&first), Some(_)) = (priced.next(), priced.next()) else {
-        return (None, Vec::new());
-    };
-    let points: Vec<Option<f64>> = days
-        .iter()
-        .map(|day| day.map(|price| (price / first - 1.0) * 100.0))
-        .collect();
-    (points.iter().flatten().last().copied(), points)
 }
 
 #[cfg(test)]
@@ -822,7 +879,7 @@ mod tests {
     use futures::executor::block_on;
     use futures::future::BoxFuture;
     use http_client::http::HeaderValue;
-    use http_client::{Request, Response, Url};
+    use http_client::{Response, Url};
 
     use super::*;
 
