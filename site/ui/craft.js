@@ -1,7 +1,7 @@
 // The price panel's link to Craft of Exile (crates/poe2-oracle/src/craft_link.rs) and what it hands
 // the site. The panel's top as panel.js draws it -- the title bar and the nameplate of an item
-// copied in the Russian client, the Craft of Exile link lit as the pointer lights it (style.rs
-// `link`) and a note pointing at it -- and under it the item as the link carries it: the game's
+// copied in the client of the page's language, the Craft of Exile link lit as the pointer lights it
+// (style.rs `link`) and a note pointing at it -- and under it the item as the link carries it: the game's
 // ids of its base and mods, each mod's rolls in the game's order, which read the same from either
 // client.
 //

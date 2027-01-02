@@ -8,10 +8,10 @@
     "rate": "492",
     "item": {
       "art": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvQmFzZXR5cGVzL0FtZXRoeXN0UmluZyIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/352427171d/AmethystRing.png",
-      "name": "Крутящий ободок",
-      "base": "Кольцо с аметистом",
+      "name": "Maelström Circle",
+      "base": "Amethyst Ring",
       "rarity": "rare",
-      "lang": "ru"
+      "lang": "en"
     },
     "links": ["poe2db ↗", "wiki ↗", "Craft of Exile ↗", "report a problem"]
   },
@@ -19,7 +19,7 @@
   "callout": "Opens this ring in Craft of Exile",
   "carried": {
     "title": "The game's own codes, not the client's text",
-    "lead": "What the link carries for this ring from the Russian client:",
+    "lead": "What the link carries for this ring:",
     "labels": {
       "i": "base",
       "l": "item level",
