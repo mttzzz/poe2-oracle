@@ -103,7 +103,7 @@
 
 .oui-remnants-reward {
   margin-left: auto;
-  font-size: calc(16.5 * var(--u));
+  font-size: calc(15.5 * var(--u));
   white-space: nowrap;
 }
 
