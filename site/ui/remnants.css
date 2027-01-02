@@ -155,8 +155,8 @@
   );
 }
 
-/* A plate on the page's left margin, as tall as its row: the price, the currency's icon under
-   it. */
+/* A plate on the page's left margin, as tall as its row: the price, the currency's icon under it, or
+   beside it over what makes up the price of several. */
 .oui-remnants-plate {
   position: absolute;
   top: 50%;
@@ -179,7 +179,27 @@
   line-height: calc(18 * var(--u));
 }
 
-/* A rough price, or none. */
+/* The price of several, its icon beside it. */
+.oui-remnants-whole {
+  display: flex;
+  align-items: center;
+  gap: calc(2 * var(--u));
+}
+
+.oui-remnants-whole > b {
+  font-size: calc(16 * var(--u));
+  line-height: calc(18 * var(--u));
+}
+
+/* What makes it up. */
+.oui-remnants-plate > small {
+  color: var(--text-dim);
+  font-size: calc(11 * var(--u));
+  font-weight: 700;
+  line-height: calc(14 * var(--u));
+}
+
+/* No price. */
 .oui-remnants-plate--dim > b {
   color: var(--text-dim);
 }

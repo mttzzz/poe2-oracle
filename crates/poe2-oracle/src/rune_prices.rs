@@ -81,6 +81,9 @@ pub enum Worth {
         rough: bool,
         /// One of the things it may be has no price: it may be worth anything.
         or_unpriced: bool,
+        /// How many of the item that's for; one of a row that may be one of two things, which the
+        /// game never gives more of.
+        count: u32,
     },
     /// Nothing tells: nobody sold it lately.
     Unpriced,
@@ -153,6 +156,7 @@ fn worth(
         area_level.is_none_or(|level| (reward.levels.0..=reward.levels.1).contains(&level))
     };
     let mut price: Option<(f64, f64, bool)> = None;
+    let mut count = 1;
     let (mut unpriced, mut random) = (false, false);
     for reward in rewards.iter().filter(offered) {
         match sold(reward) {
@@ -160,6 +164,7 @@ fn worth(
                 let whole = divines * f64::from(reward.count);
                 let (low, high, any_rough) = price.unwrap_or((whole, whole, false));
                 price = Some((low.min(whole), high.max(whole), any_rough || rough));
+                count = reward.count;
             }
             None if reward.item.is_none() => random = true,
             None => unpriced = true,
@@ -171,6 +176,7 @@ fn worth(
             high,
             rough,
             or_unpriced: unpriced || random,
+            count,
         },
         None if random => Worth::Random,
         None => Worth::Unpriced,
@@ -181,6 +187,8 @@ fn worth(
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlateWords {
     pub text: String,
+    /// Of a reward of several, what makes up the price, which is for them all: `3×14,6`.
+    pub pieces: Option<String>,
     pub unit: Option<PriceUnit>,
     pub tone: Tone,
 }
@@ -199,6 +207,7 @@ impl PlateWords {
     pub fn unpriced() -> PlateWords {
         PlateWords {
             text: "—".to_owned(),
+            pieces: None,
             unit: None,
             tone: Tone::Faint,
         }
@@ -214,6 +223,7 @@ pub fn plate_words(row: &PricedRow, in_unit: impl Fn(f64) -> (f64, PriceUnit)) -
             high,
             rough,
             or_unpriced,
+            count,
         } => {
             let (amount, unit) = in_unit(low);
             // Both ends in the unit of the cheaper.
@@ -231,8 +241,11 @@ pub fn plate_words(row: &PricedRow, in_unit: impl Fn(f64) -> (f64, PriceUnit)) -
                 text.push('–');
                 text += &to;
             }
+            // Several for next to nothing are next to nothing each.
+            let several = count > 1 && !from.starts_with('<');
             PlateWords {
                 text,
+                pieces: several.then(|| format!("{count}×{}", piece(amount, count))),
                 unit: Some(unit),
                 tone: match (row.best, rough) {
                     (true, _) => Tone::Best,
@@ -247,6 +260,22 @@ pub fn plate_words(row: &PricedRow, in_unit: impl Fn(f64) -> (f64, PriceUnit)) -
             ..PlateWords::unpriced()
         },
     }
+}
+
+/// What one of `count` goes for that go for `amount` together, to as few decimals as make up what
+/// the plate says of them all: of three for `44`, `14,6`, as three of `15` would be `45`.
+fn piece(amount: f64, count: u32) -> String {
+    /// Enough for ten for a hundredth.
+    const MOST_PLACES: usize = 3;
+    let count = f64::from(count);
+    let rounded = |places: usize| {
+        let scale = 10f64.powi(places as i32);
+        (amount / count * scale).round() / scale
+    };
+    let places = (0..MOST_PLACES)
+        .find(|&places| glance(rounded(places) * count) == glance(amount))
+        .unwrap_or(MOST_PLACES);
+    i18n::decimal(rounded(places), places)
 }
 
 /// `amount` as a plate says it, to be read at a glance beside seven others: whole from ten up, to a
@@ -301,11 +330,16 @@ mod tests {
     }
 
     fn exactly(divines: f64) -> Worth {
+        several(1, divines)
+    }
+
+    fn several(count: u32, divines: f64) -> Worth {
         Worth::Price {
             low: divines,
             high: divines,
             rough: false,
             or_unpriced: false,
+            count,
         }
     }
 
@@ -320,14 +354,14 @@ mod tests {
             }
         });
         let chaos = rune_book::book().combination(rows[1].combination).unwrap();
-        let count = f64::from(chaos.rewards[0].count);
-        assert!(count > 2.0, "{chaos:?}");
+        let count = chaos.rewards[0].count;
+        assert!(count > 2, "{chaos:?}");
         let worths: Vec<(Worth, bool)> = priced.iter().map(|row| (row.worth, row.best)).collect();
         assert_eq!(
             worths,
             [
                 (exactly(0.25), false),
-                (exactly(0.125 * count), true),
+                (several(count, 0.125 * f64::from(count)), true),
                 (Worth::Random, false),
                 (Worth::Unpriced, false),
             ]
@@ -374,6 +408,7 @@ mod tests {
                 high: 77.0,
                 rough: false,
                 or_unpriced: false,
+                count: 1,
             }
         );
     }
@@ -395,6 +430,7 @@ mod tests {
                 high: 0.5,
                 rough: true,
                 or_unpriced: false,
+                count: 1,
             }
         );
         // Worth 0.25 for sure, as much as the flux: the first of equals.
@@ -419,6 +455,7 @@ mod tests {
                 high: 0.5,
                 rough: false,
                 or_unpriced: true,
+                count: 1,
             }
         );
         let best: Vec<bool> = priced.iter().map(|row| row.best).collect();
@@ -468,6 +505,7 @@ mod tests {
             high,
             rough,
             or_unpriced,
+            count: 1,
         };
         let sure = price(0.1, 0.1, false, false);
         for (worth, best, words, unit, tone) in [
@@ -536,6 +574,59 @@ mod tests {
             });
             let text = said.text.replace(',', ".");
             assert_eq!((text.as_str(), said.unit, said.tone), (words, unit, tone));
+            assert_eq!(said.pieces, None);
+        }
+    }
+
+    #[test]
+    fn a_plate_of_several_says_what_makes_up_the_price() {
+        // The owner, 2027-01-02: «44» beside three Chaos Orbs read as the price of one.
+        for (count, each, text, pieces) in [
+            (3, 14.6, "44", "3×14.6"),
+            (2, 14.6, "29", "2×14.6"),
+            (3, 1.467, "4.4", "3×1.47"),
+            (3, 1.0, "3", "3×1"),
+            (10, 14.63, "146", "10×14.6"),
+            (2, 165.3, "331", "2×165.3"),
+            (6, 0.053, "0.3", "6×0.05"),
+            (6, 0.0033, "0.02", "6×0.003"),
+        ] {
+            let row = PricedRow {
+                covered: false,
+                middle: 0,
+                worth: several(count, each * f64::from(count)),
+                best: false,
+            };
+            let said = plate_words(&row, |amount| (amount, PriceUnit::Exalted));
+            let plain = |text: &str| text.replace(',', ".");
+            assert_eq!(plain(&said.text), text);
+            assert_eq!(
+                said.pieces.map(|said| plain(&said)).as_deref(),
+                Some(pieces)
+            );
+        }
+        // Nothing to make up of what's as good as nothing.
+        let row = PricedRow {
+            covered: false,
+            middle: 0,
+            worth: several(3, 0.004),
+            best: false,
+        };
+        let said = plate_words(&row, |amount| (amount, PriceUnit::Exalted));
+        assert_eq!(said.pieces, None);
+    }
+
+    #[test]
+    fn a_row_that_may_be_one_of_two_things_gives_one_of_each() {
+        // So its plate has a range to say, never a range of several (`Worth::Price::count`).
+        let book = rune_book::book();
+        for known in (0..).map_while(|index| book.combination(index)) {
+            if known.rewards.len() > 1 {
+                assert!(
+                    known.rewards.iter().all(|reward| reward.count == 1),
+                    "{known:?}"
+                );
+            }
         }
     }
 

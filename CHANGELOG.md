@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.1.13] - 2027-01-02
+
+### Changed
+
+- **A remnant's plate shows how many pieces its price is for.** The price is the whole reward's, and
+  "44" beside three Chaos Orbs read as the price of one. A reward of several now has what makes up
+  the price under it: 3×14.6.
+
 ## [1.1.12] - 2027-01-02
 
 ### Fixed
@@ -755,6 +763,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.1.13]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.13
 [1.1.12]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.12
 [1.1.11]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.11
 [1.1.10]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.10

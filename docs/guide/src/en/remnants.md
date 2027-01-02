@@ -21,9 +21,10 @@ reads the rune drawings of each row, not the text.
 
 ## Reading a plate
 
-A plate has the price on top and the currency's icon under it. The price is for the whole reward,
-count included: **6x Armourer's Scrap** is priced as six. It is in Exalted Orbs, or in Divine Orbs
-from one Divine Orb up.
+A plate has the price on top and the currency's icon under it. The price is for the whole reward. When
+the reward is several pieces, the icon stands beside the price, and under them is what makes it up:
+**3×14.6** is three pieces at 14.6 each. The price is in Exalted Orbs, or in Divine Orbs from one
+Divine Orb up.
 
 | On a plate | Meaning |
 |---|---|

@@ -1,48 +1,52 @@
 {
   "title": "Рунотворческие комбинации",
   "exalted": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb1JhcmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ad7c366789/CurrencyAddModToRare.png",
-  "crowned": 2,
+  "crowned": 0,
   "rows": [
     {
-      "runes": ["Arcane", "Sky", "Soul", "Time", "Moon"],
-      "reward": "Руна памяти Сакаваля (1)"
+      "runes": ["Adaptive", "Death", "Sky", "Oath", "Celestial"],
+      "reward": "Совершенная сфера превращения (1)",
+      "price": 21
     },
     {
-      "runes": ["Arcane", "Bloodletting", "Celestial", "Opulent"],
-      "reward": "Древняя руна ведьмовства (1)",
-      "price": 18
+      "runes": ["Adaptive", "Time", "Sky", "Tidal", "Rebirth"],
+      "reward": "Совершенная сфера усиления (1)",
+      "price": 73
     },
     {
-      "runes": ["Arcane", "Momentum", "Lightning", "Vision"],
-      "reward": "Руна охвата (1)",
-      "price": 17
+      "runes": ["Adaptive", "Oath", "Death", "Rebirth", "Tempest"],
+      "reward": "Сфера хаоса (3)",
+      "price": 44,
+      "count": 3,
+      "piece": 14.6
     },
     {
-      "runes": ["Arcane", "Cyclonic", "Fire", "Protective"],
-      "reward": "Руна основ (1)",
-      "price": 39
+      "runes": ["Adaptive", "Rebirth", "Time", "Arcane", "Electrocuting"],
+      "reward": "Мистический сплав (1)",
+      "price": 15
     },
     {
-      "runes": ["Arcane", "Electrocuting", "Fire", "Life"],
-      "reward": "Руна славы (1)",
-      "price": 48
+      "runes": ["Adaptive", "Opulent", "Death", "Tempest", "Tidal"],
+      "reward": "5 шт. случайной валюты"
     },
     {
-      "runes": ["Arcane", "Sky", "Tempest"],
-      "reward": "Дождь клинков (1)",
-      "price": 6,
-      "rough": true
+      "runes": ["Adaptive", "Rebirth", "Soul", "Fire"],
+      "reward": "Лёгкий сплав (1)",
+      "price": 6.1
     },
     {
-      "runes": ["Arcane", "Moon"],
-      "reward": "Малая руна барьера (1)",
-      "price": 1.3,
-      "rough": true
+      "runes": ["Adaptive", "Oath", "Fire", "Rebirth"],
+      "reward": "Сфера хаоса (2)",
+      "price": 29,
+      "count": 2,
+      "piece": 14.6
     },
     {
-      "runes": ["Arcane", "Tempest"],
-      "reward": "Сфера астромантии (1)",
-      "price": 1
+      "runes": ["Adaptive", "Moon", "Tidal", "Electrocuting"],
+      "reward": "Сфера алхимии (3)",
+      "price": 4.4,
+      "count": 3,
+      "piece": 1.47
     }
   ]
 }

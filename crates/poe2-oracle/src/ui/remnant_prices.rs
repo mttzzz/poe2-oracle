@@ -50,6 +50,13 @@ const PRICE_SIZE: f32 = 17.;
 const PRICE_LINE: f32 = 18.;
 /// The currency's icon, under the price.
 const ICON: f32 = 17.;
+/// A reward of several has its price and the icon side by side, this far apart and with this much
+/// room at their ends, and under them what makes up the price, at most as large as this.
+const STACK_ICON: f32 = 15.;
+const STACK_GAP: f32 = 2.;
+const STACK_PADDING: f32 = 4.;
+const PIECES_SIZE: f32 = 11.;
+const PIECES_LINE: f32 = 14.;
 const FACE: &str = "Segoe UI";
 
 /// How the window's paints go through while it's up (`Win32Overlay::gate_paints_for`): for a
@@ -109,6 +116,8 @@ struct Plate {
     text: SharedString,
     /// The text's size, in a 1080-row game's pixels.
     size: f32,
+    /// Of a reward of several, what makes up the price, and its size.
+    pieces: Option<(SharedString, f32)>,
     /// The currency's icon.
     icon: Option<SharedString>,
     tone: Tone,
@@ -374,8 +383,20 @@ impl RemnantPrices {
                 let icon = app.as_ref()?.read(cx).currency_icon(unit.trade_id())?;
                 Some(SharedString::from(icon.to_owned()))
             });
-            let room = width as f32 / unit - 2. * (BORDER + PADDING);
-            let size = PRICE_SIZE.min(room / self.laid_width(&words.text, cx));
+            let room = |padding: f32| width as f32 / unit - 2. * (BORDER + padding);
+            let laid = self.laid_width(&words.text, cx);
+            let (size, pieces) = match words.pieces {
+                None => (PRICE_SIZE.min(room(PADDING) / laid), None),
+                // The price and the icon shrink together until both fit, and so does the line
+                // under them on its own.
+                Some(pieces) => {
+                    let room = room(STACK_PADDING);
+                    let line = PRICE_SIZE * laid + STACK_GAP + STACK_ICON;
+                    let fit = PIECES_SIZE.min(room / self.laid_width(&pieces, cx));
+                    let size = PRICE_SIZE * (room / line).min(1.);
+                    (size, Some((pieces.into(), fit)))
+                }
+            };
             self.plates.push(Plate {
                 rect: PhysicalRect {
                     x: left,
@@ -385,6 +406,7 @@ impl RemnantPrices {
                 },
                 text: words.text.into(),
                 size,
+                pieces,
                 icon,
                 tone: words.tone,
             });
@@ -619,7 +641,18 @@ fn draw_plate(plate: &Plate) -> gpui::Div {
         Tone::Plain => (BG_PANEL, BORDER_GOLD, TEXT),
         Tone::Faint => (BG_PANEL, BORDER_GOLD, TEXT_DIM),
     };
-    div()
+    let words = |text: &SharedString, size: f32, line: f32, color: u32| {
+        div()
+            .font(face())
+            .text_size(rems_from_px(size))
+            .line_height(rems_from_px(line))
+            .text_color(rgb(color))
+            .whitespace_nowrap()
+            .child(text.clone())
+    };
+    let icon = |size| currency_img(plate.icon.as_deref(), size);
+    let number = words(&plate.text, plate.size, PRICE_LINE, price);
+    let plate_of = div()
         .flex()
         .flex_col()
         .items_center()
@@ -627,15 +660,20 @@ fn draw_plate(plate: &Plate) -> gpui::Div {
         .border(rems_from_px(BORDER))
         .border_color(rgb(border))
         .bg(rgb(ground))
-        .overflow_hidden()
-        .child(
-            div()
-                .font(face())
-                .text_size(rems_from_px(plate.size))
-                .line_height(rems_from_px(PRICE_LINE))
-                .text_color(rgb(price))
-                .whitespace_nowrap()
-                .child(plate.text.clone()),
-        )
-        .children(currency_img(plate.icon.as_deref(), ICON))
+        .overflow_hidden();
+    match &plate.pieces {
+        None => plate_of.child(number).children(icon(ICON)),
+        Some((pieces, size)) => {
+            let shrunk = plate.size / PRICE_SIZE;
+            let line = div()
+                .flex()
+                .items_center()
+                .gap(rems_from_px(STACK_GAP * shrunk))
+                .child(number)
+                .children(icon(STACK_ICON * shrunk));
+            plate_of
+                .child(line)
+                .child(words(pieces, *size, PIECES_LINE, TEXT_DIM))
+        }
+    }
 }
