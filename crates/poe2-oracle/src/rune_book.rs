@@ -19,9 +19,9 @@
 //! - [`BookPlace::read_rows`]: a row's first tile is found by its paper's outline down a thin
 //!   column ([`TILE_PROFILE`]), then checked by the drawing on it; each tile is scored against
 //!   every rune, and the row is the combination whose runes score best together. Tried on 49
-//!   captures of the book by several players, 1280x720 to 3840x2160, English and Russian: 398
+//!   captures of the book by several players, 1280x720 to 3840x2160, English and Russian: 400
 //!   rows read, those of them somebody had labelled by hand (37 captures' worth) all as labelled,
-//!   and 8 refused, whose combinations were of patches before 1.0.
+//!   and 9 refused, whose combinations were of patches before 1.0.
 //!
 //! The game's tooltip follows the pointer over the runes and covers what's around the row it's on:
 //! three rows at a time on the owner's screen (2026-12-25), or the title with its ornament. A row
@@ -46,6 +46,31 @@ const SCALED_HEIGHT: f32 = 810.0;
 /// A rune's drawing, square.
 const RUNE_SIZE: usize = 24;
 const RUNE_PIXELS: usize = RUNE_SIZE * RUNE_SIZE;
+/// The frame the game draws around the runes a remnant already has, blue, over their drawings: a
+/// line along the edges, and a little square in each corner. Neither is compared ([`COMPARED`]).
+/// Drawn around each rune of the captures in turn, it hid 17 of the 62 rows with the palest one,
+/// Wisdom, and 7 of the 1819 others; with its pixels left out, none (player report #33).
+const FRAME_LINE: usize = 1;
+const FRAME_CORNER: usize = 4;
+/// The pixels of a drawing that are compared, as ones; the frame's are zeros.
+static COMPARED: [f32; RUNE_PIXELS] = {
+    let mut compared = [0.0; RUNE_PIXELS];
+    let mut at = 0;
+    while at < RUNE_PIXELS {
+        let (x, y) = (from_edge(at % RUNE_SIZE), from_edge(at / RUNE_SIZE));
+        if x >= FRAME_LINE && y >= FRAME_LINE && (x >= FRAME_CORNER || y >= FRAME_CORNER) {
+            compared[at] = 1.0;
+        }
+        at += 1;
+    }
+    compared
+};
+/// How many they are.
+const COMPARED_PIXELS: f32 = {
+    let side = RUNE_SIZE - 2 * FRAME_LINE;
+    let corner = FRAME_CORNER - FRAME_LINE;
+    (side * side - 4 * corner * corner) as f32
+};
 /// The left edge of a row's first drawing, and how far apart the drawings are.
 const FIRST_RUNE_X: f32 = 43.0;
 const RUNE_STEP: f32 = 30.375;
@@ -73,12 +98,14 @@ const TILE_CONTRAST: f32 = 2.0;
 /// What a drawing's match is weighed from: about what a wrong one reaches at its best.
 const WRONG_MATCH: f32 = 0.42;
 /// The least match of each of a combination's drawings, and how far ahead of the next combination
-/// it must be. Read right, a row's worst drawing matched 0.44 and more and its lead was 0.19 and
-/// more; the three rows the game's table has no combination for came to 0.28 and 0.17 at most.
+/// it must be. Read right, a row's worst drawing matched 0.38 and more, in all but one 0.44 and
+/// more, and its lead was 0.24 and more. Of the nine rows the game's table has no combination for,
+/// three came to 0.33 and 0.21 at most; the other six clearly show another rune than the one it
+/// would take them for ([`Combination::is_refuted`]).
 const RUNE_MATCH: f32 = 0.35;
 const LEAD: f32 = 0.12;
 /// A drawing alone is taken for a rune from here: in what's logged of a row no combination fits,
-/// and where a tile clearly shows another rune than a combination has there. In the 398 rows read
+/// and where a tile clearly shows another rune than a combination has there. In the 400 rows read
 /// right every tile matched its own rune best.
 const LONE_MATCH: f32 = 0.45;
 /// How bright a tile is, to the mean of the rows' first ones or to its own row's first: from 0.80
@@ -128,6 +155,15 @@ const START_INSET: usize = 3;
 const BARE_LIGHT: f32 = 0.3;
 const BARE_SPREAD: f32 = 0.12;
 
+/// How far from the nearer edge the pixel `at` along a drawing is.
+const fn from_edge(at: usize) -> usize {
+    if at < RUNE_SIZE / 2 {
+        at
+    } else {
+        RUNE_SIZE - 1 - at
+    }
+}
+
 const DATA: &str = include_str!("../assets/data/rune-recipes.tsv");
 
 static PACK: PackTable<RuneBook<'static>> = PackTable::new();
@@ -167,7 +203,7 @@ struct Ornament {
 
 struct Rune<'a> {
     id: &'a str,
-    /// Its brightness, then its warmth, each centred, together of length one.
+    /// Its brightness, then its warmth, as [`normalise_drawing`] leaves them.
     look: Vec<f32>,
 }
 
@@ -235,7 +271,7 @@ pub fn read_table(table: &str) -> Result<RuneBook<'_>, String> {
                     return Err(bad("a piece at the screen's very edge"));
                 }
                 let mut look = bytes(pixels, width * height).ok_or_else(|| bad("a bad picture"))?;
-                if !normalise(&mut look, 1, PROFILE_CONTRAST) {
+                if !normalise(&mut look, PROFILE_CONTRAST) {
                     return Err(bad("a blank picture"));
                 }
                 ornament = Some(Ornament {
@@ -251,7 +287,7 @@ pub fn read_table(table: &str) -> Result<RuneBook<'_>, String> {
                 let mut look = picture(brightness)?;
                 // Written halved.
                 look.extend(picture(warmth)?.into_iter().map(|warmth| 2.0 * warmth));
-                if id.is_empty() || !normalise(&mut look, 2, TILE_CONTRAST) {
+                if id.is_empty() || !normalise_drawing(&mut look) {
                     return Err(bad("a rune without a name or a drawing"));
                 }
                 runes.push(Rune { id, look });
@@ -316,16 +352,32 @@ fn bytes(text: &str, count: usize) -> Option<Vec<f32>> {
         .collect()
 }
 
-/// Centres each of `values`' `planes` equal parts and scales the whole to length one; whether it
-/// has the contrast for that: a standard deviation of at least `contrast`.
-fn normalise(values: &mut [f32], planes: usize, contrast: f32) -> bool {
-    let size = values.len() / planes;
-    for plane in values.chunks_exact_mut(size) {
-        let mean = plane.iter().sum::<f32>() / size as f32;
-        plane.iter_mut().for_each(|value| *value -= mean);
+/// Centres `values` and scales them to length one; whether they have the contrast for that: a
+/// standard deviation of at least `contrast`.
+fn normalise(values: &mut [f32], contrast: f32) -> bool {
+    let count = values.len() as f32;
+    let mean = values.iter().sum::<f32>() / count;
+    values.iter_mut().for_each(|value| *value -= mean);
+    to_length_one(values, contrast * count.sqrt())
+}
+
+/// Centres each plane of a drawing's `look`, its brightness and its warmth, over the pixels that
+/// are compared ([`COMPARED`]), leaves the others out, and scales the whole to length one; whether
+/// it has the contrast for that.
+fn normalise_drawing(look: &mut [f32]) -> bool {
+    for plane in look.as_chunks_mut::<RUNE_PIXELS>().0 {
+        let mean = dot(plane, &COMPARED) / COMPARED_PIXELS;
+        for (value, compared) in plane.iter_mut().zip(&COMPARED) {
+            *value = (*value - mean) * compared;
+        }
     }
+    to_length_one(look, TILE_CONTRAST * (2.0 * COMPARED_PIXELS).sqrt())
+}
+
+/// Scales `values` to length one, unless they are shorter than `least`.
+fn to_length_one(values: &mut [f32], least: f32) -> bool {
     let length = dot(values, values).sqrt();
-    if length < contrast * (values.len() as f32).sqrt() {
+    if length < least {
         return false;
     }
     values.iter_mut().for_each(|value| *value /= length);
@@ -498,8 +550,7 @@ impl BookPlace {
                     let start = row * view.width + left;
                     look.extend_from_slice(&view.brightness[start..start + width]);
                 }
-                normalise(&mut look, 1, PROFILE_CONTRAST)
-                    && dot(&look, &ornament.look) >= OPEN_MATCH
+                normalise(&mut look, PROFILE_CONTRAST) && dot(&look, &ornament.look) >= OPEN_MATCH
             })
         })
     }
@@ -710,7 +761,7 @@ impl Scaled {
     /// The tops of the drawings that may be a row's first.
     fn first_tiles(&self) -> Vec<usize> {
         let mut profile = TILE_PROFILE;
-        normalise(&mut profile, 1, 0.0);
+        normalise(&mut profile, 0.0);
         let mut matches = vec![0.0f32; (self.height + 1).saturating_sub(profile.len())];
         let mut column = Vec::with_capacity(self.height);
         for place in 0..PROFILE_PLACES {
@@ -724,7 +775,7 @@ impl Scaled {
             for (best, window) in matches.iter_mut().zip(column.windows(profile.len())) {
                 let mut window: [f32; TILE_PROFILE.len()] =
                     window.try_into().expect("a window of the profile's length");
-                if normalise(&mut window, 1, PROFILE_CONTRAST) {
+                if normalise(&mut window, PROFILE_CONTRAST) {
                     *best = best.max(dot(&window, &profile));
                 }
             }
@@ -837,7 +888,7 @@ impl Scaled {
                 look.copy_from_slice(&plane[start..start + RUNE_SIZE]);
             }
         }
-        if !normalise(&mut look, 2, TILE_CONTRAST) {
+        if !normalise_drawing(&mut look) {
             return 0.0;
         }
         let mut best = 0.0f32;
@@ -1061,6 +1112,71 @@ mod tests {
                 for (row, (_, middle)) in rows.rows.iter().zip(expected) {
                     let off = (row.middle - game.y) as f32 / scale - *middle as f32;
                     assert!(off.abs() <= 4.0, "{name} at {height}: {row:?} is {off} off");
+                }
+            }
+        }
+    }
+
+    /// Draws the game's blue frame around the rune at `place` of each of `shot`'s rows, whose
+    /// middles are `middles`, as it does around the runes a remnant already has.
+    fn frame_runes(shot: &mut RgbaImage, place: usize, middles: impl Iterator<Item = i32>) {
+        const SCALE: f32 = 2160.0 / SCALED_HEIGHT;
+        let side = (RUNE_SIZE as f32 * SCALE) as i32;
+        let (line, corner) = (3, 11);
+        let left = (FIRST_RUNE_X + place as f32 * RUNE_STEP) * SCALE - SHOT_CORNER.0;
+        for middle in middles {
+            let top = middle - side / 2 - SHOT_CORNER.1 as i32;
+            for y in 0..side {
+                for x in 0..side {
+                    let (across, down) = (x.min(side - 1 - x), y.min(side - 1 - y));
+                    let on_line = across.min(down) < line;
+                    let on_corner = across.max(down) < corner && across.max(down) >= corner - line;
+                    if on_line || on_corner {
+                        // Lighter at the top, as the game's.
+                        let blue = if y < side / 2 {
+                            [84, 196, 226]
+                        } else {
+                            [72, 112, 176]
+                        };
+                        let [red, green, blue] = blue;
+                        let pixel = image::Rgba([red, green, blue, 255]);
+                        shot.put_pixel((left as i32 + x) as u32, (top + y) as u32, pixel);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_row_is_read_with_the_games_frame_around_any_of_its_runes() {
+        // Player report #33, 2027-01-02, a 1920x1080 game: three books showed no price till the
+        // pointer was on their rows. The remnant already had their last rune, Wisdom.
+        let book = read_table(DATA).unwrap();
+        for (name, expected) in SHOTS {
+            let original = shot(name);
+            let wanted: Vec<&str> = expected.iter().map(|(name, _)| *name).collect();
+            for place in 0..4 {
+                let mut framed = original.clone();
+                // A row with fewer runes has the frame on its bare paper, where it's no rune.
+                let runes = |name: &str| {
+                    let gives = |known: &&Combination| known.rewards[0].name == name;
+                    book.combinations.iter().find(gives).unwrap().runes.len()
+                };
+                let rows = expected.iter().filter(|(name, _)| runes(name) > place);
+                frame_runes(&mut framed, place, rows.map(|(_, middle)| *middle));
+                for height in [2160, 1080, 768] {
+                    let scale = height as f32 / 2160.0;
+                    let shot = imageops::resize(
+                        &framed,
+                        (original.width() as f32 * scale).round() as u32,
+                        (original.height() as f32 * scale).round() as u32,
+                        FilterType::Triangle,
+                    );
+                    let game = game(height, 0, 0);
+                    let page = BookPlace::in_game(game).unwrap();
+                    let rows = read_anew(&page, &book, &capture(&shot, game, page.page()));
+                    let at = format!("{name} at {height}, rune {} framed", place + 1);
+                    assert_eq!(names(&book, &rows), wanted, "{at}");
                 }
             }
         }

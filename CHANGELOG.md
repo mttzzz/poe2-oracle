@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 <!-- ANCHOR: releases. The guide's "What's new" page shows every section below, up to ANCHOR_END. -->
 
+## [1.1.12] - 2027-01-02
+
+### Fixed
+
+- **Prices show at once beside every row of a remnant's book.** Now and then a row, or the whole
+  book, had none until you moved the pointer over it. The game draws a blue frame around the runes
+  the remnant already has, and under it PoE2 Oracle couldn't always tell the rune, the palest one
+  most of all. It now reads runes without what the frame covers.
+
 ## [1.1.11] - 2027-01-02
 
 ### Fixed
@@ -746,6 +755,7 @@ digitally signed yet, so Windows may say "Windows protected your PC": click **Mo
   cache**.
 
 <!-- ANCHOR_END: releases. The version links stay below it, off that page: mdBook can't draw a heading that is a link. -->
+[1.1.12]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.12
 [1.1.11]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.11
 [1.1.10]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.10
 [1.1.9]: https://github.com/mttzzz/poe2-oracle/releases/tag/v1.1.9
